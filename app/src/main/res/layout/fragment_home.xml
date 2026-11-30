@@ -4,13 +4,73 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black1_in_app"
-    android:orientation="vertical">
+    android:background="@drawable/bg_game_gradient"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="ARROW ESCAPE PUZZLE"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="32dp"
+        android:text="Choose difficulty level"
+        android:textColor="#A0ABC0"
+        android:textSize="14sp" />
+
+    <!-- Play Easy Level 7 -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnPlayEasy"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_badge_easy"
+        android:text="Play Easy (Level 7 - 14 Arrows)"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Play Medium Level -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnPlayMedium"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_badge_hard"
+        android:text="Play Medium (Level 8 - 28 Arrows)"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Play Hard Daily Challenge -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnPlayHard"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_badge_hard"
+        android:text="Daily Challenge (Hard - 63 Arrows + Minimap)"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/btnReward"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="reward" />
+        android:text="Reward Demo"
+        android:visibility="gone" />
+
 </LinearLayout>

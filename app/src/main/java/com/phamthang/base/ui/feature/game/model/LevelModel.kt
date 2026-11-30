@@ -1,0 +1,19 @@
+package com.phamthang.base.ui.feature.game.model
+
+enum class LevelDifficulty(val displayName: String) {
+    EASY("Easy"),
+    MEDIUM("Medium"),
+    HARD("Hard")
+}
+
+data class LevelModel(
+    val levelNumber: Int,
+    val title: String,
+    val difficulty: LevelDifficulty,
+    val gridWidth: Float,
+    val gridHeight: Float,
+    val arrows: List<Arrow>,
+    val allowPanZoom: Boolean = false
+) {
+    val totalArrowsCount: Int get() = arrows.size
+}

@@ -1,0 +1,131 @@
+package com.phamthang.base.ui.feature.game
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.phamthang.base.ui.feature.game.engine.ArrowSolver
+import com.phamthang.base.ui.feature.game.engine.CollisionDetector
+import com.phamthang.base.ui.feature.game.model.Arrow
+import com.phamthang.base.ui.feature.game.model.ArrowState
+import com.phamthang.base.ui.feature.game.model.LevelDifficulty
+import com.phamthang.base.ui.feature.game.model.LevelModel
+import com.phamthang.base.ui.feature.game.repository.LevelRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.util.ArrayDeque
+import javax.inject.Inject
+
+@HiltViewModel
+class GameViewModel @Inject constructor(
+    private val levelRepository: LevelRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Idle)
+    val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+
+    private val _actionResult = MutableSharedFlow<ArrowActionResult>()
+    val actionResult: SharedFlow<ArrowActionResult> = _actionResult.asSharedFlow()
+
+    private var currentLevel: LevelModel? = null
+    private var lives: Int = 100
+    private var hintCount: Int = 100
+    private val undoStack = ArrayDeque<Arrow>()
+
+    fun startLevel(levelNumber: Int, difficulty: LevelDifficulty) {
+        viewModelScope.launch {
+            _uiState.value = GameUiState.Loading
+            val level = levelRepository.getLevel(levelNumber, difficulty)
+            currentLevel = level
+            lives = 100
+            hintCount = 100
+            undoStack.clear()
+            updatePlayingState()
+        }
+    }
+
+    fun handleArrowClick(arrow: Arrow) {
+        val level = currentLevel ?: return
+        if (lives <= 0 || arrow.state == ArrowState.EXITED || arrow.state == ArrowState.MOVING) return
+
+        val collision = CollisionDetector.checkExit(
+            targetArrow = arrow,
+            activeArrows = level.arrows,
+            boardWidth = level.gridWidth,
+            boardHeight = level.gridHeight
+        )
+
+        viewModelScope.launch {
+            if (collision.isBlocked) {
+                lives = (lives - 1).coerceAtLeast(0)
+                _actionResult.emit(ArrowActionResult.Blocked(arrow, collision.blockingArrow))
+                if (lives == 0) {
+                    _uiState.value = GameUiState.GameOver(level.levelNumber)
+                } else {
+                    updatePlayingState()
+                }
+            } else {
+                undoStack.push(arrow)
+                _actionResult.emit(ArrowActionResult.Success(arrow))
+            }
+        }
+    }
+
+    fun onArrowExitCompleted() {
+        val level = currentLevel ?: return
+        val cleared = level.arrows.count { it.state == ArrowState.EXITED }
+        if (cleared >= level.totalArrowsCount) {
+            _uiState.value = GameUiState.LevelCompleted(level.levelNumber, level.levelNumber + 1)
+        } else {
+            updatePlayingState()
+        }
+    }
+
+    fun undo() {
+        if (undoStack.isEmpty()) return
+        val lastArrow = undoStack.pop()
+        lastArrow.state = ArrowState.IDLE
+        lastArrow.exitProgress = 0f
+        updatePlayingState()
+    }
+
+    fun useHint(): Arrow? {
+        val level = currentLevel ?: return null
+        if (hintCount <= 0) return null
+
+        val hintArrow = ArrowSolver.findHint(
+            arrows = level.arrows,
+            boardWidth = level.gridWidth,
+            boardHeight = level.gridHeight
+        )
+
+        if (hintArrow != null) {
+            hintCount--
+            hintArrow.isGlowing = true
+            updatePlayingState()
+        }
+        return hintArrow
+    }
+
+    fun restart() {
+        val level = currentLevel ?: return
+        startLevel(level.levelNumber, level.difficulty)
+    }
+
+    private fun updatePlayingState() {
+        val level = currentLevel ?: return
+        val cleared = level.arrows.count { it.state == ArrowState.EXITED }
+        _uiState.value = GameUiState.Playing(
+            level = level,
+            lives = lives,
+            clearedCount = cleared,
+            totalCount = level.totalArrowsCount,
+            canUndo = undoStack.isNotEmpty(),
+            hintCount = hintCount
+        )
+    }
+}
