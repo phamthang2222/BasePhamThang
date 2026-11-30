@@ -61,6 +61,8 @@ fragmentKtx = "1.8.9"
 media3Exoplayer = "1.8.0"
 activityKtx = "1.10.1"
 kotlinParcelize = "2.1.10"
+arsceneview = "2.3.0"
+camerax = "1.4.2"
 
 [libraries]
 # AndroidX & Google Material
@@ -160,6 +162,11 @@ androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "medi
 #other
 recyclerview_animators = {group= "jp.wasabeef", name ="recyclerview-animators", version = "4.0.2"}
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
+arsceneview = { group = "io.github.sceneview", name = "arsceneview", version.ref = "arsceneview" }
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 
 
 [plugins]

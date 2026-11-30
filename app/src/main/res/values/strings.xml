@@ -58,4 +58,25 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+
+    <!-- AR 3D Model Control Demo -->
+    <string name="ar_demo_open_button">AR 3D Model Demo</string>
+    <string name="ar_demo_title">AR 3D Controller</string>
+    <string name="ar_demo_status_scanning">Di chuyển camera để quét mặt phẳng…</string>
+    <string name="ar_demo_status_tap_to_place">Chạm vào mặt phẳng để đặt model 3D</string>
+    <string name="ar_demo_status_ready">Kéo joystick để di chuyển model 3D</string>
+    <string name="ar_demo_status_unsupported">Thiết bị chưa hỗ trợ ARCore</string>
+    <string name="ar_demo_status_requesting_install">Đang yêu cầu cài đặt Google Play Services for AR…</string>
+    <string name="ar_demo_status_fallback_ready">Chế độ CameraX 3D (không ARCore) — Kéo joystick để di chuyển</string>
+    <string name="ar_demo_status_camera_denied">Cần quyền Camera để chạy AR</string>
+    <string name="ar_demo_status_loading_model">Đang tải model 3D…</string>
+    <string name="ar_demo_status_model_error">Không tải được file model 3D</string>
+    <string name="ar_demo_btn_jump">Nhảy</string>
+    <string name="ar_demo_btn_reset">Đặt lại</string>
+    <string name="ar_demo_btn_terrain_on">Bám địa hình: BẬT</string>
+    <string name="ar_demo_btn_terrain_off">Bám địa hình: TẮT</string>
+    <string name="ar_demo_state_idle">Idle</string>
+    <string name="ar_demo_state_walk">Walk</string>
+    <string name="ar_demo_state_run">Run</string>
+    <string name="ar_demo_state_jump">Jump</string>
 </resources>

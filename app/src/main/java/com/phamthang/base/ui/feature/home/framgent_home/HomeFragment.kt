@@ -1,5 +1,6 @@
 package com.phamthang.base.ui.feature.home.framgent_home
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.phamthang.base.base.BaseFragment
@@ -8,6 +9,7 @@ import com.phamthang.base.databinding.FragmentHomeBinding
 import com.phamthang.base.dialog.DialogReward
 import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.tap
+import com.phamthang.base.ui.feature.ar_demo.ArModelDemoActivity
 
 class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
@@ -21,6 +23,9 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         setupRewardDialogListener()
         binding.btnReward.tap {
             DialogReward.newInstance(type = 1).safeShow(childFragmentManager)
+        }
+        binding.btnArDemo.tap {
+            startActivity(Intent(requireContext(), ArModelDemoActivity::class.java))
         }
     }
 

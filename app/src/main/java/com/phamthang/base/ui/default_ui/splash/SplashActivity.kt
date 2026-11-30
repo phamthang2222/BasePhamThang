@@ -25,6 +25,7 @@ import com.phamthang.base.databinding.ActivitySplashBinding
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.no_internet.NoInternetActivity
 import com.phamthang.base.ui.default_ui.welcome_back.WelcomeBackActivity
+import com.phamthang.base.ui.feature.home.HomeActivity
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.callback.BannerCallback
 import dagger.hilt.android.AndroidEntryPoint
@@ -280,7 +281,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
 
         val bundle = Bundle()
         bundle.putString(Constants.ScreenKey.SCREEN, Constants.ScreenKey.SPLASH_ACTIVITY)
-        showActivity(LanguageStartActivity::class.java, bundle)
+        showActivity(HomeActivity::class.java, bundle)
         finish()
 
     }
