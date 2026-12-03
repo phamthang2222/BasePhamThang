@@ -8,10 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.admob.AdmobApi
 import com.vifarmer.ads.lib.callback.NativeCallback
-import com.google.android.gms.ads.LoadAdError
-
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemGuideBinding
 import com.phamthang.base.databinding.LayoutItemAdsIntroFullBinding
@@ -201,8 +200,8 @@ class IntroAdapter(
             frAds.addView(shimmer)
             val adView: NativeAdView
             var mediationAdapterClassName: String? = ""
-            if (nativeAd.responseInfo != null) {
-                mediationAdapterClassName = nativeAd.responseInfo?.mediationAdapterClassName
+            if (nativeAd.getResponseInfo() != null) {
+                mediationAdapterClassName = nativeAd.getResponseInfo().adapterClassName
             }
             adView = if (mediationAdapterClassName != null && mediationAdapterClassName.lowercase(Locale.getDefault()).contains("facebook")
             ) {

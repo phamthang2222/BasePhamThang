@@ -10,8 +10,8 @@ import com.vifarmer.ads.lib.admob.AdmobApi
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
 import com.phamthang.base.extention.setEnableState
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.extention.tap
 import com.phamthang.base.utils.Constants
@@ -33,7 +33,6 @@ import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
 import com.phamthang.base.utils.Constants.AdsKey.inter_splash
 import com.phamthang.base.utils.Constants.AdsKey.native_intro
 import androidx.core.content.edit
-import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.vifarmer.ads.lib.organic.TechManager
 
 
@@ -124,7 +123,6 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
             remoteKeySecondary = Constants.RemoteKeys.native_language_2,
             type = NativeType.NATIVE_LARGE_ABOVE
         )
-        binding.frAds.setupCtaZoomAnimation()
 
         adapter = LanguageAdapter(
             setLanguageDefault(),
@@ -238,9 +236,6 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
         showActivity(TutorialActivity::class.java, null)
         finish()
     }
-
-    //ads
-
 
     private fun showNativeLanguagePreloadAtSplash() {
         if (nativeLanguageMainPreload != null && !SplashActivity.Companion.isShowNativeLanguagePreloadAtSplash) {

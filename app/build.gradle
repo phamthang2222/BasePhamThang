@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.ksp)
@@ -62,6 +64,9 @@ android {
     configurations {
         configureEach {
             exclude group: "com.google.android.play", module: "core"
+            exclude group: "com.google.android.gms", module: "play-services-ads"
+            exclude group: "com.google.android.gms", module: "play-services-ads-lite"
+            exclude group: "com.google.android.gms", module: "play-services-ads-api"
         }
     }
 }
@@ -109,7 +114,6 @@ dependencies {
     implementation(libs.ads.library)
     implementation(libs.google.play.review)
     implementation(libs.facebook.shimmer)
-    implementation(libs.google.play.services.ads)
     implementation(libs.google.ads.mediation.facebook)
     implementation(libs.google.ads.mediation.vungle)
     implementation(libs.google.ads.mediation.applovin)

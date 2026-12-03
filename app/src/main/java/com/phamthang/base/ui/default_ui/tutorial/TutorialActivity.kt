@@ -11,14 +11,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.admob.AdmobApi
-import com.google.android.gms.ads.interstitial.InterstitialAdPreloader
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.extention.gone
 import com.phamthang.base.extention.tap

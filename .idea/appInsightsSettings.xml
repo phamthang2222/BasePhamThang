@@ -9,9 +9,9 @@
               <option name="connection">
                 <ConnectionSetting>
                   <option name="appId" value="com.phamthang.base" />
-                  <option name="mobileSdkAppId" value="1:927441427040:android:f8dfe9963b3a772ce5c105" />
-                  <option name="projectId" value="voicebylock" />
-                  <option name="projectNumber" value="927441427040" />
+                  <option name="mobileSdkAppId" value="1:859330899506:android:1295323f518717540b162b" />
+                  <option name="projectId" value="basephamthang" />
+                  <option name="projectNumber" value="859330899506" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

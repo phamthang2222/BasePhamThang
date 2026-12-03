@@ -15,7 +15,7 @@ import com.vifarmer.ads.lib.callback.AppOpenCallback
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
 import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash
-import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.phamthang.base.base.BaseActivity
@@ -57,7 +57,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     private val openCallback = object : AppOpenCallback() {
         override fun onNextAction() {
             super.onNextAction()
-//            startNextAct()
+            startNextAct()
         }
 
         override fun onAdShowedFullScreenContent() {
@@ -84,7 +84,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     private val interCallback = object : InterCallback() {
         override fun onNextAction() {
             super.onNextAction()
-//            startNextAct()
+            startNextAct()
         }
 
         override fun onAdShowedFullScreenContent() {
@@ -157,9 +157,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
                 jsonIdAdsDefault = jsonIdAdsDefault
             )
             //Test TechManager
-            AsyncSplash.getInstance().setDebug(true) //Production set to false
             AsyncSplash.getInstance().setAsyncSplashAds()
-            AsyncSplash.getInstance().setListTurnOffRemoteKeys(addListTurnOffRemoteKeys())
             AsyncSplash.getInstance().setInitWelcomeBackAboveResumeAds(WelcomeBackActivity::class.java)
             AsyncSplash.getInstance().handleAsync(
                 this@SplashActivity, this@SplashActivity, lifecycleScope,
@@ -174,32 +172,6 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
             )
             isHandleAsyncSplash = true
         }
-    }
-
-
-    private fun addListTurnOffRemoteKeys(): MutableList<String> {
-        return mutableListOf(
-            Constants.RemoteKeys.native_language,
-            Constants.RemoteKeys.native_language_2,
-            Constants.RemoteKeys.native_intro,
-            Constants.RemoteKeys.native_intro_2,
-            Constants.RemoteKeys.native_intro_full,
-            Constants.RemoteKeys.native_intro_full_2,
-            Constants.RemoteKeys.native_intro_full1,
-            Constants.RemoteKeys.native_intro_full1_2,
-            Constants.RemoteKeys.inter_intro,
-            Constants.RemoteKeys.native_per,
-            Constants.RemoteKeys.resume_wb,
-            Constants.RemoteKeys.native_wb,
-            Constants.RemoteKeys.native_popup,
-            Constants.RemoteKeys.collapse_banner,
-            Constants.RemoteKeys.collapse_preview,
-            Constants.RemoteKeys.native_all,
-            Constants.RemoteKeys.inter_all,
-            Constants.RemoteKeys.native_pin,
-            Constants.RemoteKeys.rewarded_items,
-            Constants.RemoteKeys.rewarded_all,
-        )
     }
 
     override fun bindViewModel() {
@@ -303,9 +275,9 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
                 binding.progressIndicator.progress = i
                 binding.tvPercent.text = getString(R.string.loading, i)
                 this@SplashActivity.timeStart = i
-                delay(30.milliseconds)
+                delay(60.milliseconds)
             }
-            onComplete()
+//            onComplete()
         }
     }
 }

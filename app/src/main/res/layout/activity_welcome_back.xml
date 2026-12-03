@@ -69,7 +69,7 @@
         android:id="@+id/fr_ads"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/_3sdp"
+        android:minHeight="@dimen/_150sdp"
         android:orientation="vertical">
 
 

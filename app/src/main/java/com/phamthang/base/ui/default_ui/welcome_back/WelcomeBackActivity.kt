@@ -5,7 +5,9 @@ import com.vifarmer.ads.lib.admob.AdmobApi
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.vifarmer.ads.lib.callback.AppOpenCallback
 import com.phamthang.base.databinding.ActivityWelcomeBackBinding
-import com.google.android.gms.ads.appopen.AppOpenAd
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd
+import com.phamthang.base.ads.AdsHelper
+import com.phamthang.base.ads.NativeType
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.extention.tap
 import com.phamthang.base.utils.Constants
@@ -70,15 +72,12 @@ class WelcomeBackActivity : BaseActivity<WelcomeBackViewModel, ActivityWelcomeBa
         }
 
         */
-    /*    loadNative(
+        AdsHelper.loadNative(
+            this,this,
             binding.frAds,
             Constants.RemoteKeys.native_wb,
-            Constants.RemoteKeys.native_wb,
-            Constants.AdsKey.native_wb,
-            Constants.AdsKey.native_wb,
-            R.layout.native_large_ads_with_button_above,
-            R.layout.shimmer_native_large_with_button_above
-        )*/
+            type = NativeType.NATIVE_LARGE_ABOVE
+        )
     }
 
     override fun bindViewModel() {

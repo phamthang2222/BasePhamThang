@@ -1,19 +1,25 @@
 package com.phamthang.base.ads
 
 import android.app.Activity
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.admob.AdmobApi
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.phamthang.base.R
+import com.phamthang.base.extention.setupCtaZoomAnimation
+import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
+import com.phamthang.base.ui.default_ui.permission.PermissionActivity
 import com.phamthang.base.ui.default_ui.splash.SplashActivity
+import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
 import com.phamthang.base.utils.Constants
 import com.vifarmer.ads.lib.ads.banner_ads.BannerBuilder
 import com.vifarmer.ads.lib.ads.banner_ads.BannerManager
@@ -122,7 +128,7 @@ public object AdsHelper {
                 idLayoutNativeMeta = R.layout.native_small_ads_with_button_bellow
             }
 
-            type == NativeType.NATIVE_DROPDOWN ->{
+            type == NativeType.NATIVE_DROPDOWN_LARGE ->{
                 idLayoutShimmer = R.layout.shimmer_native_small_with_button_bellow
                 idLayoutNative = R.layout.native_large_ads_with_button_bellow_dropdown
                 idLayoutNativeMeta = R.layout.native_large_ads_with_button_bellow_dropdown
@@ -146,9 +152,59 @@ public object AdsHelper {
             RemoteConfigHelper.getInstance().get_config_long(activity, Constants.RemoteKeys.interval_reload_native) * 1000
         )
         nativeManager.setAlwaysReloadOnResume(true)
-        return nativeManager
+        if(activity is LanguageStartActivity ||
+            activity is PermissionActivity ||
+            activity is TutorialActivity
+        ){
+            frAds.setupCtaZoomAnimation()
+        }
 
+        if (type == NativeType.NATIVE_DROPDOWN_LARGE) {
+            nativeBuilder.callback = object : NativeCallback() {
+
+                override fun onNativeAdLoaded(nativeAd: NativeAd?) {
+                    super.onNativeAdLoaded(nativeAd)
+                    frAds.visibility = View.VISIBLE
+                    setupDropdownDismiss(frAds)
+                }
+            }
+            setupDropdownDismiss(frAds)
+
+        }
+        return nativeManager
     }
+
+    private fun setupDropdownDismiss(frAds: FrameLayout) {
+        val dropDownViews = ArrayList<View>()
+        fun findDropDownViews(view: View) {
+            if (view.id == R.id.icDropDown) {
+                dropDownViews.add(view)
+            }
+            if (view is ViewGroup) {
+                for (i in 0 until view.childCount) {
+                    findDropDownViews(view.getChildAt(i))
+                }
+            }
+        }
+        findDropDownViews(frAds)
+
+        for (dropDown in dropDownViews) {
+            dropDown.setOnClickListener {
+                val isTurnOffAd = true /*RemoteConfigHelper.getInstance().get_config(activity, Constants.RemoteKeys.click_dropdown_native)*/
+                if (isTurnOffAd) {
+                    frAds.visibility = View.GONE
+                } else {
+                    val ctaView = frAds.findViewById<View>(R.id.ad_call_to_action)
+                    if (ctaView != null) {
+                        ctaView.performClick()
+                    } else {
+                        frAds.findViewById<View>(R.id.nativeAds)?.performClick()
+                    }
+                }
+            }
+        }
+    }
+
 
     fun loadNativeAll(
         activity: Activity,
