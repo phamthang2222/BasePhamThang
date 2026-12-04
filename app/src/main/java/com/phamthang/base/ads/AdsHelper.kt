@@ -35,7 +35,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-public object AdsHelper {
+object AdsHelper {
+
+    /**
+     * list key turn on with tech manager
+     **/
+    val listTurnOn = listOf(
+        Constants.RemoteKeys.show_all_ads,
+        Constants.RemoteKeys.inter_splash,
+    )
+
     fun dismissAppOpen(activity: Activity) {
         AppOpenManager.getInstance().disableAppResumeWithActivity(activity.javaClass)
     }
@@ -128,7 +137,7 @@ public object AdsHelper {
                 idLayoutNativeMeta = R.layout.native_small_ads_with_button_bellow
             }
 
-            type == NativeType.NATIVE_DROPDOWN_LARGE ->{
+            type == NativeType.NATIVE_DROPDOWN_LARGE -> {
                 idLayoutShimmer = R.layout.shimmer_native_small_with_button_bellow
                 idLayoutNative = R.layout.native_large_ads_with_button_bellow_dropdown
                 idLayoutNativeMeta = R.layout.native_large_ads_with_button_bellow_dropdown
@@ -152,10 +161,10 @@ public object AdsHelper {
             RemoteConfigHelper.getInstance().get_config_long(activity, Constants.RemoteKeys.interval_reload_native) * 1000
         )
         nativeManager.setAlwaysReloadOnResume(true)
-        if(activity is LanguageStartActivity ||
+        if (activity is LanguageStartActivity ||
             activity is PermissionActivity ||
             activity is TutorialActivity
-        ){
+        ) {
             frAds.setupCtaZoomAnimation()
         }
 
@@ -243,7 +252,7 @@ public object AdsHelper {
 
                 override fun onAdFailedToLoad() {
                     super.onAdFailedToLoad()
-                    if(remoteKey == Constants.RemoteKeys.inter_all){
+                    if (remoteKey == Constants.RemoteKeys.inter_all) {
                         val time = RemoteConfigHelper.getInstance().get_config_long(activity, "interval_inter_all") * 1000
                         if (time > 0) Admob.getInstance().setTimeInterval(time, false)
                     }
@@ -251,7 +260,7 @@ public object AdsHelper {
 
                 override fun onAdDismissedFullScreenContent() {
                     super.onAdDismissedFullScreenContent()
-                    if(remoteKey == Constants.RemoteKeys.inter_all){
+                    if (remoteKey == Constants.RemoteKeys.inter_all) {
                         val time = RemoteConfigHelper.getInstance().get_config_long(activity, "interval_inter_all") * 1000
                         if (time > 0) Admob.getInstance().setTimeInterval(time, false)
                     }

@@ -1,5 +1,6 @@
 package com.phamthang.base
 
+import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ui.default_ui.splash.SplashActivity
 import com.vifarmer.ads.lib.BuildConfig
 import com.vifarmer.ads.lib.admob.Admob
@@ -33,6 +34,6 @@ class App : AdsApplication() {
     }
 
     override fun getListTurnOnRemoteKeys(): List<String?> {
-        return mutableListOf("show_all_ads,inter_splash")
+        return AdsHelper.listTurnOn
     }
 }
