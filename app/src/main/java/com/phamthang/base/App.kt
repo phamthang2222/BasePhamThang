@@ -13,7 +13,7 @@ class App : AdsApplication() {
     override fun onCreate() {
         super.onCreate()
         AppOpenManager.getInstance().disableAppResumeWithActivity(SplashActivity::class.java)
-        Admob.getInstance().tokenEventAdjust = ""
+        Admob.getInstance().tokenEventAdjust = getString(R.string.token_event_adjust)
     }
 
     override fun getAppTokenAdjust(): String {

@@ -3,6 +3,7 @@
     <string name="link_server" translatable="false"></string>
     <string name="app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
     <string name="adjust_key" translatable="false"></string>
+    <string name="token_event_adjust" translatable="false"></string>
     <string name="facebook_app_id" translatable="false"></string>
     <string name="facebook_client_token" translatable="false"></string>
 </resources>
