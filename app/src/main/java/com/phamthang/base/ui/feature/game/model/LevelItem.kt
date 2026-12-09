@@ -3,7 +3,8 @@ package com.phamthang.base.ui.feature.game.model
 data class LevelItem(
     val levelNumber: Int,
     val difficulty: LevelDifficulty,
-    val arrowCount: Int
+    val arrowCount: Int,
+    val boardShape: BoardShape = BoardShape.forLevel(levelNumber, difficulty)
 )
 
 object LevelCatalog {

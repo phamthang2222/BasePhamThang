@@ -13,7 +13,8 @@ data class LevelModel(
     val gridWidth: Float,
     val gridHeight: Float,
     val arrows: List<Arrow>,
-    val allowPanZoom: Boolean = false
+    val allowPanZoom: Boolean = false,
+    val boardShape: BoardShape = BoardShape.RECTANGLE
 ) {
     val totalArrowsCount: Int get() = arrows.size
 }

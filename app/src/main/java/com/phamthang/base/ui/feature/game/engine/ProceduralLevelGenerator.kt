@@ -1,6 +1,7 @@
 package com.phamthang.base.ui.feature.game.engine
 
 import com.phamthang.base.ui.feature.game.model.Arrow
+import com.phamthang.base.ui.feature.game.model.BoardShape
 import com.phamthang.base.ui.feature.game.model.GamePoint
 import com.phamthang.base.ui.feature.game.model.LevelDifficulty
 import com.phamthang.base.ui.feature.game.model.LevelModel
@@ -8,7 +9,9 @@ import java.util.Random
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlin.math.sqrt
 
 object ProceduralLevelGenerator {
 
@@ -34,7 +37,7 @@ object ProceduralLevelGenerator {
         val minLen: Int,
         val maxLen: Int,
         val maxInitialFree: Int,
-        val isEllipse: Boolean,
+        val shape: BoardShape,
         val allowPanZoom: Boolean
     )
 
@@ -45,6 +48,7 @@ object ProceduralLevelGenerator {
         difficulty: LevelDifficulty,
         targetArrows: Int? = null
     ): LevelModel {
+        val shape = BoardShape.forLevel(levelNumber, difficulty)
         val baseSeed = levelNumber.toLong() * 31337L + difficulty.ordinal * 10007L + (targetArrows ?: 0) * 131L
 
         val config = if (targetArrows == null) {
@@ -60,40 +64,14 @@ object ProceduralLevelGenerator {
                     minLen = 2,
                     maxLen = 4,
                     maxInitialFree = 6,
-                    isEllipse = false,
+                    shape = shape,
                     allowPanZoom = false
                 )
-                LevelDifficulty.MEDIUM -> Config(
-                    gridW = 14,
-                    gridH = 14,
-                    rx = 5.8f,
-                    ry = 5.8f,
-                    targetCount = 26,
-                    minBends = 1,
-                    maxBends = 3,
-                    minLen = 3,
-                    maxLen = 5,
-                    maxInitialFree = 8,
-                    isEllipse = false,
-                    allowPanZoom = true
-                )
-                LevelDifficulty.HARD -> Config(
-                    gridW = 22,
-                    gridH = 28,
-                    rx = 9.5f,
-                    ry = 12.5f,
-                    targetCount = 63,
-                    minBends = 2,
-                    maxBends = 4,
-                    minLen = 4,
-                    maxLen = 7,
-                    maxInitialFree = 8,
-                    isEllipse = true,
-                    allowPanZoom = true
-                )
+                LevelDifficulty.MEDIUM -> buildShapeConfig(difficulty, 26, shape)
+                LevelDifficulty.HARD -> buildShapeConfig(difficulty, 63, shape)
             }
         } else {
-            buildScaledConfig(difficulty, targetArrows)
+            buildScaledConfig(difficulty, targetArrows, shape)
         }
 
         // Grid-based solver runs in < 0.05ms per check.
@@ -134,7 +112,11 @@ object ProceduralLevelGenerator {
         return buildGuaranteedFallback(levelNumber, difficulty, config, baseSeed, useLevelTitle)
     }
 
-    private fun buildScaledConfig(difficulty: LevelDifficulty, targetArrows: Int): Config {
+    private fun buildScaledConfig(
+        difficulty: LevelDifficulty,
+        targetArrows: Int,
+        shape: BoardShape
+    ): Config {
         return when (difficulty) {
             LevelDifficulty.EASY -> {
                 val small = targetArrows <= 12
@@ -149,48 +131,54 @@ object ProceduralLevelGenerator {
                     minLen = 2,
                     maxLen = 4,
                     maxInitialFree = (targetArrows / 3).coerceAtLeast(4),
-                    isEllipse = false,
+                    shape = shape,
                     allowPanZoom = false
                 )
             }
-            LevelDifficulty.MEDIUM -> {
-                val compact = targetArrows <= 28
-                Config(
-                    gridW = if (compact) 14 else 16,
-                    gridH = if (compact) 14 else 18,
-                    rx = if (compact) 5.8f else 6.8f,
-                    ry = if (compact) 5.8f else 7.8f,
-                    targetCount = targetArrows,
-                    minBends = 1,
-                    maxBends = 3,
-                    minLen = 3,
-                    maxLen = 5,
-                    maxInitialFree = (targetArrows / 4).coerceIn(6, 9),
-                    isEllipse = false,
-                    allowPanZoom = true
-                )
-            }
-            LevelDifficulty.HARD -> {
-                val (w, h, rx, ry) = when {
-                    targetArrows <= 54 -> listOf(20, 24, 8.4f, 10.5f)
-                    targetArrows <= 64 -> listOf(22, 28, 9.5f, 12.5f)
-                    else -> listOf(23, 29, 9.9f, 12.8f)
-                }
-                Config(
-                    gridW = w as Int,
-                    gridH = h as Int,
-                    rx = rx as Float,
-                    ry = ry as Float,
-                    targetCount = targetArrows,
-                    minBends = 2,
-                    maxBends = 3,
-                    minLen = 4,
-                    maxLen = 7,
-                    maxInitialFree = 8,
-                    isEllipse = true,
-                    allowPanZoom = true
-                )
-            }
+            LevelDifficulty.MEDIUM, LevelDifficulty.HARD -> buildShapeConfig(difficulty, targetArrows, shape)
+        }
+    }
+
+    private fun buildShapeConfig(
+        difficulty: LevelDifficulty,
+        targetArrows: Int,
+        shape: BoardShape
+    ): Config {
+        val cellsPerArrow = if (difficulty == LevelDifficulty.MEDIUM) 4.6f else 5.2f
+        val desiredArea = targetArrows * cellsPerArrow
+        val radius = sqrt(desiredArea / (4f * shape.fillRatio))
+        val gridSize = (radius * 2f).roundToInt() + 3
+
+        return if (difficulty == LevelDifficulty.MEDIUM) {
+            Config(
+                gridW = gridSize,
+                gridH = gridSize,
+                rx = radius,
+                ry = radius,
+                targetCount = targetArrows,
+                minBends = 1,
+                maxBends = 3,
+                minLen = 3,
+                maxLen = 5,
+                maxInitialFree = (targetArrows / 4).coerceIn(6, 9),
+                shape = shape,
+                allowPanZoom = true
+            )
+        } else {
+            Config(
+                gridW = gridSize,
+                gridH = gridSize,
+                rx = radius,
+                ry = radius,
+                targetCount = targetArrows,
+                minBends = 1,
+                maxBends = 3,
+                minLen = 3,
+                maxLen = 6,
+                maxInitialFree = 8,
+                shape = shape,
+                allowPanZoom = true
+            )
         }
     }
 
@@ -243,7 +231,7 @@ object ProceduralLevelGenerator {
             return null
         }
 
-        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle) to finalInitialFree
+        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle, config.shape) to finalInitialFree
     }
 
     private fun buildGuaranteedFallback(
@@ -285,7 +273,7 @@ object ProceduralLevelGenerator {
         }
 
         val arrows = buildArrows(gridPaths, difficulty, cx, cy)
-        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle)
+        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle, config.shape)
     }
 
     private fun isInsideBoard(
@@ -298,13 +286,9 @@ object ProceduralLevelGenerator {
         config: Config
     ): Boolean {
         if (x !in 1 until w - 1 || y !in 1 until h - 1) return false
-        return if (config.isEllipse) {
-            val dx = (x - cx) / config.rx
-            val dy = (y - cy) / config.ry
-            (dx * dx + dy * dy) <= 1.0f
-        } else {
-            abs(x - cx) <= config.rx && abs(y - cy) <= config.ry
-        }
+        val u = (x - cx) / config.rx
+        val v = (y - cy) / config.ry
+        return config.shape.containsNormalized(u, v)
     }
 
     private fun orientInitially(
@@ -410,7 +394,7 @@ object ProceduralLevelGenerator {
                     if (isSelfBlocked(p1, w, h)) p1.reverse()
                     if (isSelfBlocked(p2, w, h)) p2.reverse()
                     // Keep arrow count intact by merging 2 shortest adjacent paths in clearedOrder
-                    mergeTwoAdjacentCleared(gridPaths, analysis.clearedOrder)
+                    mergeTwoAdjacentCleared(gridPaths, analysis.clearedOrder, w, h)
                     cooldownUntil = IntArray(gridPaths.size)
                     analysis = ArrowSolver.analyzeGrid(gridPaths, w, h)
                 } else if (bestIdx >= 0) {
@@ -431,11 +415,13 @@ object ProceduralLevelGenerator {
 
     private fun mergeTwoAdjacentCleared(
         gridPaths: MutableList<MutableList<Pair<Int, Int>>>,
-        clearedOrder: List<Int>
+        clearedOrder: List<Int>,
+        w: Int,
+        h: Int
     ) {
         var bestI = -1
         var bestJ = -1
-        var bestMode = 0
+        var bestCandidate: MutableList<Pair<Int, Int>>? = null
         var bestLen = Int.MAX_VALUE
 
         val clearedSet = clearedOrder.toSet()
@@ -448,36 +434,33 @@ object ProceduralLevelGenerator {
                 val combinedLen = pA.size + pB.size
                 if (combinedLen >= bestLen || combinedLen > 18) continue
 
-                val mode = when {
-                    abs(pA.last().first - pB.first().first) + abs(pA.last().second - pB.first().second) == 1 -> 1
-                    abs(pA.last().first - pB.last().first) + abs(pA.last().second - pB.last().second) == 1 -> 2
-                    abs(pA.first().first - pB.last().first) + abs(pA.first().second - pB.last().second) == 1 -> 3
-                    abs(pA.first().first - pB.first().first) + abs(pA.first().second - pB.first().second) == 1 -> 4
-                    else -> 0
+                val candidate = when {
+                    abs(pA.last().first - pB.first().first) + abs(pA.last().second - pB.first().second) == 1 ->
+                        (pA + pB).toMutableList()
+                    abs(pA.last().first - pB.last().first) + abs(pA.last().second - pB.last().second) == 1 ->
+                        (pA + pB.asReversed()).toMutableList()
+                    abs(pA.first().first - pB.last().first) + abs(pA.first().second - pB.last().second) == 1 ->
+                        (pB + pA).toMutableList()
+                    abs(pA.first().first - pB.first().first) + abs(pA.first().second - pB.first().second) == 1 ->
+                        (pA.asReversed() + pB).toMutableList()
+                    else -> null
+                } ?: continue
+
+                if (isSelfBlocked(candidate, w, h)) {
+                    candidate.reverse()
+                    if (isSelfBlocked(candidate, w, h)) continue
                 }
-                if (mode != 0) {
-                    bestI = i
-                    bestJ = j
-                    bestMode = mode
-                    bestLen = combinedLen
-                }
+
+                bestI = i
+                bestJ = j
+                bestCandidate = candidate
+                bestLen = combinedLen
             }
         }
 
-        if (bestI >= 0 && bestJ >= 0) {
-            val pA = gridPaths[bestI]
-            val pB = gridPaths[bestJ]
-            when (bestMode) {
-                1 -> { pA.addAll(pB); gridPaths.removeAt(bestJ) }
-                2 -> { pA.addAll(pB.asReversed()); gridPaths.removeAt(bestJ) }
-                3 -> { pB.addAll(pA); gridPaths.removeAt(bestI) }
-                4 -> {
-                    val combined = pA.asReversed().toMutableList()
-                    combined.addAll(pB)
-                    gridPaths[bestI] = combined
-                    gridPaths.removeAt(bestJ)
-                }
-            }
+        if (bestI >= 0 && bestJ >= 0 && bestCandidate != null) {
+            gridPaths[bestI] = bestCandidate
+            gridPaths.removeAt(bestJ)
         }
     }
 
@@ -841,7 +824,8 @@ object ProceduralLevelGenerator {
         h: Int,
         arrows: List<Arrow>,
         allowPanZoom: Boolean,
-        useLevelTitle: Boolean = false
+        useLevelTitle: Boolean = false,
+        boardShape: BoardShape = BoardShape.RECTANGLE
     ): LevelModel {
         val title = if (useLevelTitle) {
             "Level $levelNumber"
@@ -858,7 +842,8 @@ object ProceduralLevelGenerator {
             gridWidth = w.toFloat(),
             gridHeight = h.toFloat(),
             arrows = arrows,
-            allowPanZoom = allowPanZoom
+            allowPanZoom = allowPanZoom,
+            boardShape = boardShape
         )
     }
 }
