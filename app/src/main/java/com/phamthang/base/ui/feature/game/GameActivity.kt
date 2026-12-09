@@ -23,6 +23,7 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
     companion object {
         const val KEY_LEVEL_NUMBER = "key_level_number"
         const val KEY_DIFFICULTY = "key_difficulty"
+        const val KEY_TARGET_ARROWS = "key_target_arrows"
     }
 
     override fun createViewModel(): Class<GameViewModel> = GameViewModel::class.java
@@ -39,11 +40,12 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
         } catch (e: Exception) {
             LevelDifficulty.EASY
         }
+        val targetArrows = intent.getIntExtra(KEY_TARGET_ARROWS, -1).takeIf { it > 0 }
 
         setupClickListeners()
         setupGameCanvas()
 
-        viewModel.startLevel(levelNumber, difficulty)
+        viewModel.startLevel(levelNumber, difficulty, targetArrows)
     }
 
     private fun setupClickListeners() {
@@ -60,7 +62,7 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
         binding.btnHint.tap {
             val hint = viewModel.useHint()
             if (hint != null) {
-                binding.gameCanvasView.invalidate()
+                binding.gameCanvasView.focusOnArrow(hint)
             } else {
                 Toast.makeText(this, "No hints available or no free arrow!", Toast.LENGTH_SHORT).show()
             }
@@ -89,7 +91,7 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
         }
 
         lifecycleScope.launch {
-            viewModel.actionResult.collectLatest { result ->
+            viewModel.actionResult.collect { result ->
                 handleActionResult(result)
             }
         }
@@ -102,14 +104,15 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
             }
 
             is GameUiState.Playing -> {
+                hideLoading()
                 val level = state.level
 
                 binding.tvLevelTitle.text = level.title
                 binding.tvDifficultyBadge.text = level.difficulty.displayName
                 when (level.difficulty) {
                     LevelDifficulty.EASY -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_easy)
+                    LevelDifficulty.MEDIUM -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_medium)
                     LevelDifficulty.HARD -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_hard)
-                    LevelDifficulty.MEDIUM -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_hard)
                 }
 
                 // Hearts
@@ -134,10 +137,12 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
             }
 
             is GameUiState.LevelCompleted -> {
+                hideLoading()
                 Toast.makeText(this, "🎉 Level ${state.levelNumber} Completed!", Toast.LENGTH_LONG).show()
             }
 
             is GameUiState.GameOver -> {
+                hideLoading()
                 Toast.makeText(this, "💔 Out of lives! Try again.", Toast.LENGTH_SHORT).show()
             }
         }
@@ -160,7 +165,11 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
 
             is ArrowActionResult.Blocked -> {
                 triggerHapticFeedback()
-                binding.gameCanvasView.animateBlocked(result.arrow)
+                binding.gameCanvasView.animateBlocked(
+                    arrow = result.arrow,
+                    blockingArrow = result.blockingArrow,
+                    distanceToObstacle = result.distanceToObstacle
+                )
             }
         }
     }

@@ -36,7 +36,22 @@ object CollisionDetector {
         var closestDistance = Float.MAX_VALUE
         var obstacle: Arrow? = null
 
-        val otherArrows = activeArrows.filter { it.id != targetArrow.id && it.state != ArrowState.EXITED }
+        // 1. Check self-blocking (e.g., U-shaped arrow whose head points back into its own body)
+        val selfSegments = targetArrow.getSegments()
+        if (selfSegments.size >= 2) {
+            for (i in 0 until selfSegments.size - 1) {
+                val dist = rayIntersectsSegment(head, dir, selfSegments[i])
+                if (dist != null && dist > 0.05f && dist < closestDistance) {
+                    closestDistance = dist
+                    obstacle = targetArrow
+                }
+            }
+        }
+
+        // 2. Check collisions against active, stationary/shaking arrows
+        val otherArrows = activeArrows.filter {
+            it.id != targetArrow.id && it.state != ArrowState.EXITED && it.state != ArrowState.MOVING
+        }
 
         for (arrow in otherArrows) {
             val segments = arrow.getSegments()

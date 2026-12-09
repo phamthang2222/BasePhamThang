@@ -28,5 +28,9 @@ sealed interface GameUiState {
 
 sealed interface ArrowActionResult {
     data class Success(val arrow: Arrow) : ArrowActionResult
-    data class Blocked(val arrow: Arrow, val blockingArrow: Arrow?) : ArrowActionResult
+    data class Blocked(
+        val arrow: Arrow,
+        val blockingArrow: Arrow?,
+        val distanceToObstacle: Float
+    ) : ArrowActionResult
 }

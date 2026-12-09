@@ -58,4 +58,8 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+    <string name="game_title_arrow_escape">ARROW ESCAPE PUZZLE</string>
+    <string name="home_subtitle_100_levels">100 Levels • Progressive Difficulty</string>
+    <string name="level_number_short">Lv. %1$d</string>
+    <string name="level_arrows_count">%1$d arrows</string>
 </resources>

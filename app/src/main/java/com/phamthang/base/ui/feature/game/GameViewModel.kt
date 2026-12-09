@@ -28,18 +28,20 @@ class GameViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Idle)
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
-    private val _actionResult = MutableSharedFlow<ArrowActionResult>()
+    private val _actionResult = MutableSharedFlow<ArrowActionResult>(extraBufferCapacity = 32)
     val actionResult: SharedFlow<ArrowActionResult> = _actionResult.asSharedFlow()
 
     private var currentLevel: LevelModel? = null
+    private var currentTargetArrows: Int? = null
     private var lives: Int = 100
     private var hintCount: Int = 100
     private val undoStack = ArrayDeque<Arrow>()
 
-    fun startLevel(levelNumber: Int, difficulty: LevelDifficulty) {
+    fun startLevel(levelNumber: Int, difficulty: LevelDifficulty, targetArrows: Int? = null) {
         viewModelScope.launch {
             _uiState.value = GameUiState.Loading
-            val level = levelRepository.getLevel(levelNumber, difficulty)
+            currentTargetArrows = targetArrows
+            val level = levelRepository.getLevel(levelNumber, difficulty, targetArrows)
             currentLevel = level
             lives = 100
             hintCount = 100
@@ -50,7 +52,11 @@ class GameViewModel @Inject constructor(
 
     fun handleArrowClick(arrow: Arrow) {
         val level = currentLevel ?: return
-        if (lives <= 0 || arrow.state == ArrowState.EXITED || arrow.state == ArrowState.MOVING) return
+        if (lives <= 0 ||
+            arrow.state == ArrowState.EXITED ||
+            arrow.state == ArrowState.MOVING ||
+            arrow.state == ArrowState.BLOCKED_SHAKING
+        ) return
 
         val collision = CollisionDetector.checkExit(
             targetArrow = arrow,
@@ -59,19 +65,26 @@ class GameViewModel @Inject constructor(
             boardHeight = level.gridHeight
         )
 
-        viewModelScope.launch {
-            if (collision.isBlocked) {
-                lives = (lives - 1).coerceAtLeast(0)
-                _actionResult.emit(ArrowActionResult.Blocked(arrow, collision.blockingArrow))
-                if (lives == 0) {
-                    _uiState.value = GameUiState.GameOver(level.levelNumber)
-                } else {
-                    updatePlayingState()
-                }
+        if (collision.isBlocked) {
+            lives = (lives - 1).coerceAtLeast(0)
+            _actionResult.tryEmit(
+                ArrowActionResult.Blocked(
+                    arrow = arrow,
+                    blockingArrow = collision.blockingArrow,
+                    distanceToObstacle = collision.distanceToObstacle
+                )
+            )
+            if (lives == 0) {
+                _uiState.value = GameUiState.GameOver(level.levelNumber)
             } else {
-                undoStack.push(arrow)
-                _actionResult.emit(ArrowActionResult.Success(arrow))
+                updatePlayingState()
             }
+        } else {
+            arrow.isGlowing = false
+            arrow.state = ArrowState.MOVING
+            undoStack.push(arrow)
+            _actionResult.tryEmit(ArrowActionResult.Success(arrow))
+            updatePlayingState()
         }
     }
 
@@ -90,6 +103,8 @@ class GameViewModel @Inject constructor(
         val lastArrow = undoStack.pop()
         lastArrow.state = ArrowState.IDLE
         lastArrow.exitProgress = 0f
+        lastArrow.shakeOffset = 0f
+        lastArrow.hitFlashAlpha = 0f
         updatePlayingState()
     }
 
@@ -113,7 +128,7 @@ class GameViewModel @Inject constructor(
 
     fun restart() {
         val level = currentLevel ?: return
-        startLevel(level.levelNumber, level.difficulty)
+        startLevel(level.levelNumber, level.difficulty, currentTargetArrows)
     }
 
     private fun updatePlayingState() {
