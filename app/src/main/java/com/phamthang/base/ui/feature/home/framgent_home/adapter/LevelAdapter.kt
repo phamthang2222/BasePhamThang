@@ -31,8 +31,15 @@ class LevelAdapter(
                 LevelDifficulty.EASY -> R.drawable.bg_badge_easy
                 LevelDifficulty.MEDIUM -> R.drawable.bg_badge_medium
                 LevelDifficulty.HARD -> R.drawable.bg_badge_hard
+                LevelDifficulty.SUPER_HARD -> R.drawable.bg_badge_super_hard
+                LevelDifficulty.HELL -> R.drawable.bg_badge_hell
+                LevelDifficulty.IMPOSSIBLE -> R.drawable.bg_badge_impossible
             }
         )
-        binding.tvArrowCount.text = ctx.getString(R.string.level_arrows_count, item.arrowCount)
+        binding.tvArrowCount.text = if (item.customName != null) {
+            ctx.getString(R.string.level_special_subtitle, item.customName, item.arrowCount)
+        } else {
+            ctx.getString(R.string.level_arrows_count, item.arrowCount)
+        }
     }
 }

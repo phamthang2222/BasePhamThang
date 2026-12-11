@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.game
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phamthang.base.share_pref.SharePrefApp
 import com.phamthang.base.ui.feature.game.engine.ArrowSolver
 import com.phamthang.base.ui.feature.game.engine.CollisionDetector
 import com.phamthang.base.ui.feature.game.model.Arrow
@@ -22,7 +23,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
-    private val levelRepository: LevelRepository
+    private val levelRepository: LevelRepository,
+    private val sharePrefApp: SharePrefApp
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Idle)
@@ -33,7 +35,7 @@ class GameViewModel @Inject constructor(
 
     private var currentLevel: LevelModel? = null
     private var currentTargetArrows: Int? = null
-    private var lives: Int = 100
+    private var lives: Int = 3
     private var hintCount: Int = 100
     private val undoStack = ArrayDeque<Arrow>()
 
@@ -43,7 +45,7 @@ class GameViewModel @Inject constructor(
             currentTargetArrows = targetArrows
             val level = levelRepository.getLevel(levelNumber, difficulty, targetArrows)
             currentLevel = level
-            lives = 100
+            lives = 3
             hintCount = 100
             undoStack.clear()
             updatePlayingState()
@@ -92,6 +94,7 @@ class GameViewModel @Inject constructor(
         val level = currentLevel ?: return
         val cleared = level.arrows.count { it.state == ArrowState.EXITED }
         if (cleared >= level.totalArrowsCount) {
+            sharePrefApp.markLevelCompleted(level.levelNumber)
             _uiState.value = GameUiState.LevelCompleted(level.levelNumber, level.levelNumber + 1)
         } else {
             updatePlayingState()

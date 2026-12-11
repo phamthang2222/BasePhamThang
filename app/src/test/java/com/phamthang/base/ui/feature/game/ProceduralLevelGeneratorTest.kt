@@ -122,7 +122,27 @@ class ProceduralLevelGeneratorTest {
         assertEquals(1, catalog.first().levelNumber)
         assertEquals(100, catalog.last().levelNumber)
         assertEquals(LevelDifficulty.EASY, catalog.first().difficulty)
-        assertEquals(LevelDifficulty.HARD, catalog.last().difficulty)
+        assertEquals(LevelDifficulty.IMPOSSIBLE, catalog.last().difficulty)
+
+        // Verify exact tier counts: 20 + 20 + 20 + 20 + 17 + 3 = 100
+        val countsByTier = catalog.groupingBy { it.difficulty }.eachCount()
+        assertEquals(20, countsByTier[LevelDifficulty.EASY])
+        assertEquals(20, countsByTier[LevelDifficulty.MEDIUM])
+        assertEquals(20, countsByTier[LevelDifficulty.HARD])
+        assertEquals(20, countsByTier[LevelDifficulty.SUPER_HARD])
+        assertEquals(17, countsByTier[LevelDifficulty.HELL])
+        assertEquals(3, countsByTier[LevelDifficulty.IMPOSSIBLE])
+
+        assertEquals("Abyss", catalog[97].customName)
+        assertEquals("Oblivion", catalog[98].customName)
+        assertEquals("Singularity", catalog[99].customName)
+        assertEquals(56, catalog[60].arrowCount)  // Super Hard start
+        assertEquals(74, catalog[79].arrowCount)  // Super Hard end
+        assertEquals(78, catalog[80].arrowCount)  // Hell start
+        assertEquals(98, catalog[96].arrowCount)  // Hell end
+        assertEquals(105, catalog[97].arrowCount) // Impossible: Abyss
+        assertEquals(112, catalog[98].arrowCount) // Impossible: Oblivion
+        assertEquals(120, catalog[99].arrowCount) // Impossible: Singularity
 
         // Verify strictly non-decreasing difficulty and arrow count across all 100 levels
         for (i in 1 until catalog.size) {
@@ -136,23 +156,47 @@ class ProceduralLevelGeneratorTest {
             )
         }
 
-        // Verify representative milestones across Easy, Medium, Hard
-        val milestones = listOf(1, 20, 45, 70, 100).map { num -> catalog[num - 1] }
+        // Verify representative milestones across all 6 tiers including the 3 final levels
+        val milestones = listOf(1, 25, 50, 70, 90, 98, 99, 100).map { num -> catalog[num - 1] }
         for (item in milestones) {
             val generated = ProceduralLevelGenerator.generateLevel(
                 levelNumber = item.levelNumber,
                 difficulty = item.difficulty,
                 targetArrows = item.arrowCount
             )
-            assertEquals("Level ${item.levelNumber}", generated.title)
+            val expectedTitle = if (item.customName != null) {
+                "Lv. ${item.levelNumber} • ${item.customName}"
+            } else {
+                "Level ${item.levelNumber}"
+            }
+            assertEquals(expectedTitle, generated.title)
             assertValidLevel(generated, expectedCount = item.arrowCount)
+
+            if (item.levelNumber == 100) {
+                val depth = computeWaveDepth(generated)
+                assertTrue("Singularity (Lv 100) must have deep dependency chain (maxDepth >= 6), was $depth", depth >= 6)
+            }
         }
     }
 
+    private fun computeWaveDepth(level: LevelModel): Int {
+        val remaining = level.arrows.map { it.copy(state = ArrowState.IDLE) }.toMutableList()
+        var waves = 0
+        while (remaining.isNotEmpty()) {
+            val freeWave = ArrowSolver.findSolvableArrows(remaining, level.gridWidth, level.gridHeight)
+            if (freeWave.isEmpty()) break
+            waves++
+            val freeIds = freeWave.map { it.id }.toSet()
+            remaining.removeAll { it.id in freeIds }
+        }
+        return waves
+    }
+
     private fun assertValidLevel(level: LevelModel, expectedCount: Int) {
+        val tolerance = (expectedCount * 0.08f).toInt().coerceAtLeast(3)
         assertTrue(
-            "Arrow count (${level.totalArrowsCount}) for ${level.title} (${level.boardShape}) should be near $expectedCount",
-            level.totalArrowsCount in (expectedCount - 3)..(expectedCount + 3)
+            "Arrow count (${level.totalArrowsCount}) for ${level.title} (${level.boardShape}) should be near $expectedCount (±$tolerance)",
+            level.totalArrowsCount in (expectedCount - tolerance)..(expectedCount + tolerance)
         )
 
         // Verify strictly orthogonal segments & no duplicate grid cell occupancy

@@ -113,6 +113,9 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
                     LevelDifficulty.EASY -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_easy)
                     LevelDifficulty.MEDIUM -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_medium)
                     LevelDifficulty.HARD -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_hard)
+                    LevelDifficulty.SUPER_HARD -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_super_hard)
+                    LevelDifficulty.HELL -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_hell)
+                    LevelDifficulty.IMPOSSIBLE -> binding.tvDifficultyBadge.setBackgroundResource(R.drawable.bg_badge_impossible)
                 }
 
                 // Hearts

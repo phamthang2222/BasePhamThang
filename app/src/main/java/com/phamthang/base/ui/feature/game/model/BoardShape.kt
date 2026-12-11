@@ -66,6 +66,14 @@ enum class BoardShape(val displayName: String, val fillRatio: Float) {
 
         fun forLevel(levelNumber: Int, difficulty: LevelDifficulty): BoardShape {
             if (difficulty == LevelDifficulty.EASY) return RECTANGLE
+            if (difficulty == LevelDifficulty.IMPOSSIBLE) {
+                return when (levelNumber) {
+                    98 -> CROSS
+                    99 -> HEART
+                    100 -> STAR
+                    else -> STAR
+                }
+            }
             val index = ((levelNumber - 1) % SPECIAL_SHAPES.size + SPECIAL_SHAPES.size) % SPECIAL_SHAPES.size
             return SPECIAL_SHAPES[index]
         }

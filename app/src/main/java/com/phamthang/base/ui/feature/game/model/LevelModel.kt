@@ -3,7 +3,10 @@ package com.phamthang.base.ui.feature.game.model
 enum class LevelDifficulty(val displayName: String) {
     EASY("Easy"),
     MEDIUM("Medium"),
-    HARD("Hard")
+    HARD("Hard"),
+    SUPER_HARD("Super Hard"),
+    HELL("Hell"),
+    IMPOSSIBLE("Impossible")
 }
 
 data class LevelModel(

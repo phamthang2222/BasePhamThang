@@ -3,6 +3,7 @@ package com.phamthang.base.ui.feature.game.engine
 import com.phamthang.base.ui.feature.game.model.Arrow
 import com.phamthang.base.ui.feature.game.model.BoardShape
 import com.phamthang.base.ui.feature.game.model.GamePoint
+import com.phamthang.base.ui.feature.game.model.LevelCatalog
 import com.phamthang.base.ui.feature.game.model.LevelDifficulty
 import com.phamthang.base.ui.feature.game.model.LevelModel
 import java.util.Random
@@ -38,7 +39,8 @@ object ProceduralLevelGenerator {
         val maxLen: Int,
         val maxInitialFree: Int,
         val shape: BoardShape,
-        val allowPanZoom: Boolean
+        val allowPanZoom: Boolean,
+        val deepHardeningRounds: Int = 0
     )
 
     private data class Cell(val x: Int, val y: Int)
@@ -69,18 +71,23 @@ object ProceduralLevelGenerator {
                 )
                 LevelDifficulty.MEDIUM -> buildShapeConfig(difficulty, 26, shape)
                 LevelDifficulty.HARD -> buildShapeConfig(difficulty, 63, shape)
+                LevelDifficulty.SUPER_HARD -> buildShapeConfig(difficulty, 64, shape)
+                LevelDifficulty.HELL -> buildShapeConfig(difficulty, 88, shape)
+                LevelDifficulty.IMPOSSIBLE -> buildShapeConfig(difficulty, 110, shape)
             }
         } else {
             buildScaledConfig(difficulty, targetArrows, shape)
         }
 
         // Grid-based solver runs in < 0.05ms per check.
-        // Pick the first solved level that also meets the difficulty's initial-free threshold,
-        // or the hardest solved one among the first few candidates.
+        // For top 3 tiers (SUPER_HARD, HELL, IMPOSSIBLE), collect up to 3 solved candidates
+        // and select the one with deepest dependency chain and fewest initial exits.
+        val isDeepTier = config.deepHardeningRounds > 0
         var bestLevel: LevelModel? = null
-        var bestInitialFree = Int.MAX_VALUE
+        var bestScore = Int.MIN_VALUE
         var solvedCandidates = 0
         val useLevelTitle = targetArrows != null
+        val targetCandidates = if (isDeepTier) 3 else 4
 
         for (attempt in 0..30) {
             val result = buildOptimizedLevel(
@@ -91,16 +98,18 @@ object ProceduralLevelGenerator {
                 useLevelTitle = useLevelTitle
             )
             if (result != null) {
-                val (level, initialFree) = result
+                val (level, metrics) = result
+                val (initialFree, maxDepth) = metrics
                 solvedCandidates++
-                if (initialFree <= config.maxInitialFree + 4) {
+                if (!isDeepTier && initialFree <= config.maxInitialFree + 4) {
                     return level
                 }
-                if (initialFree < bestInitialFree) {
-                    bestInitialFree = initialFree
+                val score = maxDepth * 3 - initialFree * 2
+                if (score > bestScore) {
+                    bestScore = score
                     bestLevel = level
                 }
-                if (solvedCandidates >= 4) {
+                if (solvedCandidates >= targetCandidates) {
                     bestLevel?.let { return it }
                 }
             }
@@ -135,7 +144,11 @@ object ProceduralLevelGenerator {
                     allowPanZoom = false
                 )
             }
-            LevelDifficulty.MEDIUM, LevelDifficulty.HARD -> buildShapeConfig(difficulty, targetArrows, shape)
+            LevelDifficulty.MEDIUM,
+            LevelDifficulty.HARD,
+            LevelDifficulty.SUPER_HARD,
+            LevelDifficulty.HELL,
+            LevelDifficulty.IMPOSSIBLE -> buildShapeConfig(difficulty, targetArrows, shape)
         }
     }
 
@@ -144,13 +157,20 @@ object ProceduralLevelGenerator {
         targetArrows: Int,
         shape: BoardShape
     ): Config {
-        val cellsPerArrow = if (difficulty == LevelDifficulty.MEDIUM) 4.6f else 5.2f
+        val cellsPerArrow = when (difficulty) {
+            LevelDifficulty.MEDIUM -> 4.6f
+            LevelDifficulty.HARD -> 5.0f
+            LevelDifficulty.SUPER_HARD -> 5.2f
+            LevelDifficulty.HELL -> 5.3f
+            LevelDifficulty.IMPOSSIBLE -> 5.4f
+            LevelDifficulty.EASY -> 4.5f
+        }
         val desiredArea = targetArrows * cellsPerArrow
         val radius = sqrt(desiredArea / (4f * shape.fillRatio))
         val gridSize = (radius * 2f).roundToInt() + 3
 
-        return if (difficulty == LevelDifficulty.MEDIUM) {
-            Config(
+        return when (difficulty) {
+            LevelDifficulty.MEDIUM -> Config(
                 gridW = gridSize,
                 gridH = gridSize,
                 rx = radius,
@@ -164,8 +184,52 @@ object ProceduralLevelGenerator {
                 shape = shape,
                 allowPanZoom = true
             )
-        } else {
-            Config(
+            LevelDifficulty.SUPER_HARD -> Config(
+                gridW = gridSize,
+                gridH = gridSize,
+                rx = radius,
+                ry = radius,
+                targetCount = targetArrows,
+                minBends = 1,
+                maxBends = 3,
+                minLen = 3,
+                maxLen = 7,
+                maxInitialFree = 6,
+                shape = shape,
+                allowPanZoom = true,
+                deepHardeningRounds = 2
+            )
+            LevelDifficulty.HELL -> Config(
+                gridW = gridSize,
+                gridH = gridSize,
+                rx = radius,
+                ry = radius,
+                targetCount = targetArrows,
+                minBends = 1,
+                maxBends = 3,
+                minLen = 3,
+                maxLen = 7,
+                maxInitialFree = 5,
+                shape = shape,
+                allowPanZoom = true,
+                deepHardeningRounds = 3
+            )
+            LevelDifficulty.IMPOSSIBLE -> Config(
+                gridW = gridSize,
+                gridH = gridSize,
+                rx = radius,
+                ry = radius,
+                targetCount = targetArrows,
+                minBends = 1,
+                maxBends = 3,
+                minLen = 3,
+                maxLen = 7,
+                maxInitialFree = 4,
+                shape = shape,
+                allowPanZoom = true,
+                deepHardeningRounds = 4
+            )
+            else -> Config(
                 gridW = gridSize,
                 gridH = gridSize,
                 rx = radius,
@@ -188,7 +252,7 @@ object ProceduralLevelGenerator {
         config: Config,
         seed: Long,
         useLevelTitle: Boolean = false
-    ): Pair<LevelModel, Int>? {
+    ): Pair<LevelModel, Pair<Int, Int>>? {
         val random = Random(seed)
         val w = config.gridW
         val h = config.gridH
@@ -222,8 +286,15 @@ object ProceduralLevelGenerator {
             return null
         }
 
-        // 3. Hardening pass: flip initially free outer arrows inward while preserving 100% solvability
-        val finalInitialFree = hardenLevel(gridPaths, w, h, config.maxInitialFree, random)
+        // 3. Hardening pass: Phase 1 tightens initial exits; Phase 2 deepens dependency chains
+        val hardeningMetrics = hardenLevel(
+            gridPaths = gridPaths,
+            w = w,
+            h = h,
+            targetMaxInitialFree = config.maxInitialFree,
+            deepRounds = config.deepHardeningRounds,
+            random = random
+        )
 
         // 4. Convert to Arrow objects & double-check with full CollisionDetector/ArrowSolver
         val arrows = buildArrows(gridPaths, difficulty, cx, cy)
@@ -231,7 +302,7 @@ object ProceduralLevelGenerator {
             return null
         }
 
-        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle, config.shape) to finalInitialFree
+        return createLevelModel(levelNumber, difficulty, w, h, arrows, config.allowPanZoom, useLevelTitle, config.shape) to hardeningMetrics
     }
 
     private fun buildGuaranteedFallback(
@@ -333,6 +404,7 @@ object ProceduralLevelGenerator {
         var cooldownUntil = IntArray(gridPaths.size)
         var noImproveStreak = 0
         var splitsUsed = 0
+        val maxSplits = (gridPaths.size / 3).coerceAtLeast(16)
         val maxPasses = gridPaths.size * 2
 
         for (pass in 0 until maxPasses) {
@@ -379,7 +451,7 @@ object ProceduralLevelGenerator {
                 gridPaths[bestIdx].reverse()
                 cooldownUntil[bestIdx] = pass + 4
                 analysis = ArrowSolver.analyzeGrid(gridPaths, w, h)
-            } else if (splitsUsed < 16) {
+            } else if (splitsUsed < maxSplits) {
                 // Local plateau or stubborn geometric cycle: split longest stuck path to break it
                 val splitIdx = stuck.filter { gridPaths[it].size >= 4 }.maxByOrNull { gridPaths[it].size }
                 if (splitIdx != null) {
@@ -410,7 +482,76 @@ object ProceduralLevelGenerator {
             }
         }
 
-        return ArrowSolver.analyzeGrid(gridPaths, w, h).isSolved
+        // Micro-Trim fallback inside breakCyclesWithKahn: trim 1 endpoint cell on longest stuck
+        // arrows (preserving 100% of arrow count) followed by quick greedy flips.
+        var trimSteps = 0
+        while (!analysis.isSolved && trimSteps < 25) {
+            trimSteps++
+            val trimIdx = analysis.stuckIndices
+                .filter { gridPaths[it].size >= 3 }
+                .maxByOrNull { gridPaths[it].size } ?: break
+
+            val original = gridPaths[trimIdx].toList()
+            val tailTrimmed = original.dropLast(1).toMutableList()
+            val headTrimmed = original.drop(1).toMutableList()
+
+            val variants = listOf(
+                tailTrimmed,
+                tailTrimmed.asReversed().toMutableList(),
+                headTrimmed,
+                headTrimmed.asReversed().toMutableList()
+            )
+
+            var bestVariant: MutableList<Pair<Int, Int>>? = null
+            var bestVariantCleared = -1
+            for (v in variants) {
+                if (isSelfBlocked(v, w, h)) continue
+                gridPaths[trimIdx] = v
+                val trial = ArrowSolver.analyzeGrid(gridPaths, w, h)
+                if (trial.isSolved) return true
+                if (trial.clearedOrder.size > bestVariantCleared) {
+                    bestVariantCleared = trial.clearedOrder.size
+                    bestVariant = v
+                }
+            }
+
+            if (bestVariant != null) {
+                gridPaths[trimIdx] = bestVariant
+                analysis = ArrowSolver.analyzeGrid(gridPaths, w, h)
+            } else {
+                gridPaths[trimIdx] = original.toMutableList()
+                break
+            }
+
+            // Up to 6 fast greedy flips to exploit newly opened corridor
+            for (g in 0 until 6) {
+                if (analysis.isSolved) return true
+                val curCleared = analysis.clearedOrder.size
+                var bestFlip = -1
+                var bestFlipCleared = curCleared
+                for (sIdx in analysis.stuckIndices.take(12)) {
+                    val p = gridPaths[sIdx]
+                    p.reverse()
+                    if (!isSelfBlocked(p, w, h)) {
+                        val trial = ArrowSolver.analyzeGrid(gridPaths, w, h)
+                        if (trial.isSolved) return true
+                        if (trial.clearedOrder.size > bestFlipCleared) {
+                            bestFlipCleared = trial.clearedOrder.size
+                            bestFlip = sIdx
+                        }
+                    }
+                    p.reverse()
+                }
+                if (bestFlip >= 0) {
+                    gridPaths[bestFlip].reverse()
+                    analysis = ArrowSolver.analyzeGrid(gridPaths, w, h)
+                } else {
+                    break
+                }
+            }
+        }
+
+        return analysis.isSolved
     }
 
     private fun mergeTwoAdjacentCleared(
@@ -465,20 +606,22 @@ object ProceduralLevelGenerator {
     }
 
     /**
-     * Hardening pass: selectively reverses initially free arrows (wave 0) inward
-     * so they become blocked by inner/neighbor arrows, raising puzzle complexity
-     * while guaranteeing 100% solvability.
+     * Hardening pass:
+     * - Phase 1: selectively reverses initially free arrows (wave 0) inward so fewer exits are open initially.
+     * - Phase 2 (for SUPER_HARD, HELL, IMPOSSIBLE): probes random interior/middle arrows and keeps
+     *   reversals that preserve 100% solvability while increasing dependency depth (maxDepth).
      */
     private fun hardenLevel(
         gridPaths: MutableList<MutableList<Pair<Int, Int>>>,
         w: Int,
         h: Int,
         targetMaxInitialFree: Int,
+        deepRounds: Int,
         random: Random
-    ): Int {
+    ): Pair<Int, Int> {
         var current = ArrowSolver.analyzeGrid(gridPaths, w, h)
-        if (!current.isSolved || current.initialFreeCount <= targetMaxInitialFree) {
-            return current.initialFreeCount
+        if (!current.isSolved) {
+            return current.initialFreeCount to current.maxDepth
         }
 
         // Build fast grid lookup to check if a reversed arrow hits another arrow immediately
@@ -489,12 +632,14 @@ object ProceduralLevelGenerator {
             }
         }
 
-        for (round in 0..1) {
+        val phase1Rounds = if (deepRounds > 0) 3 else 2
+        for (round in 0 until phase1Rounds) {
+            if (current.initialFreeCount <= targetMaxInitialFree) break
             val freeCandidates = current.initialFreeIndices.shuffled(random)
             var changed = false
 
             for (idx in freeCandidates) {
-                if (current.initialFreeCount <= targetMaxInitialFree) return current.initialFreeCount
+                if (current.initialFreeCount <= targetMaxInitialFree) break
 
                 val path = gridPaths[idx]
                 path.reverse()
@@ -512,8 +657,7 @@ object ProceduralLevelGenerator {
                         continue
                     }
 
-                    // 2-step cooperative flip: if flipping idx alone created a tiny 2..3-arrow cycle,
-                    // try flipping one other participant in that cycle to break it while keeping idx blocked.
+                    // 2-step cooperative flip: break small 2..3-arrow cycle while keeping idx blocked
                     if (!trial.isSolved && trial.stuckIndices.size in 2..3) {
                         var pairSolved = false
                         for (other in trial.stuckIndices) {
@@ -535,13 +679,39 @@ object ProceduralLevelGenerator {
                     }
                 }
 
-                // Revert if not beneficial or deadlocked
                 path.reverse()
             }
 
             if (!changed) break
         }
-        return current.initialFreeCount
+
+        // Phase 2: Deep-Chain Hardening (increase maxDepth without widening initial exits)
+        if (deepRounds > 0 && gridPaths.isNotEmpty()) {
+            val indices = gridPaths.indices.toList()
+            for (round in 0 until deepRounds) {
+                val sample = indices.shuffled(random).take(30)
+                var deepened = false
+                for (idx in sample) {
+                    val path = gridPaths[idx]
+                    path.reverse()
+                    if (!isSelfBlocked(path, w, h) && isRayBlockedOnGrid(path, idx, owner, w, h)) {
+                        val trial = ArrowSolver.analyzeGrid(gridPaths, w, h)
+                        if (trial.isSolved &&
+                            trial.initialFreeCount <= current.initialFreeCount &&
+                            trial.maxDepth > current.maxDepth
+                        ) {
+                            current = trial
+                            deepened = true
+                            continue
+                        }
+                    }
+                    path.reverse()
+                }
+                if (!deepened) break
+            }
+        }
+
+        return current.initialFreeCount to current.maxDepth
     }
 
     private fun isSelfBlocked(path: List<Pair<Int, Int>>, w: Int, h: Int): Boolean {
@@ -827,13 +997,12 @@ object ProceduralLevelGenerator {
         useLevelTitle: Boolean = false,
         boardShape: BoardShape = BoardShape.RECTANGLE
     ): LevelModel {
-        val title = if (useLevelTitle) {
-            "Level $levelNumber"
-        } else {
-            when (difficulty) {
-                LevelDifficulty.EASY, LevelDifficulty.MEDIUM -> "Level $levelNumber"
-                LevelDifficulty.HARD -> "Daily Challenge"
-            }
+        val customName = LevelCatalog.customNameForLevel(levelNumber, difficulty)
+        val title = when {
+            customName != null -> "Lv. $levelNumber • $customName"
+            useLevelTitle -> "Level $levelNumber"
+            difficulty == LevelDifficulty.HARD -> "Daily Challenge"
+            else -> "Level $levelNumber"
         }
         return LevelModel(
             levelNumber = levelNumber,

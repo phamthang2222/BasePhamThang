@@ -39,7 +39,7 @@ class GameCanvasView @JvmOverloads constructor(
 
     private var scaleFactor = 1.0f
     private var minScale = 0.5f
-    private var maxScale = 4.0f
+    private var maxScale = 6.0f
     private var translateX = 0f
     private var translateY = 0f
 

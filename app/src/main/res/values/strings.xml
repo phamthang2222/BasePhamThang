@@ -59,7 +59,11 @@
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
     <string name="game_title_arrow_escape">ARROW ESCAPE PUZZLE</string>
-    <string name="home_subtitle_100_levels">100 Levels • Progressive Difficulty</string>
+    <string name="home_subtitle_100_levels">100 Levels • 6 Difficulty Tiers</string>
     <string name="level_number_short">Lv. %1$d</string>
     <string name="level_arrows_count">%1$d arrows</string>
+    <string name="level_special_subtitle">%1$s • %2$d arrows</string>
+    <string name="home_progress_count">%1$d / %2$d</string>
+    <string name="play_current_level">Play Lv. %1$d</string>
+    <string name="level_locked_toast">Complete previous level to unlock</string>
 </resources>
