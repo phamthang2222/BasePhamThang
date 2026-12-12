@@ -1,4 +1,4 @@
-package com.phamthang.base.ui.feature.game.model
+package com.phamthang.base.model.game
 
 import kotlin.math.hypot
 

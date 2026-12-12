@@ -1,10 +1,10 @@
 package com.phamthang.base.ui.feature.game.engine
 
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.ArrowSegment
-import com.phamthang.base.ui.feature.game.model.ArrowState
-import com.phamthang.base.ui.feature.game.model.Direction
-import com.phamthang.base.ui.feature.game.model.GamePoint
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.ArrowSegment
+import com.phamthang.base.model.game.ArrowState
+import com.phamthang.base.model.game.Direction
+import com.phamthang.base.model.game.GamePoint
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

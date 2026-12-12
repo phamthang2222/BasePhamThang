@@ -1,7 +1,7 @@
 package com.phamthang.base.ui.feature.game
 
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.LevelModel
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.LevelModel
 
 sealed interface GameUiState {
     object Idle : GameUiState

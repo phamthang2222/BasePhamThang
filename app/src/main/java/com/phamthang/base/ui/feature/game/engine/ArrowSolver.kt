@@ -1,7 +1,7 @@
 package com.phamthang.base.ui.feature.game.engine
 
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.ArrowState
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.ArrowState
 import kotlin.math.sign
 
 object ArrowSolver {

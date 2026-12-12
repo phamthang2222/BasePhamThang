@@ -12,7 +12,7 @@ import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityGameBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
+import com.phamthang.base.model.game.LevelDifficulty
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -45,7 +45,15 @@ class GameActivity : BaseActivity<GameViewModel, ActivityGameBinding>() {
         setupClickListeners()
         setupGameCanvas()
 
-        viewModel.startLevel(levelNumber, difficulty, targetArrows)
+        binding.gameCanvasView.setArrowSpeed(sharePrefApp.arrowSpeed)
+        binding.gameCanvasView.setExitSparkleEnabled(sharePrefApp.isExitSparkleEnabled)
+        binding.gameCanvasView.setExitEffectTheme(sharePrefApp.exitEffectTheme)
+        viewModel.startLevel(
+            levelNumber = levelNumber,
+            difficulty = difficulty,
+            targetArrows = targetArrows,
+            arrowStyle = sharePrefApp.arrowStyle
+        )
     }
 
     private fun setupClickListeners() {

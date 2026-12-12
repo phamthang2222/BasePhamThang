@@ -3,8 +3,8 @@ package com.phamthang.base.ui.feature.home.framgent_home.adapter
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseAdapter
 import com.phamthang.base.databinding.ItemLevelBinding
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
-import com.phamthang.base.ui.feature.game.model.LevelItem
+import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.model.game.LevelItem
 
 class LevelAdapter(
     private val onLevelClick: (LevelItem) -> Unit

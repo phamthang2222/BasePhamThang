@@ -14,8 +14,8 @@ import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemSagaSegmentBinding
 import com.phamthang.base.databinding.LayoutSagaNodeBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
-import com.phamthang.base.ui.feature.game.model.LevelItem
+import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.model.game.LevelItem
 import com.phamthang.base.ui.feature.home.framgent_home.model.SagaSegment
 
 class SagaMapAdapter(

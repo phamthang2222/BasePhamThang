@@ -2,6 +2,9 @@ package com.phamthang.base.share_pref
 
 import android.content.Context
 import androidx.core.content.edit
+import com.phamthang.base.model.game.ArrowSpeed
+import com.phamthang.base.model.game.ArrowStyle
+import com.phamthang.base.model.game.ExitEffectTheme
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -18,6 +21,10 @@ class SharePrefApp @Inject constructor(
 
         const val COMPLETED_GAME_LEVELS = "COMPLETED_GAME_LEVELS"
         const val CURRENT_GAME_LEVEL = "CURRENT_GAME_LEVEL"
+        const val GAME_ARROW_SPEED = "GAME_ARROW_SPEED"
+        const val GAME_ARROW_STYLE = "GAME_ARROW_STYLE"
+        const val GAME_EXIT_SPARKLE_ENABLED = "GAME_EXIT_SPARKLE_ENABLED"
+        const val GAME_EXIT_EFFECT_THEME = "GAME_EXIT_EFFECT_THEME"
     }
 
     private val sharePref = context.getSharedPreferences(SHARED_PREF_NAME, Context.MODE_PRIVATE)
@@ -70,4 +77,28 @@ class SharePrefApp @Inject constructor(
             }
         }
     }
+
+    var arrowSpeed: ArrowSpeed
+        get() = ArrowSpeed.fromName(sharePref.getString(GAME_ARROW_SPEED, ArrowSpeed.NORMAL.name))
+        set(value) {
+            sharePref.edit { putString(GAME_ARROW_SPEED, value.name) }
+        }
+
+    var arrowStyle: ArrowStyle
+        get() = ArrowStyle.fromName(sharePref.getString(GAME_ARROW_STYLE, ArrowStyle.CLASSIC.name))
+        set(value) {
+            sharePref.edit { putString(GAME_ARROW_STYLE, value.name) }
+        }
+
+    var isExitSparkleEnabled: Boolean
+        get() = sharePref.getBoolean(GAME_EXIT_SPARKLE_ENABLED, true)
+        set(value) {
+            sharePref.edit { putBoolean(GAME_EXIT_SPARKLE_ENABLED, value) }
+        }
+
+    var exitEffectTheme: ExitEffectTheme
+        get() = ExitEffectTheme.fromName(sharePref.getString(GAME_EXIT_EFFECT_THEME, ExitEffectTheme.SPARKLE.name))
+        set(value) {
+            sharePref.edit { putString(GAME_EXIT_EFFECT_THEME, value.name) }
+        }
 }

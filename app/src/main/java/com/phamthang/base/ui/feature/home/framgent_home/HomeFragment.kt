@@ -13,8 +13,8 @@ import com.phamthang.base.dialog.DialogReward
 import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.tap
 import com.phamthang.base.ui.feature.game.GameActivity
-import com.phamthang.base.ui.feature.game.model.LevelCatalog
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
+import com.phamthang.base.model.game.LevelCatalog
+import com.phamthang.base.model.game.LevelDifficulty
 import com.phamthang.base.ui.feature.home.framgent_home.adapter.SagaMapAdapter
 import com.phamthang.base.ui.feature.home.framgent_home.model.SagaMapBuilder
 

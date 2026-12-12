@@ -4,9 +4,8 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.ArrowState
-import com.phamthang.base.ui.feature.game.model.LevelModel
+import com.phamthang.base.model.game.ArrowState
+import com.phamthang.base.model.game.LevelModel
 import kotlin.math.max
 import kotlin.math.min
 

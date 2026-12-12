@@ -3,21 +3,22 @@ package com.phamthang.base.ui.feature.game
 import com.phamthang.base.ui.feature.game.engine.ArrowSolver
 import com.phamthang.base.ui.feature.game.engine.CollisionDetector
 import com.phamthang.base.ui.feature.game.engine.ProceduralLevelGenerator
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.ArrowState
-import com.phamthang.base.ui.feature.game.model.BoardShape
-import com.phamthang.base.ui.feature.game.model.GamePoint
-import com.phamthang.base.ui.feature.game.model.LevelCatalog
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
-import com.phamthang.base.ui.feature.game.model.LevelModel
-import com.phamthang.base.ui.feature.game.repository.LevelRepository
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.ArrowSpeed
+import com.phamthang.base.model.game.ArrowState
+import com.phamthang.base.model.game.ArrowStyle
+import com.phamthang.base.model.game.BoardShape
+import com.phamthang.base.model.game.GamePoint
+import com.phamthang.base.model.game.LevelCatalog
+import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.model.game.LevelModel
+import com.phamthang.base.repository.LevelRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class ProceduralLevelGeneratorTest {
@@ -177,6 +178,35 @@ class ProceduralLevelGeneratorTest {
                 assertTrue("Singularity (Lv 100) must have deep dependency chain (maxDepth >= 6), was $depth", depth >= 6)
             }
         }
+    }
+
+    @Test
+    fun testArrowStylesAndSpeedsApplyCleanly() = runBlocking {
+        assertEquals(10, ArrowStyle.entries.size)
+        for (style in ArrowStyle.entries) {
+            assertTrue("Style ${style.displayName} must have >= 6 palette colors", style.palette.size >= 6)
+            assertTrue(style.previewPrimaryHex.startsWith("#"))
+            assertTrue(style.previewSecondaryHex.startsWith("#"))
+            for (hex in style.palette) {
+                assertTrue("Invalid hex $hex in ${style.displayName}", hex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
+            }
+        }
+
+        assertTrue(
+            "Fast exit speed must be quicker than Normal",
+            ArrowSpeed.FAST.exitDurationMs < ArrowSpeed.NORMAL.exitDurationMs
+        )
+        assertTrue(
+            "Fast blocked bounce must be quicker than Normal",
+            ArrowSpeed.FAST.blockedDurationMs < ArrowSpeed.NORMAL.blockedDurationMs
+        )
+
+        val repo = LevelRepository()
+        val neonLevel = repo.getLevel(1, LevelDifficulty.EASY, arrowStyle = ArrowStyle.NEON)
+        assertTrue(neonLevel.arrows.all { it.colorHex in ArrowStyle.NEON.palette })
+
+        val goldLevel = repo.getLevel(1, LevelDifficulty.EASY, arrowStyle = ArrowStyle.GOLD)
+        assertTrue(goldLevel.arrows.all { it.colorHex in ArrowStyle.GOLD.palette })
     }
 
     private fun computeWaveDepth(level: LevelModel): Int {

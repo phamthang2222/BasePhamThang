@@ -1,11 +1,11 @@
 package com.phamthang.base.ui.feature.game.engine
 
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.BoardShape
-import com.phamthang.base.ui.feature.game.model.GamePoint
-import com.phamthang.base.ui.feature.game.model.LevelCatalog
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
-import com.phamthang.base.ui.feature.game.model.LevelModel
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.BoardShape
+import com.phamthang.base.model.game.GamePoint
+import com.phamthang.base.model.game.LevelCatalog
+import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.model.game.LevelModel
 import java.util.Random
 import kotlin.math.abs
 import kotlin.math.atan2

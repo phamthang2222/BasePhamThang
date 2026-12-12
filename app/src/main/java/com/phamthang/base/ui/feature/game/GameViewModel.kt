@@ -5,11 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.phamthang.base.share_pref.SharePrefApp
 import com.phamthang.base.ui.feature.game.engine.ArrowSolver
 import com.phamthang.base.ui.feature.game.engine.CollisionDetector
-import com.phamthang.base.ui.feature.game.model.Arrow
-import com.phamthang.base.ui.feature.game.model.ArrowState
-import com.phamthang.base.ui.feature.game.model.LevelDifficulty
-import com.phamthang.base.ui.feature.game.model.LevelModel
-import com.phamthang.base.ui.feature.game.repository.LevelRepository
+import com.phamthang.base.model.game.Arrow
+import com.phamthang.base.model.game.ArrowState
+import com.phamthang.base.model.game.ArrowStyle
+import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.model.game.LevelModel
+import com.phamthang.base.repository.LevelRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,15 +36,22 @@ class GameViewModel @Inject constructor(
 
     private var currentLevel: LevelModel? = null
     private var currentTargetArrows: Int? = null
+    private var currentArrowStyle: ArrowStyle = ArrowStyle.CLASSIC
     private var lives: Int = 3
     private var hintCount: Int = 100
     private val undoStack = ArrayDeque<Arrow>()
 
-    fun startLevel(levelNumber: Int, difficulty: LevelDifficulty, targetArrows: Int? = null) {
+    fun startLevel(
+        levelNumber: Int,
+        difficulty: LevelDifficulty,
+        targetArrows: Int? = null,
+        arrowStyle: ArrowStyle = sharePrefApp.arrowStyle
+    ) {
         viewModelScope.launch {
             _uiState.value = GameUiState.Loading
             currentTargetArrows = targetArrows
-            val level = levelRepository.getLevel(levelNumber, difficulty, targetArrows)
+            currentArrowStyle = arrowStyle
+            val level = levelRepository.getLevel(levelNumber, difficulty, targetArrows, arrowStyle)
             currentLevel = level
             lives = 3
             hintCount = 100
@@ -131,7 +139,7 @@ class GameViewModel @Inject constructor(
 
     fun restart() {
         val level = currentLevel ?: return
-        startLevel(level.levelNumber, level.difficulty, currentTargetArrows)
+        startLevel(level.levelNumber, level.difficulty, currentTargetArrows, currentArrowStyle)
     }
 
     private fun updatePlayingState() {

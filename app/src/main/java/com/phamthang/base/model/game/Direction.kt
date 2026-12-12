@@ -1,4 +1,4 @@
-package com.phamthang.base.ui.feature.game.model
+package com.phamthang.base.model.game
 
 enum class Direction(val dx: Float, val dy: Float, val angleDeg: Float) {
     RIGHT(1f, 0f, 0f),

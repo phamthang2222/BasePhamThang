@@ -66,4 +66,14 @@
     <string name="home_progress_count">%1$d / %2$d</string>
     <string name="play_current_level">Play Lv. %1$d</string>
     <string name="level_locked_toast">Complete previous level to unlock</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_gameplay">GAMEPLAY</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_arrow_speed">Arrow speed</string>
+    <string name="settings_arrow_speed_normal">Normal</string>
+    <string name="settings_arrow_speed_fast">Fast</string>
+    <string name="settings_arrow_style">Arrow style</string>
+    <string name="settings_exit_sparkle">Exit effect</string>
+    <string name="settings_exit_sparkle_desc">Show themed particles when an arrow exits</string>
+    <string name="settings_super_effects">✦ SUPER EFFECTS</string>
 </resources>

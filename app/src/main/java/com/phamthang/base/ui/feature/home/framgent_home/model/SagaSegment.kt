@@ -3,7 +3,7 @@ package com.phamthang.base.ui.feature.home.framgent_home.model
 import android.graphics.Color
 import androidx.annotation.DrawableRes
 import com.phamthang.base.R
-import com.phamthang.base.ui.feature.game.model.LevelItem
+import com.phamthang.base.model.game.LevelItem
 
 enum class SagaBiome(
     @get:DrawableRes val bgResId: Int,
