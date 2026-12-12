@@ -1,4 +1,4 @@
-package com.phamthang.base.ui.feature.game.view
+package com.phamthang.base.custome_view.view_game
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -62,11 +62,14 @@ class GameCanvasView @JvmOverloads constructor(
         strokeWidth = 4f
     }
 
-    private val arrowOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#0D1326")
+    private val arrowExtrusionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
+    }
+
+    private val arrowHeadExtrusionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
     }
 
     private val arrowBodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -77,12 +80,6 @@ class GameCanvasView @JvmOverloads constructor(
 
     private val arrowHeadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-    }
-
-    private val outlineHeadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-        color = Color.parseColor("#0D1326")
     }
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -350,6 +347,7 @@ class GameCanvasView @JvmOverloads constructor(
         val availableH = (h - padding * 2).coerceAtLeast(1f)
 
         baseCellSize = min(availableW / level.gridWidth, availableH / level.gridHeight)
+        updateArrowPathEffects()
         val levelPixelW = level.gridWidth * baseCellSize
         val levelPixelH = level.gridHeight * baseCellSize
 
@@ -469,17 +467,19 @@ class GameCanvasView @JvmOverloads constructor(
 
         canvas.drawRoundRect(boardRect, cornerRadius, cornerRadius, boardBorderPaint)
 
-        // 2. Draw Arrows
+        // 2. Draw 1-Layer 3D Extrusion Arrows with Viewport Culling
         val strokeW = baseCellSize * 0.42f
-        val outlineW = strokeW + 5f
-
-        arrowOutlinePaint.strokeWidth = outlineW
+        arrowExtrusionPaint.strokeWidth = strokeW
         arrowBodyPaint.strokeWidth = strokeW
-        glowPaint.strokeWidth = outlineW + 10f
+        glowPaint.strokeWidth = strokeW + 14f
         hitFlashBodyPaint.strokeWidth = strokeW
 
+        val cullViewport = scaleFactor > 1.05f
         for (arrow in level.arrows) {
             if (arrow.state == ArrowState.EXITED) continue
+            if (cullViewport && arrow.state == ArrowState.IDLE && !isArrowVisibleInViewport(arrow)) {
+                continue
+            }
             drawArrow(canvas, arrow, strokeW)
         }
 
@@ -500,6 +500,45 @@ class GameCanvasView @JvmOverloads constructor(
         canvas.restore()
     }
 
+    private fun updateArrowPathEffects() {
+        val bodyRadius = (baseCellSize * 0.28f).coerceAtLeast(4f)
+        val headRadius = (baseCellSize * 0.14f).coerceAtLeast(2.5f)
+        val bodyCornerEffect = CornerPathEffect(bodyRadius)
+        val headCornerEffect = CornerPathEffect(headRadius)
+
+        arrowExtrusionPaint.pathEffect = bodyCornerEffect
+        arrowBodyPaint.pathEffect = bodyCornerEffect
+        glowPaint.pathEffect = bodyCornerEffect
+        hitFlashBodyPaint.pathEffect = bodyCornerEffect
+
+        arrowHeadExtrusionPaint.pathEffect = headCornerEffect
+        arrowHeadPaint.pathEffect = headCornerEffect
+        hitFlashHeadPaint.pathEffect = headCornerEffect
+    }
+
+    private fun isArrowVisibleInViewport(arrow: Arrow): Boolean {
+        if (arrow.points.isEmpty()) return false
+        var minX = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var minY = Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for (p in arrow.points) {
+            if (p.x < minX) minX = p.x
+            if (p.x > maxX) maxX = p.x
+            if (p.y < minY) minY = p.y
+            if (p.y > maxY) maxY = p.y
+        }
+        val margin = baseCellSize * 1.5f
+        val left = minX * baseCellSize - margin
+        val top = minY * baseCellSize - margin
+        val right = maxX * baseCellSize + margin
+        val bottom = maxY * baseCellSize + margin
+        return right >= visibleViewport.left &&
+            left <= visibleViewport.right &&
+            bottom >= visibleViewport.top &&
+            top <= visibleViewport.bottom
+    }
+
     private fun drawArrow(canvas: Canvas, arrow: Arrow, strokeW: Float) {
         if (arrow.points.size < 2) return
 
@@ -508,6 +547,7 @@ class GameCanvasView @JvmOverloads constructor(
         var headY: Float
         var headAngleDeg: Float
 
+        val headInsetPx = strokeW * 0.32f
         val isSliding = arrow.state == ArrowState.MOVING || arrow.state == ArrowState.BLOCKED_SHAKING
         if (isSliding) {
             val bodyLenPx = arrow.totalPathLength() * baseCellSize
@@ -548,61 +588,88 @@ class GameCanvasView @JvmOverloads constructor(
             val totalMeasured = reusablePathMeasure.length
             val startDist = slideDist.coerceIn(0f, totalMeasured)
             val stopDist = (slideDist + bodyLenPx).coerceIn(startDist, totalMeasured)
+            val bodyStopDist = (stopDist - headInsetPx).coerceAtLeast(startDist)
 
             reusableBodyPath.reset()
-            reusablePathMeasure.getSegment(startDist, stopDist, reusableBodyPath, true)
+            reusablePathMeasure.getSegment(startDist, bodyStopDist, reusableBodyPath, true)
             reusablePathMeasure.getPosTan(stopDist, reusablePos, reusableTan)
             headX = reusablePos[0]
             headY = reusablePos[1]
             headAngleDeg = (atan2(reusableTan[1], reusableTan[0]) * 180.0 / PI).toFloat()
         } else {
-            // Fast static path
+            // Fast static path — pull final shaft endpoint slightly inside arrowhead base
             reusableBodyPath.reset()
             val first = arrow.points.first()
             reusableBodyPath.moveTo(first.x * baseCellSize, first.y * baseCellSize)
-            for (i in 1 until arrow.points.size) {
+            val lastIdx = arrow.points.size - 1
+            for (i in 1 until lastIdx) {
                 val p = arrow.points[i]
                 reusableBodyPath.lineTo(p.x * baseCellSize, p.y * baseCellSize)
             }
+            val prev = arrow.points[lastIdx - 1]
             val head = arrow.headPoint
-            headX = head.x * baseCellSize
-            headY = head.y * baseCellSize
+            val prevPxX = prev.x * baseCellSize
+            val prevPxY = prev.y * baseCellSize
+            val headPxX = head.x * baseCellSize
+            val headPxY = head.y * baseCellSize
+            val dx = headPxX - prevPxX
+            val dy = headPxY - prevPxY
+            val segLenPx = hypot(dx, dy)
+            if (segLenPx > 1e-3f) {
+                val inset = min(headInsetPx, segLenPx * 0.45f)
+                reusableBodyPath.lineTo(
+                    headPxX - (dx / segLenPx) * inset,
+                    headPxY - (dy / segLenPx) * inset
+                )
+            } else {
+                reusableBodyPath.lineTo(headPxX, headPxY)
+            }
+
+            headX = headPxX
+            headY = headPxY
             headAngleDeg = arrow.direction.angleDeg
         }
 
         val color = arrow.colorInt
-        arrowOutlinePaint.alpha = alpha
-        outlineHeadPaint.alpha = alpha
-        arrowBodyPaint.color = color
-        arrowBodyPaint.alpha = alpha
-        arrowHeadPaint.color = color
-        arrowHeadPaint.alpha = alpha
+        val extrusionColor = darkenColor(color, 0.38f)
+        val headSize = strokeW * 2.0f
 
-        // Draw Hint Glow
+        // 1. Optional Hint Glow behind the arrow
         if (arrow.isGlowing && alpha > 0) {
             glowPaint.color = Color.argb((hintPulseAlpha * (alpha / 255f)).toInt(), 255, 235, 59)
             canvas.drawPath(reusableBodyPath, glowPaint)
         }
 
-        // Draw Dark Outline & Main Body
-        canvas.drawPath(reusableBodyPath, arrowOutlinePaint)
+        // 2. Layer 1: 3D Extrusion Base (shifted slightly down-right for tactile 3D depth)
+        canvas.save()
+        canvas.translate(strokeW * 0.04f, strokeW * 0.16f)
+        arrowExtrusionPaint.color = extrusionColor
+        arrowExtrusionPaint.alpha = alpha
+        arrowHeadExtrusionPaint.color = extrusionColor
+        arrowHeadExtrusionPaint.alpha = alpha
+        canvas.drawPath(reusableBodyPath, arrowExtrusionPaint)
+        drawArrowHead(canvas, headX, headY, headAngleDeg, headSize, arrowHeadExtrusionPaint)
+        canvas.restore()
+
+        // 3. Layer 2: Main Crisp Fill
+        arrowBodyPaint.color = color
+        arrowBodyPaint.alpha = alpha
+        arrowHeadPaint.color = color
+        arrowHeadPaint.alpha = alpha
         canvas.drawPath(reusableBodyPath, arrowBodyPaint)
+        drawArrowHead(canvas, headX, headY, headAngleDeg, headSize, arrowHeadPaint)
 
-        // Draw Arrowhead aligned with current path tangent
-        val headSize = strokeW * 2.0f
-        drawArrowHead(canvas, headX, headY, headAngleDeg, headSize, arrowHeadPaint, outlineHeadPaint)
-
-        // Draw red collision flash overlay if colliding
+        // 4. Red collision flash overlay if colliding
         if (arrow.hitFlashAlpha > 0.01f && alpha > 0) {
             val flashAlpha = (arrow.hitFlashAlpha * 215f * (alpha / 255f)).toInt().coerceIn(0, 255)
             hitFlashBodyPaint.alpha = flashAlpha
             hitFlashHeadPaint.alpha = flashAlpha
             canvas.drawPath(reusableBodyPath, hitFlashBodyPaint)
-            drawArrowHead(canvas, headX, headY, headAngleDeg, headSize, hitFlashHeadPaint, null)
+            drawArrowHead(canvas, headX, headY, headAngleDeg, headSize, hitFlashHeadPaint)
         }
 
-        arrowOutlinePaint.alpha = 255
-        outlineHeadPaint.alpha = 255
+        arrowExtrusionPaint.alpha = 255
+        arrowHeadExtrusionPaint.alpha = 255
         arrowBodyPaint.alpha = 255
         arrowHeadPaint.alpha = 255
     }
@@ -613,8 +680,7 @@ class GameCanvasView @JvmOverloads constructor(
         y: Float,
         angleDeg: Float,
         headSize: Float,
-        fillPaint: Paint,
-        strokePaint: Paint?
+        fillPaint: Paint
     ) {
         val halfSize = headSize * 0.5f
 
@@ -623,17 +689,12 @@ class GameCanvasView @JvmOverloads constructor(
         canvas.rotate(angleDeg)
 
         reusableHeadPath.reset()
-        reusableHeadPath.moveTo(halfSize * 0.9f, 0f)
-        reusableHeadPath.lineTo(-halfSize * 0.55f, -halfSize * 0.75f)
-        reusableHeadPath.lineTo(-halfSize * 0.15f, 0f)
-        reusableHeadPath.lineTo(-halfSize * 0.55f, halfSize * 0.75f)
+        reusableHeadPath.moveTo(halfSize * 0.92f, 0f)
+        reusableHeadPath.lineTo(-halfSize * 0.52f, -halfSize * 0.80f)
+        reusableHeadPath.lineTo(-halfSize * 0.52f, halfSize * 0.80f)
         reusableHeadPath.close()
 
-        if (strokePaint != null) {
-            canvas.drawPath(reusableHeadPath, strokePaint)
-        }
         canvas.drawPath(reusableHeadPath, fillPaint)
-
         canvas.restore()
     }
 
@@ -2056,6 +2117,14 @@ class GameCanvasView @JvmOverloads constructor(
         val r = (Color.red(color) * inv + 255f * whiteRatio).toInt().coerceIn(0, 255)
         val g = (Color.green(color) * inv + 255f * whiteRatio).toInt().coerceIn(0, 255)
         val b = (Color.blue(color) * inv + 255f * whiteRatio).toInt().coerceIn(0, 255)
+        return Color.rgb(r, g, b)
+    }
+
+    private fun darkenColor(color: Int, factor: Float): Int {
+        val keep = (1f - factor).coerceIn(0f, 1f)
+        val r = (Color.red(color) * keep).toInt().coerceIn(0, 255)
+        val g = (Color.green(color) * keep).toInt().coerceIn(0, 255)
+        val b = (Color.blue(color) * keep).toInt().coerceIn(0, 255)
         return Color.rgb(r, g, b)
     }
 

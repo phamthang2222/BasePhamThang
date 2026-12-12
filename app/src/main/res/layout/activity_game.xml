@@ -127,7 +127,7 @@
     </LinearLayout>
 
     <!-- Main Game Board Canvas View -->
-    <com.phamthang.base.ui.feature.game.view.GameCanvasView
+    <com.phamthang.base.custome_view.view_game.GameCanvasView
         android:id="@+id/gameCanvasView"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -140,7 +140,7 @@
         app:layout_constraintTop_toBottomOf="@id/llProgress" />
 
     <!-- Preview Minimap (Bottom-Left) -->
-    <com.phamthang.base.ui.feature.game.view.MinimapView
+    <com.phamthang.base.custome_view.view_game.MinimapView
         android:id="@+id/minimapView"
         android:layout_width="72dp"
         android:layout_height="96dp"

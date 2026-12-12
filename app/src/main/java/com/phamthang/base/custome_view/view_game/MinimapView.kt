@@ -1,4 +1,4 @@
-package com.phamthang.base.ui.feature.game.view
+package com.phamthang.base.custome_view.view_game
 
 import android.content.Context
 import android.graphics.*
