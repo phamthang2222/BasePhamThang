@@ -3,6 +3,7 @@ package com.phamthang.base.ui.feature.home.framgent_home
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.R
@@ -12,9 +13,9 @@ import com.phamthang.base.databinding.FragmentHomeBinding
 import com.phamthang.base.dialog.DialogReward
 import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.tap
-import com.phamthang.base.ui.feature.game.GameActivity
 import com.phamthang.base.model.game.LevelCatalog
 import com.phamthang.base.model.game.LevelDifficulty
+import com.phamthang.base.ui.feature.game.GameActivity
 import com.phamthang.base.ui.feature.home.framgent_home.adapter.SagaMapAdapter
 import com.phamthang.base.ui.feature.home.framgent_home.model.SagaMapBuilder
 
@@ -50,11 +51,13 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         val sharePref = baseActivity.sharePrefApp
         val completed = sharePref.getCompletedLevels()
         val currentLevel = sharePref.currentGameLevel.coerceIn(1, LevelCatalog.TOTAL_LEVELS)
+        val levelStars = sharePref.getAllLevelStars(LevelCatalog.TOTAL_LEVELS)
 
         sagaMapAdapter = SagaMapAdapter(
             segments = segments,
             completedLevels = completed,
             currentLevel = currentLevel,
+            levelStars = levelStars,
             lockUnplayedLevels = LOCK_UNPLAYED_LEVELS
         ) { item ->
             openGame(
@@ -65,10 +68,16 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         }
 
         binding.rvSagaMap.apply {
-            layoutManager = LinearLayoutManager(requireContext(), RecyclerView.VERTICAL, true)
+            layoutManager = LinearLayoutManager(requireContext(), RecyclerView.VERTICAL, false)
             setHasFixedSize(true)
             setItemViewCacheSize(4)
             adapter = sagaMapAdapter
+            clearOnScrollListeners()
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    syncBackgroundScroll()
+                }
+            })
         }
 
         if (!hasScrolledInitial) {
@@ -82,21 +91,18 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
     }
 
     private fun setupControls() {
-        binding.btnPlayCurrent.tap {
-            val currentLevel = baseActivity.sharePrefApp.currentGameLevel
-                .coerceIn(1, LevelCatalog.TOTAL_LEVELS)
-            scrollToLevelSegment(currentLevel)
-            allLevels.firstOrNull { it.levelNumber == currentLevel }?.let { item ->
-                openGame(
-                    levelNumber = item.levelNumber,
-                    difficulty = item.difficulty,
-                    targetArrows = item.arrowCount
-                )
-            }
+        binding.layoutLifePill.tap {
+            DialogReward.newInstance(type = 1).safeShow(childFragmentManager)
         }
 
-        binding.btnReward.tap {
-            DialogReward.newInstance(type = 1).safeShow(childFragmentManager)
+        binding.btnHomeSound.tap {
+            val sharePref = baseActivity.sharePrefApp
+            sharePref.isSoundEnabled = !sharePref.isSoundEnabled
+            updateSoundButtonUi()
+        }
+
+        binding.btnHomeSettings.tap {
+            findNavController().navigate(R.id.settingsFragment)
         }
     }
 
@@ -104,21 +110,46 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         if (segments.isEmpty()) return
         val segmentIndex = ((levelNumber - 1) / SagaMapBuilder.LEVELS_PER_SEGMENT)
             .coerceIn(0, segments.lastIndex)
-        binding.rvSagaMap.scrollToPosition(segmentIndex)
+        val layoutManager = binding.rvSagaMap.layoutManager as? LinearLayoutManager
+        if (layoutManager != null) {
+            layoutManager.scrollToPositionWithOffset(segmentIndex, 0)
+        } else {
+            binding.rvSagaMap.scrollToPosition(segmentIndex)
+        }
+        binding.rvSagaMap.post {
+            if (isAdded) {
+                syncBackgroundScroll()
+            }
+        }
+    }
+
+    private fun syncBackgroundScroll() {
+        val rv = binding.rvSagaMap
+        val lm = rv.layoutManager as? LinearLayoutManager ?: return
+        val firstPos = lm.findFirstVisibleItemPosition()
+        if (firstPos == RecyclerView.NO_POSITION) return
+        val firstView = lm.findViewByPosition(firstPos) ?: return
+        val itemHeight = firstView.height.takeIf { it > 0 } ?: return
+        val offset = firstPos * itemHeight + (rv.paddingTop - firstView.top)
+        binding.sagaMapBg.setScrollOffset(offset)
     }
 
     private fun refreshProgressUi() {
         val sharePref = baseActivity.sharePrefApp
         val completed = sharePref.getCompletedLevels()
         val currentLevel = sharePref.currentGameLevel.coerceIn(1, LevelCatalog.TOTAL_LEVELS)
+        val levelStars = sharePref.getAllLevelStars(LevelCatalog.TOTAL_LEVELS)
 
-        binding.tvHomeProgress.text = getString(
-            R.string.home_progress_count,
-            completed.size,
-            LevelCatalog.TOTAL_LEVELS
+        binding.tvHomeLives.text = sharePref.homeLives.toString()
+        updateSoundButtonUi()
+        sagaMapAdapter.updateProgress(completed, currentLevel, levelStars)
+    }
+
+    private fun updateSoundButtonUi() {
+        val isSoundOn = baseActivity.sharePrefApp.isSoundEnabled
+        binding.btnHomeSound.setImageResource(
+            if (isSoundOn) R.drawable.ic_home_sound_on else R.drawable.ic_home_sound_off
         )
-        binding.btnPlayCurrent.text = getString(R.string.play_current_level, currentLevel)
-        sagaMapAdapter.updateProgress(completed, currentLevel)
     }
 
     private fun openGame(

@@ -18,7 +18,8 @@ sealed interface GameUiState {
 
     data class LevelCompleted(
         val levelNumber: Int,
-        val nextLevelNumber: Int
+        val nextLevelNumber: Int,
+        val earnedStars: Int
     ) : GameUiState
 
     data class GameOver(

@@ -8,6 +8,7 @@ import com.phamthang.base.ui.feature.game.engine.CollisionDetector
 import com.phamthang.base.model.game.Arrow
 import com.phamthang.base.model.game.ArrowState
 import com.phamthang.base.model.game.ArrowStyle
+import com.phamthang.base.model.game.LevelCatalog
 import com.phamthang.base.model.game.LevelDifficulty
 import com.phamthang.base.model.game.LevelModel
 import com.phamthang.base.repository.LevelRepository
@@ -102,11 +103,36 @@ class GameViewModel @Inject constructor(
         val level = currentLevel ?: return
         val cleared = level.arrows.count { it.state == ArrowState.EXITED }
         if (cleared >= level.totalArrowsCount) {
+            val earnedStars = lives.coerceIn(1, 3)
+            sharePrefApp.saveBestLevelStars(level.levelNumber, earnedStars)
             sharePrefApp.markLevelCompleted(level.levelNumber)
-            _uiState.value = GameUiState.LevelCompleted(level.levelNumber, level.levelNumber + 1)
+            _uiState.value = GameUiState.LevelCompleted(
+                levelNumber = level.levelNumber,
+                nextLevelNumber = level.levelNumber + 1,
+                earnedStars = earnedStars
+            )
         } else {
             updatePlayingState()
         }
+    }
+
+    fun continueWithExtraHeart() {
+        if (currentLevel == null) return
+        lives = 1
+        updatePlayingState()
+    }
+
+    fun startNextLevel(): Boolean {
+        val nextNumber = (currentLevel?.levelNumber ?: return false) + 1
+        val nextItem = LevelCatalog.generate100Levels().firstOrNull { it.levelNumber == nextNumber }
+            ?: return false
+        startLevel(
+            levelNumber = nextItem.levelNumber,
+            difficulty = nextItem.difficulty,
+            targetArrows = nextItem.arrowCount,
+            arrowStyle = currentArrowStyle
+        )
+        return true
     }
 
     fun undo() {

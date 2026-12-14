@@ -18,6 +18,11 @@
             app:destination="@id/statisticFragment" />
     </fragment>
     <fragment
+        android:id="@+id/dailyChallengeFragment"
+        android:name="com.phamthang.base.ui.feature.home.fragment_daily.DailyChallengeFragment"
+        android:label="DailyChallengeFragment"
+        tools:layout="@layout/fragment_daily_challenge" />
+    <fragment
         android:id="@+id/statisticFragment"
         android:name="com.phamthang.base.ui.feature.home.fragment_statistic.StatisticFragment"
         android:label="StatisticFragment" >

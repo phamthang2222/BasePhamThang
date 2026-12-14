@@ -233,7 +233,6 @@ class GameCanvasView @JvmOverloads constructor(
 
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
-            if (currentLevel?.allowPanZoom != true) return false
             val scale = detector.scaleFactor
             val focusX = detector.focusX
             val focusY = detector.focusY
@@ -268,7 +267,7 @@ class GameCanvasView @JvmOverloads constructor(
         }
 
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-            if (currentLevel?.allowPanZoom != true || isScaling) return false
+            if ((currentLevel?.allowPanZoom != true && scaleFactor <= 1.02f) || isScaling) return false
             translateX -= distanceX
             translateY -= distanceY
             updateMatrix()
@@ -742,6 +741,59 @@ class GameCanvasView @JvmOverloads constructor(
         cancelCameraAnimation()
         cameraAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 380
+            interpolator = cameraInterpolator
+            addUpdateListener { anim ->
+                val t = anim.animatedValue as Float
+                scaleFactor = startScale + (targetScale - startScale) * t
+                translateX = startTx + (endTx - startTx) * t
+                translateY = startTy + (endTy - startTy) * t
+                updateMatrix()
+                invalidate()
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (cameraAnimator === animation) cameraAnimator = null
+                }
+
+                override fun onAnimationCancel(animation: Animator) {
+                    if (cameraAnimator === animation) cameraAnimator = null
+                }
+            })
+            start()
+        }
+    }
+
+    fun zoomIn() {
+        animateZoomTo((scaleFactor * 1.35f).coerceIn(minScale, maxScale))
+    }
+
+    fun zoomOut() {
+        val next = (scaleFactor / 1.35f).coerceIn(minScale, maxScale)
+        animateZoomTo(if (next <= 1.05f) 1.0f else next)
+    }
+
+    private fun animateZoomTo(targetScale: Float) {
+        if (width <= 0 || height <= 0) return
+        val startScale = scaleFactor
+        if (abs(targetScale - startScale) < 0.01f) return
+        val startTx = translateX
+        val startTy = translateY
+        val endTx: Float
+        val endTy: Float
+        if (targetScale <= 1.01f) {
+            endTx = (width - boardRect.width()) / 2f
+            endTy = (height - boardRect.height()) / 2f
+        } else {
+            val focusX = width * 0.5f
+            val focusY = height * 0.5f
+            val actualFactor = targetScale / startScale
+            endTx = focusX - (focusX - startTx) * actualFactor
+            endTy = focusY - (focusY - startTy) * actualFactor
+        }
+
+        cancelCameraAnimation()
+        cameraAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 220
             interpolator = cameraInterpolator
             addUpdateListener { anim ->
                 val t = anim.animatedValue as Float

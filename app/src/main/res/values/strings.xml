@@ -76,4 +76,21 @@
     <string name="settings_exit_sparkle">Exit effect</string>
     <string name="settings_exit_sparkle_desc">Show themed particles when an arrow exits</string>
     <string name="settings_super_effects">✦ SUPER EFFECTS</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_daily_challenge">Daily Challenge</string>
+    <string name="nav_stats">Stats</string>
+    <string name="daily_challenge_title">Daily Challenge</string>
+    <string name="daily_challenge_coming_soon">Daily puzzles are coming soon!</string>
+    <string name="game_undo">Undo</string>
+    <string name="game_hint">Hint</string>
+    <string name="game_zoom_in">Zoom in</string>
+    <string name="game_zoom_out">Zoom out</string>
+    <string name="game_no_hints_toast">No hints available or no free arrow!</string>
+    <string name="dialog_level_complete_title">Level Complete!</string>
+    <string name="dialog_next_level">Next level</string>
+    <string name="dialog_replay">Replay</string>
+    <string name="dialog_levels">Levels</string>
+    <string name="dialog_out_of_hearts_title">Out of hearts</string>
+    <string name="dialog_watch_to_continue">Watch to Continue +1</string>
+    <string name="dialog_try_again">Try again</string>
 </resources>

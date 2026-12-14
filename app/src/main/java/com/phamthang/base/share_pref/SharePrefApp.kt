@@ -25,6 +25,9 @@ class SharePrefApp @Inject constructor(
         const val GAME_ARROW_STYLE = "GAME_ARROW_STYLE"
         const val GAME_EXIT_SPARKLE_ENABLED = "GAME_EXIT_SPARKLE_ENABLED"
         const val GAME_EXIT_EFFECT_THEME = "GAME_EXIT_EFFECT_THEME"
+        const val HOME_LIVES = "HOME_LIVES"
+        const val SOUND_ENABLED = "SOUND_ENABLED"
+        const val LEVEL_STARS_PREFIX = "LEVEL_STARS_"
     }
 
     private val sharePref = context.getSharedPreferences(SHARED_PREF_NAME, Context.MODE_PRIVATE)
@@ -101,4 +104,65 @@ class SharePrefApp @Inject constructor(
         set(value) {
             sharePref.edit { putString(GAME_EXIT_EFFECT_THEME, value.name) }
         }
+
+    var homeLives: Int
+        get() = sharePref.getInt(HOME_LIVES, 5).coerceIn(0, 99)
+        set(value) {
+            sharePref.edit { putInt(HOME_LIVES, value.coerceIn(0, 99)) }
+        }
+
+    var isSoundEnabled: Boolean
+        get() = sharePref.getBoolean(SOUND_ENABLED, true)
+        set(value) {
+            sharePref.edit { putBoolean(SOUND_ENABLED, value) }
+        }
+
+    fun getLevelStars(levelNumber: Int): Int {
+        val key = "$LEVEL_STARS_PREFIX$levelNumber"
+        return if (sharePref.contains(key)) {
+            sharePref.getInt(key, 0).coerceIn(0, 3)
+        } else if (levelNumber in getCompletedLevels()) {
+            3
+        } else {
+            0
+        }
+    }
+
+    fun setLevelStars(levelNumber: Int, stars: Int) {
+        sharePref.edit {
+            putInt("$LEVEL_STARS_PREFIX$levelNumber", stars.coerceIn(0, 3))
+        }
+    }
+
+    fun saveBestLevelStars(levelNumber: Int, earnedStars: Int) {
+        val clamped = earnedStars.coerceIn(1, 3)
+        val key = "$LEVEL_STARS_PREFIX$levelNumber"
+        val existing = if (sharePref.contains(key)) {
+            sharePref.getInt(key, 0).coerceIn(0, 3)
+        } else {
+            0
+        }
+        if (clamped > existing) {
+            sharePref.edit { putInt(key, clamped) }
+        }
+    }
+
+    fun getAllLevelStars(totalLevels: Int): Map<Int, Int> {
+        val completed = getCompletedLevels()
+        val result = HashMap<Int, Int>(totalLevels)
+        for (level in 1..totalLevels) {
+            val key = "$LEVEL_STARS_PREFIX$level"
+            val stars = if (sharePref.contains(key)) {
+                sharePref.getInt(key, 0).coerceIn(0, 3)
+            } else if (level in completed) {
+                3
+            } else {
+                0
+            }
+            if (stars > 0) {
+                result[level] = stars
+            }
+        }
+        return result
+    }
 }

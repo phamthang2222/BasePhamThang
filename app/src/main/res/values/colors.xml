@@ -105,6 +105,8 @@
     <color name="test">#B2FAA21F</color>
     <color name="text_nav_unselected">#D1D5DB</color>
     <color name="orange_in_app">#F56600</color>
-
-
+    <color name="color_level_number">#BC5229</color>
+    <color name="color_home_life_pill_start">#FEF8EF</color>
+    <color name="color_home_life_pill_end">#FCE4CD</color>
+    <color name="color_home_life_pill_stroke">#E19966</color>
 </resources>

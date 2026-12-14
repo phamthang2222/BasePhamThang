@@ -9,12 +9,10 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemSagaSegmentBinding
 import com.phamthang.base.databinding.LayoutSagaNodeBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.base.model.game.LevelDifficulty
 import com.phamthang.base.model.game.LevelItem
 import com.phamthang.base.ui.feature.home.framgent_home.model.SagaSegment
 
@@ -22,6 +20,7 @@ class SagaMapAdapter(
     private val segments: List<SagaSegment>,
     private var completedLevels: Set<Int>,
     private var currentLevel: Int,
+    private var levelStars: Map<Int, Int>,
     private val lockUnplayedLevels: Boolean = false,
     private val onLevelClick: (LevelItem) -> Unit
 ) : RecyclerView.Adapter<SagaMapAdapter.SegmentViewHolder>() {
@@ -61,14 +60,19 @@ class SagaMapAdapter(
         activePulseAnimators.clear()
     }
 
-    fun updateProgress(completedLevels: Set<Int>, currentLevel: Int) {
+    fun updateProgress(
+        completedLevels: Set<Int>,
+        currentLevel: Int,
+        levelStars: Map<Int, Int>
+    ) {
         this.completedLevels = completedLevels
         this.currentLevel = currentLevel
+        this.levelStars = levelStars
         notifyDataSetChanged()
     }
 
     inner class SegmentViewHolder(
-        private val binding: ItemSagaSegmentBinding
+        binding: ItemSagaSegmentBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val nodeBindings = listOf(
@@ -80,21 +84,6 @@ class SagaMapAdapter(
         )
 
         fun bind(segment: SagaSegment) {
-            Glide.with(binding.ivSegmentBg)
-                .load(segment.bgResId)
-                .into(binding.ivSegmentBg)
-
-            binding.sagaPathOverlay.apply {
-                showBottomTail = !segment.isFirstSegment
-                showTopHead = !segment.isLastSegment
-                setBiomeGradient(
-                    bottomGlowColor = segment.bottomGlowColor,
-                    topGlowColor = segment.topGlowColor,
-                    bottomDashColor = segment.bottomDashColor,
-                    topDashColor = segment.topDashColor
-                )
-            }
-
             nodeBindings.forEachIndexed { index, nodeBinding ->
                 val level = segment.levels.getOrNull(index)
                 if (level == null) {
@@ -118,17 +107,13 @@ class SagaMapAdapter(
             val isLocked = lockUnplayedLevels && level.levelNumber > currentLevel && !isCompleted
 
             nodeBinding.tvNodeNumber.text = level.levelNumber.toString()
-            nodeBinding.tvNodeNumber.setBackgroundResource(difficultyBadgeRes(level.difficulty))
-            nodeBinding.ivCompletedCheck.isVisible = isCompleted
             nodeBinding.root.alpha = if (isLocked) 0.55f else 1.0f
 
-            val labelText = level.customName ?: tierBoundaryLabel(level.levelNumber, level.difficulty)
-            if (labelText != null) {
-                nodeBinding.tvNodeLabel.text = labelText
-                nodeBinding.tvNodeLabel.isVisible = true
-            } else {
-                nodeBinding.tvNodeLabel.isVisible = false
-            }
+            val stars = levelStars[level.levelNumber] ?: if (isCompleted) 3 else 0
+            nodeBinding.layoutNodeStars.isVisible = stars > 0
+            nodeBinding.ivStarLeft.isVisible = stars >= 2
+            nodeBinding.ivStarCenter.isVisible = stars == 1 || stars >= 3
+            nodeBinding.ivStarRight.isVisible = stars >= 2
 
             if (isCurrent) {
                 startPulse(nodeBinding.viewPulseRing)
@@ -183,20 +168,5 @@ class SagaMapAdapter(
             pulseView.scaleY = 1f
             pulseView.alpha = 1f
         }
-
-        private fun difficultyBadgeRes(difficulty: LevelDifficulty): Int = when (difficulty) {
-            LevelDifficulty.EASY -> R.drawable.bg_node_easy
-            LevelDifficulty.MEDIUM -> R.drawable.bg_node_medium
-            LevelDifficulty.HARD -> R.drawable.bg_node_hard
-            LevelDifficulty.SUPER_HARD -> R.drawable.bg_node_super_hard
-            LevelDifficulty.HELL -> R.drawable.bg_node_hell
-            LevelDifficulty.IMPOSSIBLE -> R.drawable.bg_node_impossible
-        }
-
-        private fun tierBoundaryLabel(levelNumber: Int, difficulty: LevelDifficulty): String? =
-            when (levelNumber) {
-                1, 21, 41, 61, 81 -> difficulty.displayName
-                else -> null
-            }
     }
 }
