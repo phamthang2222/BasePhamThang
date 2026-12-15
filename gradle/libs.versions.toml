@@ -61,6 +61,7 @@ fragmentKtx = "1.8.9"
 media3Exoplayer = "1.8.0"
 activityKtx = "1.10.1"
 kotlinParcelize = "2.1.10"
+spineAndroid = "4.2.12"
 
 [libraries]
 # AndroidX & Google Material
@@ -161,6 +162,8 @@ androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "medi
 recyclerview_animators = {group= "jp.wasabeef", name ="recyclerview-animators", version = "4.0.2"}
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 
+#spine (2D skeletal animation: dress-up skins + physics constraints)
+spine-android = { group = "com.esotericsoftware.spine", name = "spine-android", version.ref = "spineAndroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/_3sdp">
+
+    <TextView
+        android:id="@+id/tvCategory"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_outfit_category"
+        android:fontFamily="@font/poppins_medium"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="@dimen/_14sdp"
+        android:paddingVertical="@dimen/_7sdp"
+        android:textColor="@color/text_outfit_category"
+        android:textSize="@dimen/_11ssp"
+        tools:text="@string/outfit_category_clothes" />
+</FrameLayout>

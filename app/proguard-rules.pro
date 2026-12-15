@@ -56,3 +56,8 @@
 
 -keep class kotlinx.coroutines.** { *; }
 -dontwarn kotlinx.coroutines.**
+
+# Spine runtime (spine-android / spine-libgdx)
+-keep class com.esotericsoftware.spine.** { *; }
+-dontwarn com.esotericsoftware.spine.**
+-dontwarn com.badlogic.gdx.**

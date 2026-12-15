@@ -156,6 +156,9 @@ dependencies {
     //other
     implementation(libs.recyclerview.animators)
 
+    //spine
+    implementation(libs.spine.android)
+
     //hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler

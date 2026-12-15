@@ -58,4 +58,20 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+
+    <!-- Dress-up demo (Spine) -->
+    <string name="dress_up_title">Dress up</string>
+    <string name="dress_up_random">Random</string>
+    <string name="dress_up_load_error">Could not load the character</string>
+    <string name="dress_up_open">Dress-up demo</string>
+    <string name="physics_demo_title">Physics demo</string>
+    <string name="physics_demo_open">Physics demo (drag the character)</string>
+    <string name="physics_demo_hint">Drag the character: hair and clothes swing with Spine physics</string>
+    <string name="outfit_category_clothes">Clothes</string>
+    <string name="outfit_category_legs">Legs</string>
+    <string name="outfit_category_hair">Hair</string>
+    <string name="outfit_category_accessories">Accessories</string>
+    <string name="outfit_category_eyes">Eyes</string>
+    <string name="outfit_category_eyelids">Eyelids</string>
+    <string name="outfit_category_nose">Nose</string>
 </resources>
