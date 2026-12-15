@@ -67,6 +67,9 @@
     <string name="physics_demo_title">Physics demo</string>
     <string name="physics_demo_open">Physics demo (drag the character)</string>
     <string name="physics_demo_hint">Drag the character: hair and clothes swing with Spine physics</string>
+    <string name="dress_up_character_front">Front view</string>
+    <string name="dress_up_character_side">Side view</string>
+    <string name="outfit_category_face">Face</string>
     <string name="outfit_category_clothes">Clothes</string>
     <string name="outfit_category_legs">Legs</string>
     <string name="outfit_category_hair">Hair</string>

@@ -13,7 +13,7 @@ class OutfitItemAdapter(
     { inflater, parent, attach -> ItemOutfitBinding.inflate(inflater, parent, attach) }
 ) {
     override fun areItemsTheSame(oldItem: OutfitItemUi, newItem: OutfitItemUi) =
-        oldItem.item.skinName == newItem.item.skinName
+        oldItem.item.id == newItem.item.id
 
     override fun areContentsTheSame(oldItem: OutfitItemUi, newItem: OutfitItemUi) =
         oldItem.worn == newItem.worn && oldItem.thumbnail === newItem.thumbnail
@@ -23,6 +23,6 @@ class OutfitItemAdapter(
     override fun onBindData(binding: ItemOutfitBinding, item: OutfitItemUi, position: Int) {
         binding.imgThumb.setImageBitmap(item.thumbnail)
         binding.root.isSelected = item.worn
-        binding.tvName.text = item.item.skinName.substringAfter('/')
+        binding.tvName.text = item.item.label
     }
 }

@@ -54,6 +54,14 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCharacter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/_10sdp"
+        app:layout_constraintTop_toBottomOf="@id/ctToolbar" />
+
     <FrameLayout
         android:id="@+id/spineContainer"
         android:layout_width="0dp"
@@ -61,7 +69,7 @@
         app:layout_constraintBottom_toTopOf="@id/rvCategory"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ctToolbar" />
+        app:layout_constraintTop_toBottomOf="@id/rvCharacter" />
 
     <ProgressBar
         android:id="@+id/progress"

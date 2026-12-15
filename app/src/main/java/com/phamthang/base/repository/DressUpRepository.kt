@@ -1,8 +1,9 @@
 package com.phamthang.base.repository
 
 import com.phamthang.base.model.outfit.DressUpCharacter
+import com.phamthang.base.model.outfit.DressUpCharacterSpec
 
 interface DressUpRepository {
-    /** Loads the dress-up character (skeleton, skin catalog, thumbnails). Cached after first load. */
-    suspend fun loadCharacter(): Result<DressUpCharacter>
+    /** Loads a dress-up character (skeleton, item catalog, thumbnails). Cached per character. */
+    suspend fun loadCharacter(spec: DressUpCharacterSpec): Result<DressUpCharacter>
 }

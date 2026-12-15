@@ -118,14 +118,8 @@ object Constants {
 
     }
 
-    /** Spine 4.2 sample assets (Esoteric Software, Spine Runtimes License - evaluation only). */
+    /** Spine 4.2 sample assets; dress-up characters live in DressUpCharacterSpec. (Esoteric Software, Spine Runtimes License - evaluation only). */
     object Spine {
-        const val DRESS_UP_ATLAS = "spine/mix-and-match.atlas"
-        const val DRESS_UP_SKELETON = "spine/mix-and-match-pro.skel"
-        const val DRESS_UP_BASE_SKIN = "skin-base"
-        const val ANIM_IDLE = "idle"
-        const val ANIM_DRESS_UP = "dress-up"
-
         const val PHYSICS_ATLAS = "spine/celestial-circus.atlas"
         const val PHYSICS_SKELETON = "spine/celestial-circus-pro.skel"
         const val PHYSICS_ANIM_BLINK = "eyeblink-long"
