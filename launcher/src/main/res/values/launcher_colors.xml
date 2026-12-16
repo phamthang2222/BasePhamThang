@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_glass_fill">#38FFFFFF</color>
+    <color name="launcher_glass_stroke">#4DFFFFFF</color>
+    <color name="launcher_glass_dark">#99202024</color>
+    <color name="launcher_scrim">#66000000</color>
+    <color name="launcher_text">#FFFFFFFF</color>
+    <color name="launcher_text_secondary">#B3FFFFFF</color>
+    <color name="launcher_text_shadow">#66000000</color>
+    <color name="launcher_dot_active">#FFFFFFFF</color>
+    <color name="launcher_dot_inactive">#66FFFFFF</color>
+    <color name="launcher_badge">#E68E8E93</color>
+    <color name="launcher_accent">#FF0A84FF</color>
+    <color name="launcher_fallback_bg">#FF1C1C1E</color>
+</resources>

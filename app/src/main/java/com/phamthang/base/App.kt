@@ -2,6 +2,7 @@ package com.phamthang.base
 
 import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ui.default_ui.splash.SplashActivity
+import com.phamthang.launcher.ui.LauncherActivity
 import com.vifarmer.ads.lib.BuildConfig
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
@@ -14,6 +15,8 @@ class App : AdsApplication() {
     override fun onCreate() {
         super.onCreate()
         AppOpenManager.getInstance().disableAppResumeWithActivity(SplashActivity::class.java)
+        // Không bao giờ hiện quảng cáo khi người dùng về màn Home (vi phạm chính sách Google Play).
+        AppOpenManager.getInstance().disableAppResumeWithActivity(LauncherActivity::class.java)
         Admob.getInstance().tokenEventAdjust = getString(R.string.token_event_adjust)
     }
 

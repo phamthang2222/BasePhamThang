@@ -1,0 +1,162 @@
+package com.phamthang.launcher.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.phamthang.launcher.R
+import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.repository.AppRepository
+import com.phamthang.launcher.repository.HomeLayoutRepository
+import com.phamthang.launcher.utils.HomeLayoutReducer
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class LauncherViewModel @Inject constructor(
+    private val appRepository: AppRepository,
+    private val layoutRepository: HomeLayoutRepository,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LauncherUiState())
+    val uiState: StateFlow<LauncherUiState> = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<LauncherEvent>(extraBufferCapacity = 4)
+    val events: SharedFlow<LauncherEvent> = _events.asSharedFlow()
+
+    private val undoStack = ArrayDeque<HomeLayout>()
+    private val redoStack = ArrayDeque<HomeLayout>()
+    private var hasLoadedLayout = false
+    private var saveJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            appRepository.observeApps().collect { apps -> onAppsChanged(apps) }
+        }
+    }
+
+    private suspend fun onAppsChanged(apps: List<LauncherApp>) {
+        val keys = apps.map { it.key }
+        val baseLayout = if (hasLoadedLayout) {
+            _uiState.value.layout
+        } else {
+            hasLoadedLayout = true
+            layoutRepository.load().getOrNull()
+                ?: HomeLayoutReducer.createDefault(keys, preferredDockKeys(apps))
+        }
+        val layout = HomeLayoutReducer.reconcile(baseLayout, keys)
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                apps = apps.associateBy { app -> app.key },
+                sortedApps = apps,
+                layout = layout,
+            )
+        }
+        persist(layout)
+    }
+
+    private suspend fun preferredDockKeys(apps: List<LauncherApp>): List<String> =
+        appRepository.preferredDockPackages().mapNotNull { pkg ->
+            apps.firstOrNull { it.packageName == pkg }?.key
+        }
+
+    fun enterEditMode() {
+        if (_uiState.value.isEditMode) return
+        undoStack.clear()
+        redoStack.clear()
+        _uiState.update { it.copy(isEditMode = true, canUndo = false, canRedo = false) }
+    }
+
+    fun exitEditMode() {
+        undoStack.clear()
+        redoStack.clear()
+        _uiState.update { it.copy(isEditMode = false, canUndo = false, canRedo = false) }
+    }
+
+    fun onPageReordered(pageIndex: Int, keys: List<String>) =
+        applyLayoutChange { HomeLayoutReducer.replacePageOrder(it, pageIndex, keys) }
+
+    fun onDockReordered(keys: List<String>) =
+        applyLayoutChange { HomeLayoutReducer.replaceDockOrder(it, keys) }
+
+    fun moveToPage(key: String, targetPage: Int) =
+        applyLayoutChange { HomeLayoutReducer.moveToPage(it, key, targetPage) }
+
+    fun toggleDock(key: String) = applyLayoutChange { layout ->
+        if (layout.isInDock(key)) {
+            HomeLayoutReducer.removeFromDock(layout, key)
+        } else {
+            HomeLayoutReducer.addToDock(layout, key).also { result ->
+                if (result == null) _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_dock_full))
+            }
+        }
+    }
+
+    fun removeFromHome(key: String) = applyLayoutChange { HomeLayoutReducer.removeFromHome(it, key) }
+
+    fun addToHome(key: String) = applyLayoutChange { HomeLayoutReducer.addToHome(it, key) }
+
+    fun undo() {
+        val previous = undoStack.removeLastOrNull() ?: return
+        redoStack.addLast(_uiState.value.layout)
+        commit(previous)
+    }
+
+    fun redo() {
+        val next = redoStack.removeLastOrNull() ?: return
+        undoStack.addLast(_uiState.value.layout)
+        commit(next)
+    }
+
+    fun searchApps(query: String): List<LauncherApp> {
+        val text = query.trim()
+        if (text.isEmpty()) return emptyList()
+        return _uiState.value.sortedApps.filter { it.label.contains(text, ignoreCase = true) }
+    }
+
+    /** Gợi ý khi ô tìm kiếm trống: app trên Dock rồi tới trang đầu. */
+    fun suggestedApps(): List<LauncherApp> {
+        val state = _uiState.value
+        return (state.dock + state.pages.firstOrNull().orEmpty()).distinctBy { it.key }.take(SUGGESTION_COUNT)
+    }
+
+    private fun applyLayoutChange(transform: (HomeLayout) -> HomeLayout?) {
+        val current = _uiState.value.layout
+        val next = transform(current) ?: return
+        if (next == current) return
+        undoStack.addLast(current)
+        if (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
+        redoStack.clear()
+        commit(next)
+    }
+
+    private fun commit(layout: HomeLayout) {
+        _uiState.update {
+            it.copy(layout = layout, canUndo = undoStack.isNotEmpty(), canRedo = redoStack.isNotEmpty())
+        }
+        persist(layout)
+    }
+
+    private fun persist(layout: HomeLayout) {
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            layoutRepository.save(layout).onFailure {
+                _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_save_failed))
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX_HISTORY = 30
+        const val SUGGESTION_COUNT = 8
+    }
+}

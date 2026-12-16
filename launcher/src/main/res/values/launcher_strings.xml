@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_done">Done</string>
+    <string name="launcher_undo">Undo</string>
+    <string name="launcher_redo">Redo</string>
+    <string name="launcher_wallpaper">Wallpaper</string>
+    <string name="launcher_search">Search</string>
+    <string name="launcher_search_apps">Search apps</string>
+    <string name="launcher_app_library">App Library</string>
+    <string name="launcher_search_app_library">Search App Library</string>
+    <string name="launcher_suggestions">Suggestions</string>
+    <string name="launcher_no_results">No results</string>
+    <string name="launcher_set_default_title">Use as Home screen</string>
+    <string name="launcher_set_default_message">Set this app as your default Home app to replace the current launcher.</string>
+    <string name="launcher_set_default_action">Set</string>
+    <string name="launcher_is_default">This app is your default Home screen.</string>
+    <string name="launcher_is_not_default">This app is not your default Home screen yet.</string>
+    <string name="launcher_open_preview">Open Home screen</string>
+    <string name="launcher_setup_title">Home Screen Launcher</string>
+    <string name="launcher_setup_description">A clean Home screen with pages of rounded icons, a glass Dock, App Library and quick search. Long press an empty area to edit, drag icons to rearrange, and use Undo or Redo while editing.</string>
+    <string name="launcher_edit_home">Edit Home Screen</string>
+    <string name="launcher_add_to_dock">Add to Dock</string>
+    <string name="launcher_remove_from_dock">Remove from Dock</string>
+    <string name="launcher_move_prev_page">Move to Previous Page</string>
+    <string name="launcher_move_next_page">Move to Next Page</string>
+    <string name="launcher_remove_from_home">Remove from Home Screen</string>
+    <string name="launcher_add_to_home">Add to Home Screen</string>
+    <string name="launcher_app_info">App Info</string>
+    <string name="launcher_uninstall">Delete App</string>
+    <string name="launcher_cancel">Cancel</string>
+    <string name="launcher_remove_dialog_title">Remove \"%1$s\"?</string>
+    <string name="launcher_remove_dialog_message">Removing from Home Screen will keep the app in your App Library.</string>
+    <string name="launcher_dock_full">The Dock is full. Remove an app from the Dock first.</string>
+    <string name="launcher_save_failed">Could not save the Home screen layout.</string>
+    <string name="launcher_open_failed">Could not open this app.</string>
+    <string name="launcher_settings_failed">Could not open settings on this device.</string>
+    <string name="launcher_category_games">Games</string>
+    <string name="launcher_category_audio">Music &amp; Audio</string>
+    <string name="launcher_category_video">Entertainment</string>
+    <string name="launcher_category_image">Photo &amp; Video</string>
+    <string name="launcher_category_social">Social</string>
+    <string name="launcher_category_news">News &amp; Reading</string>
+    <string name="launcher_category_maps">Travel &amp; Maps</string>
+    <string name="launcher_category_productivity">Productivity</string>
+    <string name="launcher_category_accessibility">Accessibility</string>
+    <string name="launcher_category_other">Other</string>
+</resources>

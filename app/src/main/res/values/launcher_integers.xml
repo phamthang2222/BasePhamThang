@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Góc lắc icon khi chỉnh sửa, đơn vị 1/10 độ (18 = 1.8 độ) -->
+    <integer name="launcher_jiggle_degrees">18</integer>
+</resources>

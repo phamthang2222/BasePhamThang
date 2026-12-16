@@ -1,0 +1,118 @@
+package com.phamthang.base.ui.feature.launcher.adapter
+
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.phamthang.base.R
+import com.phamthang.base.databinding.ItemLauncherAppBinding
+import com.phamthang.base.model.LauncherApp
+import com.phamthang.base.ui.feature.launcher.LauncherHost
+import kotlin.random.Random
+
+/**
+ * Lưới icon dùng chung cho trang Home, Dock và kết quả tìm kiếm.
+ * Danh sách là mutable để ItemTouchHelper có thể kéo thả trực tiếp.
+ */
+class AppIconAdapter(
+    private val host: LauncherHost,
+    private val showLabel: Boolean = true,
+    private val allowEditBadge: Boolean = true,
+) : RecyclerView.Adapter<AppIconAdapter.AppViewHolder>() {
+
+    private val items = mutableListOf<LauncherApp>()
+
+    /** Chiều cao mỗi ô; <= 0 thì để wrap_content. */
+    var cellHeight: Int = 0
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun submit(apps: List<LauncherApp>) {
+        items.clear()
+        items.addAll(apps)
+        notifyDataSetChanged()
+    }
+
+    fun currentKeys(): List<String> = items.map { it.key }
+
+    fun moveItem(from: Int, to: Int) {
+        if (from !in items.indices || to !in items.indices || from == to) return
+        val moved = items.removeAt(from)
+        items.add(to, moved)
+        notifyItemMoved(from, to)
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
+        val binding = ItemLauncherAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return AppViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
+        holder.bind(items[position])
+    }
+
+    override fun onViewRecycled(holder: AppViewHolder) {
+        super.onViewRecycled(holder)
+        holder.stopJiggle()
+    }
+
+    inner class AppViewHolder(private val binding: ItemLauncherAppBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        private var jiggle: ObjectAnimator? = null
+
+        fun bind(app: LauncherApp) {
+            if (cellHeight > 0) {
+                binding.root.layoutParams = binding.root.layoutParams.apply { height = cellHeight }
+            }
+            binding.tvLabel.text = app.label
+            binding.tvLabel.visibility = if (showLabel) View.VISIBLE else View.GONE
+            binding.root.contentDescription = app.label
+            host.bindIcon(binding.ivIcon, app)
+
+            val editing = host.isEditMode && allowEditBadge
+            binding.ivRemove.visibility = if (editing) View.VISIBLE else View.GONE
+            if (editing) startJiggle() else stopJiggle()
+
+            binding.root.setOnClickListener { host.onAppClick(app, binding.ivIcon) }
+            if (host.isEditMode) {
+                // Để ItemTouchHelper nhận long press và bắt đầu kéo thả.
+                binding.root.setOnLongClickListener(null)
+                binding.root.isLongClickable = false
+            } else {
+                binding.root.setOnLongClickListener {
+                    host.onAppLongClick(app, binding.ivIcon)
+                    true
+                }
+            }
+            binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
+        }
+
+        private fun startJiggle() {
+            if (jiggle?.isRunning == true) return
+            val angle = binding.root.resources.getInteger(R.integer.launcher_jiggle_degrees).toFloat() / 10f
+            jiggle = ObjectAnimator.ofFloat(binding.iconContainer, "rotation", -angle, angle).apply {
+                duration = JIGGLE_DURATION + Random.nextLong(JIGGLE_VARIATION)
+                repeatMode = ValueAnimator.REVERSE
+                repeatCount = ValueAnimator.INFINITE
+                startDelay = Random.nextLong(JIGGLE_VARIATION)
+                start()
+            }
+        }
+
+        fun stopJiggle() {
+            jiggle?.cancel()
+            jiggle = null
+            binding.iconContainer.rotation = 0f
+        }
+    }
+
+    private companion object {
+        const val JIGGLE_DURATION = 110L
+        const val JIGGLE_VARIATION = 40L
+    }
+}

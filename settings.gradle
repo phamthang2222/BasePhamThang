@@ -27,3 +27,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "BasePhamThang"
 include ':app'
+include ':launcher'

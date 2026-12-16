@@ -1,0 +1,43 @@
+package com.phamthang.launcher.di
+
+import android.content.Context
+import androidx.room.Room
+import com.phamthang.launcher.data.HomeItemDao
+import com.phamthang.launcher.data.LauncherDatabase
+import com.phamthang.launcher.repository.AppRepository
+import com.phamthang.launcher.repository.AppRepositoryImpl
+import com.phamthang.launcher.repository.HomeLayoutRepository
+import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class LauncherModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAppRepository(impl: AppRepositoryImpl): AppRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHomeLayoutRepository(impl: HomeLayoutRepositoryImpl): HomeLayoutRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideLauncherDatabase(@ApplicationContext context: Context): LauncherDatabase =
+            Room.databaseBuilder(context, LauncherDatabase::class.java, "launcher_database")
+                .fallbackToDestructiveMigration()
+                .build()
+
+        @Provides
+        @Singleton
+        fun provideHomeItemDao(database: LauncherDatabase): HomeItemDao = database.homeItemDao()
+    }
+}

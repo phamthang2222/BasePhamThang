@@ -78,6 +78,9 @@ base {
 
 
 dependencies {
+    // Module màn hình chính kiểu iOS
+    implementation(project(":launcher"))
+
     implementation(libs.kotlin.parcelize.runtime)
     implementation libs.androidx.activity.ktx
 
