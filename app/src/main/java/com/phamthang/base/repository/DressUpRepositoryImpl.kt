@@ -6,12 +6,14 @@ import com.esotericsoftware.spine.Skeleton
 import com.esotericsoftware.spine.SkeletonData
 import com.esotericsoftware.spine.android.AndroidSkeletonDrawable
 import com.esotericsoftware.spine.android.SkeletonRenderer
+import com.phamthang.base.extention.logDebug
 import com.phamthang.base.model.outfit.DressUpCharacter
 import com.phamthang.base.model.outfit.DressUpCharacterSpec
 import com.phamthang.base.model.outfit.OutfitCatalog
 import com.phamthang.base.model.outfit.OutfitItem
 import com.phamthang.base.model.outfit.OutfitSkinBuilder
 import com.phamthang.base.model.outfit.OutfitSource
+import com.phamthang.base.model.outfit.slotGroupItemId
 import com.phamthang.base.utils.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +56,7 @@ class DressUpRepositoryImpl @Inject constructor(
                     // Only offer the part if this character actually draws something there.
                     if (usedSlots.none { it in slots }) return@mapNotNull null
                     OutfitItem(
-                        id = DressUpCharacterSpec.slotGroupItemId(name, category),
+                        id = slotGroupItemId(name, category),
                         label = name,
                         category = category,
                         sourceSkin = name,

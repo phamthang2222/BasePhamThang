@@ -99,7 +99,5 @@ enum class DressUpCharacterSpec(
         ).map { slotGroupItemId("misaki", it) }
     );
 
-    companion object {
-        fun slotGroupItemId(skinName: String, category: OutfitCategory) = "$skinName|${category.name}"
-    }
 }
+fun slotGroupItemId(skinName: String, category: OutfitCategory) = "$skinName|${category.name}"
