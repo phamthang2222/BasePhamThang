@@ -1,18 +1,47 @@
 package com.phamthang.launcher.model
 
 /**
+ * Một ô trên lưới trang Home. Toạ độ tính theo ô, gốc ở góc trên trái.
+ * Giai đoạn 1 chỉ có app 1x1; spanX/spanY để dành cho widget ở các giai đoạn sau.
+ */
+data class GridItem(
+    val key: String,
+    val x: Int,
+    val y: Int,
+    val spanX: Int = 1,
+    val spanY: Int = 1,
+) {
+    fun covers(cellX: Int, cellY: Int): Boolean =
+        cellX in x until x + spanX && cellY in y until y + spanY
+
+    fun overlaps(other: GridItem): Boolean =
+        x < other.x + other.spanX && other.x < x + spanX &&
+            y < other.y + other.spanY && other.y < y + spanY
+
+    val isSingleCell: Boolean get() = spanX == 1 && spanY == 1
+}
+
+/** Nơi thả icon khi kéo. */
+sealed interface DropTarget {
+    data class Page(val page: Int, val x: Int, val y: Int) : DropTarget
+    data class Dock(val index: Int) : DropTarget
+}
+
+/**
  * Bố cục màn Home, chỉ chứa key của app để dễ lưu và so sánh (Undo/Redo).
  *
- * @property pages các trang Home, mỗi trang tối đa [PAGE_SIZE] app theo thứ tự hiển thị.
- * @property dock các app trên Dock, tối đa [DOCK_SIZE].
+ * @property pages các trang Home; mỗi trang là danh sách ô đã đặt trên lưới [COLUMNS]x[ROWS], có thể có ô trống.
+ * @property dock các app trên Dock theo thứ tự, tối đa [DOCK_SIZE].
  * @property libraryOnly app đã bị "Xóa khỏi Màn hình chính", chỉ còn trong Thư viện ứng dụng.
  */
 data class HomeLayout(
-    val pages: List<List<String>> = listOf(emptyList()),
+    val pages: List<List<GridItem>> = listOf(emptyList()),
     val dock: List<String> = emptyList(),
     val libraryOnly: Set<String> = emptySet(),
 ) {
-    fun pageIndexOf(key: String): Int = pages.indexOfFirst { key in it }
+    fun pageIndexOf(key: String): Int = pages.indexOfFirst { page -> page.any { it.key == key } }
+
+    fun findItem(key: String): GridItem? = pages.firstNotNullOfOrNull { page -> page.firstOrNull { it.key == key } }
 
     fun isInDock(key: String): Boolean = key in dock
 

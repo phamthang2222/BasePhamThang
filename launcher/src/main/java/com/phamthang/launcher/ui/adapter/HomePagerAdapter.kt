@@ -1,47 +1,73 @@
 package com.phamthang.launcher.ui.adapter
 
 import android.annotation.SuppressLint
-import android.view.GestureDetector
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
 import com.phamthang.launcher.model.HomeLayout
-import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.ui.LauncherHost
-import kotlin.math.abs
+import com.phamthang.launcher.ui.PlacedApp
+import com.phamthang.launcher.ui.widget.CellLayout
 
 /**
- * Adapter cho ViewPager2: các trang Home (lưới 4x6) và trang cuối là Thư viện ứng dụng.
+ * Adapter cho ViewPager2: các trang Home (lưới ô 4x6), một trang trống tạm khi đang kéo icon,
+ * và trang cuối là Thư viện ứng dụng.
  */
 class HomePagerAdapter(
     private val host: LauncherHost,
+    private val cellBinder: HomeCellBinder,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private var pages: List<List<LauncherApp>> = emptyList()
+    private var pages: List<List<PlacedApp>> = emptyList()
     private var libraryQuery: String = ""
+    private val attachedPages = mutableSetOf<PageHolder>()
 
-    /** Chiều cao mỗi hàng icon, tính từ chiều cao ViewPager2 / số hàng. */
-    var cellHeight: Int = 0
+    /** Trang trống ở cuối để thả icon sang trang mới khi đang kéo. */
+    var hasTrailingEmptyPage: Boolean = false
+        private set
+
+    /** Số trang Home đang hiện (kể cả trang trống tạm). */
+    val homePageCount: Int get() = pages.size + if (hasTrailingEmptyPage) 1 else 0
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submit(newPages: List<List<LauncherApp>>) {
+    fun submit(newPages: List<List<PlacedApp>>, trailingEmptyPage: Boolean = false) {
+        val sameCount = newPages.size == pages.size && trailingEmptyPage == hasTrailingEmptyPage
         pages = newPages
-        notifyDataSetChanged()
+        hasTrailingEmptyPage = trailingEmptyPage
+        if (sameCount) {
+            // Gắn lại ngay trên view đang có để icon không bị tạo lại (giữ được icon đang kéo).
+            notifyItemRangeChanged(0, homePageCount, PAYLOAD_REBIND)
+            notifyItemChanged(homePageCount, PAYLOAD_REBIND)
+        } else {
+            notifyDataSetChanged()
+        }
     }
 
-    val homePageCount: Int get() = pages.size
+    fun setTrailingEmptyPage(show: Boolean) {
+        if (show == hasTrailingEmptyPage) return
+        hasTrailingEmptyPage = show
+        if (show) notifyItemInserted(pages.size) else notifyItemRemoved(pages.size)
+    }
 
-    override fun getItemCount(): Int = pages.size + 1
+    /** Lưới của trang [index] nếu trang đó đang được hiển thị (trang hiện tại hoặc kề bên). */
+    fun cellLayoutFor(index: Int): CellLayout? =
+        attachedPages.firstOrNull { it.bindingAdapterPosition == index }?.cellLayout
+
+    fun forEachAttachedPage(action: (index: Int, cellLayout: CellLayout) -> Unit) {
+        attachedPages.forEach { holder ->
+            val index = holder.bindingAdapterPosition
+            if (index != RecyclerView.NO_POSITION) action(index, holder.cellLayout)
+        }
+    }
+
+    override fun getItemCount(): Int = homePageCount + 1
 
     override fun getItemViewType(position: Int): Int =
-        if (position < pages.size) TYPE_PAGE else TYPE_LIBRARY
+        if (position < homePageCount) TYPE_PAGE else TYPE_LIBRARY
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -54,63 +80,25 @@ class HomePagerAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
-            is PageHolder -> holder.bind(position, pages[position])
+            is PageHolder -> holder.bind(pages.getOrNull(position).orEmpty())
             is LibraryHolder -> holder.bind()
         }
     }
 
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        if (holder is PageHolder) attachedPages.add(holder)
+    }
+
+    override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewDetachedFromWindow(holder)
+        if (holder is PageHolder) attachedPages.remove(holder)
+    }
+
     inner class PageHolder(binding: ItemLauncherPageBinding) : RecyclerView.ViewHolder(binding.root) {
-        private val recyclerView = binding.rvPage
-        private val appAdapter = AppIconAdapter(host)
-        private var pageIndex = 0
+        val cellLayout: CellLayout = binding.root
 
-        private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
-            ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT, 0
-        ) {
-            override fun isLongPressDragEnabled(): Boolean = host.isEditMode
-
-            override fun onMove(
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                target: RecyclerView.ViewHolder,
-            ): Boolean {
-                appAdapter.moveItem(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
-                return true
-            }
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
-
-            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
-                super.onSelectedChanged(viewHolder, actionState)
-                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
-                    host.onDragStateChanged(true)
-                    viewHolder.itemView.animate().scaleX(DRAG_SCALE).scaleY(DRAG_SCALE).setDuration(120).start()
-                }
-            }
-
-            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-                super.clearView(recyclerView, viewHolder)
-                viewHolder.itemView.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-                host.onDragStateChanged(false)
-                host.onPageReordered(pageIndex, appAdapter.currentKeys())
-            }
-        })
-
-        init {
-            recyclerView.layoutManager = object : GridLayoutManager(recyclerView.context, HomeLayout.COLUMNS) {
-                override fun canScrollVertically(): Boolean = false
-            }
-            recyclerView.adapter = appAdapter
-            recyclerView.itemAnimator = null
-            touchHelper.attachToRecyclerView(recyclerView)
-            attachPageGestures(recyclerView)
-        }
-
-        fun bind(index: Int, apps: List<LauncherApp>) {
-            pageIndex = index
-            appAdapter.cellHeight = cellHeight
-            appAdapter.submit(apps)
-        }
+        fun bind(apps: List<PlacedApp>) = cellBinder.bindPage(cellLayout, apps)
     }
 
     inner class LibraryHolder(private val binding: ItemLauncherLibraryPageBinding) :
@@ -143,38 +131,9 @@ class HomePagerAdapter(
         }
     }
 
-    /** Nhấn giữ vào chỗ trống để vào chế độ sửa, vuốt xuống để mở tìm kiếm. */
-    private fun attachPageGestures(recyclerView: RecyclerView) {
-        val threshold = recyclerView.resources.getDimensionPixelSize(R.dimen.launcher_swipe_down_threshold)
-        val detector = GestureDetector(recyclerView.context, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent): Boolean = true
-
-            override fun onLongPress(e: MotionEvent) {
-                if (recyclerView.findChildViewUnder(e.x, e.y) == null) host.onEmptyAreaLongPress()
-            }
-
-            override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
-                val start = e1 ?: return false
-                val dy = e2.y - start.y
-                val dx = e2.x - start.x
-                if (!host.isEditMode && dy > threshold && abs(dy) > abs(dx) * 1.5f && velocityY > 0) {
-                    host.onSwipeDown()
-                    return true
-                }
-                return false
-            }
-        })
-        recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
-            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-                detector.onTouchEvent(e)
-                return false
-            }
-        })
-    }
-
     private companion object {
         const val TYPE_PAGE = 0
         const val TYPE_LIBRARY = 1
-        const val DRAG_SCALE = 1.15f
+        const val PAYLOAD_REBIND = "rebind"
     }
 }

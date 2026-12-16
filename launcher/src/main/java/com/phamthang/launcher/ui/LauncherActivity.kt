@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import android.view.Menu
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -25,23 +26,29 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnLayout
+import androidx.core.view.children
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
+import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.ui.adapter.AppIconAdapter
+import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
+import com.phamthang.launcher.ui.drag.DragController
+import com.phamthang.launcher.ui.drag.DragHost
+import com.phamthang.launcher.ui.drag.DragSource
+import com.phamthang.launcher.ui.widget.CellLayout
 import com.phamthang.launcher.utils.DefaultLauncherHelper
 import com.phamthang.launcher.utils.IconProvider
 import dagger.hilt.android.AndroidEntryPoint
@@ -57,7 +64,7 @@ import javax.inject.Inject
  * và phải luôn hiện hình nền hệ thống.
  */
 @AndroidEntryPoint
-class LauncherActivity : AppCompatActivity(), LauncherHost {
+class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
 
     @Inject
     lateinit var iconProvider: IconProvider
@@ -66,11 +73,19 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
     private val viewModel: LauncherViewModel by viewModels()
 
     private lateinit var pagerAdapter: HomePagerAdapter
-    private lateinit var dockAdapter: AppIconAdapter
+    private lateinit var cellBinder: HomeCellBinder
     private lateinit var spotlightAdapter: AppIconAdapter
+    private lateinit var dragController: DragController
     private var currentState = LauncherUiState()
-    private var isDragging = false
     private var pendingState: LauncherUiState? = null
+    private var activePopup: PopupMenu? = null
+
+    /** Đang kéo icon: tạm dừng vẽ lại lưới theo state để không phá phần xem trước. */
+    private var isDragging = false
+    private var dragKey: String? = null
+    private var lastDropTarget: DropTarget? = null
+
+    override var hiddenKey: String? = null
 
     private val roleRequestLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateDefaultBanner() }
@@ -84,8 +99,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
         setContentView(binding.root)
 
         applyWindowInsets()
+        cellBinder = HomeCellBinder(this)
         setupPager()
         setupDock()
+        setupDrag()
         setupEditBar()
         setupSpotlight()
         setupBackHandling()
@@ -124,58 +141,30 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
     }
 
     private fun setupPager() {
-        pagerAdapter = HomePagerAdapter(this)
+        pagerAdapter = HomePagerAdapter(this, cellBinder)
         binding.vpPages.adapter = pagerAdapter
         binding.vpPages.offscreenPageLimit = 1
+        // Gắn lại trang ngay trên view cũ, không có hiệu ứng thay thế.
+        (binding.vpPages.getChildAt(0) as? RecyclerView)?.itemAnimator = null
         binding.vpPages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = renderPageIndicator()
         })
-        binding.vpPages.doOnLayout { pager ->
-            pagerAdapter.cellHeight = pager.height / HomeLayout.ROWS
-            pagerAdapter.submit(currentState.pages)
-        }
     }
 
     private fun setupDock() {
-        dockAdapter = AppIconAdapter(this, showLabel = false)
-        binding.rvDock.layoutManager = GridLayoutManager(this, HomeLayout.DOCK_SIZE)
-        binding.rvDock.adapter = dockAdapter
-        binding.rvDock.itemAnimator = null
-        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT, 0) {
-            override fun isLongPressDragEnabled(): Boolean = isEditMode
+        binding.dockCells.configure(columns = HomeLayout.DOCK_SIZE, rows = 1)
+    }
 
-            override fun onMove(
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                target: RecyclerView.ViewHolder,
-            ): Boolean {
-                dockAdapter.moveItem(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
-                return true
-            }
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
-
-            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
-                super.onSelectedChanged(viewHolder, actionState)
-                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) onDragStateChanged(true)
-            }
-
-            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-                super.clearView(recyclerView, viewHolder)
-                onDragStateChanged(false)
-                onDockReordered(dockAdapter.currentKeys())
-            }
-        }).attachToRecyclerView(binding.rvDock)
+    private fun setupDrag() {
+        dragController = DragController(binding.rootLauncher, this)
+        binding.rootLauncher.touchHandler = dragController
     }
 
     private fun setupEditBar() {
         binding.btnUndo.setOnClickListener { viewModel.undo() }
         binding.btnRedo.setOnClickListener { viewModel.redo() }
         binding.btnDone.setOnClickListener { viewModel.exitEditMode() }
-        binding.btnWallpaper.setOnClickListener {
-            val chooser = Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), getString(R.string.launcher_wallpaper))
-            safeStartActivity(chooser, R.string.launcher_settings_failed)
-        }
+        binding.btnEdit.setOnClickListener { showEditMenu(it) }
         binding.btnSetDefault.setOnClickListener { requestDefaultLauncher() }
     }
 
@@ -216,7 +205,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
 
     // region Render
 
-    private fun render(state: LauncherUiState) {
+    private fun render(state: LauncherUiState, force: Boolean = false) {
         val previous = currentState
         currentState = state
 
@@ -227,14 +216,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
         binding.btnRedo.alpha = if (state.canRedo) 1f else DISABLED_ALPHA
         if (state.isEditMode) binding.bannerDefault.visibility = View.GONE else updateDefaultBanner()
 
-        if (previous.pages != state.pages || previous.isEditMode != state.isEditMode ||
-            previous.sortedApps != state.sortedApps
-        ) {
+        val editChanged = previous.isEditMode != state.isEditMode
+        if (force || editChanged || previous.pages != state.pages || previous.sortedApps != state.sortedApps) {
             pagerAdapter.submit(state.pages)
         }
-        if (previous.dock != state.dock || previous.isEditMode != state.isEditMode) {
-            (binding.rvDock.layoutManager as? GridLayoutManager)?.spanCount = state.dock.size.coerceAtLeast(1)
-            dockAdapter.submit(state.dock)
+        if (force || editChanged || previous.dock != state.dock) {
+            cellBinder.bindDock(binding.dockCells, state.dock)
         }
         renderPageIndicator()
     }
@@ -261,7 +248,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
                 if (i == current) R.drawable.bg_launcher_dot_active else R.drawable.bg_launcher_dot_inactive
             )
         }
-        // Ẩn chấm trang khi đang ở Thư viện ứng dụng, giống iOS.
+        // Chế độ sửa: chấm trang nằm trong viên thuốc. Ẩn khi đang ở Thư viện ứng dụng, giống iOS.
+        container.background = if (currentState.isEditMode) {
+            AppCompatResources.getDrawable(this, R.drawable.bg_launcher_pill)
+        } else {
+            null
+        }
         container.visibility = if (current >= pagerAdapter.homePageCount) View.INVISIBLE else View.VISIBLE
     }
 
@@ -311,28 +303,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
             .show()
     }
 
-    override fun onPageReordered(pageIndex: Int, keys: List<String>) = viewModel.onPageReordered(pageIndex, keys)
-
-    override fun onDockReordered(keys: List<String>) = viewModel.onDockReordered(keys)
-
-    override fun onDragStateChanged(isDragging: Boolean) {
-        this.isDragging = isDragging
-        binding.vpPages.isUserInputEnabled = !isDragging
-        if (!isDragging) {
-            pendingState?.let { render(it) }
-            pendingState = null
-        }
-    }
-
-    override fun onEmptyAreaLongPress() {
-        if (!currentState.isEditMode) {
-            binding.rootLauncher.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            viewModel.enterEditMode()
-        }
-    }
-
-    override fun onSwipeDown() = showSpotlight()
-
     override fun buildLibraryItems(query: String): List<LibraryItem> {
         if (query.isNotBlank()) {
             return viewModel.searchApps(query).map { LibraryItem.App(it) }
@@ -347,7 +317,193 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
 
     // endregion
 
+    // region DragHost
+
+    override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
+        if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
+        if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
+        return binding.vpPages.containsScreenPoint(rawX, rawY) || binding.dockContainer.containsScreenPoint(rawX, rawY)
+    }
+
+    override fun hitTestIcon(rawX: Float, rawY: Float): DragSource? {
+        val layouts = listOfNotNull(binding.dockCells, pagerAdapter.cellLayoutFor(binding.vpPages.currentItem))
+        for (cellLayout in layouts) {
+            val child = cellLayout.children.firstOrNull {
+                it.visibility == View.VISIBLE && it.containsScreenPoint(rawX, rawY)
+            } ?: continue
+            val key = HomeCellBinder.keyOf(child) ?: continue
+            val iconView = HomeCellBinder.bindingOf(child)?.ivIcon ?: continue
+            return DragSource(key, child, iconView, iconProvider.getCached(key))
+        }
+        return null
+    }
+
+    override fun onIconLongPress(source: DragSource) {
+        val app = currentState.apps[source.key] ?: return
+        binding.rootLauncher.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        showAppMenu(app, source.iconView)
+    }
+
+    override fun onEmptyLongPress() {
+        if (currentState.isEditMode) return
+        binding.rootLauncher.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        viewModel.enterEditMode()
+    }
+
+    override fun onEmptyTap() = viewModel.exitEditMode()
+
+    override fun onSwipeDown() = showSpotlight()
+
+    override fun onDragStarted(source: DragSource) {
+        activePopup?.dismiss()
+        activePopup = null
+        if (!currentState.isEditMode) {
+            viewModel.enterEditMode()
+            render(viewModel.uiState.value)
+        }
+        binding.rootLauncher.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        isDragging = true
+        dragKey = source.key
+        hiddenKey = source.key
+        lastDropTarget = null
+        source.cellView.alpha = 0f
+        binding.vpPages.isUserInputEnabled = false
+        // Thêm trang trống ở cuối để có thể kéo icon sang trang mới (trừ khi trang cuối chỉ có chính icon này).
+        val lastPage = currentState.layout.pages.lastOrNull().orEmpty()
+        if (lastPage.any { it.key != source.key }) {
+            pagerAdapter.setTrailingEmptyPage(true)
+            renderPageIndicator()
+        }
+    }
+
+    override fun onDragMoved(rawX: Float, rawY: Float) {
+        val key = dragKey ?: return
+        val target = findDropTarget(key, rawX, rawY)
+        if (target == lastDropTarget) return
+        lastDropTarget = target
+        val preview = target?.let { viewModel.previewMove(key, it) } ?: currentState.layout
+        applyPreview(preview)
+    }
+
+    override fun onEdgeHover(direction: Int): Boolean {
+        val next = binding.vpPages.currentItem + direction
+        if (next < 0 || next >= pagerAdapter.homePageCount) return false
+        lastDropTarget = null
+        binding.vpPages.setCurrentItem(next, true)
+        return true
+    }
+
+    override fun onDrop(rawX: Float, rawY: Float) {
+        val key = dragKey ?: return
+        val target = if (rawX.isNaN() || rawY.isNaN()) null else findDropTarget(key, rawX, rawY)
+        target?.let { viewModel.moveItem(key, it) }
+
+        isDragging = false
+        pendingState = null
+        lastDropTarget = null
+        binding.vpPages.isUserInputEnabled = true
+        val state = viewModel.uiState.value
+        render(state, force = true)
+        val page = state.layout.pageIndexOf(key)
+        if (page >= 0 && page != binding.vpPages.currentItem) binding.vpPages.setCurrentItem(page, false)
+    }
+
+    override fun findIconRectOnScreen(key: String): Rect? {
+        val view = findCellView(key) ?: return null
+        val icon = HomeCellBinder.bindingOf(view)?.ivIcon ?: return null
+        if (!icon.isShown) return null
+        val location = IntArray(2).also { icon.getLocationOnScreen(it) }
+        return Rect(location[0], location[1], location[0] + icon.width, location[1] + icon.height)
+    }
+
+    override fun onDragFinished(key: String) {
+        hiddenKey = null
+        dragKey = null
+        findCellView(key)?.alpha = 1f
+    }
+
+    /** Ô thả dưới ngón tay: Dock nếu đang ở trên Dock, ngược lại là ô trên trang hiện tại. */
+    private fun findDropTarget(key: String, rawX: Float, rawY: Float): DropTarget? {
+        if (binding.dockContainer.containsScreenPoint(rawX, rawY)) {
+            val others = currentState.layout.dock.count { it != key }
+            val count = (others + 1).coerceAtMost(HomeLayout.DOCK_SIZE)
+            val location = IntArray(2).also { binding.dockCells.getLocationOnScreen(it) }
+            return DropTarget.Dock(binding.dockCells.slotAt(rawX - location[0], count))
+        }
+        if (!binding.vpPages.containsScreenPoint(rawX, rawY)) return null
+        val page = binding.vpPages.currentItem
+        if (page >= pagerAdapter.homePageCount) return null
+        val cellLayout = pagerAdapter.cellLayoutFor(page) ?: return null
+        val location = IntArray(2).also { cellLayout.getLocationOnScreen(it) }
+        val (x, y) = cellLayout.cellAt(rawX - location[0], rawY - location[1])
+        return DropTarget.Page(page, x, y)
+    }
+
+    /** Cho các icon trượt tới vị trí xem trước; icon bị đẩy khỏi trang hiện tại thì tạm ẩn. */
+    private fun applyPreview(layout: HomeLayout) {
+        pagerAdapter.forEachAttachedPage { index, cellLayout ->
+            val items = layout.pages.getOrNull(index).orEmpty().associateBy { it.key }
+            cellLayout.updatePositions(animate = true) {
+                cellLayout.children.forEach { child ->
+                    val item = HomeCellBinder.keyOf(child)?.let { items[it] }
+                    if (item == null) {
+                        child.visibility = View.INVISIBLE
+                    } else {
+                        val params = child.layoutParams as CellLayout.LayoutParams
+                        params.cellX = item.x
+                        params.cellY = item.y
+                        child.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+        binding.dockCells.updatePositions(animate = true) {
+            binding.dockCells.centerCount = layout.dock.size
+            binding.dockCells.children.forEach { child ->
+                val index = HomeCellBinder.keyOf(child)?.let { layout.dock.indexOf(it) } ?: -1
+                if (index < 0) {
+                    child.visibility = View.INVISIBLE
+                } else {
+                    (child.layoutParams as CellLayout.LayoutParams).cellX = index
+                    child.visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
+    private fun findCellView(key: String): View? {
+        binding.dockCells.children.firstOrNull { HomeCellBinder.keyOf(it) == key }?.let { return it }
+        var found: View? = null
+        pagerAdapter.forEachAttachedPage { _, cellLayout ->
+            if (found == null) found = cellLayout.children.firstOrNull { HomeCellBinder.keyOf(it) == key }
+        }
+        return found
+    }
+
+    private fun View.containsScreenPoint(rawX: Float, rawY: Float): Boolean {
+        val location = IntArray(2).also { getLocationOnScreen(it) }
+        return rawX >= location[0] && rawX < location[0] + width && rawY >= location[1] && rawY < location[1] + height
+    }
+
+    // endregion
+
     // region Actions
+
+    private fun showEditMenu(anchor: View) {
+        val popup = PopupMenu(this, anchor)
+        popup.menu.add(Menu.NONE, MENU_WALLPAPER, 0, R.string.launcher_wallpaper)
+        popup.setOnMenuItemClickListener { item ->
+            if (item.itemId == MENU_WALLPAPER) {
+                val chooser = Intent.createChooser(
+                    Intent(Intent.ACTION_SET_WALLPAPER),
+                    getString(R.string.launcher_wallpaper),
+                )
+                safeStartActivity(chooser, R.string.launcher_settings_failed)
+            }
+            true
+        }
+        popup.show()
+    }
 
     private fun showAppMenu(app: LauncherApp, anchor: View) {
         val layout = currentState.layout
@@ -385,6 +541,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
             }
             true
         }
+        popup.setOnDismissListener { if (activePopup === popup) activePopup = null }
+        activePopup = popup
         popup.show()
     }
 
@@ -493,6 +651,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost {
         const val MENU_ADD_HOME = 6
         const val MENU_APP_INFO = 7
         const val MENU_UNINSTALL = 8
+        const val MENU_WALLPAPER = 9
 
         const val DISABLED_ALPHA = 0.4f
         const val BLUR_RADIUS = 40f

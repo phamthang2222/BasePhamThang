@@ -1,8 +1,12 @@
 package com.phamthang.launcher.ui
 
 import androidx.annotation.StringRes
+import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
+
+/** App đã đặt trên lưới trang Home. */
+data class PlacedApp(val item: GridItem, val app: LauncherApp)
 
 data class LauncherUiState(
     val isLoading: Boolean = true,
@@ -13,8 +17,8 @@ data class LauncherUiState(
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
 ) {
-    val pages: List<List<LauncherApp>>
-        get() = layout.pages.map { page -> page.mapNotNull { apps[it] } }
+    val pages: List<List<PlacedApp>>
+        get() = layout.pages.map { page -> page.mapNotNull { item -> apps[item.key]?.let { PlacedApp(item, it) } } }
 
     val dock: List<LauncherApp>
         get() = layout.dock.mapNotNull { apps[it] }

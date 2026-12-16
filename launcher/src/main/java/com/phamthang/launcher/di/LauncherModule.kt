@@ -33,6 +33,7 @@ abstract class LauncherModule {
         @Singleton
         fun provideLauncherDatabase(@ApplicationContext context: Context): LauncherDatabase =
             Room.databaseBuilder(context, LauncherDatabase::class.java, "launcher_database")
+                .addMigrations(LauncherDatabase.MIGRATION_1_2)
                 .fallbackToDestructiveMigration()
                 .build()
 

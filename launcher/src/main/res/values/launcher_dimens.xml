@@ -10,4 +10,8 @@
     <dimen name="launcher_swipe_down_threshold">80dp</dimen>
     <dimen name="launcher_page_dot_size">7dp</dimen>
     <dimen name="launcher_page_dot_margin">4dp</dimen>
+    <dimen name="launcher_drag_edge_width">32dp</dimen>
+    <dimen name="launcher_drag_elevation">8dp</dimen>
+    <dimen name="launcher_dock_min_height">72dp</dimen>
+    <dimen name="launcher_page_indicator_padding">8dp</dimen>
 </resources>

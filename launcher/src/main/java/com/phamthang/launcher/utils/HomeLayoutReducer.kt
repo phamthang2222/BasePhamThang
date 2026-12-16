@@ -1,12 +1,19 @@
 package com.phamthang.launcher.utils
 
+import com.phamthang.launcher.model.DropTarget
+import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.model.HomeLayout.Companion.COLUMNS
 import com.phamthang.launcher.model.HomeLayout.Companion.DOCK_SIZE
-import com.phamthang.launcher.model.HomeLayout.Companion.PAGE_SIZE
+import com.phamthang.launcher.model.HomeLayout.Companion.ROWS
 
 /**
  * Các phép biến đổi bố cục Home dạng hàm thuần (không phụ thuộc Android) để dễ unit test.
  * Mọi hàm trả về bố cục mới, không sửa bố cục cũ.
+ *
+ * Lưới cho phép ô trống giữa các icon. Khi thả icon vào ô đã có app, các app từ ô đó trở đi
+ * (theo thứ tự đọc: trái sang phải, trên xuống dưới) dịch lên một ô cho tới chỗ trống gần nhất;
+ * nếu trang đầy thì app cuối bị đẩy sang đầu trang sau.
  */
 object HomeLayoutReducer {
 
@@ -18,108 +25,256 @@ object HomeLayoutReducer {
         return HomeLayout(pages = paginate(rest), dock = dock)
     }
 
-    /** Đồng bộ bố cục với danh sách app đang cài: bỏ app đã gỡ, app mới cài thêm vào trang cuối (giống iOS). */
+    /**
+     * Đồng bộ bố cục với danh sách app đang cài: bỏ app đã gỡ, sửa ô chồng nhau hoặc ngoài lưới,
+     * app mới cài đặt vào ô trống đầu tiên của trang cuối (hết chỗ thì thêm trang, giống iOS).
+     */
     fun reconcile(layout: HomeLayout, sortedKeys: List<String>): HomeLayout {
         val installed = sortedKeys.toSet()
-        val dock = layout.dock.filter { it in installed }.distinct()
-        val pages = layout.pages.map { page -> page.filter { it in installed } }
-        val libraryOnly = layout.libraryOnly.intersect(installed)
-        val known = pages.flatten().toSet() + dock + libraryOnly
-        val newKeys = sortedKeys.filterNot { it in known }
+        val seen = mutableSetOf<String>()
+        val dock = layout.dock.filter { it in installed && seen.add(it) }.take(DOCK_SIZE)
+        val dockOverflow = layout.dock.filter { it in installed }.distinct().drop(DOCK_SIZE)
+        val pages = mutableListOf<List<GridItem>>()
+        var carry = emptyList<GridItem>()
+        layout.pages.forEach { page ->
+            val valid = page.filter { it.key in installed && seen.add(it.key) }
+            val (fixed, overflow) = sanitize(carry + valid)
+            pages.add(fixed)
+            carry = overflow
+        }
+        val libraryOnly = layout.libraryOnly.filter { it in installed && it !in seen }.toSet()
+        val known = seen + libraryOnly
+        val newKeys = carry.map { it.key } + dockOverflow + sortedKeys.filterNot { it in known }
         return HomeLayout(
-            pages = normalize(appendToEnd(pages, newKeys)),
+            pages = dropEmptyPages(appendToEnd(pages, newKeys)),
             dock = dock,
             libraryOnly = libraryOnly,
         )
     }
 
-    /** Ghi thứ tự mới của một trang sau khi kéo thả. Bỏ qua nếu tập app không khớp. */
-    fun replacePageOrder(layout: HomeLayout, pageIndex: Int, newOrder: List<String>): HomeLayout {
-        val current = layout.pages.getOrNull(pageIndex) ?: return layout
-        if (current.toSet() != newOrder.toSet() || current.size != newOrder.size) return layout
-        val pages = layout.pages.toMutableList().also { it[pageIndex] = newOrder }
-        return layout.copy(pages = pages)
+    /**
+     * Kéo thả: đưa [key] (đang ở trang, Dock hoặc chỉ trong Thư viện) tới [target].
+     * Trả về null nếu không thả được (Dock đầy).
+     *
+     * @param dropEmptyPages false khi xem trước lúc đang kéo, để chỉ số trang không bị lệch.
+     */
+    fun moveItem(
+        layout: HomeLayout,
+        key: String,
+        target: DropTarget,
+        dropEmptyPages: Boolean = true,
+    ): HomeLayout? {
+        val removed = layout.copy(
+            pages = layout.pages.map { page -> page.filterNot { it.key == key } },
+            dock = layout.dock - key,
+            libraryOnly = layout.libraryOnly - key,
+        )
+        val result = when (target) {
+            is DropTarget.Dock -> {
+                if (removed.dock.size >= DOCK_SIZE) return null
+                val dock = removed.dock.toMutableList()
+                dock.add(target.index.coerceIn(0, dock.size), key)
+                removed.copy(dock = dock)
+            }
+
+            is DropTarget.Page -> {
+                if (target.page < 0 || target.page > removed.pages.size) return null
+                val spanX = layout.findItem(key)?.spanX ?: 1
+                val spanY = layout.findItem(key)?.spanY ?: 1
+                val pages = removed.pages.toMutableList()
+                if (target.page == pages.size) pages.add(emptyList())
+                val (placed, overflow) = placeWithPush(pages[target.page], GridItem(key, target.x, target.y, spanX, spanY))
+                pages[target.page] = placed
+                removed.copy(pages = cascade(pages, target.page + 1, overflow))
+            }
+        }
+        return if (dropEmptyPages) result.copy(pages = dropEmptyPages(result.pages)) else result
     }
 
-    /** Ghi thứ tự mới của Dock sau khi kéo thả. */
-    fun replaceDockOrder(layout: HomeLayout, newOrder: List<String>): HomeLayout {
-        if (layout.dock.toSet() != newOrder.toSet() || layout.dock.size != newOrder.size) return layout
-        return layout.copy(dock = newOrder)
-    }
-
-    /** Chuyển app sang trang [targetPage]; nếu bằng số trang hiện có thì tạo trang mới. Trang đầy thì đẩy app cuối sang trang sau. */
+    /** Chuyển app sang trang [targetPage] (từ menu). Bằng số trang hiện có thì tạo trang mới. */
     fun moveToPage(layout: HomeLayout, key: String, targetPage: Int): HomeLayout {
         val fromPage = layout.pageIndexOf(key)
         if (fromPage < 0 || targetPage < 0 || targetPage > layout.pages.size || targetPage == fromPage) return layout
-        val pages = layout.pages.map { it.toMutableList() }.toMutableList()
-        pages[fromPage].remove(key)
-        if (targetPage == pages.size) pages.add(mutableListOf())
-        // Giữ app vừa chuyển trên trang đích; nếu trang đầy thì app cuối cũ bị đẩy sang trang sau.
-        val target = pages[targetPage]
-        target.add(minOf(target.size, PAGE_SIZE - 1), key)
-        return layout.copy(pages = normalize(pages))
+        val item = layout.findItem(key) ?: return layout
+        val targetItems = layout.pages.getOrNull(targetPage).orEmpty()
+        val cell = findFreeCell(targetItems, item.spanX, item.spanY) ?: (COLUMNS - item.spanX to ROWS - item.spanY)
+        return moveItem(layout, key, DropTarget.Page(targetPage, cell.first, cell.second)) ?: layout
     }
 
-    /** Thêm app vào Dock. Trả về null nếu Dock đã đầy. */
+    /** Thêm app vào cuối Dock. Trả về null nếu Dock đã đầy. */
     fun addToDock(layout: HomeLayout, key: String): HomeLayout? {
         if (key in layout.dock) return layout
-        if (layout.dock.size >= DOCK_SIZE) return null
-        return layout.copy(
-            pages = normalize(layout.pages.map { page -> page.filterNot { it == key } }),
-            dock = layout.dock + key,
-            libraryOnly = layout.libraryOnly - key,
-        )
+        return moveItem(layout, key, DropTarget.Dock(layout.dock.size))
     }
 
-    /** Bỏ app khỏi Dock và đưa về cuối trang Home cuối cùng. */
+    /** Bỏ app khỏi Dock và đặt vào ô trống đầu tiên trên các trang Home. */
     fun removeFromDock(layout: HomeLayout, key: String): HomeLayout {
         if (key !in layout.dock) return layout
-        return layout.copy(
-            pages = normalize(appendToEnd(layout.pages, listOf(key))),
-            dock = layout.dock - key,
-        )
+        return layout.copy(pages = placeInFirstFreeCell(layout.pages, key), dock = layout.dock - key)
     }
 
-    /** "Xóa khỏi Màn hình chính": app vẫn còn trong Thư viện ứng dụng. */
+    /** "Xóa khỏi Màn hình chính": app vẫn còn trong Thư viện ứng dụng, ô cũ để trống. */
     fun removeFromHome(layout: HomeLayout, key: String): HomeLayout = layout.copy(
-        pages = normalize(layout.pages.map { page -> page.filterNot { it == key } }),
+        pages = dropEmptyPages(layout.pages.map { page -> page.filterNot { it.key == key } }),
         dock = layout.dock - key,
         libraryOnly = layout.libraryOnly + key,
     )
 
-    /** Đưa app từ Thư viện ứng dụng trở lại trang Home cuối. */
+    /** Đưa app từ Thư viện ứng dụng trở lại ô trống đầu tiên của trang cuối. */
     fun addToHome(layout: HomeLayout, key: String): HomeLayout {
         if (key !in layout.libraryOnly) return layout
         return layout.copy(
-            pages = normalize(appendToEnd(layout.pages, listOf(key))),
+            pages = dropEmptyPages(appendToEnd(layout.pages, listOf(key))),
             libraryOnly = layout.libraryOnly - key,
         )
     }
 
-    private fun paginate(keys: List<String>): List<List<String>> =
-        keys.chunked(PAGE_SIZE).ifEmpty { listOf(emptyList()) }
+    /**
+     * Đặt [item] vào ô (x, y) của một trang, đẩy các app khác nếu cần.
+     * @return các ô sau khi đặt và các ô bị đẩy ra khỏi trang (theo thứ tự đọc).
+     */
+    fun placeWithPush(pageItems: List<GridItem>, item: GridItem): Pair<List<GridItem>, List<GridItem>> {
+        val spanX = item.spanX.coerceIn(1, COLUMNS)
+        val spanY = item.spanY.coerceIn(1, ROWS)
+        val placed = item.copy(
+            x = item.x.coerceIn(0, COLUMNS - spanX),
+            y = item.y.coerceIn(0, ROWS - spanY),
+            spanX = spanX,
+            spanY = spanY,
+        )
+        val others = pageItems.filterNot { it.key == item.key }
+        return if (placed.isSingleCell) pushSingle(others, placed) else pushSpanned(others, placed)
+    }
 
-    private fun appendToEnd(pages: List<List<String>>, keys: List<String>): List<List<String>> {
-        if (keys.isEmpty()) return pages
-        val result = pages.map { it.toMutableList() }.toMutableList()
-        if (result.isEmpty()) result.add(mutableListOf())
-        keys.forEach { key ->
-            if (result.last().size >= PAGE_SIZE) result.add(mutableListOf())
-            result.last().add(key)
+    /** Ô trống đầu tiên (theo thứ tự đọc) đủ chỗ cho kích thước [spanX]x[spanY]. */
+    fun findFreeCell(pageItems: List<GridItem>, spanX: Int = 1, spanY: Int = 1): Pair<Int, Int>? {
+        for (y in 0..ROWS - spanY) {
+            for (x in 0..COLUMNS - spanX) {
+                val candidate = GridItem("", x, y, spanX, spanY)
+                if (pageItems.none { it.overlaps(candidate) }) return x to y
+            }
+        }
+        return null
+    }
+
+    /** App 1x1: dịch chuỗi app liền nhau từ ô đích tới chỗ trống gần nhất, widget đứng yên. */
+    private fun pushSingle(others: List<GridItem>, item: GridItem): Pair<List<GridItem>, List<GridItem>> {
+        val fixed = others.filterNot { it.isSingleCell }
+        val singles = others.filter { it.isSingleCell }
+        val available = readingOrderCells().filter { (x, y) -> fixed.none { it.covers(x, y) } }
+        val targetIndex = item.y * COLUMNS + item.x
+        val start = available.indexOfFirst { (x, y) -> y * COLUMNS + x >= targetIndex }
+        if (start < 0) return others to listOf(item)
+
+        val byCell = singles.associateBy { it.x to it.y }
+        val chain = mutableListOf<GridItem>()
+        var index = start
+        while (index < available.size) {
+            val occupant = byCell[available[index]] ?: break
+            chain.add(occupant)
+            index++
+        }
+        val chainKeys = chain.map { it.key }.toSet()
+        val result = fixed + singles.filterNot { it.key in chainKeys } +
+            item.copy(x = available[start].first, y = available[start].second)
+        val moved = mutableListOf<GridItem>()
+        val overflow = mutableListOf<GridItem>()
+        chain.forEachIndexed { i, occupant ->
+            val cell = available.getOrNull(start + i + 1)
+            if (cell == null) overflow.add(occupant) else moved.add(occupant.copy(x = cell.first, y = cell.second))
+        }
+        return sortReading(result + moved) to overflow
+    }
+
+    /** Ô nhiều ô (widget): đặt cố định, các ô bị chồng tìm chỗ trống khác hoặc bị đẩy sang trang sau. */
+    private fun pushSpanned(others: List<GridItem>, item: GridItem): Pair<List<GridItem>, List<GridItem>> {
+        val displaced = sortReading(others.filter { it.overlaps(item) })
+        val result = (others - displaced.toSet()).toMutableList().apply { add(item) }
+        val overflow = mutableListOf<GridItem>()
+        displaced.forEach { moved ->
+            val cell = findFreeCell(result, moved.spanX, moved.spanY)
+            if (cell == null) overflow.add(moved) else result.add(moved.copy(x = cell.first, y = cell.second))
+        }
+        return sortReading(result) to overflow
+    }
+
+    /** Đưa các ô bị đẩy vào đầu trang [fromPage], tiếp tục dồn sang trang sau nếu vẫn thừa. */
+    private fun cascade(pages: List<List<GridItem>>, fromPage: Int, overflow: List<GridItem>): List<List<GridItem>> {
+        if (overflow.isEmpty()) return pages
+        val result = pages.toMutableList()
+        var carry = overflow
+        var pageIndex = fromPage
+        while (carry.isNotEmpty()) {
+            if (pageIndex == result.size) result.add(emptyList())
+            var page = result[pageIndex]
+            val next = mutableListOf<GridItem>()
+            // Đặt ngược từ cuối về đầu tại ô (0,0) để giữ đúng thứ tự đọc.
+            carry.asReversed().forEach { moved ->
+                val (placed, extra) = placeWithPush(page, moved.copy(x = 0, y = 0))
+                page = placed
+                next.addAll(0, extra)
+            }
+            result[pageIndex] = page
+            carry = next
+            pageIndex++
         }
         return result
     }
 
-    /** Dồn app thừa của trang đầy sang trang sau và bỏ trang trống (luôn giữ ít nhất 1 trang). */
-    private fun normalize(pages: List<List<String>>): List<List<String>> {
-        val result = mutableListOf<List<String>>()
-        var carry = emptyList<String>()
-        pages.forEach { page ->
-            val merged = carry + page
-            result.add(merged.take(PAGE_SIZE))
-            carry = merged.drop(PAGE_SIZE)
+    /** Sửa một trang: giữ ô hợp lệ theo thứ tự đọc, ô chồng nhau hoặc ngoài lưới chuyển vào chỗ trống hoặc bị đẩy ra. */
+    private fun sanitize(items: List<GridItem>): Pair<List<GridItem>, List<GridItem>> {
+        val result = mutableListOf<GridItem>()
+        val pending = mutableListOf<GridItem>()
+        items.forEach { item ->
+            val inBounds = item.spanX in 1..COLUMNS && item.spanY in 1..ROWS &&
+                item.x in 0..COLUMNS - item.spanX && item.y in 0..ROWS - item.spanY
+            if (inBounds && result.none { it.overlaps(item) }) result.add(item) else pending.add(item)
         }
-        carry.chunked(PAGE_SIZE).forEach { result.add(it) }
-        return result.filter { it.isNotEmpty() }.ifEmpty { listOf(emptyList()) }
+        val overflow = mutableListOf<GridItem>()
+        pending.forEach { item ->
+            val spanX = item.spanX.coerceIn(1, COLUMNS)
+            val spanY = item.spanY.coerceIn(1, ROWS)
+            val cell = findFreeCell(result, spanX, spanY)
+            val fixed = item.copy(spanX = spanX, spanY = spanY)
+            if (cell == null) overflow.add(fixed) else result.add(fixed.copy(x = cell.first, y = cell.second))
+        }
+        return sortReading(result) to overflow
     }
+
+    private fun placeInFirstFreeCell(pages: List<List<GridItem>>, key: String): List<List<GridItem>> {
+        pages.forEachIndexed { index, page ->
+            val cell = findFreeCell(page) ?: return@forEachIndexed
+            return pages.toMutableList().also { it[index] = sortReading(page + GridItem(key, cell.first, cell.second)) }
+        }
+        return pages + listOf(listOf(GridItem(key, 0, 0)))
+    }
+
+    private fun paginate(keys: List<String>): List<List<GridItem>> =
+        keys.chunked(HomeLayout.PAGE_SIZE)
+            .map { chunk -> chunk.mapIndexed { index, key -> GridItem(key, index % COLUMNS, index / COLUMNS) } }
+            .ifEmpty { listOf(emptyList()) }
+
+    /** Thêm app vào ô trống của trang cuối; trang cuối hết chỗ thì mở trang mới. */
+    private fun appendToEnd(pages: List<List<GridItem>>, keys: List<String>): List<List<GridItem>> {
+        if (keys.isEmpty()) return pages
+        val result = pages.toMutableList()
+        if (result.isEmpty()) result.add(emptyList())
+        keys.forEach { key ->
+            val cell = findFreeCell(result.last())
+            if (cell == null) {
+                result.add(listOf(GridItem(key, 0, 0)))
+            } else {
+                result[result.lastIndex] = sortReading(result.last() + GridItem(key, cell.first, cell.second))
+            }
+        }
+        return result
+    }
+
+    private fun dropEmptyPages(pages: List<List<GridItem>>): List<List<GridItem>> =
+        pages.filter { it.isNotEmpty() }.ifEmpty { listOf(emptyList()) }
+
+    private fun sortReading(items: List<GridItem>): List<GridItem> = items.sortedWith(compareBy({ it.y }, { it.x }))
+
+    private fun readingOrderCells(): List<Pair<Int, Int>> =
+        (0 until ROWS).flatMap { y -> (0 until COLUMNS).map { x -> x to y } }
 }

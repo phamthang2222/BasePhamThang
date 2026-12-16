@@ -4,18 +4,17 @@ import android.view.View
 import android.widget.ImageView
 import com.phamthang.launcher.model.LauncherApp
 
-/** Các hành động mà adapter của launcher cần từ màn hình chứa nó. */
+/** Các hành động mà adapter và lưới của launcher cần từ màn hình chứa nó. */
 interface LauncherHost {
     val isEditMode: Boolean
+
+    /** Key của icon đang được kéo (ẩn ô thật để chỉ thấy icon nổi); null nếu không kéo. */
+    val hiddenKey: String?
+
     fun bindIcon(imageView: ImageView, app: LauncherApp)
     fun onAppClick(app: LauncherApp, anchor: View)
     fun onAppLongClick(app: LauncherApp, anchor: View)
     fun onRemoveBadgeClick(app: LauncherApp)
-    fun onPageReordered(pageIndex: Int, keys: List<String>)
-    fun onDockReordered(keys: List<String>)
-    fun onDragStateChanged(isDragging: Boolean)
-    fun onEmptyAreaLongPress()
-    fun onSwipeDown()
     fun buildLibraryItems(query: String): List<LibraryItem>
 }
 

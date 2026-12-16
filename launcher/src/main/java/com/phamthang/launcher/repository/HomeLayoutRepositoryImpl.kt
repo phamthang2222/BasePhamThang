@@ -1,11 +1,12 @@
 package com.phamthang.launcher.repository
 
-import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.HomeItemEntity
 import com.phamthang.launcher.data.HomeItemEntity.Companion.CONTAINER_DOCK
 import com.phamthang.launcher.data.HomeItemEntity.Companion.CONTAINER_LIBRARY_ONLY
 import com.phamthang.launcher.data.HomeItemEntity.Companion.CONTAINER_PAGE
+import com.phamthang.launcher.model.GridItem
+import com.phamthang.launcher.model.HomeLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -22,7 +23,10 @@ class HomeLayoutRepositoryImpl @Inject constructor(
                 .groupBy { it.page }
                 .toSortedMap()
                 .values
-                .map { page -> page.sortedBy { it.rank }.map { it.componentKey } }
+                .map { page ->
+                    page.sortedWith(compareBy({ it.cellY }, { it.cellX }))
+                        .map { GridItem(it.componentKey, it.cellX, it.cellY, it.spanX, it.spanY) }
+                }
             HomeLayout(
                 pages = pages.ifEmpty { listOf(emptyList()) },
                 dock = items.filter { it.container == CONTAINER_DOCK }.sortedBy { it.rank }.map { it.componentKey },
@@ -34,7 +38,18 @@ class HomeLayoutRepositoryImpl @Inject constructor(
     override suspend fun save(layout: HomeLayout): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val pageItems = layout.pages.flatMapIndexed { pageIndex, page ->
-                page.mapIndexed { rank, key -> HomeItemEntity(key, CONTAINER_PAGE, pageIndex, rank) }
+                page.mapIndexed { rank, item ->
+                    HomeItemEntity(
+                        componentKey = item.key,
+                        container = CONTAINER_PAGE,
+                        page = pageIndex,
+                        rank = rank,
+                        cellX = item.x,
+                        cellY = item.y,
+                        spanX = item.spanX,
+                        spanY = item.spanY,
+                    )
+                }
             }
             val dockItems = layout.dock.mapIndexed { rank, key -> HomeItemEntity(key, CONTAINER_DOCK, 0, rank) }
             val libraryItems = layout.libraryOnly.mapIndexed { rank, key ->

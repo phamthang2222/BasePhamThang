@@ -3,6 +3,7 @@ package com.phamthang.launcher.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.R
+import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.repository.AppRepository
@@ -82,11 +83,24 @@ class LauncherViewModel @Inject constructor(
         _uiState.update { it.copy(isEditMode = false, canUndo = false, canRedo = false) }
     }
 
-    fun onPageReordered(pageIndex: Int, keys: List<String>) =
-        applyLayoutChange { HomeLayoutReducer.replacePageOrder(it, pageIndex, keys) }
+    /**
+     * Thả icon đang kéo vào [target]. Trả về bố cục mới, hoặc null nếu không thả được
+     * (ví dụ Dock đã đầy) để màn hình đưa icon về chỗ cũ.
+     */
+    fun moveItem(key: String, target: DropTarget): HomeLayout? {
+        val current = _uiState.value.layout
+        val next = HomeLayoutReducer.moveItem(current, key, target)
+        if (next == null) {
+            if (target is DropTarget.Dock) _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_dock_full))
+            return null
+        }
+        applyLayoutChange { next }
+        return _uiState.value.layout
+    }
 
-    fun onDockReordered(keys: List<String>) =
-        applyLayoutChange { HomeLayoutReducer.replaceDockOrder(it, keys) }
+    /** Bố cục xem trước khi đang kéo (giữ trang trống để chỉ số trang không đổi). Không lưu. */
+    fun previewMove(key: String, target: DropTarget): HomeLayout? =
+        HomeLayoutReducer.moveItem(_uiState.value.layout, key, target, dropEmptyPages = false)
 
     fun moveToPage(key: String, targetPage: Int) =
         applyLayoutChange { HomeLayoutReducer.moveToPage(it, key, targetPage) }
@@ -126,7 +140,8 @@ class LauncherViewModel @Inject constructor(
     /** Gợi ý khi ô tìm kiếm trống: app trên Dock rồi tới trang đầu. */
     fun suggestedApps(): List<LauncherApp> {
         val state = _uiState.value
-        return (state.dock + state.pages.firstOrNull().orEmpty()).distinctBy { it.key }.take(SUGGESTION_COUNT)
+        val firstPage = state.pages.firstOrNull().orEmpty().map { it.app }
+        return (state.dock + firstPage).distinctBy { it.key }.take(SUGGESTION_COUNT)
     }
 
     private fun applyLayoutChange(transform: (HomeLayout) -> HomeLayout?) {

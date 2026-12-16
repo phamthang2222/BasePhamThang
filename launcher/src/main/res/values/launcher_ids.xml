@@ -2,4 +2,7 @@
 <resources>
     <item name="launcher_icon_job" type="id" />
     <item name="launcher_icon_key" type="id" />
+    <item name="launcher_item_key" type="id" />
+    <item name="launcher_item_binding" type="id" />
+    <item name="launcher_jiggle_animator" type="id" />
 </resources>
