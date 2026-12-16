@@ -2,19 +2,21 @@ package com.phamthang.launcher.ui
 
 import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.graphics.Rect
-import android.graphics.RenderEffect
-import android.graphics.Shader
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
-import android.view.Menu
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
@@ -22,16 +24,18 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -39,6 +43,11 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
+import com.phamthang.launcher.glass.BlurredWallpaper
+import com.phamthang.launcher.glass.GlassBackdrop
+import com.phamthang.launcher.glass.GlassBackdropHost
+import com.phamthang.launcher.glass.GlassView
+import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
@@ -48,6 +57,8 @@ import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.drag.DragController
 import com.phamthang.launcher.ui.drag.DragHost
 import com.phamthang.launcher.ui.drag.DragSource
+import com.phamthang.launcher.ui.menu.GlassContextMenu
+import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
 import com.phamthang.launcher.ui.widget.CellLayout
 import com.phamthang.launcher.utils.DefaultLauncherHelper
 import com.phamthang.launcher.utils.IconProvider
@@ -62,12 +73,17 @@ import javax.inject.Inject
  * Nằm trong module :launcher độc lập, không phụ thuộc quảng cáo hay BaseActivity của app:
  * launcher không được hiện quảng cáo khi mở lại, không chuyển sang màn "mất mạng"
  * và phải luôn hiện hình nền hệ thống.
+ *
+ * Giai đoạn 2: Dock, viên thuốc Tìm kiếm, banner và menu nhấn giữ dùng kính mờ ([GlassView]).
  */
 @AndroidEntryPoint
-class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
+class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackdropHost {
 
     @Inject
     lateinit var iconProvider: IconProvider
+
+    @Inject
+    lateinit var backdrop: GlassBackdrop
 
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels()
@@ -76,9 +92,24 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     private lateinit var cellBinder: HomeCellBinder
     private lateinit var spotlightAdapter: AppIconAdapter
     private lateinit var dragController: DragController
+    private lateinit var blurController: HomeBlurController
+    private lateinit var contextMenu: GlassContextMenu
+    private lateinit var wallpaperPicker: WallpaperPickerPanel
     private var currentState = LauncherUiState()
     private var pendingState: LauncherUiState? = null
-    private var activePopup: PopupMenu? = null
+
+    /** Đang vuốt trang (hoặc vừa vuốt xong): viên thuốc hiện chấm trang thay cho chữ Tìm kiếm. */
+    private var pagerScrolling = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val showSearchPillRunnable = Runnable {
+        pagerScrolling = false
+        renderSearchPill()
+    }
+
+    /** Sang ngày mới khi đang mở launcher: vẽ lại icon Lịch. */
+    private val dateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = refreshDynamicIcons()
+    }
 
     /** Đang kéo icon: tạm dừng vẽ lại lưới theo state để không phá phần xem trước. */
     private var isDragging = false
@@ -90,7 +121,17 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     private val roleRequestLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateDefaultBanner() }
 
+    /** Photo Picker hệ thống: không cần quyền đọc ảnh. */
+    private val pickWallpaperPhoto =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                viewModel.applyWallpaperImage(uri, binding.rootLauncher.width, binding.rootLauncher.height)
+            }
+        }
+
     override val isEditMode: Boolean get() = currentState.isEditMode
+
+    override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +140,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         setContentView(binding.root)
 
         applyWindowInsets()
+        blurController = HomeBlurController(this, binding.homeContent)
+        contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
+        wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
         cellBinder = HomeCellBinder(this)
         setupPager()
         setupDock()
@@ -109,15 +153,42 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         bindViewModel()
     }
 
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(this, dateReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
     override fun onResume() {
         super.onResume()
         updateDefaultBanner()
+        refreshDynamicIcons()
+        // Hình nền có thể vừa đổi trong lúc rời launcher: làm lại ảnh nền mờ nếu cần.
+        binding.rootLauncher.doOnLayout { root ->
+            lifecycleScope.launch { backdrop.refresh(root.width, root.height) }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        runCatching { unregisterReceiver(dateReceiver) }
+    }
+
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(showSearchPillRunnable)
+        super.onDestroy()
     }
 
     /** Bấm nút Home khi đang ở launcher: đóng tìm kiếm, thoát chế độ sửa hoặc về trang đầu (giống iOS). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         when {
+            contextMenu.isShowing -> contextMenu.dismiss()
+            wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
             binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
             currentState.isEditMode -> viewModel.exitEditMode()
             else -> binding.vpPages.setCurrentItem(0, true)
@@ -148,7 +219,18 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         (binding.vpPages.getChildAt(0) as? RecyclerView)?.itemAnimator = null
         binding.vpPages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = renderPageIndicator()
+
+            override fun onPageScrollStateChanged(state: Int) {
+                mainHandler.removeCallbacks(showSearchPillRunnable)
+                if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                    mainHandler.postDelayed(showSearchPillRunnable, PILL_DOTS_HOLD_MS)
+                } else {
+                    pagerScrolling = true
+                    renderSearchPill()
+                }
+            }
         })
+        binding.searchPill.setOnClickListener { if (!binding.pageIndicator.isVisible) showSpotlight() }
     }
 
     private fun setupDock() {
@@ -181,6 +263,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    contextMenu.isShowing -> contextMenu.dismiss()
+                    wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
                     binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
                     currentState.isEditMode -> viewModel.exitEditMode()
                     binding.vpPages.currentItem != 0 -> binding.vpPages.setCurrentItem(0, true)
@@ -191,12 +275,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     }
 
     private fun bindViewModel() {
+        collectLifecycleFlow(backdrop.wallpaper) { GlassView.invalidateAll(binding.root) }
         collectLifecycleFlow(viewModel.uiState) { state ->
             if (isDragging) pendingState = state else render(state)
         }
         collectLifecycleFlow(viewModel.events) { event ->
             when (event) {
                 is LauncherEvent.ShowMessage -> showToast(event.messageRes)
+                LauncherEvent.WallpaperChanged -> lifecycleScope.launch {
+                    backdrop.refresh(binding.rootLauncher.width, binding.rootLauncher.height)
+                }
             }
         }
     }
@@ -217,7 +305,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         if (state.isEditMode) binding.bannerDefault.visibility = View.GONE else updateDefaultBanner()
 
         val editChanged = previous.isEditMode != state.isEditMode
-        if (force || editChanged || previous.pages != state.pages || previous.sortedApps != state.sortedApps) {
+        val newDotsChanged = previous.newAppKeys != state.newAppKeys
+        if (force || editChanged || newDotsChanged || previous.pages != state.pages ||
+            previous.sortedApps != state.sortedApps
+        ) {
             pagerAdapter.submit(state.pages)
         }
         if (force || editChanged || previous.dock != state.dock) {
@@ -248,13 +339,28 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
                 if (i == current) R.drawable.bg_launcher_dot_active else R.drawable.bg_launcher_dot_inactive
             )
         }
-        // Chế độ sửa: chấm trang nằm trong viên thuốc. Ẩn khi đang ở Thư viện ứng dụng, giống iOS.
-        container.background = if (currentState.isEditMode) {
-            AppCompatResources.getDrawable(this, R.drawable.bg_launcher_pill)
+        renderSearchPill()
+    }
+
+    /**
+     * Viên thuốc trên Dock: bình thường là nút "Tìm kiếm"; khi đang vuốt trang, đang sửa hoặc đang kéo icon
+     * thì đổi thành chấm trang. Ẩn khi đang ở Thư viện ứng dụng, giống iOS.
+     */
+    private fun renderSearchPill() {
+        val onLibrary = binding.vpPages.currentItem >= pagerAdapter.homePageCount
+        binding.searchPill.visibility = if (onLibrary) View.INVISIBLE else View.VISIBLE
+        val showDots = currentState.isEditMode || pagerScrolling || isDragging
+        binding.searchPill.isClickable = !showDots
+        if (binding.pageIndicator.isVisible == showDots) return
+        val (shown, hidden) = if (showDots) {
+            binding.pageIndicator to binding.pillSearch
         } else {
-            null
+            binding.pillSearch to binding.pageIndicator
         }
-        container.visibility = if (current >= pagerAdapter.homePageCount) View.INVISIBLE else View.VISIBLE
+        hidden.visibility = View.GONE
+        shown.alpha = 0f
+        shown.visibility = View.VISIBLE
+        shown.animate().alpha(1f).setDuration(PILL_FADE_MS).start()
     }
 
     private fun updateDefaultBanner() {
@@ -265,6 +371,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     // endregion
 
     // region LauncherHost
+
+    override fun isNewApp(key: String): Boolean = key in currentState.newAppKeys
 
     override fun bindIcon(imageView: ImageView, app: LauncherApp) {
         (imageView.getTag(R.id.launcher_icon_job) as? Job)?.cancel()
@@ -320,6 +428,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     // region DragHost
 
     override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
+        if (contextMenu.isShowing || wallpaperPicker.isShowing) return false
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
         if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
         return binding.vpPages.containsScreenPoint(rawX, rawY) || binding.dockContainer.containsScreenPoint(rawX, rawY)
@@ -355,8 +464,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     override fun onSwipeDown() = showSpotlight()
 
     override fun onDragStarted(source: DragSource) {
-        activePopup?.dismiss()
-        activePopup = null
+        contextMenu.dismiss(animate = false)
         if (!currentState.isEditMode) {
             viewModel.enterEditMode()
             render(viewModel.uiState.value)
@@ -368,6 +476,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         lastDropTarget = null
         source.cellView.alpha = 0f
         binding.vpPages.isUserInputEnabled = false
+        renderSearchPill()
         // Thêm trang trống ở cuối để có thể kéo icon sang trang mới (trừ khi trang cuối chỉ có chính icon này).
         val lastPage = currentState.layout.pages.lastOrNull().orEmpty()
         if (lastPage.any { it.key != source.key }) {
@@ -404,6 +513,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         binding.vpPages.isUserInputEnabled = true
         val state = viewModel.uiState.value
         render(state, force = true)
+        renderSearchPill()
         val page = state.layout.pageIndexOf(key)
         if (page >= 0 && page != binding.vpPages.currentItem) binding.vpPages.setCurrentItem(page, false)
     }
@@ -490,46 +600,70 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
     // region Actions
 
     private fun showEditMenu(anchor: View) {
-        val popup = PopupMenu(this, anchor)
-        popup.menu.add(Menu.NONE, MENU_WALLPAPER, 0, R.string.launcher_wallpaper)
-        popup.setOnMenuItemClickListener { item ->
-            if (item.itemId == MENU_WALLPAPER) {
-                val chooser = Intent.createChooser(
-                    Intent(Intent.ACTION_SET_WALLPAPER),
-                    getString(R.string.launcher_wallpaper),
-                )
-                safeStartActivity(chooser, R.string.launcher_settings_failed)
-            }
-            true
-        }
-        popup.show()
+        val items = listOf(
+            GlassContextMenu.Item(MENU_WALLPAPER, R.string.launcher_wallpaper, R.drawable.ic_launcher_menu_wallpaper),
+        )
+        contextMenu.show(anchor, items, lifted = null, onSelect = { item ->
+            if (item.id == MENU_WALLPAPER) showWallpaperPicker()
+        })
     }
 
+    /** Launcher tự quản lý hình nền: chọn hình có sẵn hoặc ảnh trong máy, đặt luôn làm hình nền hệ thống. */
+    private fun showWallpaperPicker() {
+        wallpaperPicker.show(
+            bottomInset = binding.homeContent.paddingBottom,
+            onPreset = { preset ->
+                viewModel.applyWallpaperPreset(preset, binding.rootLauncher.width, binding.rootLauncher.height)
+            },
+            onPickPhoto = {
+                runCatching {
+                    pickWallpaperPhoto.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }.onFailure { showToast(R.string.launcher_settings_failed) }
+            },
+        )
+    }
+
+    /** Menu kính khi nhấn giữ icon: icon được nhấc lên trên nền mờ, mục Xoá ứng dụng màu đỏ. */
     private fun showAppMenu(app: LauncherApp, anchor: View) {
         val layout = currentState.layout
         val pageIndex = layout.pageIndexOf(app.key)
         val inDock = layout.isInDock(app.key)
         val onHome = pageIndex >= 0 || inDock
 
-        val popup = PopupMenu(this, anchor)
-        val menu = popup.menu
-        if (!currentState.isEditMode && onHome) menu.add(Menu.NONE, MENU_EDIT, 0, R.string.launcher_edit_home)
-        if (onHome) {
-            menu.add(Menu.NONE, MENU_TOGGLE_DOCK, 1,
-                if (inDock) R.string.launcher_remove_from_dock else R.string.launcher_add_to_dock)
+        val items = buildList {
+            add(GlassContextMenu.Item(MENU_UNINSTALL, R.string.launcher_uninstall, R.drawable.ic_launcher_menu_delete, destructive = true))
+            if (!currentState.isEditMode && onHome) {
+                add(GlassContextMenu.Item(MENU_EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
+            }
+            if (onHome) {
+                add(
+                    GlassContextMenu.Item(
+                        MENU_TOGGLE_DOCK,
+                        if (inDock) R.string.launcher_remove_from_dock else R.string.launcher_add_to_dock,
+                        R.drawable.ic_launcher_menu_dock,
+                    )
+                )
+            }
+            if (pageIndex > 0) {
+                add(GlassContextMenu.Item(MENU_PREV_PAGE, R.string.launcher_move_prev_page, R.drawable.ic_launcher_menu_prev))
+            }
+            if (pageIndex >= 0) {
+                add(GlassContextMenu.Item(MENU_NEXT_PAGE, R.string.launcher_move_next_page, R.drawable.ic_launcher_menu_next))
+            }
+            if (onHome) {
+                add(GlassContextMenu.Item(MENU_REMOVE_HOME, R.string.launcher_remove_from_home, R.drawable.ic_launcher_menu_remove))
+            } else {
+                add(GlassContextMenu.Item(MENU_ADD_HOME, R.string.launcher_add_to_home, R.drawable.ic_launcher_menu_add))
+            }
+            add(GlassContextMenu.Item(MENU_APP_INFO, R.string.launcher_app_info, R.drawable.ic_launcher_menu_info))
         }
-        if (pageIndex > 0) menu.add(Menu.NONE, MENU_PREV_PAGE, 2, R.string.launcher_move_prev_page)
-        if (pageIndex >= 0) menu.add(Menu.NONE, MENU_NEXT_PAGE, 3, R.string.launcher_move_next_page)
-        if (onHome) {
-            menu.add(Menu.NONE, MENU_REMOVE_HOME, 4, R.string.launcher_remove_from_home)
-        } else {
-            menu.add(Menu.NONE, MENU_ADD_HOME, 4, R.string.launcher_add_to_home)
-        }
-        menu.add(Menu.NONE, MENU_APP_INFO, 5, R.string.launcher_app_info)
-        menu.add(Menu.NONE, MENU_UNINSTALL, 6, R.string.launcher_uninstall)
 
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
+        val lifted = iconProvider.getCached(app.key)?.let { BitmapDrawable(resources, it) }
+            ?: (anchor as? ImageView)?.drawable?.constantState?.newDrawable(resources)
+        contextMenu.show(anchor, items, lifted, onSelect = { item ->
+            when (item.id) {
                 MENU_EDIT -> viewModel.enterEditMode()
                 MENU_TOGGLE_DOCK -> viewModel.toggleDock(app.key)
                 MENU_PREV_PAGE -> viewModel.moveToPage(app.key, pageIndex - 1)
@@ -539,11 +673,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
                 MENU_APP_INFO -> openAppInfo(app)
                 MENU_UNINSTALL -> uninstallApp(app)
             }
-            true
-        }
-        popup.setOnDismissListener { if (activePopup === popup) activePopup = null }
-        activePopup = popup
-        popup.show()
+        })
     }
 
     private fun launchApp(app: LauncherApp, anchor: View) {
@@ -553,6 +683,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         runCatching {
             launcherApps?.startMainActivity(ComponentName(app.packageName, app.activityName), app.user, bounds, options)
                 ?: error("LauncherApps unavailable")
+        }.onSuccess {
+            viewModel.onAppLaunched(app.key)
         }.onFailure { showToast(R.string.launcher_open_failed) }
     }
 
@@ -578,14 +710,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return
         binding.edtSpotlight.setText("")
         renderSpotlightResults("")
+        // Android 12+ đã làm mờ hình nền bằng hệ thống; máy cũ thì lớp phủ tự vẽ ảnh nền mờ.
+        binding.spotlightOverlay.backdropAlpha = if (blurController.blursWallpaper) 0f else SPOTLIGHT_BACKDROP_ALPHA
         binding.spotlightOverlay.alpha = 0f
         binding.spotlightOverlay.visibility = View.VISIBLE
         binding.spotlightOverlay.animate().alpha(1f).setDuration(SPOTLIGHT_ANIM_MS).start()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            binding.homeContent.setRenderEffect(
-                RenderEffect.createBlurEffect(BLUR_RADIUS, BLUR_RADIUS, Shader.TileMode.CLAMP)
-            )
-        }
+        blurController.setBlurred(binding.spotlightOverlay, true)
         binding.edtSpotlight.requestFocus()
         getSystemService(InputMethodManager::class.java)?.showSoftInput(binding.edtSpotlight, 0)
     }
@@ -595,7 +725,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         binding.spotlightOverlay.animate().alpha(0f).setDuration(SPOTLIGHT_ANIM_MS).withEndAction {
             binding.spotlightOverlay.visibility = View.GONE
         }.start()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) binding.homeContent.setRenderEffect(null)
+        blurController.setBlurred(binding.spotlightOverlay, false)
     }
 
     private fun renderSpotlightResults(query: String) {
@@ -608,6 +738,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
             }
         )
         spotlightAdapter.submit(results)
+    }
+
+    private fun refreshDynamicIcons() {
+        if (iconProvider.refreshDynamicIcons() && !isDragging) render(currentState, force = true)
     }
 
     private fun safeStartActivity(intent: Intent, @StringRes errorRes: Int) {
@@ -654,8 +788,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         const val MENU_WALLPAPER = 9
 
         const val DISABLED_ALPHA = 0.4f
-        const val BLUR_RADIUS = 40f
         const val SPOTLIGHT_ANIM_MS = 180L
+        const val SPOTLIGHT_BACKDROP_ALPHA = 0.9f
+        const val PILL_FADE_MS = 150L
+
+        /** Giữ chấm trang thêm một lúc sau khi vuốt xong rồi mới hiện lại chữ Tìm kiếm. */
+        const val PILL_DOTS_HOLD_MS = 1200L
 
         /** ApplicationInfo.CATEGORY_ACCESSIBILITY (API 31); viết số để không lỗi trên máy cũ. */
         const val CATEGORY_ACCESSIBILITY = 8

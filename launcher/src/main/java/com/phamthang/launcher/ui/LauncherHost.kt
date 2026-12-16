@@ -12,6 +12,7 @@ interface LauncherHost {
     val hiddenKey: String?
 
     fun bindIcon(imageView: ImageView, app: LauncherApp)
+    fun isNewApp(key: String): Boolean
     fun onAppClick(app: LauncherApp, anchor: View)
     fun onAppLongClick(app: LauncherApp, anchor: View)
     fun onRemoveBadgeClick(app: LauncherApp)

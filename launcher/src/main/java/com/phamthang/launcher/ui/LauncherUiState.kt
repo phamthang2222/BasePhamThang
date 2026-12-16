@@ -16,6 +16,8 @@ data class LauncherUiState(
     val isEditMode: Boolean = false,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
+    /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
+    val newAppKeys: Set<String> = emptySet(),
 ) {
     val pages: List<List<PlacedApp>>
         get() = layout.pages.map { page -> page.mapNotNull { item -> apps[item.key]?.let { PlacedApp(item, it) } } }
@@ -26,4 +28,7 @@ data class LauncherUiState(
 
 sealed interface LauncherEvent {
     data class ShowMessage(@StringRes val messageRes: Int) : LauncherEvent
+
+    /** Vừa đổi hình nền launcher: làm lại ảnh nền mờ cho kính. */
+    data object WallpaperChanged : LauncherEvent
 }

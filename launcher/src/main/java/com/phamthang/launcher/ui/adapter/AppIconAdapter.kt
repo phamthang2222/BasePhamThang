@@ -71,6 +71,9 @@ class AppIconAdapter(
             }
             binding.tvLabel.text = app.label
             binding.tvLabel.visibility = if (showLabel) View.VISIBLE else View.GONE
+            binding.tvLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (host.isNewApp(app.key)) R.drawable.bg_launcher_new_dot else 0, 0, 0, 0,
+            )
             binding.root.contentDescription = app.label
             host.bindIcon(binding.ivIcon, app)
 

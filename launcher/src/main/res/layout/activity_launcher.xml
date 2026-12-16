@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.phamthang.launcher.ui.widget.DragLayer xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootLauncher"
     android:layout_width="match_parent"
@@ -59,18 +60,23 @@
                 android:text="@string/launcher_done" />
         </LinearLayout>
 
-        <LinearLayout
+        <com.phamthang.launcher.glass.GlassView
             android:id="@+id/bannerDefault"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_launcher_glass_dark"
+            android:visibility="gone"
+            app:glassCornerRadius="20dp"
+            app:glassTint="@color/launcher_glass_dark"
+            tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:padding="12dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -103,6 +109,7 @@
                 android:background="@drawable/bg_launcher_pill_accent"
                 android:text="@string/launcher_set_default_action" />
         </LinearLayout>
+        </com.phamthang.launcher.glass.GlassView>
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/vpPages"
@@ -110,50 +117,96 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <LinearLayout
-            android:id="@+id/pageIndicator"
+        <!-- Viên thuốc "Tìm kiếm" trên Dock; đổi thành chấm trang khi vuốt trang hoặc đang sửa (giống iOS) -->
+        <com.phamthang.launcher.glass.GlassView
+            android:id="@+id/searchPill"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="@dimen/launcher_search_pill_height"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="8dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/launcher_page_indicator_padding" />
+            android:layout_marginBottom="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:glassCornerRadius="@dimen/launcher_search_pill_radius">
 
-        <FrameLayout
+            <LinearLayout
+                android:id="@+id/pillSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_launcher_search"
+                    app:tint="@color/launcher_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/launcher_search"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/pageIndicator"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/launcher_page_indicator_padding"
+                android:visibility="gone" />
+        </com.phamthang.launcher.glass.GlassView>
+
+        <com.phamthang.launcher.glass.GlassView
             android:id="@+id/dockContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="12dp"
             android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_launcher_glass"
             android:paddingHorizontal="8dp"
-            android:paddingVertical="12dp">
+            android:paddingVertical="12dp"
+            app:glassCornerRadius="@dimen/launcher_dock_radius">
 
             <com.phamthang.launcher.ui.widget.CellLayout
                 android:id="@+id/dockCells"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/launcher_dock_min_height" />
-        </FrameLayout>
+        </com.phamthang.launcher.glass.GlassView>
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Tìm kiếm: phủ kính mờ toàn màn hình -->
+    <com.phamthang.launcher.glass.GlassView
         android:id="@+id/spotlightOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/launcher_scrim"
         android:clickable="true"
         android:focusable="true"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:visibility="gone">
+        android:visibility="gone"
+        app:glassStroke="@android:color/transparent"
+        app:glassTint="@color/launcher_overlay_scrim">
 
-        <LinearLayout
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp">
+
+        <com.phamthang.launcher.glass.GlassView
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_launcher_search"
+            app:glassCornerRadius="@dimen/launcher_search_field_radius">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp">
@@ -192,6 +245,7 @@
                 android:textColor="@color/launcher_text"
                 android:textSize="15sp" />
         </LinearLayout>
+        </com.phamthang.launcher.glass.GlassView>
 
         <TextView
             android:id="@+id/tvSpotlightTitle"
@@ -210,4 +264,5 @@
             android:layout_height="wrap_content"
             android:overScrollMode="never" />
     </LinearLayout>
+    </com.phamthang.launcher.glass.GlassView>
 </com.phamthang.launcher.ui.widget.DragLayer>

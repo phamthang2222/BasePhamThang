@@ -2,6 +2,7 @@ package com.phamthang.launcher.utils
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -9,20 +10,24 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
+import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.LauncherApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Tải icon app và vẽ lại thành hình vuông bo góc kiểu iOS, có cache trong bộ nhớ.
+ * Icon app Lịch mặc định được vẽ động: thứ (màu đỏ) và ngày hôm nay, giống iOS.
  */
 @Singleton
 class IconProvider @Inject constructor(
@@ -34,11 +39,34 @@ class IconProvider @Inject constructor(
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
     }
 
+    /** Package của app Lịch mặc định (null nếu máy không có hoặc chưa chọn mặc định). */
+    private val calendarPackage: String? by lazy { resolveCalendarPackage() }
+
+    /** Ngày đang vẽ trên icon Lịch (yyyyDDD). */
+    @Volatile
+    private var calendarDayStamp: Int = todayStamp()
+
     fun getCached(key: String): Bitmap? = cache.get(key)
+
+    /**
+     * Gọi khi đổi ngày/giờ/múi giờ hoặc quay lại màn Home. Trả về true nếu đã sang ngày mới
+     * và icon Lịch cần vẽ lại.
+     */
+    fun refreshDynamicIcons(): Boolean {
+        val today = todayStamp()
+        if (today == calendarDayStamp) return false
+        calendarDayStamp = today
+        val pkg = calendarPackage ?: return false
+        cache.snapshot().keys.filter { it.startsWith("$pkg/") }.forEach { cache.remove(it) }
+        return true
+    }
 
     suspend fun load(app: LauncherApp): Bitmap {
         cache.get(app.key)?.let { return it }
         return withContext(Dispatchers.IO) {
+            if (app.packageName == calendarPackage) {
+                return@withContext renderCalendarIcon(iconSizePx).also { cache.put(app.key, it) }
+            }
             val drawable = runCatching {
                 context.packageManager.getActivityIcon(ComponentName(app.packageName, app.activityName))
             }.getOrNull() ?: context.packageManager.defaultActivityIcon
@@ -81,7 +109,55 @@ class IconProvider @Inject constructor(
         return result
     }
 
+    private fun renderCalendarIcon(size: Int): Bitmap {
+        val calendar = Calendar.getInstance()
+        val weekdays = context.resources.getStringArray(R.array.launcher_weekdays_short)
+        val weekday = weekdays.getOrElse(calendar.get(Calendar.DAY_OF_WEEK) - 1) { "" }
+        val day = calendar.get(Calendar.DAY_OF_MONTH).toString()
+
+        val result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        val radius = size * CORNER_RATIO
+        val background = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.launcher_calendar_bg)
+        }
+        canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), radius, radius, background)
+
+        val weekdayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.launcher_calendar_weekday)
+            textSize = size * CALENDAR_WEEKDAY_RATIO
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        canvas.drawText(weekday, size / 2f, size * CALENDAR_WEEKDAY_BASELINE, weekdayPaint)
+
+        val dayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.launcher_calendar_day)
+            textSize = size * CALENDAR_DAY_RATIO
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        }
+        canvas.drawText(day, size / 2f, size * CALENDAR_DAY_BASELINE, dayPaint)
+        return result
+    }
+
+    private fun resolveCalendarPackage(): String? = runCatching {
+        val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
+        context.packageManager.resolveActivity(intent, 0)?.activityInfo?.packageName
+    }.getOrNull()?.takeIf { it != SYSTEM_RESOLVER_PACKAGE }
+
+    private fun todayStamp(): Int {
+        val calendar = Calendar.getInstance()
+        return calendar.get(Calendar.YEAR) * DAYS_PER_YEAR_STAMP + calendar.get(Calendar.DAY_OF_YEAR)
+    }
+
     private companion object {
+        const val SYSTEM_RESOLVER_PACKAGE = "android"
+        const val DAYS_PER_YEAR_STAMP = 1000
+        const val CALENDAR_WEEKDAY_RATIO = 0.17f
+        const val CALENDAR_WEEKDAY_BASELINE = 0.3f
+        const val CALENDAR_DAY_RATIO = 0.52f
+        const val CALENDAR_DAY_BASELINE = 0.8f
         const val CACHE_SIZE_KB = 16 * 1024
         const val CORNER_RATIO = 0.225f
         const val LEGACY_PADDING_RATIO = 0.12f

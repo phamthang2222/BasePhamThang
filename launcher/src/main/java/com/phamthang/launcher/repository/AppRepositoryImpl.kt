@@ -66,6 +66,7 @@ class AppRepositoryImpl @Inject constructor(
                         ApplicationInfo.CATEGORY_UNDEFINED
                     },
                     user = user,
+                    firstInstallTime = info.firstInstallTime,
                 )
             }
             .sortedBy { it.label.lowercase() }

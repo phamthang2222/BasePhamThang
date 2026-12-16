@@ -1,14 +1,19 @@
 package com.phamthang.launcher.ui
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.R
+import com.phamthang.launcher.model.AppUsage
 import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.repository.AppRepository
+import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.utils.HomeLayoutReducer
+import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
+import com.phamthang.launcher.wallpaper.WallpaperPreset
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,6 +30,8 @@ import javax.inject.Inject
 class LauncherViewModel @Inject constructor(
     private val appRepository: AppRepository,
     private val layoutRepository: HomeLayoutRepository,
+    private val usageRepository: AppUsageRepository,
+    private val wallpaperRepository: LauncherWallpaperRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -37,10 +44,17 @@ class LauncherViewModel @Inject constructor(
     private val redoStack = ArrayDeque<HomeLayout>()
     private var hasLoadedLayout = false
     private var saveJob: Job? = null
+    private var usage = AppUsage()
 
     init {
         viewModelScope.launch {
             appRepository.observeApps().collect { apps -> onAppsChanged(apps) }
+        }
+        viewModelScope.launch {
+            usageRepository.observeUsage().collect { newUsage ->
+                usage = newUsage
+                _uiState.update { it.copy(newAppKeys = newUsage.newAppKeys(it.sortedApps)) }
+            }
         }
     }
 
@@ -60,6 +74,7 @@ class LauncherViewModel @Inject constructor(
                 apps = apps.associateBy { app -> app.key },
                 sortedApps = apps,
                 layout = layout,
+                newAppKeys = usage.newAppKeys(apps),
             )
         }
         persist(layout)
@@ -129,6 +144,29 @@ class LauncherViewModel @Inject constructor(
         val next = redoStack.removeLastOrNull() ?: return
         undoStack.addLast(_uiState.value.layout)
         commit(next)
+    }
+
+    /** Gọi khi vừa mở app từ launcher: bỏ chấm "mới" và tăng số lần mở. */
+    fun onAppLaunched(key: String) {
+        viewModelScope.launch { usageRepository.markLaunched(key) }
+    }
+
+    fun applyWallpaperPreset(preset: WallpaperPreset, screenWidth: Int, screenHeight: Int) {
+        viewModelScope.launch {
+            onWallpaperResult(wallpaperRepository.applyPreset(preset, screenWidth, screenHeight))
+        }
+    }
+
+    fun applyWallpaperImage(uri: Uri, screenWidth: Int, screenHeight: Int) {
+        viewModelScope.launch {
+            onWallpaperResult(wallpaperRepository.applyImage(uri, screenWidth, screenHeight))
+        }
+    }
+
+    private fun onWallpaperResult(result: Result<Unit>) {
+        result
+            .onSuccess { _events.tryEmit(LauncherEvent.WallpaperChanged) }
+            .onFailure { _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_wallpaper_failed)) }
     }
 
     fun searchApps(query: String): List<LauncherApp> {
