@@ -8,11 +8,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.doOnPreDraw
 import com.phamthang.launcher.R
+import com.phamthang.launcher.ui.motion.LauncherMotion
 import com.phamthang.launcher.ui.widget.DragLayer
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -338,8 +338,8 @@ class DragController(
             .translationY(top)
             .scaleX(scale)
             .scaleY(scale)
-            .setDuration(SETTLE_MS)
-            .setInterpolator(DecelerateInterpolator())
+            .setDuration(LauncherMotion.SETTLE_MS)
+            .setInterpolator(LauncherMotion.EMPHASIZED)
             .withEndAction { finishDrag(source) }
             .start()
     }

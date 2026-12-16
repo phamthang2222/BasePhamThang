@@ -18,7 +18,6 @@
             android:id="@+id/ivIcon"
             android:layout_width="@dimen/launcher_icon_size"
             android:layout_height="@dimen/launcher_icon_size"
-            android:elevation="2dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 

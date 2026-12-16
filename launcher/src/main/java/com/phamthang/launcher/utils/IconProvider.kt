@@ -33,9 +33,13 @@ import javax.inject.Singleton
 class IconProvider @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
+    /**
+     * Vẽ icon đúng kích thước hiển thị (cộng chút dư cho lúc phóng to khi kéo) thay vì 192dp:
+     * mỗi icon nhẹ hơn khoảng 9 lần nên cache giữ được toàn bộ app, vuốt trang không phải vẽ lại.
+     */
     private val iconSizePx = context.resources.getDimensionPixelSize(R.dimen.launcher_icon_render_size)
 
-    private val cache = object : LruCache<String, Bitmap>(CACHE_SIZE_KB) {
+    private val cache = object : LruCache<String, Bitmap>(cacheSizeKb()) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
     }
 
@@ -77,6 +81,19 @@ class IconProvider @Inject constructor(
     }
 
     fun clear() = cache.evictAll()
+
+    /**
+     * Tải trước icon vào cache (theo thứ tự truyền vào, nên đưa Dock và trang đầu lên trước)
+     * để lần đầu vuốt sang trang mới không thấy icon trống rồi mới hiện.
+     */
+    suspend fun preload(apps: List<LauncherApp>) = withContext(Dispatchers.IO) {
+        apps.forEach { app -> if (cache.get(app.key) == null) load(app) }
+    }
+
+    private fun cacheSizeKb(): Int {
+        val maxKb = (Runtime.getRuntime().maxMemory() / BYTES_PER_KB).toInt()
+        return (maxKb / CACHE_MEMORY_FRACTION).coerceIn(MIN_CACHE_SIZE_KB, MAX_CACHE_SIZE_KB)
+    }
 
     private fun renderRoundedIcon(drawable: Drawable, size: Int): Bitmap {
         val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -158,7 +175,10 @@ class IconProvider @Inject constructor(
         const val CALENDAR_WEEKDAY_BASELINE = 0.3f
         const val CALENDAR_DAY_RATIO = 0.52f
         const val CALENDAR_DAY_BASELINE = 0.8f
-        const val CACHE_SIZE_KB = 16 * 1024
+        const val BYTES_PER_KB = 1024L
+        const val CACHE_MEMORY_FRACTION = 8
+        const val MIN_CACHE_SIZE_KB = 16 * 1024
+        const val MAX_CACHE_SIZE_KB = 64 * 1024
         const val CORNER_RATIO = 0.225f
         const val LEGACY_PADDING_RATIO = 0.12f
     }

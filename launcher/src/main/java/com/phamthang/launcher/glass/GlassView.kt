@@ -5,7 +5,6 @@ import android.content.ContextWrapper
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -59,7 +58,7 @@ class GlassView @JvmOverloads constructor(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val bounds = RectF()
-    private val clipPath = Path()
+    private var cachedHost: GlassBackdropHost? = null
     private val srcRect = Rect()
     private val dstRect = Rect()
     private val location = IntArray(2)
@@ -94,8 +93,6 @@ class GlassView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         bounds.set(0f, 0f, w.toFloat(), h.toFloat())
-        clipPath.reset()
-        clipPath.addRoundRect(bounds, cornerRadius, cornerRadius, Path.Direction.CW)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -126,16 +123,15 @@ class GlassView @JvmOverloads constructor(
         srcRect.set(src.left, src.top, src.right, src.bottom)
         dstRect.set(0, 0, width, height)
         bitmapPaint.alpha = (backdropAlpha * MAX_ALPHA).toInt()
-        val save = canvas.save()
-        canvas.clipPath(clipPath)
+        // Không cần clipPath (tốn và răng cưa): view đã được cắt theo outline bo góc bằng phần cứng.
         canvas.drawBitmap(backdrop.bitmap, srcRect, dstRect, bitmapPaint)
-        canvas.restoreToCount(save)
     }
 
     private fun findHost(): GlassBackdropHost? {
+        cachedHost?.let { return it }
         var current: Context? = context
         while (current != null) {
-            if (current is GlassBackdropHost) return current
+            if (current is GlassBackdropHost) return current.also { cachedHost = it }
             current = (current as? ContextWrapper)?.baseContext
         }
         return null

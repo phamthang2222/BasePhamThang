@@ -58,6 +58,7 @@ import com.phamthang.launcher.ui.drag.DragController
 import com.phamthang.launcher.ui.drag.DragHost
 import com.phamthang.launcher.ui.drag.DragSource
 import com.phamthang.launcher.ui.menu.GlassContextMenu
+import com.phamthang.launcher.ui.motion.LauncherMotion
 import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
 import com.phamthang.launcher.ui.widget.CellLayout
 import com.phamthang.launcher.utils.DefaultLauncherHelper
@@ -97,6 +98,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private lateinit var wallpaperPicker: WallpaperPickerPanel
     private var currentState = LauncherUiState()
     private var pendingState: LauncherUiState? = null
+    private var preloadJob: Job? = null
 
     /** Đang vuốt trang (hoặc vừa vuốt xong): viên thuốc hiện chấm trang thay cho chữ Tìm kiếm. */
     private var pagerScrolling = false
@@ -306,6 +308,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
         val editChanged = previous.isEditMode != state.isEditMode
         val newDotsChanged = previous.newAppKeys != state.newAppKeys
+        if (previous.sortedApps != state.sortedApps) preloadIcons(state)
         if (force || editChanged || newDotsChanged || previous.pages != state.pages ||
             previous.sortedApps != state.sortedApps
         ) {
@@ -315,6 +318,20 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             cellBinder.bindDock(binding.dockCells, state.dock)
         }
         renderPageIndicator()
+    }
+
+    /** Tải trước icon: Dock và trang đang xem trước, rồi các trang khác, cuối cùng là app chỉ có trong Thư viện. */
+    private fun preloadIcons(state: LauncherUiState) {
+        preloadJob?.cancel()
+        val current = binding.vpPages.currentItem
+        val pages = state.pages
+        val ordered = buildList {
+            addAll(state.dock)
+            pages.getOrNull(current)?.forEach { add(it.app) }
+            pages.forEachIndexed { index, page -> if (index != current) page.forEach { add(it.app) } }
+            addAll(state.sortedApps)
+        }.distinctBy { it.key }
+        preloadJob = lifecycleScope.launch { iconProvider.preload(ordered) }
     }
 
     private fun renderPageIndicator() {
@@ -360,7 +377,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         hidden.visibility = View.GONE
         shown.alpha = 0f
         shown.visibility = View.VISIBLE
-        shown.animate().alpha(1f).setDuration(PILL_FADE_MS).start()
+        shown.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).setInterpolator(LauncherMotion.STANDARD).start()
     }
 
     private fun updateDefaultBanner() {
@@ -379,7 +396,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         imageView.setTag(R.id.launcher_icon_key, app.key)
         val cached = iconProvider.getCached(app.key)
         if (cached != null) {
-            imageView.setImageBitmap(cached)
+            // Gắn lại cùng một ảnh thì bỏ qua: setImageBitmap tạo drawable mới và yêu cầu layout lại.
+            if ((imageView.drawable as? BitmapDrawable)?.bitmap !== cached) imageView.setImageBitmap(cached)
             return
         }
         imageView.setImageDrawable(null)
@@ -714,7 +732,14 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.spotlightOverlay.backdropAlpha = if (blurController.blursWallpaper) 0f else SPOTLIGHT_BACKDROP_ALPHA
         binding.spotlightOverlay.alpha = 0f
         binding.spotlightOverlay.visibility = View.VISIBLE
-        binding.spotlightOverlay.animate().alpha(1f).setDuration(SPOTLIGHT_ANIM_MS).start()
+        binding.spotlightOverlay.animate().alpha(1f).setDuration(LauncherMotion.OVERLAY_IN_MS)
+            .setInterpolator(LauncherMotion.EMPHASIZED).start()
+        // Nội dung trượt nhẹ xuống khi hiện, giống iOS.
+        binding.spotlightOverlay.getChildAt(0)?.let { content ->
+            content.translationY = -resources.getDimension(R.dimen.launcher_spotlight_slide)
+            content.animate().translationY(0f).setDuration(LauncherMotion.OVERLAY_IN_MS)
+                .setInterpolator(LauncherMotion.EMPHASIZED).start()
+        }
         blurController.setBlurred(binding.spotlightOverlay, true)
         binding.edtSpotlight.requestFocus()
         getSystemService(InputMethodManager::class.java)?.showSoftInput(binding.edtSpotlight, 0)
@@ -722,7 +747,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     private fun hideSpotlight() {
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(binding.edtSpotlight.windowToken, 0)
-        binding.spotlightOverlay.animate().alpha(0f).setDuration(SPOTLIGHT_ANIM_MS).withEndAction {
+        binding.spotlightOverlay.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_OUT_MS)
+            .setInterpolator(LauncherMotion.EXIT).withEndAction {
             binding.spotlightOverlay.visibility = View.GONE
         }.start()
         blurController.setBlurred(binding.spotlightOverlay, false)
@@ -788,9 +814,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         const val MENU_WALLPAPER = 9
 
         const val DISABLED_ALPHA = 0.4f
-        const val SPOTLIGHT_ANIM_MS = 180L
         const val SPOTLIGHT_BACKDROP_ALPHA = 0.9f
-        const val PILL_FADE_MS = 150L
 
         /** Giữ chấm trang thêm một lúc sau khi vuốt xong rồi mới hiện lại chữ Tìm kiếm. */
         const val PILL_DOTS_HOLD_MS = 1200L

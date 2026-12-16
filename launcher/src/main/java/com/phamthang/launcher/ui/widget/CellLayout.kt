@@ -5,8 +5,8 @@ import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
  * Lưới ô cố định dùng cho trang Home và Dock.
@@ -114,8 +114,8 @@ class CellLayout @JvmOverloads constructor(
                 child.animate()
                     .translationX(0f)
                     .translationY(0f)
-                    .setDuration(REORDER_DURATION_MS)
-                    .setInterpolator(REORDER_INTERPOLATOR)
+                    .setDuration(LauncherMotion.REORDER_MS)
+                    .setInterpolator(LauncherMotion.STANDARD)
                     .start()
             } else if (!animate) {
                 child.animate().cancel()
@@ -177,8 +177,4 @@ class CellLayout @JvmOverloads constructor(
         var spanY: Int = 1,
     ) : ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
 
-    private companion object {
-        const val REORDER_DURATION_MS = 200L
-        val REORDER_INTERPOLATOR = DecelerateInterpolator(1.5f)
-    }
 }

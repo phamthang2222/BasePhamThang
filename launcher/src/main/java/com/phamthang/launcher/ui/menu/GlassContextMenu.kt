@@ -4,7 +4,6 @@ import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -16,6 +15,7 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherMenuRowBinding
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
+import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
  * Menu nhấn giữ kiểu kính của iOS, thay cho PopupMenu:
@@ -130,14 +130,16 @@ class GlassContextMenu(
 
         // Hiệu ứng: nền hiện dần, bảng "bung" ra từ phía icon, icon phóng nhẹ.
         layer.alpha = 0f
-        layer.animate().alpha(1f).setDuration(FADE_MS).start()
+        layer.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).start()
         card.pivotX = if (alignLeft) 0f else menuWidth.toFloat()
         card.pivotY = if (showBelow) 0f else menuHeight.toFloat()
         card.scaleX = START_SCALE
         card.scaleY = START_SCALE
-        card.animate().scaleX(1f).scaleY(1f).setDuration(OPEN_MS)
-            .setInterpolator(OvershootInterpolator(OVERSHOOT)).start()
-        liftedView?.animate()?.scaleX(LIFT_SCALE)?.scaleY(LIFT_SCALE)?.setDuration(OPEN_MS)?.start()
+        card.alpha = 0f
+        card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(OPEN_MS)
+            .setInterpolator(LauncherMotion.EMPHASIZED).start()
+        liftedView?.animate()?.scaleX(LIFT_SCALE)?.scaleY(LIFT_SCALE)?.setDuration(OPEN_MS)
+            ?.setInterpolator(LauncherMotion.EMPHASIZED)?.start()
     }
 
     fun dismiss(animate: Boolean = true) {
@@ -148,7 +150,8 @@ class GlassContextMenu(
         onDismiss = null
         if (animate) {
             layer.isClickable = false
-            layer.animate().alpha(0f).setDuration(FADE_MS).withEndAction { root.removeView(layer) }.start()
+            layer.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_OUT_MS)
+                .setInterpolator(LauncherMotion.EXIT).withEndAction { root.removeView(layer) }.start()
         } else {
             layer.animate().cancel()
             root.removeView(layer)
@@ -197,10 +200,8 @@ class GlassContextMenu(
 
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        const val FADE_MS = 150L
-        const val OPEN_MS = 260L
+        const val OPEN_MS = 300L
         const val START_SCALE = 0.6f
-        const val OVERSHOOT = 1.1f
         const val LIFT_SCALE = 1.08f
         const val FLAT_BACKDROP_ALPHA = 0.9f
     }

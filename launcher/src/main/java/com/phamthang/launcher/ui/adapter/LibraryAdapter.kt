@@ -1,8 +1,8 @@
 package com.phamthang.launcher.ui.adapter
 
-import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.launcher.databinding.ItemLauncherAppBinding
 import com.phamthang.launcher.databinding.ItemLauncherLibraryHeaderBinding
@@ -16,11 +16,27 @@ class LibraryAdapter(
 
     private val items = mutableListOf<LibraryItem>()
 
-    @SuppressLint("NotifyDataSetChanged")
+    /** Chỉ cập nhật phần thay đổi (DiffUtil) để gõ tìm kiếm hay đổi bố cục không vẽ lại toàn bộ lưới. */
     fun submit(newItems: List<LibraryItem>) {
+        if (newItems == items) return
+        val old = items.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = old.size
+            override fun getNewListSize(): Int = newItems.size
+            override fun areItemsTheSame(oldPosition: Int, newPosition: Int): Boolean =
+                sameItem(old[oldPosition], newItems[newPosition])
+            override fun areContentsTheSame(oldPosition: Int, newPosition: Int): Boolean =
+                old[oldPosition] == newItems[newPosition]
+        })
         items.clear()
         items.addAll(newItems)
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
+    }
+
+    private fun sameItem(old: LibraryItem, new: LibraryItem): Boolean = when {
+        old is LibraryItem.Header && new is LibraryItem.Header -> old.title == new.title
+        old is LibraryItem.App && new is LibraryItem.App -> old.app.key == new.app.key
+        else -> false
     }
 
     fun isHeader(position: Int): Boolean = items.getOrNull(position) is LibraryItem.Header
