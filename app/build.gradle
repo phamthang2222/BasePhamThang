@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.google.gms.services)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.kotlin.compose)
 
     id("kotlin-parcelize")
     id("com.google.dagger.hilt.android")
@@ -41,6 +42,8 @@ android {
     buildFeatures {
         viewBinding true
         buildConfig true
+        // Chỉ dùng Compose cho vùng render 3D (ComposeView nhúng trong XML)
+        compose true
     }
 
     compileOptions {
@@ -160,12 +163,20 @@ dependencies {
     //other
     implementation(libs.recyclerview.animators)
 
+    // 3D dress-up demo:+ Compose tối thiểu để host vùng 3D
+    implementation platform(libs.androidx.compose.bom)
+    implementation libs.androidx.compose.ui
+    implementation libs.androidx.compose.foundation
+    implementation libs.androidx.compose.runtime
+    // SceneView (Filament PBR/IBL)
+    implementation libs.sceneview
+
     //hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
 }
 
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+tasks.withType(KotlinCompile).configureEach {
     compilerOptions {
         freeCompilerArgs.add("-Xskip-metadata-version-check")
     }

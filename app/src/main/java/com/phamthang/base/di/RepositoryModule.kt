@@ -1,5 +1,7 @@
 package com.phamthang.base.di
 
+import com.phamthang.base.repository.OutfitRepository
+import com.phamthang.base.repository.OutfitRepositoryImpl
 import com.phamthang.base.repository.WallpaperRepository
 import com.phamthang.base.repository.WallpaperRepositoryImpl
 import dagger.Binds
@@ -17,5 +19,11 @@ abstract class RepositoryModule {
     abstract fun bindWallpaperRepository(
         wallpaperRepositoryImpl: WallpaperRepositoryImpl
     ): WallpaperRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOutfitRepository(
+        outfitRepositoryImpl: OutfitRepositoryImpl
+    ): OutfitRepository
 
 }

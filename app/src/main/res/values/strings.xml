@@ -58,4 +58,11 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+
+    <!-- 3D dress-up demo -->
+    <string name="dress_up_title">3D Dress-up</string>
+    <string name="dress_up_open">Open 3D dress-up demo</string>
+    <string name="dress_up_hint">Drag to rotate, pinch to zoom</string>
+    <string name="outfit_tshirt">Cotton T-shirt</string>
+    <string name="outfit_satin_suit">Gold satin suit</string>
 </resources>

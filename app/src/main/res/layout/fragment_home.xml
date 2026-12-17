@@ -13,4 +13,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="reward" />
+
+    <Button
+        android:id="@+id/btnDressUp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dress_up_open" />
 </LinearLayout>

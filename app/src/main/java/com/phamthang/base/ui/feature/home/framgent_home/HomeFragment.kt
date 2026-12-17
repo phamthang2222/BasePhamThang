@@ -8,6 +8,7 @@ import com.phamthang.base.databinding.FragmentHomeBinding
 import com.phamthang.base.dialog.DialogReward
 import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.tap
+import com.phamthang.base.ui.feature.dressup.DressUpActivity
 
 class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
@@ -21,6 +22,9 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         setupRewardDialogListener()
         binding.btnReward.tap {
             DialogReward.newInstance(type = 1).safeShow(childFragmentManager)
+        }
+        binding.btnDressUp.tap {
+            baseActivity.showActivity(DressUpActivity::class.java, null)
         }
     }
 
