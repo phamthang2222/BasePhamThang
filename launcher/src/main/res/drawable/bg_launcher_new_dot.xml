@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chấm xanh trước tên app mới cài, chưa mở lần nào -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/launcher_new_dot" />
+    <size android:width="@dimen/launcher_new_dot_size" android:height="@dimen/launcher_new_dot_size" />
+</shape>

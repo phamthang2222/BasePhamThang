@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một ô xem trước hình nền trong bảng chọn hình nền -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="6dp">
+
+    <FrameLayout
+        android:id="@+id/tilePreview"
+        android:layout_width="@dimen/launcher_wallpaper_tile_width"
+        android:layout_height="@dimen/launcher_wallpaper_tile_height"
+        android:foreground="@drawable/bg_launcher_menu_row">
+
+        <ImageView
+            android:id="@+id/tileIcon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_launcher_menu_wallpaper"
+            android:visibility="gone"
+            app:tint="@color/launcher_text"
+            tools:visibility="visible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tileName"
+        android:layout_width="@dimen/launcher_wallpaper_tile_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/launcher_text"
+        android:textSize="12sp"
+        tools:text="@string/launcher_wallpaper_ocean" />
+</LinearLayout>

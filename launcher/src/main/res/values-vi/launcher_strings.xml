@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_done">Xong</string>
+    <string name="launcher_edit">Sửa</string>
+    <string name="launcher_undo">Hoàn tác</string>
+    <string name="launcher_redo">Làm lại</string>
+    <string name="launcher_wallpaper">Hình nền</string>
+    <string name="launcher_search">Tìm kiếm</string>
+    <string name="launcher_search_apps">Tìm ứng dụng</string>
+    <string name="launcher_app_library">Thư viện ứng dụng</string>
+    <string name="launcher_search_app_library">Tìm trong Thư viện ứng dụng</string>
+    <string name="launcher_suggestions">Gợi ý</string>
+    <string name="launcher_no_results">Không có kết quả</string>
+    <string name="launcher_set_default_title">Dùng làm Màn hình chính</string>
+    <string name="launcher_set_default_message">Đặt ứng dụng này làm ứng dụng Màn hình chính mặc định để thay launcher hiện tại.</string>
+    <string name="launcher_set_default_action">Đặt</string>
+    <string name="launcher_is_default">Ứng dụng này đang là Màn hình chính mặc định.</string>
+    <string name="launcher_is_not_default">Ứng dụng này chưa phải Màn hình chính mặc định.</string>
+    <string name="launcher_open_preview">Mở Màn hình chính</string>
+    <string name="launcher_setup_title">Launcher Màn hình chính</string>
+    <string name="launcher_setup_description">Màn hình chính gọn gàng với các trang icon bo góc, Dock kính mờ, Thư viện ứng dụng và tìm kiếm nhanh. Nhấn giữ chỗ trống để sửa, kéo icon để sắp xếp, dùng Hoàn tác hoặc Làm lại khi đang sửa.</string>
+    <string name="launcher_edit_home">Chỉnh sửa Màn hình chính</string>
+    <string name="launcher_add_to_dock">Thêm vào Dock</string>
+    <string name="launcher_remove_from_dock">Xóa khỏi Dock</string>
+    <string name="launcher_move_prev_page">Chuyển sang trang trước</string>
+    <string name="launcher_move_next_page">Chuyển sang trang sau</string>
+    <string name="launcher_remove_from_home">Xóa khỏi Màn hình chính</string>
+    <string name="launcher_add_to_home">Thêm vào Màn hình chính</string>
+    <string name="launcher_app_info">Thông tin ứng dụng</string>
+    <string name="launcher_uninstall">Xóa ứng dụng</string>
+    <string name="launcher_cancel">Hủy</string>
+    <string name="launcher_remove_dialog_title">Xóa \"%1$s\"?</string>
+    <string name="launcher_remove_dialog_message">Xóa khỏi Màn hình chính vẫn giữ ứng dụng trong Thư viện ứng dụng.</string>
+    <string name="launcher_dock_full">Dock đã đầy. Hãy xóa bớt một ứng dụng khỏi Dock trước.</string>
+    <string name="launcher_save_failed">Không lưu được bố cục Màn hình chính.</string>
+    <string name="launcher_open_failed">Không mở được ứng dụng này.</string>
+    <string name="launcher_settings_failed">Không mở được cài đặt trên máy này.</string>
+    <string name="launcher_category_games">Trò chơi</string>
+    <string name="launcher_category_audio">Nhạc và âm thanh</string>
+    <string name="launcher_category_video">Phim và video</string>
+    <string name="launcher_category_image">Ảnh và video</string>
+    <string name="launcher_category_social">Xã hội và truyền thông</string>
+    <string name="launcher_category_news">Tin tức và đọc</string>
+    <string name="launcher_category_maps">Du lịch và bản đồ</string>
+    <string name="launcher_category_productivity">Sản xuất</string>
+    <string name="launcher_category_accessibility">Trợ năng</string>
+    <string name="launcher_category_other">Khác</string>
+    <string name="launcher_wallpaper_hint">Hiệu ứng kính đẹp nhất khi dùng hình nền của launcher.</string>
+    <string name="launcher_wallpaper_photo">Ảnh</string>
+    <string name="launcher_wallpaper_dusk">Hoàng hôn tím</string>
+    <string name="launcher_wallpaper_ocean">Đại dương</string>
+    <string name="launcher_wallpaper_sunset">Chiều tà</string>
+    <string name="launcher_wallpaper_forest">Rừng xanh</string>
+    <string name="launcher_wallpaper_blossom">Hoa anh đào</string>
+    <string name="launcher_wallpaper_graphite">Than chì</string>
+    <string name="launcher_wallpaper_failed">Không đặt được hình nền.</string>
+    <string-array name="launcher_weekdays_short">
+        <item>CN</item>
+        <item>T.2</item>
+        <item>T.3</item>
+        <item>T.4</item>
+        <item>T.5</item>
+        <item>T.6</item>
+        <item>T.7</item>
+    </string-array>
+</resources>

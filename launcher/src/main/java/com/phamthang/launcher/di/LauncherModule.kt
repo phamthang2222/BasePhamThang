@@ -4,10 +4,16 @@ import android.content.Context
 import androidx.room.Room
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.LauncherDatabase
+import com.phamthang.launcher.glass.WallpaperSource
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppRepositoryImpl
+import com.phamthang.launcher.repository.AppUsageRepository
+import com.phamthang.launcher.repository.AppUsageRepositoryImpl
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
+import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
+import com.phamthang.launcher.wallpaper.LauncherWallpaperRepositoryImpl
+import com.phamthang.launcher.wallpaper.LauncherWallpaperSource
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,6 +33,18 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindHomeLayoutRepository(impl: HomeLayoutRepositoryImpl): HomeLayoutRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppUsageRepository(impl: AppUsageRepositoryImpl): AppUsageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLauncherWallpaperRepository(impl: LauncherWallpaperRepositoryImpl): LauncherWallpaperRepository
+
+    /** Kính mờ lấy ảnh từ hình nền launcher tự quản lý, dự phòng bằng hình nền hệ thống. */
+    @Binds
+    abstract fun bindWallpaperSource(impl: LauncherWallpaperSource): WallpaperSource
 
     companion object {
         @Provides

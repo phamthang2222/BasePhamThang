@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="launcher_icon_size">60dp</dimen>
-    <dimen name="launcher_icon_render_size">192dp</dimen>
+    <dimen name="launcher_icon_render_size">72dp</dimen>
     <dimen name="launcher_dock_icon_size">60dp</dimen>
     <dimen name="launcher_remove_badge_size">22dp</dimen>
     <dimen name="launcher_page_padding">16dp</dimen>
@@ -14,4 +14,22 @@
     <dimen name="launcher_drag_elevation">8dp</dimen>
     <dimen name="launcher_dock_min_height">72dp</dimen>
     <dimen name="launcher_page_indicator_padding">8dp</dimen>
+    <!-- Kính mờ giai đoạn 2 -->
+    <dimen name="launcher_glass_stroke_width">0.8dp</dimen>
+    <dimen name="launcher_search_pill_height">30dp</dimen>
+    <dimen name="launcher_search_pill_radius">15dp</dimen>
+    <dimen name="launcher_search_field_radius">12dp</dimen>
+    <dimen name="launcher_menu_width">250dp</dimen>
+    <dimen name="launcher_menu_row_height">46dp</dimen>
+    <dimen name="launcher_menu_radius">14dp</dimen>
+    <dimen name="launcher_menu_gap">12dp</dimen>
+    <dimen name="launcher_menu_margin">12dp</dimen>
+    <dimen name="launcher_menu_elevation">12dp</dimen>
+    <dimen name="launcher_overlay_blur_radius">24dp</dimen>
+    <dimen name="launcher_new_dot_size">6dp</dimen>
+    <dimen name="launcher_new_dot_padding">3dp</dimen>
+    <dimen name="launcher_wallpaper_tile_width">76dp</dimen>
+    <dimen name="launcher_wallpaper_tile_height">150dp</dimen>
+    <dimen name="launcher_wallpaper_tile_radius">14dp</dimen>
+    <dimen name="launcher_spotlight_slide">24dp</dimen>
 </resources>

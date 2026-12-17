@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="GlassView">
+        <attr name="glassCornerRadius" format="dimension" />
+        <attr name="glassTint" format="color" />
+        <attr name="glassStroke" format="color" />
+        <attr name="glassBackdropAlpha" format="float" />
+    </declare-styleable>
+</resources>

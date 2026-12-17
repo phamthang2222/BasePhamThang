@@ -2,10 +2,10 @@ package com.phamthang.launcher.ui.adapter
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherAppBinding
@@ -28,12 +28,24 @@ class AppIconAdapter(
     /** Chiều cao mỗi ô; <= 0 thì để wrap_content. */
     var cellHeight: Int = 0
 
-    @SuppressLint("NotifyDataSetChanged")
+    /** Chỉ cập nhật phần thay đổi (DiffUtil) để gõ tìm kiếm hay đổi bố cục không vẽ lại toàn bộ lưới. */
     fun submit(apps: List<LauncherApp>) {
+        if (apps == items) return
+        val old = items.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = old.size
+            override fun getNewListSize(): Int = apps.size
+            override fun areItemsTheSame(oldPosition: Int, newPosition: Int): Boolean =
+                sameItem(old[oldPosition], apps[newPosition])
+            override fun areContentsTheSame(oldPosition: Int, newPosition: Int): Boolean =
+                old[oldPosition] == apps[newPosition]
+        })
         items.clear()
         items.addAll(apps)
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
+
+    private fun sameItem(old: LauncherApp, new: LauncherApp): Boolean = old.key == new.key
 
     fun currentKeys(): List<String> = items.map { it.key }
 
@@ -71,6 +83,9 @@ class AppIconAdapter(
             }
             binding.tvLabel.text = app.label
             binding.tvLabel.visibility = if (showLabel) View.VISIBLE else View.GONE
+            binding.tvLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (host.isNewApp(app.key)) R.drawable.bg_launcher_new_dot else 0, 0, 0, 0,
+            )
             binding.root.contentDescription = app.label
             host.bindIcon(binding.ivIcon, app)
 

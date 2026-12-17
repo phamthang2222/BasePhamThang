@@ -66,6 +66,9 @@ class HomeCellBinder(private val host: LauncherHost) {
         view.contentDescription = app.label
         binding.tvLabel.text = app.label
         binding.tvLabel.visibility = if (showLabel) View.VISIBLE else View.GONE
+        binding.tvLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (host.isNewApp(app.key)) R.drawable.bg_launcher_new_dot else 0, 0, 0, 0,
+        )
         host.bindIcon(binding.ivIcon, app)
 
         val editing = host.isEditMode

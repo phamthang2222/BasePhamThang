@@ -12,4 +12,16 @@
     <color name="launcher_badge">#E68E8E93</color>
     <color name="launcher_accent">#FF0A84FF</color>
     <color name="launcher_fallback_bg">#FF1C1C1E</color>
+    <!-- Kính mờ giai đoạn 2 -->
+    <color name="launcher_glass_menu">#B31E1E22</color>
+    <color name="launcher_glass_menu_flat">#E62A2A2E</color>
+    <color name="launcher_overlay_scrim">#59000000</color>
+    <color name="launcher_overlay_scrim_flat">#99000000</color>
+    <color name="launcher_menu_divider">#33FFFFFF</color>
+    <color name="launcher_menu_pressed">#26FFFFFF</color>
+    <color name="launcher_destructive">#FFFF453A</color>
+    <color name="launcher_new_dot">#FF0A84FF</color>
+    <color name="launcher_calendar_bg">#FFFFFFFF</color>
+    <color name="launcher_calendar_weekday">#FFFF3B30</color>
+    <color name="launcher_calendar_day">#FF1C1C1E</color>
 </resources>

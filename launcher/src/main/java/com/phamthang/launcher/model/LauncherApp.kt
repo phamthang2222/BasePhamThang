@@ -13,4 +13,6 @@ data class LauncherApp(
     val label: String,
     val category: Int,
     val user: UserHandle,
+    /** Thời điểm cài app lần đầu (ms), dùng để hiện chấm xanh "app mới". */
+    val firstInstallTime: Long = 0L,
 )

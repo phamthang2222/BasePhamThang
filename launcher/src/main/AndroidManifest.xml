@@ -5,6 +5,9 @@
     <!-- Mở màn gỡ cài đặt app từ menu của icon -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Launcher tự quản lý hình nền: đặt hình nền đã chọn làm hình nền hệ thống (quyền thường, không hỏi người dùng) -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
     <!-- Android 11+: cần khai báo để thấy danh sách app và app mặc định (gọi điện, tin nhắn, web, camera) -->
     <queries>
         <intent>
@@ -27,6 +30,11 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.SET_WALLPAPER" />
+        </intent>
+        <!-- Tìm app Lịch mặc định để vẽ icon hiện ngày -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
         </intent>
     </queries>
 
