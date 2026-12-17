@@ -55,6 +55,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.view.isVisible
 
 /**
  * Màn hình chính (HOME) kiểu iOS.
@@ -181,7 +182,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
-                    binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
+                    binding.spotlightOverlay.isVisible -> hideSpotlight()
                     currentState.isEditMode -> viewModel.exitEditMode()
                     binding.vpPages.currentItem != 0 -> binding.vpPages.setCurrentItem(0, true)
                     // Launcher là màn gốc: nút Back không thoát app.
