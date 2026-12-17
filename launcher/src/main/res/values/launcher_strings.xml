@@ -45,6 +45,7 @@
     <string name="launcher_category_productivity">Productivity</string>
     <string name="launcher_category_accessibility">Accessibility</string>
     <string name="launcher_category_other">Other</string>
+    <string name="launcher_library_recent">Recently Added</string>
     <!-- Giai đoạn 2: hình nền launcher tự quản lý -->
     <string name="launcher_wallpaper_hint">Glass effects look best with a Home screen wallpaper.</string>
     <string name="launcher_wallpaper_photo">Photos</string>

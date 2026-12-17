@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folder của một box trong Thư viện: tên box chữ lớn + lưới icon, nền phía sau vẫn mờ. -->
+<com.phamthang.launcher.glass.GlassView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/folderRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone"
+    app:glassStroke="@android:color/transparent"
+    app:glassTint="@color/launcher_folder_scrim">
+
+    <LinearLayout
+        android:id="@+id/folderContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/launcher_folder_padding">
+
+        <TextView
+            android:id="@+id/tvFolderTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:paddingHorizontal="4dp"
+            android:shadowColor="@color/launcher_text_shadow"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="@color/launcher_text"
+            android:textSize="@dimen/launcher_folder_title_size" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="never" />
+    </LinearLayout>
+</com.phamthang.launcher.glass.GlassView>

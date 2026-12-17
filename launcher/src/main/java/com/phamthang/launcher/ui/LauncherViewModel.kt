@@ -12,6 +12,7 @@ import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.utils.HomeLayoutReducer
+import com.phamthang.launcher.utils.LibraryGrouper
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.WallpaperPreset
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -53,7 +54,7 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             usageRepository.observeUsage().collect { newUsage ->
                 usage = newUsage
-                _uiState.update { it.copy(newAppKeys = newUsage.newAppKeys(it.sortedApps)) }
+                _uiState.update { it.copy(newAppKeys = newUsage.newAppKeys(it.sortedApps)).withLibrary() }
             }
         }
     }
@@ -75,7 +76,7 @@ class LauncherViewModel @Inject constructor(
                 sortedApps = apps,
                 layout = layout,
                 newAppKeys = usage.newAppKeys(apps),
-            )
+            ).withLibrary()
         }
         persist(layout)
     }
@@ -182,6 +183,20 @@ class LauncherViewModel @Inject constructor(
         return (state.dock + firstPage).distinctBy { it.key }.take(SUGGESTION_COUNT)
     }
 
+    /** Tính lại các box của Thư viện; khi chưa có lượt mở nào thì Gợi ý lấy app trên Dock và trang đầu. */
+    private fun LauncherUiState.withLibrary(): LauncherUiState {
+        val fallback = layout.dock + layout.pages.firstOrNull().orEmpty().map { it.key }
+        val groups = LibraryGrouper.group(
+            apps = sortedApps,
+            keyOf = { it.key },
+            categoryOf = { it.category },
+            installTimeOf = { it.firstInstallTime },
+            launchCounts = usage.launchCounts,
+            fallbackSuggestionKeys = fallback,
+        )
+        return if (groups == libraryGroups) this else copy(libraryGroups = groups)
+    }
+
     private fun applyLayoutChange(transform: (HomeLayout) -> HomeLayout?) {
         val current = _uiState.value.layout
         val next = transform(current) ?: return
@@ -194,7 +209,7 @@ class LauncherViewModel @Inject constructor(
 
     private fun commit(layout: HomeLayout) {
         _uiState.update {
-            it.copy(layout = layout, canUndo = undoStack.isNotEmpty(), canRedo = redoStack.isNotEmpty())
+            it.copy(layout = layout, canUndo = undoStack.isNotEmpty(), canRedo = redoStack.isNotEmpty()).withLibrary()
         }
         persist(layout)
     }

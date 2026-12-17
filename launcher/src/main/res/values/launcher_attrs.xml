@@ -5,5 +5,7 @@
         <attr name="glassTint" format="color" />
         <attr name="glassStroke" format="color" />
         <attr name="glassBackdropAlpha" format="float" />
+        <!-- true: chiều cao luôn bằng chiều rộng (box vuông trong Thư viện) -->
+        <attr name="glassSquare" format="boolean" />
     </declare-styleable>
 </resources>

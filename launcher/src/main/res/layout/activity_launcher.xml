@@ -6,8 +6,22 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
+    <!-- Nền Thư viện ứng dụng: hình nền mờ đậm, hiện dần khi vuốt sang trang Thư viện -->
+    <com.phamthang.launcher.glass.GlassView
+        android:id="@+id/libraryBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:visibility="invisible"
+        app:glassStroke="@android:color/transparent"
+        app:glassTint="@color/launcher_library_scrim" />
+
+    <FrameLayout
         android:id="@+id/homeContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
@@ -116,6 +130,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- Dock + viên thuốc Tìm kiếm nằm đè lên trang; trượt xuống và ẩn khi sang Thư viện ứng dụng -->
+    <LinearLayout
+        android:id="@+id/dockArea"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
 
         <!-- Viên thuốc "Tìm kiếm" trên Dock; đổi thành chấm trang khi vuốt trang hoặc đang sửa (giống iOS) -->
         <com.phamthang.launcher.glass.GlassView
@@ -180,6 +203,7 @@
                 android:minHeight="@dimen/launcher_dock_min_height" />
         </com.phamthang.launcher.glass.GlassView>
     </LinearLayout>
+    </FrameLayout>
 
     <!-- Tìm kiếm: phủ kính mờ toàn màn hình -->
     <com.phamthang.launcher.glass.GlassView
@@ -265,4 +289,9 @@
             android:overScrollMode="never" />
     </LinearLayout>
     </com.phamthang.launcher.glass.GlassView>
+
+    <!-- Folder của box trong Thư viện ứng dụng -->
+    <include
+        android:id="@+id/libraryFolder"
+        layout="@layout/view_launcher_library_folder" />
 </com.phamthang.launcher.ui.widget.DragLayer>

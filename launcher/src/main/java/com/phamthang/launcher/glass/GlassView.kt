@@ -19,7 +19,7 @@ import com.phamthang.launcher.R
  * trong suốt và viền sáng mảnh. Nếu không có ảnh nền mờ (không đọc được hình nền) thì chỉ còn
  * lớp màu, vẫn giữ được cảm giác kính.
  *
- * Thuộc tính XML: glassCornerRadius, glassTint, glassStroke, glassBackdropAlpha.
+ * Thuộc tính XML: glassCornerRadius, glassTint, glassStroke, glassBackdropAlpha, glassSquare.
  */
 class GlassView @JvmOverloads constructor(
     context: Context,
@@ -54,6 +54,13 @@ class GlassView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** true: chiều cao luôn bằng chiều rộng. */
+    var isSquare: Boolean = false
+        set(value) {
+            field = value
+            requestLayout()
+        }
+
     private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -79,6 +86,7 @@ class GlassView @JvmOverloads constructor(
             )
             strokePaint.strokeWidth = defaultStroke
             backdropAlpha = array.getFloat(R.styleable.GlassView_glassBackdropAlpha, 1f)
+            isSquare = array.getBoolean(R.styleable.GlassView_glassSquare, false)
         } finally {
             array.recycle()
         }
@@ -88,6 +96,14 @@ class GlassView @JvmOverloads constructor(
             }
         }
         clipToOutline = true
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (isSquare) {
+            super.onMeasure(widthMeasureSpec, widthMeasureSpec)
+        } else {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

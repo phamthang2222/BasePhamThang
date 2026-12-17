@@ -17,9 +17,15 @@ interface LauncherHost {
     fun onAppLongClick(app: LauncherApp, anchor: View)
     fun onRemoveBadgeClick(app: LauncherApp)
     fun buildLibraryItems(query: String): List<LibraryItem>
+
+    /** Chạm vào box trong Thư viện (cụm icon nhỏ, nền hoặc tên box): mở folder của box đó. */
+    fun onLibraryBoxClick(box: LibraryItem.Box, anchor: View)
 }
 
 sealed interface LibraryItem {
-    data class Header(val title: String) : LibraryItem
+    /** Một box kính trong Thư viện: [id] ổn định để DiffUtil nhận ra box cũ. */
+    data class Box(val id: String, val title: String, val apps: List<LauncherApp>) : LibraryItem
+
+    /** Một app trong kết quả tìm kiếm của Thư viện. */
     data class App(val app: LauncherApp) : LibraryItem
 }

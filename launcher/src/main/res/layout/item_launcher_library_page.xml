@@ -1,57 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Trang Thư viện ứng dụng: ô tìm kiếm kính + lưới box 2 cột (hoặc kết quả tìm kiếm 4 cột). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/launcher_page_padding">
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:fontFamily="sans-serif-black"
-        android:text="@string/launcher_app_library"
-        android:textColor="@color/launcher_text"
-        android:textSize="28sp" />
-
-    <LinearLayout
+    <com.phamthang.launcher.glass.GlassView
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="@dimen/launcher_library_search_height"
+        android:layout_marginHorizontal="@dimen/launcher_page_padding"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_launcher_search"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        app:glassBackdropAlpha="0"
+        app:glassCornerRadius="@dimen/launcher_library_search_radius"
+        app:glassStroke="@color/launcher_library_box_stroke"
+        app:glassTint="@color/launcher_library_box_fill">
 
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_launcher_search" />
-
-        <EditText
-            android:id="@+id/edtLibrarySearch"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:background="@null"
-            android:fontFamily="sans-serif"
-            android:hint="@string/launcher_search_app_library"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/launcher_text"
-            android:textColorHint="@color/launcher_text_secondary"
-            android:textSize="15sp" />
-    </LinearLayout>
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_launcher_search"
+                app:tint="@color/launcher_text" />
+
+            <EditText
+                android:id="@+id/edtLibrarySearch"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:background="@null"
+                android:fontFamily="sans-serif"
+                android:hint="@string/launcher_app_library"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minWidth="40dp"
+                android:textColor="@color/launcher_text"
+                android:textColorHint="@color/launcher_text_secondary"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </com.phamthang.launcher.glass.GlassView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLibrary"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:overScrollMode="never"
+        android:paddingHorizontal="6dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp" />
 </LinearLayout>

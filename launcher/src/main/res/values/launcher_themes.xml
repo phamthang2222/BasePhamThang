@@ -24,4 +24,24 @@
         <item name="android:textColor">@color/launcher_text</item>
         <item name="android:textSize">14sp</item>
     </style>
+
+    <!-- Icon lớn trong box Thư viện -->
+    <style name="LauncherLibraryBoxIcon">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">@dimen/launcher_library_box_icon_padding</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <!-- Icon nhỏ trong cụm 4 icon của box Thư viện -->
+    <style name="LauncherLibraryMiniIcon">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">@dimen/launcher_library_mini_icon_padding</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
 </resources>

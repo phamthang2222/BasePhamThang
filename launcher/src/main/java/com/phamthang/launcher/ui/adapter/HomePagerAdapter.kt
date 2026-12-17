@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
-import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.ui.LauncherHost
 import com.phamthang.launcher.ui.PlacedApp
 import com.phamthang.launcher.ui.widget.CellLayout
@@ -25,6 +24,9 @@ class HomePagerAdapter(
     private var pages: List<List<PlacedApp>> = emptyList()
     private var libraryQuery: String = ""
     private val attachedPages = mutableSetOf<PageHolder>()
+
+    /** Khoảng trống dưới đáy mỗi trang Home để icon không nằm dưới Dock (Dock nằm đè lên trang). */
+    private var pageBottomInset: Int = 0
 
     /** Trang trống ở cuối để thả icon sang trang mới khi đang kéo. */
     var hasTrailingEmptyPage: Boolean = false
@@ -45,6 +47,12 @@ class HomePagerAdapter(
         } else {
             notifyDataSetChanged()
         }
+    }
+
+    fun setPageBottomInset(inset: Int) {
+        if (inset == pageBottomInset) return
+        pageBottomInset = inset
+        attachedPages.forEach { it.applyBottomInset() }
     }
 
     fun setTrailingEmptyPage(show: Boolean) {
@@ -87,7 +95,10 @@ class HomePagerAdapter(
 
     override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
         super.onViewAttachedToWindow(holder)
-        if (holder is PageHolder) attachedPages.add(holder)
+        if (holder is PageHolder) {
+            attachedPages.add(holder)
+            holder.applyBottomInset()
+        }
     }
 
     override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
@@ -98,7 +109,15 @@ class HomePagerAdapter(
     inner class PageHolder(binding: ItemLauncherPageBinding) : RecyclerView.ViewHolder(binding.root) {
         val cellLayout: CellLayout = binding.root
 
-        fun bind(apps: List<PlacedApp>) = cellBinder.bindPage(cellLayout, apps)
+        fun bind(apps: List<PlacedApp>) {
+            applyBottomInset()
+            cellBinder.bindPage(cellLayout, apps)
+        }
+
+        fun applyBottomInset() {
+            if (cellLayout.paddingBottom == pageBottomInset) return
+            cellLayout.setPadding(cellLayout.paddingLeft, cellLayout.paddingTop, cellLayout.paddingRight, pageBottomInset)
+        }
     }
 
     inner class LibraryHolder(private val binding: ItemLauncherLibraryPageBinding) :
@@ -107,11 +126,8 @@ class HomePagerAdapter(
         private val libraryAdapter = LibraryAdapter(host)
 
         init {
-            val layoutManager = GridLayoutManager(binding.root.context, HomeLayout.COLUMNS)
-            layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int =
-                    if (libraryAdapter.isHeader(position)) HomeLayout.COLUMNS else 1
-            }
+            val layoutManager = GridLayoutManager(binding.root.context, LibraryAdapter.SPAN_COUNT)
+            layoutManager.spanSizeLookup = libraryAdapter.spanSizeLookup
             binding.rvLibrary.layoutManager = layoutManager
             binding.rvLibrary.adapter = libraryAdapter
             binding.edtLibrarySearch.doAfterTextChanged { text ->
@@ -119,6 +135,7 @@ class HomePagerAdapter(
                 if (query != libraryQuery) {
                     libraryQuery = query
                     libraryAdapter.submit(host.buildLibraryItems(query))
+                    binding.rvLibrary.scrollToPosition(0)
                 }
             }
         }

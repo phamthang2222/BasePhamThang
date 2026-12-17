@@ -24,4 +24,9 @@
     <color name="launcher_calendar_bg">#FFFFFFFF</color>
     <color name="launcher_calendar_weekday">#FFFF3B30</color>
     <color name="launcher_calendar_day">#FF1C1C1E</color>
+    <!-- Thư viện ứng dụng dạng box -->
+    <color name="launcher_library_scrim">#59000000</color>
+    <color name="launcher_library_box_fill">#2EFFFFFF</color>
+    <color name="launcher_library_box_stroke">#33FFFFFF</color>
+    <color name="launcher_folder_scrim">#66000000</color>
 </resources>

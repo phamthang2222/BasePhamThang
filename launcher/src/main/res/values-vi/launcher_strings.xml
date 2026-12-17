@@ -45,6 +45,7 @@
     <string name="launcher_category_productivity">Sản xuất</string>
     <string name="launcher_category_accessibility">Trợ năng</string>
     <string name="launcher_category_other">Khác</string>
+    <string name="launcher_library_recent">Đã thêm gần đây</string>
     <string name="launcher_wallpaper_hint">Hiệu ứng kính đẹp nhất khi dùng hình nền của launcher.</string>
     <string name="launcher_wallpaper_photo">Ảnh</string>
     <string name="launcher_wallpaper_dusk">Hoàng hôn tím</string>

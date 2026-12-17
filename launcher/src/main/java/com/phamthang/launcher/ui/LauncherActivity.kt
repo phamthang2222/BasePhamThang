@@ -7,11 +7,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.graphics.Rect
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -51,12 +53,14 @@ import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.model.LibraryCategory
 import com.phamthang.launcher.ui.adapter.AppIconAdapter
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.drag.DragController
 import com.phamthang.launcher.ui.drag.DragHost
 import com.phamthang.launcher.ui.drag.DragSource
+import com.phamthang.launcher.ui.library.LibraryFolderOverlay
 import com.phamthang.launcher.ui.menu.GlassContextMenu
 import com.phamthang.launcher.ui.motion.LauncherMotion
 import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
@@ -76,6 +80,7 @@ import javax.inject.Inject
  * và phải luôn hiện hình nền hệ thống.
  *
  * Giai đoạn 2: Dock, viên thuốc Tìm kiếm, banner và menu nhấn giữ dùng kính mờ ([GlassView]).
+ * Thư viện ứng dụng: các box kính trên nền mờ đậm, Dock ẩn khi vào Thư viện, chạm box mở folder.
  */
 @AndroidEntryPoint
 class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackdropHost {
@@ -96,9 +101,15 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private lateinit var blurController: HomeBlurController
     private lateinit var contextMenu: GlassContextMenu
     private lateinit var wallpaperPicker: WallpaperPickerPanel
+    private lateinit var libraryFolder: LibraryFolderOverlay
     private var currentState = LauncherUiState()
     private var pendingState: LauncherUiState? = null
     private var preloadJob: Job? = null
+
+    /** 0 = đang ở trang Home, 1 = đang ở Thư viện; ở giữa khi đang vuốt. */
+    private var libraryProgress = -1f
+    private var systemBarTop = 0
+    private var systemBarBottom = 0
 
     /** Đang vuốt trang (hoặc vừa vuốt xong): viên thuốc hiện chấm trang thay cho chữ Tìm kiếm. */
     private var pagerScrolling = false
@@ -145,9 +156,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         blurController = HomeBlurController(this, binding.homeContent)
         contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
         wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
+        libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this)
         cellBinder = HomeCellBinder(this)
         setupPager()
         setupDock()
+        setupLibraryBackdrop()
         setupDrag()
         setupEditBar()
         setupSpotlight()
@@ -191,6 +204,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         when {
             contextMenu.isShowing -> contextMenu.dismiss()
             wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
+            libraryFolder.isShowing -> libraryFolder.dismiss()
             binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
             currentState.isEditMode -> viewModel.exitEditMode()
             else -> binding.vpPages.setCurrentItem(0, true)
@@ -202,6 +216,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLauncher) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            systemBarTop = bars.top
+            systemBarBottom = bars.bottom
             binding.homeContent.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             binding.spotlightOverlay.setPadding(
                 binding.spotlightOverlay.paddingLeft,
@@ -222,6 +238,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.vpPages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = renderPageIndicator()
 
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) =
+                updateLibraryProgress(position, positionOffset)
+
             override fun onPageScrollStateChanged(state: Int) {
                 mainHandler.removeCallbacks(showSearchPillRunnable)
                 if (state == ViewPager2.SCROLL_STATE_IDLE) {
@@ -237,6 +256,48 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     private fun setupDock() {
         binding.dockCells.configure(columns = HomeLayout.DOCK_SIZE, rows = 1)
+        // Dock nằm đè lên trang: chừa đáy trang Home đúng bằng chiều cao Dock để icon không bị che.
+        binding.dockArea.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) {
+                pagerAdapter.setPageBottomInset(view.height)
+                applyLibraryProgress(libraryProgress.coerceAtLeast(0f), force = true)
+            }
+        }
+    }
+
+    /** Android 12+: làm mờ thêm ảnh nền đã mờ sẵn để nền Thư viện mờ đậm như iOS. */
+    private fun setupLibraryBackdrop() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val radius = resources.getDimension(R.dimen.launcher_library_extra_blur_radius)
+            binding.libraryBackdrop.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
+        }
+        applyLibraryProgress(0f)
+    }
+
+    private fun updateLibraryProgress(position: Int, offset: Float) {
+        val libraryIndex = pagerAdapter.homePageCount
+        val progress = when {
+            position >= libraryIndex -> 1f
+            position == libraryIndex - 1 -> offset
+            else -> 0f
+        }
+        applyLibraryProgress(progress)
+    }
+
+    /**
+     * Vuốt sang Thư viện: nền mờ đậm hiện dần, Dock và viên thuốc Tìm kiếm trượt xuống rồi ẩn,
+     * để Thư viện dùng cả chiều cao màn hình (giống iOS).
+     */
+    private fun applyLibraryProgress(progress: Float, force: Boolean = false) {
+        if (!force && progress == libraryProgress) return
+        libraryProgress = progress
+        val dock = binding.dockArea
+        dock.translationY = progress * (dock.height + binding.homeContent.paddingBottom)
+        dock.alpha = 1f - progress
+        dock.visibility = if (progress >= 1f) View.INVISIBLE else View.VISIBLE
+        val backdropView = binding.libraryBackdrop
+        backdropView.alpha = progress
+        backdropView.visibility = if (progress <= 0f) View.INVISIBLE else View.VISIBLE
     }
 
     private fun setupDrag() {
@@ -267,6 +328,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
                 when {
                     contextMenu.isShowing -> contextMenu.dismiss()
                     wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
+                    libraryFolder.isShowing -> libraryFolder.dismiss()
                     binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
                     currentState.isEditMode -> viewModel.exitEditMode()
                     binding.vpPages.currentItem != 0 -> binding.vpPages.setCurrentItem(0, true)
@@ -310,7 +372,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         val newDotsChanged = previous.newAppKeys != state.newAppKeys
         if (previous.sortedApps != state.sortedApps) preloadIcons(state)
         if (force || editChanged || newDotsChanged || previous.pages != state.pages ||
-            previous.sortedApps != state.sortedApps
+            previous.sortedApps != state.sortedApps || previous.libraryGroups != state.libraryGroups
         ) {
             pagerAdapter.submit(state.pages)
         }
@@ -361,11 +423,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     /**
      * Viên thuốc trên Dock: bình thường là nút "Tìm kiếm"; khi đang vuốt trang, đang sửa hoặc đang kéo icon
-     * thì đổi thành chấm trang. Ẩn khi đang ở Thư viện ứng dụng, giống iOS.
+     * thì đổi thành chấm trang. Ở Thư viện ứng dụng thì cả vùng Dock đã ẩn (xem [applyLibraryProgress]).
      */
     private fun renderSearchPill() {
-        val onLibrary = binding.vpPages.currentItem >= pagerAdapter.homePageCount
-        binding.searchPill.visibility = if (onLibrary) View.INVISIBLE else View.VISIBLE
         val showDots = currentState.isEditMode || pagerScrolling || isDragging
         binding.searchPill.isClickable = !showDots
         if (binding.pageIndicator.isVisible == showDots) return
@@ -415,6 +475,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         }
         launchApp(app, anchor)
         if (binding.spotlightOverlay.visibility == View.VISIBLE) hideSpotlight()
+        if (libraryFolder.isShowing) libraryFolder.dismiss(animate = false)
     }
 
     override fun onAppLongClick(app: LauncherApp, anchor: View) = showAppMenu(app, anchor)
@@ -433,12 +494,26 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         if (query.isNotBlank()) {
             return viewModel.searchApps(query).map { LibraryItem.App(it) }
         }
-        return currentState.sortedApps
-            .groupBy { categoryTitleRes(it.category) }
-            .toSortedMap(compareBy<Int> { categoryOrder(it) })
-            .flatMap { (titleRes, apps) ->
-                listOf(LibraryItem.Header(getString(titleRes))) + apps.map { LibraryItem.App(it) }
-            }
+        return currentState.libraryGroups.map { group ->
+            LibraryItem.Box(
+                id = group.category.name,
+                title = getString(libraryTitleRes(group.category)),
+                apps = group.apps,
+            )
+        }
+    }
+
+    override fun onLibraryBoxClick(box: LibraryItem.Box, anchor: View) {
+        if (contextMenu.isShowing) return
+        libraryFolder.show(
+            box = box,
+            anchor = anchor,
+            // Android 12+: Thư viện phía sau được làm mờ thêm bằng RenderEffect, nền Thư viện vốn đã mờ,
+            // nên folder chỉ cần lớp tối. Máy cũ không có RenderEffect: folder tự vẽ ảnh nền mờ.
+            backdropAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0f else SPOTLIGHT_BACKDROP_ALPHA,
+            topInset = systemBarTop,
+            bottomInset = systemBarBottom,
+        )
     }
 
     // endregion
@@ -446,7 +521,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     // region DragHost
 
     override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
-        if (contextMenu.isShowing || wallpaperPicker.isShowing) return false
+        if (contextMenu.isShowing || wallpaperPicker.isShowing || libraryFolder.isShowing) return false
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
         if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
         return binding.vpPages.containsScreenPoint(rawX, rawY) || binding.dockContainer.containsScreenPoint(rawX, rawY)
@@ -785,21 +860,20 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     // endregion
 
-    private fun categoryTitleRes(category: Int): Int = when (category) {
-        ApplicationInfo.CATEGORY_GAME -> R.string.launcher_category_games
-        ApplicationInfo.CATEGORY_AUDIO -> R.string.launcher_category_audio
-        ApplicationInfo.CATEGORY_VIDEO -> R.string.launcher_category_video
-        ApplicationInfo.CATEGORY_IMAGE -> R.string.launcher_category_image
-        ApplicationInfo.CATEGORY_SOCIAL -> R.string.launcher_category_social
-        ApplicationInfo.CATEGORY_NEWS -> R.string.launcher_category_news
-        ApplicationInfo.CATEGORY_MAPS -> R.string.launcher_category_maps
-        ApplicationInfo.CATEGORY_PRODUCTIVITY -> R.string.launcher_category_productivity
-        CATEGORY_ACCESSIBILITY -> R.string.launcher_category_accessibility
-        else -> R.string.launcher_category_other
-    }
-
-    private fun categoryOrder(titleRes: Int): Int = CATEGORY_ORDER.indexOf(titleRes).let {
-        if (it < 0) CATEGORY_ORDER.size else it
+    @StringRes
+    private fun libraryTitleRes(category: LibraryCategory): Int = when (category) {
+        LibraryCategory.SUGGESTIONS -> R.string.launcher_suggestions
+        LibraryCategory.RECENT -> R.string.launcher_library_recent
+        LibraryCategory.SOCIAL -> R.string.launcher_category_social
+        LibraryCategory.PRODUCTIVITY -> R.string.launcher_category_productivity
+        LibraryCategory.IMAGE -> R.string.launcher_category_image
+        LibraryCategory.VIDEO -> R.string.launcher_category_video
+        LibraryCategory.AUDIO -> R.string.launcher_category_audio
+        LibraryCategory.GAMES -> R.string.launcher_category_games
+        LibraryCategory.NEWS -> R.string.launcher_category_news
+        LibraryCategory.MAPS -> R.string.launcher_category_maps
+        LibraryCategory.ACCESSIBILITY -> R.string.launcher_category_accessibility
+        LibraryCategory.OTHER -> R.string.launcher_category_other
     }
 
     private companion object {
@@ -818,21 +892,5 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
         /** Giữ chấm trang thêm một lúc sau khi vuốt xong rồi mới hiện lại chữ Tìm kiếm. */
         const val PILL_DOTS_HOLD_MS = 1200L
-
-        /** ApplicationInfo.CATEGORY_ACCESSIBILITY (API 31); viết số để không lỗi trên máy cũ. */
-        const val CATEGORY_ACCESSIBILITY = 8
-
-        val CATEGORY_ORDER = listOf(
-            R.string.launcher_category_social,
-            R.string.launcher_category_productivity,
-            R.string.launcher_category_image,
-            R.string.launcher_category_video,
-            R.string.launcher_category_audio,
-            R.string.launcher_category_games,
-            R.string.launcher_category_news,
-            R.string.launcher_category_maps,
-            R.string.launcher_category_accessibility,
-            R.string.launcher_category_other,
-        )
     }
 }

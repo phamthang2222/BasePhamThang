@@ -32,4 +32,19 @@
     <dimen name="launcher_wallpaper_tile_height">150dp</dimen>
     <dimen name="launcher_wallpaper_tile_radius">14dp</dimen>
     <dimen name="launcher_spotlight_slide">24dp</dimen>
+    <!-- Thư viện ứng dụng dạng box -->
+    <dimen name="launcher_library_box_gap">10dp</dimen>
+    <dimen name="launcher_library_box_gap_vertical">14dp</dimen>
+    <dimen name="launcher_library_box_radius">24dp</dimen>
+    <dimen name="launcher_library_box_padding">8dp</dimen>
+    <dimen name="launcher_library_box_icon_padding">6dp</dimen>
+    <dimen name="launcher_library_mini_cluster_padding">5dp</dimen>
+    <dimen name="launcher_library_mini_icon_padding">2dp</dimen>
+    <dimen name="launcher_library_box_title_size">12sp</dimen>
+    <dimen name="launcher_library_search_height">40dp</dimen>
+    <dimen name="launcher_library_search_radius">20dp</dimen>
+    <dimen name="launcher_folder_title_size">30sp</dimen>
+    <dimen name="launcher_folder_padding">20dp</dimen>
+    <!-- Làm mờ thêm nền Thư viện trên Android 12+ (cộng với ảnh nền đã mờ sẵn) -->
+    <dimen name="launcher_library_extra_blur_radius">28dp</dimen>
 </resources>
