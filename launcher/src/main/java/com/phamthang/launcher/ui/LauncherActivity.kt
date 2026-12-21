@@ -262,7 +262,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
         wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
         readyDialog = ReadyToTryDialog(binding.rootLauncher, blurController)
-        libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this)
+        // Folder Thư viện không chụp/blur màn hình: chỉ ẩn Thư viện phía sau, để lại hình nền (theo Figma).
+        libraryFolder = LibraryFolderOverlay(
+            binding = binding.libraryFolder,
+            hiddenBehind = listOf(binding.homeContent, binding.libraryBackdrop),
+            host = this,
+        )
         optionSheet = GlassOptionSheet(binding.rootLauncher, blurController)
         pageIconSize = resources.getDimensionPixelSize(R.dimen.launcher_icon_size)
         pageLabelSize = resources.getDimension(R.dimen.launcher_label_size)
@@ -787,9 +792,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         libraryFolder.show(
             box = box,
             anchor = anchor,
-            // Phía sau đã có lớp chụp màn hình làm mờ nên folder chỉ cần lớp tối;
-            // không đọc được hình nền thì folder tự vẽ phần nền mờ đậm hơn.
-            backdropAlpha = if (blurController.blursWallpaper) 0f else SPOTLIGHT_BACKDROP_ALPHA,
             topInset = systemBarTop,
             bottomInset = systemBarBottom,
         )

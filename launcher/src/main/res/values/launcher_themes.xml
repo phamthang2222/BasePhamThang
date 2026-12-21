@@ -56,6 +56,15 @@
         <item name="glassRestingBackdrop">true</item>
     </style>
 
+    <!-- Khung kính chứa lưới app của folder Thư viện (Figma 30001:4082) -->
+    <style name="LauncherGlass.Folder">
+        <item name="glassCornerRadius">@dimen/launcher_folder_radius</item>
+        <item name="glassTint">@color/launcher_folder_fill</item>
+        <item name="glassSheenTop">@color/launcher_glass_sheen_top</item>
+        <item name="glassSheenMid">@color/launcher_glass_sheen_mid</item>
+        <item name="glassSheenBottom">@color/launcher_glass_sheen_bottom</item>
+    </style>
+
     <!-- Icon lớn trong box Thư viện -->
     <style name="LauncherLibraryBoxIcon">
         <item name="android:layout_width">0dp</item>

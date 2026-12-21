@@ -45,8 +45,18 @@
     <dimen name="launcher_library_box_title_size">12sp</dimen>
     <dimen name="launcher_library_search_height">40dp</dimen>
     <dimen name="launcher_library_search_radius">20dp</dimen>
-    <dimen name="launcher_folder_title_size">30sp</dimen>
-    <dimen name="launcher_folder_padding">20dp</dimen>
+    <!-- Folder Thư viện (Figma 30001:3115) -->
+    <dimen name="launcher_folder_title_size">24sp</dimen>
+    <dimen name="launcher_folder_title_line_height">32sp</dimen>
+    <dimen name="launcher_folder_title_gap">22dp</dimen>
+    <dimen name="launcher_folder_padding">16dp</dimen>
+    <dimen name="launcher_folder_radius">42dp</dimen>
+    <dimen name="launcher_folder_grid_padding_h">26dp</dimen>
+    <dimen name="launcher_folder_grid_padding_v">20dp</dimen>
+    <dimen name="launcher_folder_icon_size">56dp</dimen>
+    <dimen name="launcher_folder_cell_width">88dp</dimen>
+    <dimen name="launcher_folder_row_gap_half">9dp</dimen>
+    <dimen name="launcher_folder_center_offset">28dp</dimen>
     <!-- Làm mờ thêm nền Thư viện trên Android 12+ (cộng với ảnh nền đã mờ sẵn) -->
     <!-- Lưới tuỳ chọn: icon co theo ô -->
     <dimen name="launcher_icon_min_size">40dp</dimen>

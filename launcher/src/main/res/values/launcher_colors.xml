@@ -40,7 +40,13 @@
     <color name="launcher_library_legibility_top">#66071548</color>
     <color name="launcher_library_legibility_mid">#63160D50</color>
     <color name="launcher_library_legibility_bottom">#4A120B46</color>
-    <color name="launcher_folder_scrim">#66000000</color>
+    <!-- Folder Thư viện (Figma 30001:3115) -->
+    <color name="launcher_folder_legibility_top">#66081353</color>
+    <color name="launcher_folder_legibility_mid">#800C1041</color>
+    <color name="launcher_folder_legibility_bottom">#8710104F</color>
+    <color name="launcher_folder_fill">#3BFFFFFF</color>
+    <color name="launcher_folder_title_shadow">#73031033</color>
+    <color name="launcher_app_label_shadow">#EB060B28</color>
     <!-- Bảng tuỳ chọn -->
     <color name="launcher_preview_screen">#FF3A4A7A</color>
     <color name="launcher_preview_screen_alt">#FF7A4A6A</color>
