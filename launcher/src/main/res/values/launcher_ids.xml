@@ -7,4 +7,6 @@
     <item name="launcher_jiggle_animator" type="id" />
     <item name="launcher_widget_binding" type="id" />
     <item name="launcher_widget_text_size" type="id" />
+    <!-- Đánh dấu view trang Home: GlassView tính vị trí đứng yên tới view này (widget kính) -->
+    <item name="launcher_glass_frame" type="id" />
 </resources>

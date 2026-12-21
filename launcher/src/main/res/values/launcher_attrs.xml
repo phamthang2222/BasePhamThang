@@ -9,5 +9,9 @@
         <attr name="glassSquare" format="boolean" />
         <!-- true: vẽ bản hình nền mờ đậm (nền Thư viện ứng dụng) -->
         <attr name="glassStrongBackdrop" format="boolean" />
+        <!-- true: lấy hình nền theo vị trí đứng yên trên trang (widget), không vẽ lại khi vuốt trang -->
+        <attr name="glassRestingBackdrop" format="boolean" />
+        <!-- Màu khi không đọc được hình nền để làm mờ -->
+        <attr name="glassFallbackTint" format="color" />
     </declare-styleable>
 </resources>

@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
 import com.phamthang.launcher.model.GridSize
@@ -110,7 +111,10 @@ class HomePagerAdapter(
     }
 
     inner class PageHolder(binding: ItemLauncherPageBinding) : RecyclerView.ViewHolder(binding.root) {
-        val cellLayout: CellLayout = binding.root
+        val cellLayout: CellLayout = binding.root.apply {
+            // Widget kính trên trang tính vị trí đứng yên tới đây (xem GlassView.restingBackdrop).
+            setTag(R.id.launcher_glass_frame, true)
+        }
 
         fun bind(page: HomePage) {
             applyBottomInset()
