@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Widget Thời tiết. Cỡ Nhỏ: các dòng xếp dọc. Cỡ Vừa: hàng trên chia trái/phải (đổi orientation trong code)
+  và thêm dự báo theo giờ ở dưới.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/weatherContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/launcher_widget_padding">
+
+        <LinearLayout
+            android:id="@+id/weatherTop"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/weatherMain"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvWeatherPlace"
+                    style="@style/LauncherWidgetText.Title"
+                    android:drawablePadding="3dp"
+                    tools:text="Hà Nội" />
+
+                <TextView
+                    android:id="@+id/tvWeatherTemp"
+                    style="@style/LauncherWidgetText.Hero"
+                    tools:text="19°" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/weatherSpacer"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/weatherSide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvWeatherIcon"
+                    style="@style/LauncherWidgetText.Title"
+                    tools:text="🌧" />
+
+                <TextView
+                    android:id="@+id/tvWeatherCondition"
+                    style="@style/LauncherWidgetText.Body"
+                    tools:text="Mưa" />
+
+                <TextView
+                    android:id="@+id/tvWeatherRange"
+                    style="@style/LauncherWidgetText.Body"
+                    tools:text="C:22° T:16°" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/weatherHourly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvWeatherMessage"
+        style="@style/LauncherWidgetText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="@dimen/launcher_widget_padding"
+        android:visibility="gone"
+        tools:text="@string/launcher_weather_needs_location" />
+</FrameLayout>

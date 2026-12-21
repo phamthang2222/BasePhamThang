@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Pin: vòng phần trăm. Cỡ Vừa hiện thêm chữ bên phải -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="@dimen/launcher_widget_padding">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <com.phamthang.launcher.ui.homewidget.BatteryRingView
+            android:id="@+id/batteryRing"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            android:id="@+id/tvBatteryPercent"
+            style="@style/LauncherWidgetText.Title"
+            android:layout_gravity="center"
+            tools:text="85%" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/batteryInfo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1.3"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvBatteryDevice"
+            style="@style/LauncherWidgetText.Caption"
+            android:text="@string/launcher_battery_device" />
+
+        <TextView
+            android:id="@+id/tvBatteryLevel"
+            style="@style/LauncherWidgetText.Hero"
+            tools:text="85%" />
+
+        <TextView
+            android:id="@+id/tvBatteryStatus"
+            style="@style/LauncherWidgetText.Body"
+            tools:text="Đang sạc" />
+    </LinearLayout>
+</LinearLayout>

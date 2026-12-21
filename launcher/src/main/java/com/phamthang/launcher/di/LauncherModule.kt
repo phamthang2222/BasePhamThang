@@ -4,15 +4,22 @@ import android.content.Context
 import androidx.room.Room
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.LauncherDatabase
+import com.phamthang.launcher.data.weather.OpenMeteoApi
 import com.phamthang.launcher.glass.WallpaperSource
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppRepositoryImpl
 import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.AppUsageRepositoryImpl
+import com.phamthang.launcher.repository.CalendarRepository
+import com.phamthang.launcher.repository.CalendarRepositoryImpl
+import com.phamthang.launcher.repository.DeviceLocationProvider
+import com.phamthang.launcher.repository.DeviceLocationProviderImpl
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
 import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.LauncherSettingsRepositoryImpl
+import com.phamthang.launcher.repository.WeatherRepository
+import com.phamthang.launcher.repository.WeatherRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperSource
@@ -22,6 +29,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 @Module
@@ -46,6 +55,17 @@ abstract class LauncherModule {
 
     @Binds
     @Singleton
+    abstract fun bindWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCalendarRepository(impl: CalendarRepositoryImpl): CalendarRepository
+
+    @Binds
+    abstract fun bindDeviceLocationProvider(impl: DeviceLocationProviderImpl): DeviceLocationProvider
+
+    @Binds
+    @Singleton
     abstract fun bindLauncherWallpaperRepository(impl: LauncherWallpaperRepositoryImpl): LauncherWallpaperRepository
 
     /** Kính mờ lấy ảnh từ hình nền launcher tự quản lý, dự phòng bằng hình nền hệ thống. */
@@ -60,6 +80,19 @@ abstract class LauncherModule {
                 .addMigrations(LauncherDatabase.MIGRATION_1_2)
                 .fallbackToDestructiveMigration()
                 .build()
+
+        /**
+         * Retrofit riêng của launcher, chỉ cung cấp [OpenMeteoApi] (không cung cấp Retrofit/OkHttp)
+         * để không trùng binding với module mạng của app.
+         */
+        @Provides
+        @Singleton
+        fun provideOpenMeteoApi(): OpenMeteoApi =
+            Retrofit.Builder()
+                .baseUrl(OpenMeteoApi.BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(OpenMeteoApi::class.java)
 
         @Provides
         @Singleton

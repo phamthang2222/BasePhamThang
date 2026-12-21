@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một dòng giờ thế giới trong widget Đồng hồ cỡ Vừa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="3dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvWorldCity"
+            style="@style/LauncherWidgetText.Body"
+            tools:text="London" />
+
+        <TextView
+            android:id="@+id/tvWorldOffset"
+            style="@style/LauncherWidgetText.Caption"
+            tools:text="-7 giờ" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvWorldTime"
+        style="@style/LauncherWidgetText.Title"
+        tools:text="02:41" />
+</LinearLayout>

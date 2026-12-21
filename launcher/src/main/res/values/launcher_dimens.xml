@@ -59,4 +59,14 @@
     <dimen name="launcher_segment_height">32dp</dimen>
     <dimen name="launcher_segment_padding">16dp</dimen>
     <dimen name="launcher_segment_min_width">72dp</dimen>
+    <!-- Widget -->
+    <dimen name="launcher_widget_radius">22dp</dimen>
+    <dimen name="launcher_widget_margin">8dp</dimen>
+    <dimen name="launcher_widget_padding">14dp</dimen>
+    <dimen name="launcher_widget_padding_small">10dp</dimen>
+    <!-- Chiều cao chuẩn của widget; chữ trong widget co giãn theo tỉ lệ với số này -->
+    <dimen name="launcher_widget_reference_height">160dp</dimen>
+    <dimen name="launcher_widget_preview_small">128dp</dimen>
+    <dimen name="launcher_widget_preview_medium_width">264dp</dimen>
+    <dimen name="launcher_place_list_height">240dp</dimen>
 </resources>

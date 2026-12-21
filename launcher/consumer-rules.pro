@@ -1,1 +1,9 @@
-# Module :launcher không cần rule riêng; Room và Hilt đã có rule trong thư viện.
+# Room và Hilt đã có rule trong thư viện.
+
+# Thời tiết: Gson đọc/ghi các lớp này bằng reflection (DTO của Open-Meteo và bản lưu đệm trong
+# SharedPreferences). Giữ tên field để bản lưu từ phiên bản cũ vẫn đọc được sau khi cập nhật app.
+-keep class com.phamthang.launcher.data.weather.** { *; }
+-keep class com.phamthang.launcher.model.WeatherPlace { *; }
+-keep class com.phamthang.launcher.model.WeatherReport { *; }
+-keep class com.phamthang.launcher.model.HourlyWeather { *; }
+-keep enum com.phamthang.launcher.model.WeatherCondition { *; }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hộp thoại chọn vị trí cho widget Thời tiết: dùng vị trí máy hoặc tìm thành phố -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="8dp">
+
+    <TextView
+        android:id="@+id/btnUseDeviceLocation"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="10dp"
+        android:gravity="center_vertical"
+        android:text="@string/launcher_weather_use_location"
+        android:textColor="@color/launcher_accent"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/edtPlaceSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints="addressLocality"
+        android:hint="@string/launcher_weather_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="textCapWords"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/tvPlaceStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="8dp"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/lvPlaces"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/launcher_place_list_height" />
+</LinearLayout>

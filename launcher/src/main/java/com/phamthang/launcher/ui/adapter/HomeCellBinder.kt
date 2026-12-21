@@ -2,29 +2,35 @@ package com.phamthang.launcher.ui.adapter
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.view.children
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherAppBinding
+import com.phamthang.launcher.databinding.ItemLauncherWidgetBinding
+import com.phamthang.launcher.model.GridItem
+import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.model.WidgetSize
+import com.phamthang.launcher.ui.HomePage
 import com.phamthang.launcher.ui.LauncherHost
-import com.phamthang.launcher.ui.PlacedApp
+import com.phamthang.launcher.ui.homewidget.HomeWidgetContent
+import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
+import com.phamthang.launcher.ui.homewidget.WidgetCellLayout
+import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
 import com.phamthang.launcher.ui.widget.CellLayout
 import kotlin.random.Random
 
 /**
- * Gắn danh sách app vào một [CellLayout] (trang Home hoặc Dock).
- * Tái sử dụng view theo key của app để lúc kéo thả các icon trượt mượt thay vì bị tạo lại.
+ * Gắn app và widget vào một [CellLayout] (trang Home hoặc Dock).
+ * Tái sử dụng view theo key để lúc kéo thả các icon/widget trượt mượt thay vì bị tạo lại.
  */
 class HomeCellBinder(private val host: LauncherHost) {
 
-    fun bindPage(cellLayout: CellLayout, apps: List<PlacedApp>) {
-        bind(
-            cellLayout,
-            apps.map { Cell(it.app, it.item.x, it.item.y, it.item.spanX, it.item.spanY) },
-            CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
-        )
+    fun bindPage(cellLayout: CellLayout, page: HomePage) {
+        val cells = page.apps.map { Cell.App(it.app, it.item) } + page.widgets.map { Cell.Widget(it.widget, it.item) }
+        bind(cellLayout, cells, CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize))
     }
 
     fun bindDock(cellLayout: CellLayout, apps: List<LauncherApp>) {
@@ -32,7 +38,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         val res = cellLayout.resources
         bind(
             cellLayout,
-            apps.mapIndexed { index, app -> Cell(app, index, 0) },
+            apps.mapIndexed { index, app -> Cell.App(app, GridItem(app.key, index, 0)) },
             CellStyle(
                 showLabel = false,
                 iconSize = res.getDimensionPixelSize(R.dimen.launcher_dock_icon_size),
@@ -41,39 +47,66 @@ class HomeCellBinder(private val host: LauncherHost) {
         )
     }
 
+    /** Vẽ lại nội dung các widget đang có trên trang (mỗi phút, khi có thời tiết mới, đổi pin...). */
+    fun refreshWidgets(cellLayout: CellLayout, snapshot: WidgetSnapshot) {
+        cellLayout.children.forEach { view ->
+            val binding = widgetBindingOf(view) ?: return@forEach
+            val content = binding.widgetContent.getChildAt(0) as? HomeWidgetContent ?: return@forEach
+            val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
+            content.render(snapshot, if (params.spanX > SMALL_SPAN) WidgetSize.MEDIUM else WidgetSize.SMALL)
+        }
+    }
+
     private fun bind(cellLayout: CellLayout, cells: List<Cell>, style: CellStyle) {
         val existing = cellLayout.children.associateBy { keyOf(it) }
-        val wanted = cells.map { it.app.key }.toSet()
+        val wanted = cells.associateBy { it.key }
         existing.forEach { (key, view) ->
-            if (key == null || key !in wanted) {
+            val cell = key?.let { wanted[it] }
+            // Bỏ view không còn dùng, hoặc view sai loại (key cũ nay là loại khác).
+            if (cell == null || (cell is Cell.Widget) != (widgetBindingOf(view) != null)) {
                 view.stopJiggle()
                 cellLayout.removeView(view)
             }
         }
+        val kept = cellLayout.children.associateBy { keyOf(it) }
         cellLayout.updatePositions(animate = false) {
             cells.forEach { cell ->
-                val view = existing[cell.app.key] ?: inflate(cellLayout)
+                val view = kept[cell.key] ?: when (cell) {
+                    is Cell.App -> inflateApp(cellLayout)
+                    is Cell.Widget -> inflateWidget(cellLayout, cell.widget)
+                }
                 val params = view.layoutParams as CellLayout.LayoutParams
-                params.cellX = cell.x
-                params.cellY = cell.y
-                params.spanX = cell.spanX
-                params.spanY = cell.spanY
+                params.cellX = cell.item.x
+                params.cellY = cell.item.y
+                params.spanX = cell.item.spanX
+                params.spanY = cell.item.spanY
                 if (view.parent == null) cellLayout.addView(view)
-                bindContent(view, cell.app, style)
+                when (cell) {
+                    is Cell.App -> bindApp(view, cell.app, style)
+                    is Cell.Widget -> bindWidget(view, cell)
+                }
             }
         }
     }
 
-    private fun inflate(cellLayout: CellLayout): View {
+    private fun inflateApp(cellLayout: CellLayout): View {
         val binding = ItemLauncherAppBinding.inflate(LayoutInflater.from(cellLayout.context), cellLayout, false)
         binding.root.layoutParams = CellLayout.LayoutParams(0, 0)
         binding.root.setTag(R.id.launcher_item_binding, binding)
         return binding.root
     }
 
-    private fun bindContent(view: View, app: LauncherApp, style: CellStyle) {
+    private fun inflateWidget(cellLayout: CellLayout, widget: HomeWidget): View {
+        val context = cellLayout.context
+        val binding = ItemLauncherWidgetBinding.inflate(LayoutInflater.from(context), cellLayout, false)
+        binding.root.layoutParams = CellLayout.LayoutParams(0, 0)
+        binding.root.setTag(R.id.launcher_widget_binding, binding)
+        binding.widgetContent.addView(HomeWidgetViews.createContent(context, widget.kind))
+        return binding.root
+    }
+
+    private fun bindApp(view: View, app: LauncherApp, style: CellStyle) {
         val binding = bindingOf(view) ?: return
-        val showLabel = style.showLabel
         val iconParams = binding.ivIcon.layoutParams
         if (iconParams.width != style.iconSize || iconParams.height != style.iconSize) {
             iconParams.width = style.iconSize
@@ -81,14 +114,14 @@ class HomeCellBinder(private val host: LauncherHost) {
             binding.ivIcon.layoutParams = iconParams
         }
         if (binding.tvLabel.textSize != style.labelSize) {
-            binding.tvLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, style.labelSize)
+            binding.tvLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, style.labelSize)
         }
         view.setTag(R.id.launcher_item_key, app.key)
         view.visibility = View.VISIBLE
         view.alpha = if (app.key == host.hiddenKey) 0f else 1f
         view.contentDescription = app.label
         binding.tvLabel.text = app.label
-        binding.tvLabel.visibility = if (showLabel) View.VISIBLE else View.GONE
+        binding.tvLabel.visibility = if (style.showLabel) View.VISIBLE else View.GONE
         binding.tvLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (host.isNewApp(app.key)) R.drawable.bg_launcher_new_dot else 0, 0, 0, 0,
         )
@@ -104,26 +137,66 @@ class HomeCellBinder(private val host: LauncherHost) {
         binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
     }
 
+    private fun bindWidget(view: View, cell: Cell.Widget) {
+        val binding = widgetBindingOf(view) ?: return
+        val widget = cell.widget
+        val size = WidgetSize.of(cell.item)
+        view.setTag(R.id.launcher_item_key, widget.key)
+        view.visibility = View.VISIBLE
+        view.alpha = if (widget.key == host.hiddenKey) 0f else 1f
+        (view as? WidgetCellLayout)?.aspect = HomeWidgetViews.aspectOf(size)
+        (binding.widgetContent.getChildAt(0) as? HomeWidgetContent)?.render(host.widgetSnapshot, size)
+
+        val editing = host.isEditMode
+        binding.ivWidgetRemove.visibility = if (editing) View.VISIBLE else View.GONE
+        if (editing) view.startJiggle() else view.stopJiggle()
+
+        view.setOnClickListener { host.onWidgetClick(widget, binding.widgetCard) }
+        view.isLongClickable = false
+        binding.ivWidgetRemove.setOnClickListener { host.onWidgetRemoveClick(widget) }
+    }
+
     /** Cỡ icon và chữ (px): trang Home co theo lưới, Dock giữ cỡ cố định. */
     private data class CellStyle(val showLabel: Boolean, val iconSize: Int, val labelSize: Float)
 
-    private data class Cell(val app: LauncherApp, val x: Int, val y: Int, val spanX: Int = 1, val spanY: Int = 1)
+    private sealed interface Cell {
+        val key: String
+        val item: GridItem
+
+        data class App(val app: LauncherApp, override val item: GridItem) : Cell {
+            override val key: String get() = app.key
+        }
+
+        data class Widget(val widget: HomeWidget, override val item: GridItem) : Cell {
+            override val key: String get() = widget.key
+        }
+    }
 
     companion object {
+        private const val SMALL_SPAN = 2
+
         fun keyOf(view: View): String? = view.getTag(R.id.launcher_item_key) as? String
 
         fun bindingOf(view: View): ItemLauncherAppBinding? =
             view.getTag(R.id.launcher_item_binding) as? ItemLauncherAppBinding
 
+        fun widgetBindingOf(view: View): ItemLauncherWidgetBinding? =
+            view.getTag(R.id.launcher_widget_binding) as? ItemLauncherWidgetBinding
+
         private const val JIGGLE_DURATION = 110L
         private const val JIGGLE_VARIATION = 40L
+
+        /** Widget to hơn icon nhiều nên lắc nhẹ hơn để không bị chói. */
+        private const val WIDGET_JIGGLE_FACTOR = 0.35f
 
         private fun View.startJiggle() {
             val running = getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator
             if (running?.isRunning == true) return
-            val container = bindingOf(this)?.iconContainer ?: return
-            val angle = resources.getInteger(R.integer.launcher_jiggle_degrees).toFloat() / 10f
-            val animator = ObjectAnimator.ofFloat(container, View.ROTATION, -angle, angle).apply {
+            val appContainer = bindingOf(this)?.iconContainer
+            val target = appContainer ?: if (widgetBindingOf(this) != null) this else return
+            val baseAngle = resources.getInteger(R.integer.launcher_jiggle_degrees).toFloat() / 10f
+            val angle = if (appContainer != null) baseAngle else baseAngle * WIDGET_JIGGLE_FACTOR
+            val animator = ObjectAnimator.ofFloat(target, View.ROTATION, -angle, angle).apply {
                 duration = JIGGLE_DURATION + Random.nextLong(JIGGLE_VARIATION)
                 repeatMode = ValueAnimator.REVERSE
                 repeatCount = ValueAnimator.INFINITE
@@ -137,6 +210,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             (getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator)?.cancel()
             setTag(R.id.launcher_jiggle_animator, null)
             bindingOf(this)?.iconContainer?.rotation = 0f
+            if (widgetBindingOf(this) != null) rotation = 0f
         }
     }
 }

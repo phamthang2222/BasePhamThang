@@ -43,10 +43,15 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // Thời tiết cho widget (Open-Meteo)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+
     // Hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
 
     // Testing
     testImplementation(libs.junit)
+    testImplementation(libs.gson)
 }

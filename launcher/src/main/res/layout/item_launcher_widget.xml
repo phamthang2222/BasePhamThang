@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một widget trên trang Home: thẻ kính chứa nội dung widget, nút xoá ở góc khi chỉnh sửa -->
+<com.phamthang.launcher.ui.homewidget.WidgetCellLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <com.phamthang.launcher.glass.GlassView
+        android:id="@+id/widgetCard"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:glassCornerRadius="@dimen/launcher_widget_radius"
+        app:glassTint="@color/launcher_widget_fill">
+
+        <FrameLayout
+            android:id="@+id/widgetContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.phamthang.launcher.glass.GlassView>
+
+    <ImageView
+        android:id="@+id/ivWidgetRemove"
+        android:layout_width="@dimen/launcher_remove_badge_size"
+        android:layout_height="@dimen/launcher_remove_badge_size"
+        android:background="@drawable/bg_launcher_badge"
+        android:contentDescription="@string/launcher_widget_remove"
+        android:elevation="4dp"
+        android:padding="3dp"
+        android:src="@drawable/ic_launcher_minus"
+        android:visibility="gone" />
+</com.phamthang.launcher.ui.homewidget.WidgetCellLayout>
