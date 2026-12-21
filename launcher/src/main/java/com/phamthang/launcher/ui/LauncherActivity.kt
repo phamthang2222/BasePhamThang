@@ -330,7 +330,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
             optionSheet.isShowing -> optionSheet.dismiss()
             libraryFolder.isShowing -> libraryFolder.dismiss()
-            binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
+            binding.spotlightOverlay.isVisible -> hideSpotlight()
             currentState.isEditMode -> viewModel.exitEditMode()
             else -> binding.vpPages.setCurrentItem(0, true)
         }
@@ -574,7 +574,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     }
 
     // endregion
-
     // region Render
 
     private fun render(state: LauncherUiState, force: Boolean = false) {

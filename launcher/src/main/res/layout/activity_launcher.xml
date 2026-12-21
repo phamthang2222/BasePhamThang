@@ -171,6 +171,7 @@
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:visibility="gone"
+        android:layout_marginTop="8dp"
         tools:visibility="visible">
 
         <ImageView
@@ -239,80 +240,81 @@
         android:focusable="true"
         android:visibility="gone"
         app:glassStroke="@android:color/transparent"
-        app:glassTint="@color/launcher_overlay_scrim">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp">
-
-        <com.phamthang.launcher.glass.GlassView
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="12dp"
-            app:glassCornerRadius="@dimen/launcher_search_field_radius">
+        app:glassTint="@color/launcher_overlay_scrim"
+        tools:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp">
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp">
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_launcher_search" />
+            <com.phamthang.launcher.glass.GlassView
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="12dp"
+                app:glassCornerRadius="@dimen/launcher_search_field_radius">
 
-            <EditText
-                android:id="@+id/edtSpotlight"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@null"
-                android:fontFamily="sans-serif"
-                android:hint="@string/launcher_search"
-                android:imeOptions="actionSearch"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:maxLines="1"
-                android:textColor="@color/launcher_text"
-                android:textColorHint="@color/launcher_text_secondary"
-                android:textSize="16sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_launcher_search" />
+
+                    <EditText
+                        android:id="@+id/edtSpotlight"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="sans-serif"
+                        android:hint="@string/launcher_search"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/launcher_text"
+                        android:textColorHint="@color/launcher_text_secondary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/btnCancelSpotlight"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:paddingStart="8dp"
+                        android:text="@string/launcher_cancel"
+                        android:textColor="@color/launcher_text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </com.phamthang.launcher.glass.GlassView>
 
             <TextView
-                android:id="@+id/btnCancelSpotlight"
+                android:id="@+id/tvSpotlightTitle"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
                 android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:paddingStart="8dp"
-                android:text="@string/launcher_cancel"
-                android:textColor="@color/launcher_text"
-                android:textSize="15sp" />
+                android:text="@string/launcher_suggestions"
+                android:textColor="@color/launcher_text_secondary"
+                android:textSize="13sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSpotlight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:overScrollMode="never" />
         </LinearLayout>
-        </com.phamthang.launcher.glass.GlassView>
-
-        <TextView
-            android:id="@+id/tvSpotlightTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="8dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/launcher_suggestions"
-            android:textColor="@color/launcher_text_secondary"
-            android:textSize="13sp" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvSpotlight"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:overScrollMode="never" />
-    </LinearLayout>
     </com.phamthang.launcher.glass.GlassView>
 
     <!-- Folder của box trong Thư viện ứng dụng -->
