@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kích thước màn chọn hình nền theo Figma APP92 (khung 360dp) -->
+<resources>
+    <dimen name="setup_status_bar_space">37dp</dimen>
+    <dimen name="setup_title_height">64dp</dimen>
+    <!-- Thẻ đang chọn: ảnh 200x428, đệm 4dp + viền 2.5dp mỗi bên -->
+    <dimen name="setup_card_width">213dp</dimen>
+    <dimen name="setup_card_height">441dp</dimen>
+    <dimen name="setup_card_inset">6.5dp</dimen>
+    <dimen name="setup_card_gap">8dp</dimen>
+    <dimen name="setup_dot_size">7dp</dimen>
+    <dimen name="setup_dot_active_width">22dp</dimen>
+    <dimen name="setup_dot_gap">4dp</dimen>
+    <dimen name="setup_button_height">48dp</dimen>
+</resources>

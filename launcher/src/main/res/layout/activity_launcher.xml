@@ -6,16 +6,22 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Nền Thư viện ứng dụng: hình nền mờ đậm, hiện dần khi vuốt sang trang Thư viện -->
+    <!--
+      Nền Thư viện ứng dụng theo Figma: hình nền giữ nguyên (không mờ) + lớp làm tối dạng dải màu dọc,
+      hiện dần khi vuốt sang trang Thư viện. Phần mờ nằm ở từng box (kính), nên box nổi rõ trên nền.
+    -->
     <com.phamthang.launcher.glass.GlassView
         android:id="@+id/libraryBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0"
         android:visibility="invisible"
-        app:glassStrongBackdrop="true"
+        app:glassBackdropAlpha="0"
+        app:glassSheenBottom="@color/launcher_library_legibility_bottom"
+        app:glassSheenMid="@color/launcher_library_legibility_mid"
+        app:glassSheenTop="@color/launcher_library_legibility_top"
         app:glassStroke="@android:color/transparent"
-        app:glassTint="@color/launcher_library_scrim" />
+        app:glassTint="@android:color/transparent" />
 
     <FrameLayout
         android:id="@+id/homeContent"

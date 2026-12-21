@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
+import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.ui.LauncherHost
 import com.phamthang.launcher.ui.HomePage
@@ -136,6 +137,16 @@ class HomePagerAdapter(
         private val libraryAdapter = LibraryAdapter(host)
 
         init {
+            // Box kính tính vị trí đứng yên tới trang này (xem GlassView.restingBackdrop):
+            // khi vuốt giữa Home và Thư viện, kính không phải vẽ lại ở mỗi khung hình.
+            binding.root.setTag(R.id.launcher_glass_frame, true)
+            // Cuộn danh sách thì box đổi chỗ trên màn hình: vẽ lại để phần nền mờ khớp vị trí mới
+            // (chỉ là vẽ một mảnh ảnh nhỏ đã mờ sẵn cho mỗi box đang hiện, không blur lại).
+            binding.rvLibrary.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dx != 0 || dy != 0) GlassView.invalidateAll(recyclerView)
+                }
+            })
             val layoutManager = GridLayoutManager(binding.root.context, LibraryAdapter.SPAN_COUNT)
             layoutManager.spanSizeLookup = libraryAdapter.spanSizeLookup
             binding.rvLibrary.layoutManager = layoutManager

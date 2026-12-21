@@ -66,7 +66,7 @@ class SetupActivity : BaseActivity<SetupViewModel, ActivitySetupBinding>() {
     }
 
     private fun openLauncher() {
-        sharePrefApp.isLauncherSetupDone = true
+//        sharePrefApp.isLauncherSetupDone = true
         sharePrefApp.isFirstOpenApp = false
         showActivity(LauncherActivity::class.java, null)
         finishAffinity()

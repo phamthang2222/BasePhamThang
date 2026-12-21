@@ -25,9 +25,21 @@
     <color name="launcher_calendar_weekday">#FFFF3B30</color>
     <color name="launcher_calendar_day">#FF1C1C1E</color>
     <!-- Thư viện ứng dụng dạng box -->
-    <color name="launcher_library_scrim">#59000000</color>
-    <color name="launcher_library_box_fill">#2EFFFFFF</color>
-    <color name="launcher_library_box_stroke">#33FFFFFF</color>
+    <!-- Kính box/ô tìm kiếm theo Figma (node 30001:3764, 30001:3753). Figma ghi RGBA, ở đây là ARGB. -->
+    <color name="launcher_library_box_fill">#38FFFFFF</color>
+    <color name="launcher_library_box_stroke">#96FFFFFF</color>
+    <color name="launcher_glass_sheen_top">#1FFFFFFF</color>
+    <color name="launcher_glass_sheen_mid">#02FFFFFF</color>
+    <color name="launcher_glass_sheen_bottom">#04FFFFFF</color>
+    <color name="launcher_glass_highlight">#85FFFFFF</color>
+    <color name="launcher_glass_shadow">#FF050833</color>
+    <color name="launcher_library_search_fill">#4209183C</color>
+    <color name="launcher_library_search_sheen_top">#2BFFFFFF</color>
+    <color name="launcher_library_search_sheen_bottom">#10FFFFFF</color>
+    <!-- Lớp làm tối nền Thư viện ("Wallpaper / Legibility", Figma 30001:3738) -->
+    <color name="launcher_library_legibility_top">#66071548</color>
+    <color name="launcher_library_legibility_mid">#63160D50</color>
+    <color name="launcher_library_legibility_bottom">#4A120B46</color>
     <color name="launcher_folder_scrim">#66000000</color>
     <!-- Bảng tuỳ chọn -->
     <color name="launcher_preview_screen">#FF3A4A7A</color>

@@ -10,16 +10,13 @@
 
     <com.phamthang.launcher.glass.GlassView
         android:id="@+id/boxGlass"
+        style="@style/LauncherGlass.LibraryBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?android:attr/selectableItemBackground"
-        app:glassBackdropAlpha="0"
-        app:glassCornerRadius="@dimen/launcher_library_box_radius"
-        app:glassSquare="true"
-        app:glassStroke="@color/launcher_library_box_stroke"
-        app:glassTint="@color/launcher_library_box_fill">
+        app:glassSquare="true">
 
         <LinearLayout
             android:layout_width="match_parent"

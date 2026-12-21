@@ -66,5 +66,5 @@
     <string name="setup_wallpaper_failed">Could not set the wallpaper. Please try again.</string>
     <string name="setup_hello">Hello</string>
     <string name="setup_preparing">Setting up your Home screen…</string>
-    <string name="setup_try_now">Try it now</string>
+    <string name="setup_try_now">Explore Your Phone</string>
 </resources>
