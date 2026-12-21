@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn "Select wallpaper" (luồng cài đặt lần đầu), theo Figma APP92 node 30007:161788.
+     Không có nút Skip và khung quảng cáo (Oppa chốt bỏ). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/setup_bg"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/setup_title_height"
+        android:layout_marginTop="@dimen/setup_status_bar_space"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:lineSpacingExtra="8sp"
+        android:paddingHorizontal="16dp"
+        android:text="@string/setup_wallpaper_title"
+        android:textColor="@color/setup_text"
+        android:textSize="20sp" />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/vpWallpapers"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/setup_card_height" />
+
+    <!-- Chấm chỉ trang: thêm trong code theo số hình nền -->
+    <LinearLayout
+        android:id="@+id/layoutDots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="16dp" />
+
+    <TextView
+        android:id="@+id/btnSetWallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/setup_button_height"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_setup_button"
+        android:elevation="2dp"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/setup_wallpaper_apply"
+        android:textColor="@color/white"
+        android:textSize="16sp" />
+</LinearLayout>

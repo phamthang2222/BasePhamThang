@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Setup "Hello": hình nền vừa đặt, chữ "Hello" theo ngôn ngữ, chuẩn bị Launcher rồi hiện nút "Trải nghiệm ngay" -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/launcher_fallback_bg">
+
+    <ImageView
+        android:id="@+id/ivBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <!-- Phủ tối nhẹ để chữ trắng nổi trên mọi hình nền -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#26000000" />
+
+    <!-- Chữ "Hello" tự viết theo nét bút như iOS (HelloStrokeView, font Macintosh Skeletal: chỉ cho bản demo) -->
+    <com.phamthang.base.ui.default_ui.setup.HelloStrokeView
+        android:id="@+id/helloStroke"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="40dp"
+        android:text="@string/setup_hello"
+        android:textSize="76sp" />
+
+    <LinearLayout
+        android:id="@+id/layoutPreparing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ProgressBar
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:indeterminateTint="@color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:fontFamily="sans-serif"
+            android:text="@string/setup_preparing"
+            android:textColor="#D9FFFFFF"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnTryNow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/setup_button_height"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="40dp"
+        android:background="@drawable/bg_setup_button"
+        android:elevation="2dp"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:includeFontPadding="false"
+        android:gravity="center"
+        android:text="@string/setup_try_now"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+</FrameLayout>

@@ -15,6 +15,7 @@ class SharePrefApp @Inject constructor(
         const val FIRST_OPEN_APP = "FIRST_OPEN_APP"
         const val RATING_APPEAR = "RatingAppear"
         const val APP_RATED = "APP_RATED"
+        const val LAUNCHER_SETUP_DONE = "LAUNCHER_SETUP_DONE"
 
     }
 
@@ -41,6 +42,11 @@ class SharePrefApp @Inject constructor(
             putInt(RATING_APPEAR, value + 1)
         }
     }
+    // Đã qua màn chọn hình nền + Setup "Hello": lần sau Intro đi thẳng vào Launcher.
+    var isLauncherSetupDone : Boolean
+        get() = sharePref.getBoolean(LAUNCHER_SETUP_DONE, false)
+        set(value) = sharePref.edit { putBoolean(LAUNCHER_SETUP_DONE, value) }
+
     //rating
     var isRated : Boolean
         get() = sharePref.getBoolean(APP_RATED, false)

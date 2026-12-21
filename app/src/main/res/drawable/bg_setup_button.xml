@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút chính (Figma UI/01 Actions/Button): dải xanh #2547F3 → #0D33F2 từ trên xuống, bo 24dp -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="@color/setup_primary_end"
+                android:startColor="@color/setup_primary_start" />
+        </shape>
+    </item>
+</ripple>

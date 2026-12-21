@@ -76,6 +76,7 @@ import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
 import com.phamthang.launcher.ui.homewidget.WeatherPlaceDialog
 import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
 import com.phamthang.launcher.ui.library.LibraryFolderOverlay
+import com.phamthang.launcher.ui.dialog.ReadyToTryDialog
 import com.phamthang.launcher.ui.menu.GlassContextMenu
 import com.phamthang.launcher.ui.motion.LauncherMotion
 import com.phamthang.launcher.ui.motion.PageTransitions
@@ -120,6 +121,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private lateinit var blurController: HomeBlurController
     private lateinit var contextMenu: GlassContextMenu
     private lateinit var wallpaperPicker: WallpaperPickerPanel
+    private lateinit var readyDialog: ReadyToTryDialog
     private lateinit var libraryFolder: LibraryFolderOverlay
     private lateinit var optionSheet: GlassOptionSheet
     private var currentState = LauncherUiState()
@@ -204,8 +206,14 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     }
     private var transitionPreviewFrom = 0
 
+    /** Vừa quay về từ hộp thoại đặt mặc định: không mời lại ngay ở onResume ngay sau đó. */
+    private var skipNextDefaultPrompt = false
+
+    /** Hiện "Ready to try it out?" sau khi Home đã vẽ xong, để lớp kính chụp được màn hình. */
+    private val showDefaultPromptRunnable = Runnable { maybeShowDefaultPrompt() }
+
     private val roleRequestLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateDefaultBanner() }
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { skipNextDefaultPrompt = true }
 
     /** Quyền vị trí gần đúng cho widget Thời tiết. */
     private val locationPermission =
@@ -253,6 +261,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         )
         contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
         wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
+        readyDialog = ReadyToTryDialog(binding.rootLauncher, blurController)
         libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this)
         optionSheet = GlassOptionSheet(binding.rootLauncher, blurController)
         pageIconSize = resources.getDimensionPixelSize(R.dimen.launcher_icon_size)
@@ -293,7 +302,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override fun onResume() {
         super.onResume()
-        updateDefaultBanner()
+        scheduleDefaultPrompt()
         refreshDynamicIcons()
         viewModel.refreshWidgetData()
         refreshWidgets()
@@ -305,6 +314,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override fun onPause() {
         super.onPause()
+        mainHandler.removeCallbacks(showDefaultPromptRunnable)
         // Rời launcher giữa chừng (bấm Home, kéo thanh thông báo...): huỷ cử chỉ đang dở để không kẹt trạng thái.
         if (::dragController.isInitialized) dragController.cancel()
     }
@@ -319,6 +329,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     override fun onDestroy() {
         mainHandler.removeCallbacks(showSearchPillRunnable)
         mainHandler.removeCallbacks(transitionPreviewBack)
+        mainHandler.removeCallbacks(showDefaultPromptRunnable)
         super.onDestroy()
     }
 
@@ -326,6 +337,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         when {
+            readyDialog.isShowing -> readyDialog.dismiss()
             contextMenu.isShowing -> contextMenu.dismiss()
             wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
             optionSheet.isShowing -> optionSheet.dismiss()
@@ -529,7 +541,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.btnDone.setOnClickListener { viewModel.exitEditMode() }
         binding.btnEdit.setOnClickListener { showEditMenu(it) }
         binding.btnAddWidget.setOnClickListener { showWidgetGallery() }
-        binding.btnSetDefault.setOnClickListener { requestDefaultLauncher() }
     }
 
     private fun setupSpotlight() {
@@ -545,6 +556,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    readyDialog.isShowing -> readyDialog.dismiss()
                     contextMenu.isShowing -> contextMenu.dismiss()
                     wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
                     optionSheet.isShowing -> optionSheet.dismiss()
@@ -585,7 +597,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.btnUndo.alpha = if (state.canUndo) 1f else DISABLED_ALPHA
         binding.btnRedo.isEnabled = state.canRedo
         binding.btnRedo.alpha = if (state.canRedo) 1f else DISABLED_ALPHA
-        if (state.isEditMode) binding.bannerDefault.visibility = View.GONE else updateDefaultBanner()
 
         val editChanged = previous.isEditMode != state.isEditMode
         val newDotsChanged = previous.newAppKeys != state.newAppKeys
@@ -691,9 +702,26 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         return true
     }
 
-    private fun updateDefaultBanner() {
-        val show = !currentState.isEditMode && !DefaultLauncherHelper.isDefaultLauncher(this)
-        binding.bannerDefault.visibility = if (show) View.VISIBLE else View.GONE
+    /**
+     * Mỗi lần vào Launcher mà app chưa là Màn hình chính mặc định: mời đặt mặc định bằng hộp thoại
+     * "Ready to try it out?". Bỏ qua lần resume ngay sau khi người dùng vừa đóng hộp thoại hệ thống.
+     */
+    private fun scheduleDefaultPrompt() {
+        mainHandler.removeCallbacks(showDefaultPromptRunnable)
+        if (skipNextDefaultPrompt) {
+            skipNextDefaultPrompt = false
+            return
+        }
+        if (DefaultLauncherHelper.isDefaultLauncher(this)) return
+        binding.rootLauncher.doOnLayout { mainHandler.postDelayed(showDefaultPromptRunnable, DEFAULT_PROMPT_DELAY_MS) }
+    }
+
+    private fun maybeShowDefaultPrompt() {
+        if (isFinishing || readyDialog.isShowing || isDragging || currentState.isEditMode) return
+        if (contextMenu.isShowing || wallpaperPicker.isShowing || optionSheet.isShowing || libraryFolder.isShowing) return
+        if (binding.spotlightOverlay.isVisible) return
+        if (DefaultLauncherHelper.isDefaultLauncher(this)) return
+        readyDialog.show(onSetDefault = ::requestDefaultLauncher)
     }
 
     // endregion
@@ -772,7 +800,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     // region DragHost
 
     override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
-        if (contextMenu.isShowing || wallpaperPicker.isShowing || optionSheet.isShowing || libraryFolder.isShowing) {
+        if (contextMenu.isShowing || wallpaperPicker.isShowing || optionSheet.isShowing || libraryFolder.isShowing ||
+            readyDialog.isShowing
+        ) {
             return false
         }
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
@@ -1333,7 +1363,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     }
 
     private fun showSpotlight() {
-        if (binding.spotlightOverlay.visibility == View.VISIBLE) return
+        if (binding.spotlightOverlay.isVisible) return
         binding.edtSpotlight.setText("")
         renderSpotlightResults("")
         // Phía sau đã có lớp chụp màn hình làm mờ; không đọc được hình nền thì lớp phủ tự vẽ ảnh nền mờ.
@@ -1410,6 +1440,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     }
 
     private companion object {
+        /** Chờ Home vẽ xong rồi mới hiện hộp thoại mời đặt mặc định. */
+        const val DEFAULT_PROMPT_DELAY_MS = 450L
         const val MENU_EDIT = 1
         const val MENU_TOGGLE_DOCK = 2
         const val MENU_PREV_PAGE = 3

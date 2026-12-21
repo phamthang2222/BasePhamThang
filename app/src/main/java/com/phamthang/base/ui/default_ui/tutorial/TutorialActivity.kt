@@ -22,7 +22,6 @@ import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.extention.gone
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.visible
-import com.phamthang.base.ui.feature.home.HomeActivity
 import com.phamthang.base.utils.Constants
 import com.phamthang.base.R
 import com.phamthang.base.ads.AdsHelper
@@ -33,6 +32,7 @@ import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.permission.PermissionActivity
+import com.phamthang.launcher.ui.LauncherActivity
 import com.phamthang.base.ui.default_ui.wellcome.WelcomeActivity
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.organic.TechManager
@@ -260,16 +260,14 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         }
     }
 
+    /** Đã setup Launcher: vào thẳng Launcher. Lần đầu: Permission → Hình nền → Setup "Hello". */
     private fun startNextAct() {
-        val openHome = sharePrefApp.isFirstOpenApp
-        if (!openHome) {
-            showActivity(HomeActivity::class.java, null)
-            finishAffinity()
+        if (sharePrefApp.isLauncherSetupDone) {
+            showActivity(LauncherActivity::class.java, null)
         } else {
             showActivity(PermissionActivity::class.java, null)
-            finishAffinity()
         }
-
+        finishAffinity()
     }
 
     private fun setupIndicators(count: Int) {

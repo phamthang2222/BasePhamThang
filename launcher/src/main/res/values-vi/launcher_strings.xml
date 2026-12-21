@@ -14,6 +14,10 @@
     <string name="launcher_set_default_title">Dùng làm Màn hình chính</string>
     <string name="launcher_set_default_message">Đặt ứng dụng này làm ứng dụng Màn hình chính mặc định để thay launcher hiện tại.</string>
     <string name="launcher_set_default_action">Đặt</string>
+    <string name="launcher_ready_title">Sẵn sàng trải nghiệm?</string>
+    <string name="launcher_ready_message">Đặt ứng dụng này làm Màn hình chính mặc định để thấy màn hình này mỗi khi bấm nút Home.</string>
+    <string name="launcher_ready_action">Đặt làm mặc định</string>
+    <string name="launcher_ready_later">Để sau</string>
     <string name="launcher_is_default">Ứng dụng này đang là Màn hình chính mặc định.</string>
     <string name="launcher_is_not_default">Ứng dụng này chưa phải Màn hình chính mặc định.</string>
     <string name="launcher_open_preview">Mở Màn hình chính</string>

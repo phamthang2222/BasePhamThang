@@ -18,7 +18,7 @@ import com.phamthang.base.extention.openAppPermissionSettings
 import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.visible
-import com.phamthang.base.ui.feature.home.HomeActivity
+import com.phamthang.base.ui.default_ui.wallpaper.SetWallpaperActivity
 import com.phamthang.base.utils.Constants
 import com.phamthang.base.utils.PermissionManager
 
@@ -85,7 +85,7 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
 
         binding.tvContinue.tap {
             EventTrackingHelper.logEvent(this, Constants.TrackingKeys.permission_continue_click)
-            showActivity(HomeActivity::class.java, null)
+            showActivity(SetWallpaperActivity::class.java, null)
             finishAffinity()
         }
 

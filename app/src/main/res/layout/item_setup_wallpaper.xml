@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một thẻ trong carousel hình nền: ảnh bo 20dp, viền xanh khi đang chọn, lớp phủ tối nhẹ khi chưa chọn.
+     Thẻ bên cạnh được thu nhỏ trong code (PageTransformer) về đúng 174.5dp như Figma. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:id="@+id/cardSelection"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_setup_tile_selected" />
+
+    <FrameLayout
+        android:id="@+id/cardImageFrame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/setup_card_inset"
+        android:background="@drawable/bg_setup_tile"
+        android:outlineProvider="background">
+
+        <ImageView
+            android:id="@+id/cardImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <View
+            android:id="@+id/cardOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/setup_card_unselected" />
+    </FrameLayout>
+</FrameLayout>

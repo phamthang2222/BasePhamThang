@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_wallpaper_title">Chọn hình nền</string>
+    <string name="setup_wallpaper_apply">Đặt hình nền</string>
+    <string name="setup_wallpaper_applying">Đang đặt hình nền…</string>
+    <string name="setup_wallpaper_failed">Không đặt được hình nền. Vui lòng thử lại.</string>
+    <string name="setup_hello">Xin chào</string>
+    <string name="setup_preparing">Đang chuẩn bị Màn hình chính…</string>
+    <string name="setup_try_now">Trải nghiệm ngay</string>
+</resources>

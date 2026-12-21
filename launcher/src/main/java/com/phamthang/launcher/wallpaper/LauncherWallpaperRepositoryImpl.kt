@@ -26,15 +26,23 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
     private val file: File get() = File(context.filesDir, FILE_NAME)
     private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
-    override suspend fun applyPreset(preset: WallpaperPreset, screenWidth: Int, screenHeight: Int): Result<Unit> =
-        withContext(Dispatchers.Default) {
-            runCatching { save(renderPreset(preset, screenWidth, screenHeight)) }
-        }
+    override suspend fun applyPreset(
+        preset: WallpaperPreset,
+        screenWidth: Int,
+        screenHeight: Int,
+        alsoLockScreen: Boolean,
+    ): Result<Unit> = withContext(Dispatchers.Default) {
+        runCatching { save(renderPreset(preset, screenWidth, screenHeight), alsoLockScreen) }
+    }
 
-    override suspend fun applyImage(uri: Uri, screenWidth: Int, screenHeight: Int): Result<Unit> =
-        withContext(Dispatchers.IO) {
-            runCatching { save(decodeCropped(uri, screenWidth, screenHeight)) }
-        }
+    override suspend fun applyImage(
+        uri: Uri,
+        screenWidth: Int,
+        screenHeight: Int,
+        alsoLockScreen: Boolean,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching { save(decodeCropped(uri, screenWidth, screenHeight), alsoLockScreen) }
+    }
 
     override suspend fun loadCurrent(maxSize: Int): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
@@ -52,7 +60,7 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         }.getOrNull()
     }
 
-    private suspend fun save(bitmap: Bitmap) = withContext(Dispatchers.IO) {
+    private suspend fun save(bitmap: Bitmap, alsoLockScreen: Boolean) = withContext(Dispatchers.IO) {
         val temp = File(context.filesDir, "$FILE_NAME.tmp")
         FileOutputStream(temp).use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
         if (!temp.renameTo(file)) {
@@ -60,7 +68,12 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
             temp.delete()
         }
         val manager = WallpaperManager.getInstance(context)
-        val id = manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+        val flags = if (alsoLockScreen) {
+            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+        } else {
+            WallpaperManager.FLAG_SYSTEM
+        }
+        val id = manager.setBitmap(bitmap, null, true, flags)
         prefs.edit { putInt(KEY_SYSTEM_ID, if (id > 0) id else manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)) }
     }
 

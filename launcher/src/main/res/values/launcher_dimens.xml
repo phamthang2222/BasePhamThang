@@ -71,4 +71,6 @@
     <!-- Chiều cao tối thiểu thanh chỉnh sửa (thay chỗ thanh trạng thái khi sửa màn Home) -->
     <dimen name="launcher_edit_bar_min_height">40dp</dimen>
     <dimen name="launcher_edit_bar_side_padding">16dp</dimen>
+    <!-- Hộp thoại "Ready to try it out?" -->
+    <dimen name="launcher_ready_dialog_width">300dp</dimen>
 </resources>

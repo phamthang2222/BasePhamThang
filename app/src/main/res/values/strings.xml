@@ -58,4 +58,13 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Select wallpaper</string>
+    <string name="setup_wallpaper_apply">Set Wallpaper</string>
+    <string name="setup_wallpaper_applying">Setting wallpaper…</string>
+    <string name="setup_wallpaper_failed">Could not set the wallpaper. Please try again.</string>
+    <string name="setup_hello">Hello</string>
+    <string name="setup_preparing">Setting up your Home screen…</string>
+    <string name="setup_try_now">Try it now</string>
 </resources>
