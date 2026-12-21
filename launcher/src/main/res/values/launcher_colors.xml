@@ -29,4 +29,9 @@
     <color name="launcher_library_box_fill">#2EFFFFFF</color>
     <color name="launcher_library_box_stroke">#33FFFFFF</color>
     <color name="launcher_folder_scrim">#66000000</color>
+    <!-- Bảng tuỳ chọn -->
+    <color name="launcher_preview_screen">#FF3A4A7A</color>
+    <color name="launcher_preview_screen_alt">#FF7A4A6A</color>
+    <color name="launcher_preview_icon">#D9FFFFFF</color>
+    <color name="launcher_segment_selected">#59FFFFFF</color>
 </resources>

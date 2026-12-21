@@ -2,7 +2,7 @@ package com.phamthang.launcher.model
 
 /**
  * Một ô trên lưới trang Home. Toạ độ tính theo ô, gốc ở góc trên trái.
- * Giai đoạn 1 chỉ có app 1x1; spanX/spanY để dành cho widget ở các giai đoạn sau.
+ * App luôn 1x1; widget ([HomeWidget]) chiếm nhiều ô qua spanX/spanY.
  */
 data class GridItem(
     val key: String,
@@ -30,11 +30,13 @@ sealed interface DropTarget {
 /**
  * Bố cục màn Home, chỉ chứa key của app để dễ lưu và so sánh (Undo/Redo).
  *
- * @property pages các trang Home; mỗi trang là danh sách ô đã đặt trên lưới [COLUMNS]x[ROWS], có thể có ô trống.
+ * @property grid kích thước lưới mỗi trang (người dùng chọn, mặc định [COLUMNS]x[ROWS]).
+ * @property pages các trang Home; mỗi trang là danh sách ô đã đặt trên lưới [grid], có thể có ô trống.
  * @property dock các app trên Dock theo thứ tự, tối đa [DOCK_SIZE].
  * @property libraryOnly app đã bị "Xóa khỏi Màn hình chính", chỉ còn trong Thư viện ứng dụng.
  */
 data class HomeLayout(
+    val grid: GridSize = GridSize.DEFAULT,
     val pages: List<List<GridItem>> = listOf(emptyList()),
     val dock: List<String> = emptyList(),
     val libraryOnly: Set<String> = emptySet(),
@@ -46,9 +48,13 @@ data class HomeLayout(
     fun isInDock(key: String): Boolean = key in dock
 
     companion object {
+        /** Lưới mặc định 4x6. Lưới đang dùng nằm ở [grid]. */
         const val COLUMNS = 4
         const val ROWS = 6
         const val PAGE_SIZE = COLUMNS * ROWS
         const val DOCK_SIZE = 4
+
+        /** Số cột của các danh sách icon (Tìm kiếm, folder Thư viện), không phụ thuộc lưới Home. */
+        const val LIST_COLUMNS = 4
     }
 }

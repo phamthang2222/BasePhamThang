@@ -11,6 +11,10 @@ interface LauncherHost {
     /** Key của icon đang được kéo (ẩn ô thật để chỉ thấy icon nổi); null nếu không kéo. */
     val hiddenKey: String?
 
+    /** Cỡ icon (px) và cỡ chữ tên app (px) trên trang Home, co lại theo kích thước lưới. */
+    val pageIconSize: Int
+    val pageLabelSize: Float
+
     fun bindIcon(imageView: ImageView, app: LauncherApp)
     fun isNewApp(key: String): Boolean
     fun onAppClick(app: LauncherApp, anchor: View)

@@ -6,11 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.AppUsage
 import com.phamthang.launcher.model.DropTarget
+import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.model.LauncherSettings
+import com.phamthang.launcher.model.PageTransition
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
+import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import com.phamthang.launcher.utils.LibraryGrouper
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
@@ -33,6 +37,7 @@ class LauncherViewModel @Inject constructor(
     private val layoutRepository: HomeLayoutRepository,
     private val usageRepository: AppUsageRepository,
     private val wallpaperRepository: LauncherWallpaperRepository,
+    private val settingsRepository: LauncherSettingsRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -46,6 +51,7 @@ class LauncherViewModel @Inject constructor(
     private var hasLoadedLayout = false
     private var saveJob: Job? = null
     private var usage = AppUsage()
+    private var savedGrid: GridSize? = null
 
     init {
         viewModelScope.launch {
@@ -65,8 +71,12 @@ class LauncherViewModel @Inject constructor(
             _uiState.value.layout
         } else {
             hasLoadedLayout = true
-            layoutRepository.load().getOrNull()
-                ?: HomeLayoutReducer.createDefault(keys, preferredDockKeys(apps))
+            val settings = settingsRepository.load().getOrDefault(LauncherSettings())
+            savedGrid = settings.grid
+            _uiState.update { it.copy(pageTransition = settings.transition) }
+            // Lưới lưu trong cài đặt; reconcile bên dưới sửa các ô không vừa lưới.
+            layoutRepository.load().getOrNull()?.copy(grid = settings.grid)
+                ?: HomeLayoutReducer.createDefault(keys, preferredDockKeys(apps), settings.grid)
         }
         val layout = HomeLayoutReducer.reconcile(baseLayout, keys)
         _uiState.update {
@@ -127,6 +137,19 @@ class LauncherViewModel @Inject constructor(
         } else {
             HomeLayoutReducer.addToDock(layout, key).also { result ->
                 if (result == null) _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_dock_full))
+            }
+        }
+    }
+
+    /** Đổi kích thước lưới Home (có Undo/Redo như mọi thay đổi bố cục khác). */
+    fun changeGrid(grid: GridSize) = applyLayoutChange { HomeLayoutReducer.changeGrid(it, grid) }
+
+    fun setPageTransition(transition: PageTransition) {
+        if (_uiState.value.pageTransition == transition) return
+        _uiState.update { it.copy(pageTransition = transition) }
+        viewModelScope.launch {
+            settingsRepository.setTransition(transition).onFailure {
+                _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_save_failed))
             }
         }
     }
@@ -217,7 +240,13 @@ class LauncherViewModel @Inject constructor(
     private fun persist(layout: HomeLayout) {
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
-            layoutRepository.save(layout).onFailure {
+            val gridResult = if (layout.grid != savedGrid) {
+                settingsRepository.setGrid(layout.grid).onSuccess { savedGrid = layout.grid }
+            } else {
+                Result.success(Unit)
+            }
+            val layoutResult = layoutRepository.save(layout)
+            if (gridResult.isFailure || layoutResult.isFailure) {
                 _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_save_failed))
             }
         }

@@ -33,7 +33,7 @@ class LibraryFolderOverlay(
     val isShowing: Boolean get() = binding.root.visibility == View.VISIBLE
 
     init {
-        binding.rvFolder.layoutManager = GridLayoutManager(binding.root.context, HomeLayout.COLUMNS)
+        binding.rvFolder.layoutManager = GridLayoutManager(binding.root.context, HomeLayout.LIST_COLUMNS)
         binding.rvFolder.adapter = adapter
         setupDismissGestures()
     }

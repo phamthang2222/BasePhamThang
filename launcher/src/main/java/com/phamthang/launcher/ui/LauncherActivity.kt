@@ -51,9 +51,11 @@ import com.phamthang.launcher.glass.GlassBackdropHost
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.model.DropTarget
+import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LibraryCategory
+import com.phamthang.launcher.model.PageTransition
 import com.phamthang.launcher.ui.adapter.AppIconAdapter
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
@@ -63,6 +65,10 @@ import com.phamthang.launcher.ui.drag.DragSource
 import com.phamthang.launcher.ui.library.LibraryFolderOverlay
 import com.phamthang.launcher.ui.menu.GlassContextMenu
 import com.phamthang.launcher.ui.motion.LauncherMotion
+import com.phamthang.launcher.ui.motion.PageTransitions
+import com.phamthang.launcher.ui.options.GlassOptionSheet
+import com.phamthang.launcher.ui.options.GridPreviewView
+import com.phamthang.launcher.ui.options.TransitionPreviewView
 import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
 import com.phamthang.launcher.ui.widget.CellLayout
 import com.phamthang.launcher.utils.DefaultLauncherHelper
@@ -102,6 +108,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private lateinit var contextMenu: GlassContextMenu
     private lateinit var wallpaperPicker: WallpaperPickerPanel
     private lateinit var libraryFolder: LibraryFolderOverlay
+    private lateinit var optionSheet: GlassOptionSheet
     private var currentState = LauncherUiState()
     private var pendingState: LauncherUiState? = null
     private var preloadJob: Job? = null
@@ -131,6 +138,17 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override var hiddenKey: String? = null
 
+    override var pageIconSize: Int = 0
+        private set
+    override var pageLabelSize: Float = 0f
+        private set
+
+    /** Chạy thử hiệu ứng vừa chọn: sang trang sau rồi quay lại. */
+    private val transitionPreviewBack = Runnable {
+        if (!isDragging) binding.vpPages.setCurrentItem(transitionPreviewFrom, true)
+    }
+    private var transitionPreviewFrom = 0
+
     private val roleRequestLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateDefaultBanner() }
 
@@ -157,6 +175,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
         wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
         libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this)
+        optionSheet = GlassOptionSheet(binding.rootLauncher, blurController)
+        pageIconSize = resources.getDimensionPixelSize(R.dimen.launcher_icon_size)
+        pageLabelSize = resources.getDimension(R.dimen.launcher_label_size)
         cellBinder = HomeCellBinder(this)
         setupPager()
         setupDock()
@@ -195,6 +216,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(showSearchPillRunnable)
+        mainHandler.removeCallbacks(transitionPreviewBack)
         super.onDestroy()
     }
 
@@ -204,6 +226,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         when {
             contextMenu.isShowing -> contextMenu.dismiss()
             wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
+            optionSheet.isShowing -> optionSheet.dismiss()
             libraryFolder.isShowing -> libraryFolder.dismiss()
             binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
             currentState.isEditMode -> viewModel.exitEditMode()
@@ -235,6 +258,13 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.vpPages.offscreenPageLimit = 1
         // Gắn lại trang ngay trên view cũ, không có hiệu ứng thay thế.
         (binding.vpPages.getChildAt(0) as? RecyclerView)?.itemAnimator = null
+        binding.vpPages.setPageTransformer(PageTransitions.transformer(PageTransition.DEFAULT))
+        // Kích thước vùng trang đổi (lần đầu, hoặc khi Dock đổi cao): tính lại cỡ icon theo lưới.
+        binding.vpPages.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop && updateIconMetrics(currentState.layout.grid) && !isDragging) {
+                binding.vpPages.post { render(currentState, force = true) }
+            }
+        }
         binding.vpPages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = renderPageIndicator()
 
@@ -261,6 +291,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             if (bottom - top != oldBottom - oldTop) {
                 pagerAdapter.setPageBottomInset(view.height)
                 applyLibraryProgress(libraryProgress.coerceAtLeast(0f), force = true)
+                if (updateIconMetrics(currentState.layout.grid) && !isDragging) {
+                    view.post { render(currentState, force = true) }
+                }
             }
         }
     }
@@ -315,7 +348,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     private fun setupSpotlight() {
         spotlightAdapter = AppIconAdapter(this, allowEditBadge = false)
-        binding.rvSpotlight.layoutManager = GridLayoutManager(this, HomeLayout.COLUMNS)
+        binding.rvSpotlight.layoutManager = GridLayoutManager(this, HomeLayout.LIST_COLUMNS)
         binding.rvSpotlight.adapter = spotlightAdapter
         binding.edtSpotlight.doAfterTextChanged { renderSpotlightResults(it?.toString().orEmpty()) }
         binding.btnCancelSpotlight.setOnClickListener { hideSpotlight() }
@@ -328,6 +361,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
                 when {
                     contextMenu.isShowing -> contextMenu.dismiss()
                     wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
+                    optionSheet.isShowing -> optionSheet.dismiss()
                     libraryFolder.isShowing -> libraryFolder.dismiss()
                     binding.spotlightOverlay.visibility == View.VISIBLE -> hideSpotlight()
                     currentState.isEditMode -> viewModel.exitEditMode()
@@ -370,11 +404,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
         val editChanged = previous.isEditMode != state.isEditMode
         val newDotsChanged = previous.newAppKeys != state.newAppKeys
+        val gridChanged = previous.layout.grid != state.layout.grid
+        if (gridChanged) updateIconMetrics(state.layout.grid)
+        if (previous.pageTransition != state.pageTransition) {
+            binding.vpPages.setPageTransformer(PageTransitions.transformer(state.pageTransition))
+        }
         if (previous.sortedApps != state.sortedApps) preloadIcons(state)
-        if (force || editChanged || newDotsChanged || previous.pages != state.pages ||
+        if (force || editChanged || newDotsChanged || gridChanged || previous.pages != state.pages ||
             previous.sortedApps != state.sortedApps || previous.libraryGroups != state.libraryGroups
         ) {
-            pagerAdapter.submit(state.pages)
+            pagerAdapter.submit(state.pages, state.layout.grid)
         }
         if (force || editChanged || previous.dock != state.dock) {
             cellBinder.bindDock(binding.dockCells, state.dock)
@@ -438,6 +477,29 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         shown.alpha = 0f
         shown.visibility = View.VISIBLE
         shown.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).setInterpolator(LauncherMotion.STANDARD).start()
+    }
+
+    /**
+     * Cỡ icon theo lưới: không lớn hơn cỡ chuẩn, và vừa với chiều rộng, chiều cao của một ô
+     * (trừ phần đệm và tên app). Trả về true nếu cỡ thay đổi.
+     */
+    private fun updateIconMetrics(grid: GridSize): Boolean {
+        val res = resources
+        val base = res.getDimensionPixelSize(R.dimen.launcher_icon_size)
+        val baseLabel = res.getDimension(R.dimen.launcher_label_size)
+        val width = binding.vpPages.width - 2 * res.getDimensionPixelSize(R.dimen.launcher_page_padding)
+        val height = binding.vpPages.height - binding.dockArea.height
+        var size = base
+        if (width > 0 && height > 0) {
+            val byWidth = width / grid.columns - res.getDimensionPixelSize(R.dimen.launcher_icon_cell_chrome_h)
+            val byHeight = height / grid.rows - res.getDimensionPixelSize(R.dimen.launcher_icon_cell_chrome_v)
+            size = minOf(base, byWidth, byHeight).coerceAtLeast(res.getDimensionPixelSize(R.dimen.launcher_icon_min_size))
+        }
+        val label = (baseLabel * size / base).coerceAtLeast(res.getDimension(R.dimen.launcher_label_min_size))
+        if (size == pageIconSize && label == pageLabelSize) return false
+        pageIconSize = size
+        pageLabelSize = label
+        return true
     }
 
     private fun updateDefaultBanner() {
@@ -521,7 +583,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     // region DragHost
 
     override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
-        if (contextMenu.isShowing || wallpaperPicker.isShowing || libraryFolder.isShowing) return false
+        if (contextMenu.isShowing || wallpaperPicker.isShowing || optionSheet.isShowing || libraryFolder.isShowing) {
+            return false
+        }
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
         if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
         return binding.vpPages.containsScreenPoint(rawX, rawY) || binding.dockContainer.containsScreenPoint(rawX, rawY)
@@ -695,10 +759,90 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private fun showEditMenu(anchor: View) {
         val items = listOf(
             GlassContextMenu.Item(MENU_WALLPAPER, R.string.launcher_wallpaper, R.drawable.ic_launcher_menu_wallpaper),
+            GlassContextMenu.Item(MENU_GRID, R.string.launcher_grid, R.drawable.ic_launcher_menu_grid),
+            GlassContextMenu.Item(MENU_TRANSITION, R.string.launcher_transition, R.drawable.ic_launcher_menu_transition),
         )
         contextMenu.show(anchor, items, lifted = null, onSelect = { item ->
-            if (item.id == MENU_WALLPAPER) showWallpaperPicker()
+            when (item.id) {
+                MENU_WALLPAPER -> showWallpaperPicker()
+                MENU_GRID -> showGridPicker()
+                MENU_TRANSITION -> showTransitionPicker()
+            }
         })
+    }
+
+    /** Bảng chọn lưới: mỗi lựa chọn là hình thu nhỏ màn Home với số cột, số hàng tương ứng. */
+    private fun showGridPicker() {
+        val current = currentState.layout.grid
+        val width = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_width)
+        val height = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_height)
+        val options = GridSize.OPTIONS.map { grid ->
+            GlassOptionSheet.Option(
+                id = grid.id,
+                label = getString(R.string.launcher_grid_option, grid.columns, grid.rows),
+                previewWidth = width,
+                previewHeight = height,
+                selected = grid == current,
+                createPreview = { context -> GridPreviewView(context, grid) },
+            )
+        }
+        optionSheet.show(
+            title = getString(R.string.launcher_grid),
+            hint = getString(R.string.launcher_grid_hint),
+            bottomInset = binding.homeContent.paddingBottom,
+            options = options,
+            onSelect = { option -> viewModel.changeGrid(GridSize.fromId(option.id)) },
+        )
+    }
+
+    /** Bảng chọn hiệu ứng: mỗi ô tự chạy thử hiệu ứng; chọn xong thì chạy thử thêm một lần trên màn Home thật. */
+    private fun showTransitionPicker() {
+        val current = currentState.pageTransition
+        val width = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_width)
+        val height = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_height)
+        val options = PageTransition.entries.map { transition ->
+            GlassOptionSheet.Option(
+                id = transition.name,
+                label = getString(transitionNameRes(transition)),
+                previewWidth = width,
+                previewHeight = height,
+                selected = transition == current,
+                createPreview = { context -> TransitionPreviewView(context, transition) },
+            )
+        }
+        optionSheet.show(
+            title = getString(R.string.launcher_transition),
+            hint = getString(R.string.launcher_transition_hint),
+            bottomInset = binding.homeContent.paddingBottom,
+            options = options,
+            onSelect = { option ->
+                viewModel.setPageTransition(PageTransition.fromId(option.id))
+                previewPageTransition()
+            },
+        )
+    }
+
+    private fun previewPageTransition() {
+        val pager = binding.vpPages
+        val from = pager.currentItem
+        val target = if (from + 1 < pagerAdapter.itemCount) from + 1 else from - 1
+        if (target < 0) return
+        transitionPreviewFrom = from
+        mainHandler.removeCallbacks(transitionPreviewBack)
+        mainHandler.postDelayed({
+            if (isDragging) return@postDelayed
+            pager.setCurrentItem(target, true)
+            mainHandler.postDelayed(transitionPreviewBack, TRANSITION_PREVIEW_HOLD_MS)
+        }, TRANSITION_PREVIEW_DELAY_MS)
+    }
+
+    @StringRes
+    private fun transitionNameRes(transition: PageTransition): Int = when (transition) {
+        PageTransition.SLIDE -> R.string.launcher_transition_slide
+        PageTransition.CUBE -> R.string.launcher_transition_cube
+        PageTransition.DEPTH -> R.string.launcher_transition_depth
+        PageTransition.ZOOM -> R.string.launcher_transition_zoom
+        PageTransition.STACK -> R.string.launcher_transition_stack
     }
 
     /** Launcher tự quản lý hình nền: chọn hình có sẵn hoặc ảnh trong máy, đặt luôn làm hình nền hệ thống. */
@@ -886,11 +1030,17 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         const val MENU_APP_INFO = 7
         const val MENU_UNINSTALL = 8
         const val MENU_WALLPAPER = 9
+        const val MENU_GRID = 10
+        const val MENU_TRANSITION = 11
 
         const val DISABLED_ALPHA = 0.4f
         const val SPOTLIGHT_BACKDROP_ALPHA = 0.9f
 
         /** Giữ chấm trang thêm một lúc sau khi vuốt xong rồi mới hiện lại chữ Tìm kiếm. */
         const val PILL_DOTS_HOLD_MS = 1200L
+
+        /** Chạy thử hiệu ứng: chờ bảng chọn đóng, giữ ở trang sau một lúc rồi quay lại. */
+        const val TRANSITION_PREVIEW_DELAY_MS = 250L
+        const val TRANSITION_PREVIEW_HOLD_MS = 700L
     }
 }
