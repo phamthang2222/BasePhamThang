@@ -35,7 +35,7 @@
     <color name="launcher_preview_icon">#D9FFFFFF</color>
     <color name="launcher_segment_selected">#59FFFFFF</color>
     <!-- Widget -->
-    <color name="launcher_widget_fill">#33FFFFFF</color>
+    <color name="launcher_widget_fill">#73202024</color>
     <color name="launcher_widget_accent_red">#FFFF453A</color>
     <color name="launcher_widget_ring_track">#33FFFFFF</color>
     <color name="launcher_widget_ring_ok">#FF30D158</color>

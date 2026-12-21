@@ -1,24 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Một widget trên trang Home: thẻ kính chứa nội dung widget, nút xoá ở góc khi chỉnh sửa -->
+<!-- Một widget trên trang Home: thẻ nền trong suốt chứa nội dung widget, nút xoá ở góc khi chỉnh sửa -->
 <com.phamthang.launcher.ui.homewidget.WidgetCellLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <com.phamthang.launcher.glass.GlassView
+    <!-- Nền màu trong suốt, không blur (nhẹ hơn nhiều khi vuốt trang và khi widget lắc lúc chỉnh sửa) -->
+    <FrameLayout
         android:id="@+id/widgetCard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:glassCornerRadius="@dimen/launcher_widget_radius"
-        app:glassTint="@color/launcher_widget_fill">
+        android:background="@drawable/bg_launcher_widget">
 
         <FrameLayout
             android:id="@+id/widgetContent"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-    </com.phamthang.launcher.glass.GlassView>
+    </FrameLayout>
 
     <ImageView
         android:id="@+id/ivWidgetRemove"

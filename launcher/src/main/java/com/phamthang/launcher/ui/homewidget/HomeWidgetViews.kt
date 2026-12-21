@@ -5,9 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
-import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
 
@@ -27,11 +25,10 @@ object HomeWidgetViews {
         WidgetKind.BATTERY -> BatteryWidgetView(context)
     }
 
-    /** Thẻ kính có nội dung thật (dùng dữ liệu hiện tại) để xem trước trong bảng Thêm widget. */
+    /** Thẻ widget có nội dung thật (dùng dữ liệu hiện tại) để xem trước trong bảng Thêm widget. */
     fun createPreviewCard(context: Context, kind: WidgetKind, size: WidgetSize, snapshot: WidgetSnapshot): View {
-        val card = GlassView(context).apply {
-            cornerRadius = context.resources.getDimension(R.dimen.launcher_widget_radius)
-            tintColor = ContextCompat.getColor(context, R.color.launcher_widget_fill)
+        val card = FrameLayout(context).apply {
+            setBackgroundResource(R.drawable.bg_launcher_widget)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         val content = createContent(context, kind)

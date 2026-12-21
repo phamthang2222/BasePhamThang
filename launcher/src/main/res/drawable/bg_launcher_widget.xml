@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nền thẻ widget: màu tối trong suốt và viền sáng mảnh, không làm mờ hình nền
+  (blur ở mỗi widget làm màn Home bị lag khi vuốt và khi chỉnh sửa).
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/launcher_widget_fill" />
+    <stroke
+        android:width="@dimen/launcher_glass_stroke_width"
+        android:color="@color/launcher_glass_stroke" />
+    <corners android:radius="@dimen/launcher_widget_radius" />
+</shape>
