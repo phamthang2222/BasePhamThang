@@ -44,4 +44,35 @@
         <item name="android:scaleType">fitCenter</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
+    <!-- Chữ trong widget. Cỡ chữ được co giãn theo chiều cao widget trong code (BaseWidgetContent) -->
+    <style name="LauncherWidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/launcher_text</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="LauncherWidgetText.Hero">
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">42sp</item>
+    </style>
+
+    <style name="LauncherWidgetText.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="LauncherWidgetText.Body">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="LauncherWidgetText.Caption">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/launcher_text_secondary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
 </resources>

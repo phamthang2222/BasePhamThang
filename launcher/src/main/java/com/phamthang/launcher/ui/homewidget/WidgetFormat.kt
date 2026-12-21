@@ -1,0 +1,69 @@
+package com.phamthang.launcher.ui.homewidget
+
+import android.content.Context
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
+import com.phamthang.launcher.R
+import com.phamthang.launcher.model.WeatherCondition
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** Định dạng giờ, ngày và biểu tượng thời tiết dùng chung cho các widget (theo ngôn ngữ và kiểu 12/24 giờ của máy). */
+object WidgetFormat {
+
+    fun time(context: Context, millis: Long, zone: TimeZone = TimeZone.getDefault()): String {
+        val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
+        return java.text.SimpleDateFormat(pattern, Locale.getDefault()).apply { timeZone = zone }.format(Date(millis))
+    }
+
+    /** Chỉ giờ, cho dự báo theo giờ (ví dụ "14" hoặc "2 PM"). */
+    fun hour(context: Context, millis: Long): String {
+        val skeleton = if (DateFormat.is24HourFormat(context)) "HH" else "ha"
+        return format(skeleton, millis)
+    }
+
+    /** Ví dụ "Thứ Hai, 21 tháng 12". */
+    fun longDate(millis: Long): String = format("EEEEdMMMM", millis)
+
+    fun weekday(millis: Long): String = format("EEEE", millis).uppercase(Locale.getDefault())
+
+    fun dayOfMonth(millis: Long): String = format("d", millis)
+
+    fun monthYear(millis: Long): String = format("MMMMyyyy", millis)
+
+    private fun format(skeleton: String, millis: Long): String {
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
+        return java.text.SimpleDateFormat(pattern, locale).format(Date(millis))
+    }
+
+    /** Tên thành phố của múi giờ máy, ví dụ "Asia/Ho_Chi_Minh" → "Ho Chi Minh". */
+    fun zoneCity(zone: TimeZone = TimeZone.getDefault()): String =
+        zone.id.substringAfterLast('/').replace('_', ' ')
+
+    fun emoji(condition: WeatherCondition, isDay: Boolean): String = when (condition) {
+        WeatherCondition.CLEAR -> if (isDay) "☀️" else "🌙"
+        WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "☁️"
+        WeatherCondition.CLOUDY -> "☁️"
+        WeatherCondition.FOG -> "🌫️"
+        WeatherCondition.DRIZZLE -> "🌦️"
+        WeatherCondition.RAIN -> "🌧️"
+        WeatherCondition.SNOW -> "❄️"
+        WeatherCondition.THUNDERSTORM -> "⛈️"
+        WeatherCondition.UNKNOWN -> "🌡️"
+    }
+
+    @StringRes
+    fun conditionName(condition: WeatherCondition): Int = when (condition) {
+        WeatherCondition.CLEAR -> R.string.launcher_weather_clear
+        WeatherCondition.PARTLY_CLOUDY -> R.string.launcher_weather_partly_cloudy
+        WeatherCondition.CLOUDY -> R.string.launcher_weather_cloudy
+        WeatherCondition.FOG -> R.string.launcher_weather_fog
+        WeatherCondition.DRIZZLE -> R.string.launcher_weather_drizzle
+        WeatherCondition.RAIN -> R.string.launcher_weather_rain
+        WeatherCondition.SNOW -> R.string.launcher_weather_snow
+        WeatherCondition.THUNDERSTORM -> R.string.launcher_weather_thunderstorm
+        WeatherCondition.UNKNOWN -> R.string.launcher_weather_unknown
+    }
+}

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Đồng hồ kim. Cỡ Vừa hiện thêm thứ và ngày bên phải -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="@dimen/launcher_widget_padding_small">
+
+    <com.phamthang.launcher.ui.homewidget.AnalogClockFaceView
+        android:id="@+id/analogFace"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/analogDateColumn"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvAnalogWeekday"
+            style="@style/LauncherWidgetText.Caption"
+            android:textColor="@color/launcher_widget_accent_red"
+            tools:text="THỨ HAI" />
+
+        <TextView
+            android:id="@+id/tvAnalogDay"
+            style="@style/LauncherWidgetText.Hero"
+            tools:text="21" />
+
+        <TextView
+            android:id="@+id/tvAnalogMonth"
+            style="@style/LauncherWidgetText.Body"
+            tools:text="Tháng 12, 2026" />
+    </LinearLayout>
+</LinearLayout>

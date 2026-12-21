@@ -10,7 +10,7 @@ import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.ui.LauncherHost
-import com.phamthang.launcher.ui.PlacedApp
+import com.phamthang.launcher.ui.HomePage
 import com.phamthang.launcher.ui.widget.CellLayout
 
 /**
@@ -22,7 +22,7 @@ class HomePagerAdapter(
     private val cellBinder: HomeCellBinder,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private var pages: List<List<PlacedApp>> = emptyList()
+    private var pages: List<HomePage> = emptyList()
     private var grid: GridSize = GridSize.DEFAULT
     private var libraryQuery: String = ""
     private val attachedPages = mutableSetOf<PageHolder>()
@@ -38,7 +38,7 @@ class HomePagerAdapter(
     val homePageCount: Int get() = pages.size + if (hasTrailingEmptyPage) 1 else 0
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submit(newPages: List<List<PlacedApp>>, newGrid: GridSize, trailingEmptyPage: Boolean = false) {
+    fun submit(newPages: List<HomePage>, newGrid: GridSize, trailingEmptyPage: Boolean = false) {
         val sameCount = newPages.size == pages.size && trailingEmptyPage == hasTrailingEmptyPage
         pages = newPages
         grid = newGrid
@@ -91,7 +91,7 @@ class HomePagerAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
-            is PageHolder -> holder.bind(pages.getOrNull(position).orEmpty())
+            is PageHolder -> holder.bind(pages.getOrNull(position) ?: EMPTY_PAGE)
             is LibraryHolder -> holder.bind()
         }
     }
@@ -112,12 +112,12 @@ class HomePagerAdapter(
     inner class PageHolder(binding: ItemLauncherPageBinding) : RecyclerView.ViewHolder(binding.root) {
         val cellLayout: CellLayout = binding.root
 
-        fun bind(apps: List<PlacedApp>) {
+        fun bind(page: HomePage) {
             applyBottomInset()
             if (cellLayout.columns != grid.columns || cellLayout.rows != grid.rows) {
                 cellLayout.configure(grid.columns, grid.rows)
             }
-            cellBinder.bindPage(cellLayout, apps)
+            cellBinder.bindPage(cellLayout, page)
         }
 
         fun applyBottomInset() {
@@ -158,5 +158,6 @@ class HomePagerAdapter(
         const val TYPE_PAGE = 0
         const val TYPE_LIBRARY = 1
         const val PAYLOAD_REBIND = "rebind"
+        val EMPTY_PAGE = HomePage(emptyList(), emptyList())
     }
 }

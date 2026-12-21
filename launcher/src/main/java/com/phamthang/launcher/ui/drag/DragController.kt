@@ -17,12 +17,16 @@ import com.phamthang.launcher.ui.widget.DragLayer
 import kotlin.math.abs
 import kotlin.math.hypot
 
-/** Icon được nhấn trúng: key của app, view ô trên lưới và ảnh icon để vẽ bản "nổi". */
+/**
+ * Icon hoặc widget được nhấn trúng: key, view ô trên lưới, view hiển thị (ảnh icon hoặc thẻ widget)
+ * và ảnh để vẽ bản "nổi" khi kéo.
+ */
 data class DragSource(
     val key: String,
     val cellView: View,
-    val iconView: ImageView,
-    val bitmap: Bitmap?,
+    val iconView: View,
+    /** Ảnh để vẽ bản nổi; chỉ tạo khi thật sự bắt đầu kéo (chụp widget khá tốn). */
+    val loadBitmap: () -> Bitmap?,
 )
 
 /** Màn hình chứa lưới cung cấp các thao tác này cho [DragController]. */
@@ -262,7 +266,12 @@ class DragController(
         val width = source.iconView.width
         val height = source.iconView.height
         val view = ImageView(dragLayer.context).apply {
-            if (source.bitmap != null) setImageBitmap(source.bitmap) else setImageDrawable(source.iconView.drawable)
+            val bitmap = source.loadBitmap()
+            if (bitmap != null) {
+                setImageBitmap(bitmap)
+            } else {
+                setImageDrawable((source.iconView as? ImageView)?.drawable)
+            }
             scaleType = ImageView.ScaleType.FIT_CENTER
             elevation = resources.getDimension(R.dimen.launcher_drag_elevation)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

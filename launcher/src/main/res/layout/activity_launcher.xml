@@ -37,6 +37,16 @@
             android:visibility="gone"
             tools:visibility="visible">
 
+            <ImageView
+                android:id="@+id/btnAddWidget"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_launcher_pill"
+                android:contentDescription="@string/launcher_widget_add"
+                android:padding="8dp"
+                android:src="@drawable/ic_launcher_add" />
+
             <TextView
                 android:id="@+id/btnEdit"
                 style="@style/LauncherPillButton"

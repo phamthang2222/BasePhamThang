@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một sự kiện trong widget Lịch: vạch màu của lịch, tên và giờ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="2dp">
+
+    <View
+        android:id="@+id/eventColor"
+        android:layout_width="3dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="6dp"
+        android:background="@color/launcher_accent" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvEventTitle"
+            style="@style/LauncherWidgetText.Title"
+            tools:text="Họp nhóm" />
+
+        <TextView
+            android:id="@+id/tvEventTime"
+            style="@style/LauncherWidgetText.Caption"
+            tools:text="10:00 – 11:00" />
+    </LinearLayout>
+</LinearLayout>

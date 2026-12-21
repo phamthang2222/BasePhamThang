@@ -1,9 +1,11 @@
 package com.phamthang.launcher.ui
 
+import android.Manifest
 import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -13,10 +15,13 @@ import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.AlarmClock
+import android.provider.CalendarContract
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -37,6 +42,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
+import androidx.core.view.drawToBitmap
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -53,15 +59,22 @@ import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.model.DropTarget
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LibraryCategory
 import com.phamthang.launcher.model.PageTransition
+import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.ui.adapter.AppIconAdapter
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.drag.DragController
 import com.phamthang.launcher.ui.drag.DragHost
 import com.phamthang.launcher.ui.drag.DragSource
+import com.phamthang.launcher.ui.homewidget.BatteryInfo
+import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
+import com.phamthang.launcher.ui.homewidget.WeatherPlaceDialog
+import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
 import com.phamthang.launcher.ui.library.LibraryFolderOverlay
 import com.phamthang.launcher.ui.menu.GlassContextMenu
 import com.phamthang.launcher.ui.motion.LauncherMotion
@@ -131,6 +144,28 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         override fun onReceive(context: Context, intent: Intent) = refreshDynamicIcons()
     }
 
+    /** Mỗi phút (và khi đổi giờ, múi giờ): vẽ lại đồng hồ; đầu mỗi 15 phút tải lại lịch, thời tiết nếu đã cũ. */
+    private val timeTickReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            refreshWidgets()
+            val minute = java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE)
+            if (intent.action != Intent.ACTION_TIME_TICK || minute % WIDGET_DATA_REFRESH_MINUTES == 0) {
+                viewModel.refreshWidgetData()
+            }
+        }
+    }
+
+    /** Pin thay đổi: cập nhật widget Pin. */
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = onBatteryChanged(intent)
+    }
+
+    private var battery = BatteryInfo()
+    private var weatherPlaceDialog: WeatherPlaceDialog? = null
+
+    /** Ô của widget đang kéo mà ngón tay chạm vào (so với góc trên trái widget), để widget không nhảy khi kéo. */
+    private var widgetDragOffset: Pair<Int, Int>? = null
+
     /** Đang kéo icon: tạm dừng vẽ lại lưới theo state để không phá phần xem trước. */
     private var isDragging = false
     private var dragKey: String? = null
@@ -152,6 +187,20 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private val roleRequestLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateDefaultBanner() }
 
+    /** Quyền vị trí gần đúng cho widget Thời tiết. */
+    private val locationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                viewModel.setWeatherPlace(null)
+            } else {
+                showToast(R.string.launcher_weather_location_denied)
+            }
+        }
+
+    /** Quyền đọc lịch cho widget Lịch. */
+    private val calendarPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshCalendar() }
+
     /** Photo Picker hệ thống: không cần quyền đọc ảnh. */
     private val pickWallpaperPhoto =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -161,6 +210,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         }
 
     override val isEditMode: Boolean get() = currentState.isEditMode
+
+    override val widgetSnapshot: WidgetSnapshot
+        get() = WidgetSnapshot(System.currentTimeMillis(), battery, currentState.weather, currentState.calendar)
 
     override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value
 
@@ -197,12 +249,27 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
         ContextCompat.registerReceiver(this, dateReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val tickFilter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(this, timeTickReceiver, tickFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        // ACTION_BATTERY_CHANGED là broadcast "dính": đăng ký xong nhận ngay giá trị hiện tại.
+        ContextCompat.registerReceiver(
+            this,
+            batteryReceiver,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )?.let { onBatteryChanged(it) }
     }
 
     override fun onResume() {
         super.onResume()
         updateDefaultBanner()
         refreshDynamicIcons()
+        viewModel.refreshWidgetData()
+        refreshWidgets()
         // Hình nền có thể vừa đổi trong lúc rời launcher: làm lại ảnh nền mờ nếu cần.
         binding.rootLauncher.doOnLayout { root ->
             lifecycleScope.launch { backdrop.refresh(root.width, root.height) }
@@ -212,6 +279,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     override fun onStop() {
         super.onStop()
         runCatching { unregisterReceiver(dateReceiver) }
+        runCatching { unregisterReceiver(timeTickReceiver) }
+        runCatching { unregisterReceiver(batteryReceiver) }
     }
 
     override fun onDestroy() {
@@ -343,6 +412,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.btnRedo.setOnClickListener { viewModel.redo() }
         binding.btnDone.setOnClickListener { viewModel.exitEditMode() }
         binding.btnEdit.setOnClickListener { showEditMenu(it) }
+        binding.btnAddWidget.setOnClickListener { showWidgetGallery() }
         binding.btnSetDefault.setOnClickListener { requestDefaultLauncher() }
     }
 
@@ -410,11 +480,15 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             binding.vpPages.setPageTransformer(PageTransitions.transformer(state.pageTransition))
         }
         if (previous.sortedApps != state.sortedApps) preloadIcons(state)
-        if (force || editChanged || newDotsChanged || gridChanged || previous.pages != state.pages ||
+        val pagesChanged = force || editChanged || newDotsChanged || gridChanged ||
+            previous.layout.pages != state.layout.pages || previous.pages != state.pages ||
             previous.sortedApps != state.sortedApps || previous.libraryGroups != state.libraryGroups
-        ) {
-            pagerAdapter.submit(state.pages, state.layout.grid)
+        if (pagesChanged) {
+            pagerAdapter.submit(state.homePages, state.layout.grid)
+        } else if (previous.weather != state.weather || previous.calendar != state.calendar) {
+            refreshWidgets()
         }
+        if (previous.placeSearch != state.placeSearch) weatherPlaceDialog?.update(state.placeSearch)
         if (force || editChanged || previous.dock != state.dock) {
             cellBinder.bindDock(binding.dockCells, state.dock)
         }
@@ -598,13 +672,23 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
                 it.visibility == View.VISIBLE && it.containsScreenPoint(rawX, rawY)
             } ?: continue
             val key = HomeCellBinder.keyOf(child) ?: continue
-            val iconView = HomeCellBinder.bindingOf(child)?.ivIcon ?: continue
-            return DragSource(key, child, iconView, iconProvider.getCached(key))
+            HomeCellBinder.bindingOf(child)?.let { app ->
+                return DragSource(key, child, app.ivIcon) { iconProvider.getCached(key) }
+            }
+            HomeCellBinder.widgetBindingOf(child)?.let { widget ->
+                val card = widget.widgetCard
+                return DragSource(key, child, card) { runCatching { card.drawToBitmap() }.getOrNull() }
+            }
         }
         return null
     }
 
     override fun onIconLongPress(source: DragSource) {
+        HomeWidget.parse(source.key)?.let { widget ->
+            binding.rootLauncher.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            showWidgetMenu(widget, source.iconView)
+            return
+        }
         val app = currentState.apps[source.key] ?: return
         binding.rootLauncher.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         showAppMenu(app, source.iconView)
@@ -631,6 +715,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         dragKey = source.key
         hiddenKey = source.key
         lastDropTarget = null
+        widgetDragOffset = null
         source.cellView.alpha = 0f
         binding.vpPages.isUserInputEnabled = false
         renderSearchPill()
@@ -677,7 +762,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override fun findIconRectOnScreen(key: String): Rect? {
         val view = findCellView(key) ?: return null
-        val icon = HomeCellBinder.bindingOf(view)?.ivIcon ?: return null
+        val icon = HomeCellBinder.bindingOf(view)?.ivIcon
+            ?: HomeCellBinder.widgetBindingOf(view)?.widgetCard
+            ?: return null
         if (!icon.isShown) return null
         val location = IntArray(2).also { icon.getLocationOnScreen(it) }
         return Rect(location[0], location[1], location[0] + icon.width, location[1] + icon.height)
@@ -686,12 +773,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     override fun onDragFinished(key: String) {
         hiddenKey = null
         dragKey = null
+        widgetDragOffset = null
         findCellView(key)?.alpha = 1f
     }
 
     /** Ô thả dưới ngón tay: Dock nếu đang ở trên Dock, ngược lại là ô trên trang hiện tại. */
     private fun findDropTarget(key: String, rawX: Float, rawY: Float): DropTarget? {
+        val isWidget = HomeWidget.isWidgetKey(key)
         if (binding.dockContainer.containsScreenPoint(rawX, rawY)) {
+            // Widget không vào được Dock: thả ở đây thì widget về chỗ cũ.
+            if (isWidget) return null
             val others = currentState.layout.dock.count { it != key }
             val count = (others + 1).coerceAtMost(HomeLayout.DOCK_SIZE)
             val location = IntArray(2).also { binding.dockCells.getLocationOnScreen(it) }
@@ -703,7 +794,19 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         val cellLayout = pagerAdapter.cellLayoutFor(page) ?: return null
         val location = IntArray(2).also { cellLayout.getLocationOnScreen(it) }
         val (x, y) = cellLayout.cellAt(rawX - location[0], rawY - location[1])
-        return DropTarget.Page(page, x, y)
+        if (!isWidget) return DropTarget.Page(page, x, y)
+        // Widget: giữ đúng ô ngón tay đang chạm trên widget, toạ độ đích là góc trên trái.
+        val offset = widgetDragOffset ?: run {
+            val item = currentState.layout.findItem(key)
+            val onThisPage = currentState.layout.pageIndexOf(key) == page
+            val computed = if (item != null && onThisPage) {
+                (x - item.x).coerceIn(0, item.spanX - 1) to (y - item.y).coerceIn(0, item.spanY - 1)
+            } else {
+                0 to 0
+            }
+            computed.also { widgetDragOffset = it }
+        }
+        return DropTarget.Page(page, (x - offset.first).coerceAtLeast(0), (y - offset.second).coerceAtLeast(0))
     }
 
     /** Cho các icon trượt tới vị trí xem trước; icon bị đẩy khỏi trang hiện tại thì tạm ẩn. */
@@ -761,12 +864,14 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             GlassContextMenu.Item(MENU_WALLPAPER, R.string.launcher_wallpaper, R.drawable.ic_launcher_menu_wallpaper),
             GlassContextMenu.Item(MENU_GRID, R.string.launcher_grid, R.drawable.ic_launcher_menu_grid),
             GlassContextMenu.Item(MENU_TRANSITION, R.string.launcher_transition, R.drawable.ic_launcher_menu_transition),
+            GlassContextMenu.Item(MENU_ADD_WIDGET, R.string.launcher_widget_add, R.drawable.ic_launcher_menu_widget),
         )
         contextMenu.show(anchor, items, lifted = null, onSelect = { item ->
             when (item.id) {
                 MENU_WALLPAPER -> showWallpaperPicker()
                 MENU_GRID -> showGridPicker()
                 MENU_TRANSITION -> showTransitionPicker()
+                MENU_ADD_WIDGET -> showWidgetGallery()
             }
         })
     }
@@ -821,6 +926,164 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             },
         )
     }
+
+    // region Widget
+
+    override fun onWidgetClick(widget: HomeWidget, anchor: View) {
+        if (currentState.isEditMode) {
+            showWidgetMenu(widget, anchor)
+            return
+        }
+        when (widget.kind) {
+            WidgetKind.CLOCK, WidgetKind.ANALOG_CLOCK ->
+                safeStartActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), R.string.launcher_open_failed)
+
+            WidgetKind.WEATHER -> showWeatherPlaceChooser()
+
+            WidgetKind.CALENDAR -> if (currentState.calendar.hasPermission) {
+                val uri = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").also {
+                    ContentUris.appendId(it, System.currentTimeMillis())
+                }.build()
+                safeStartActivity(Intent(Intent.ACTION_VIEW, uri), R.string.launcher_open_failed)
+            } else {
+                calendarPermission.launch(Manifest.permission.READ_CALENDAR)
+            }
+
+            WidgetKind.BATTERY ->
+                safeStartActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), R.string.launcher_settings_failed)
+        }
+    }
+
+    override fun onWidgetRemoveClick(widget: HomeWidget) = viewModel.removeWidget(widget.key)
+
+    /** Menu kính khi nhấn giữ widget: Sửa màn hình chính, Đổi vị trí (Thời tiết), Xoá widget. */
+    private fun showWidgetMenu(widget: HomeWidget, anchor: View) {
+        val items = buildList {
+            if (!currentState.isEditMode) {
+                add(GlassContextMenu.Item(MENU_EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
+            }
+            if (widget.kind == WidgetKind.WEATHER) {
+                add(GlassContextMenu.Item(MENU_WEATHER_PLACE, R.string.launcher_weather_choose_place, R.drawable.ic_launcher_menu_location))
+            }
+            add(
+                GlassContextMenu.Item(
+                    MENU_REMOVE_WIDGET,
+                    R.string.launcher_widget_remove,
+                    R.drawable.ic_launcher_menu_remove,
+                    destructive = true,
+                )
+            )
+        }
+        val lifted = runCatching { BitmapDrawable(resources, anchor.drawToBitmap()) }.getOrNull()
+        contextMenu.show(anchor, items, lifted, onSelect = { item ->
+            when (item.id) {
+                MENU_EDIT -> viewModel.enterEditMode()
+                MENU_WEATHER_PLACE -> showWeatherPlaceChooser()
+                MENU_REMOVE_WIDGET -> viewModel.removeWidget(widget.key)
+            }
+        })
+    }
+
+    /** Bảng Thêm widget: chọn cỡ Nhỏ / Vừa, mỗi loại có bản xem trước với dữ liệu thật. */
+    private fun showWidgetGallery() {
+        val res = resources
+        val small = res.getDimensionPixelSize(R.dimen.launcher_widget_preview_small)
+        val mediumWidth = res.getDimensionPixelSize(R.dimen.launcher_widget_preview_medium_width)
+        val sizes = listOf(WidgetSize.SMALL, WidgetSize.MEDIUM)
+        val snapshot = widgetSnapshot
+        val segments = GlassOptionSheet.Segments(
+            labels = listOf(getString(R.string.launcher_widget_size_small), getString(R.string.launcher_widget_size_medium)),
+            selected = 0,
+            optionsFor = { index ->
+                val size = sizes[index]
+                val width = if (size == WidgetSize.SMALL) small else mediumWidth
+                val height = (width * HomeWidgetViews.aspectOf(size)).toInt()
+                WidgetKind.entries.map { kind ->
+                    GlassOptionSheet.Option(
+                        id = "${kind.id}$WIDGET_OPTION_SEPARATOR${size.name}",
+                        label = getString(HomeWidgetViews.nameRes(kind)),
+                        previewWidth = width,
+                        previewHeight = height,
+                        createPreview = { context -> HomeWidgetViews.createPreviewCard(context, kind, size, snapshot) },
+                    )
+                }
+            },
+        )
+        optionSheet.show(
+            title = getString(R.string.launcher_widget_add),
+            hint = getString(R.string.launcher_widget_add_hint),
+            bottomInset = binding.homeContent.paddingBottom,
+            options = emptyList(),
+            onSelect = { option -> addWidgetFromOption(option.id) },
+            segments = segments,
+        )
+    }
+
+    private fun addWidgetFromOption(optionId: String) {
+        val kind = WidgetKind.fromId(optionId.substringBefore(WIDGET_OPTION_SEPARATOR)) ?: return
+        val size = WidgetSize.entries.firstOrNull { it.name == optionId.substringAfter(WIDGET_OPTION_SEPARATOR) }
+            ?: WidgetSize.SMALL
+        val page = binding.vpPages.currentItem.coerceIn(0, (currentState.layout.pages.size - 1).coerceAtLeast(0))
+        if (page != binding.vpPages.currentItem) binding.vpPages.setCurrentItem(page, true)
+        viewModel.addWidget(kind, size, page)
+        // Thời tiết chưa có thành phố và chưa có quyền vị trí: hỏi luôn để widget có dữ liệu.
+        val weather = currentState.weather
+        if (kind == WidgetKind.WEATHER && weather.manualPlace == null && !hasLocationPermission()) {
+            showWeatherPlaceChooser()
+        } else if (kind == WidgetKind.CALENDAR && !currentState.calendar.hasPermission) {
+            calendarPermission.launch(Manifest.permission.READ_CALENDAR)
+        }
+    }
+
+    private fun showWeatherPlaceChooser() {
+        if (weatherPlaceDialog?.isShowing == true) return
+        val dialog = WeatherPlaceDialog(
+            context = this,
+            onSearch = viewModel::searchWeatherPlaces,
+            onPick = viewModel::setWeatherPlace,
+            onUseDeviceLocation = ::useDeviceLocationForWeather,
+            onClosed = {
+                weatherPlaceDialog = null
+                viewModel.clearPlaceSearch()
+            },
+        )
+        weatherPlaceDialog = dialog
+        dialog.show()
+        dialog.update(currentState.placeSearch)
+    }
+
+    private fun useDeviceLocationForWeather() {
+        if (hasLocationPermission()) {
+            viewModel.setWeatherPlace(null)
+        } else {
+            locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun onBatteryChanged(intent: Intent) {
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val percent = if (level >= 0 && scale > 0) level * PERCENT / scale else -1
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        val updated = BatteryInfo(percent, charging)
+        if (updated == battery) return
+        battery = updated
+        refreshWidgets()
+    }
+
+    /** Vẽ lại nội dung widget trên các trang đang hiển thị (trang khác sẽ được vẽ khi gắn lại). */
+    private fun refreshWidgets() {
+        if (!::pagerAdapter.isInitialized) return
+        val snapshot = widgetSnapshot
+        pagerAdapter.forEachAttachedPage { _, cellLayout -> cellBinder.refreshWidgets(cellLayout, snapshot) }
+    }
+
+    // endregion
 
     private fun previewPageTransition() {
         val pager = binding.vpPages
@@ -1032,6 +1295,14 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         const val MENU_WALLPAPER = 9
         const val MENU_GRID = 10
         const val MENU_TRANSITION = 11
+        const val MENU_ADD_WIDGET = 12
+        const val MENU_REMOVE_WIDGET = 13
+        const val MENU_WEATHER_PLACE = 14
+
+        /** Tải lại lịch (và thời tiết nếu đã cũ) mỗi 15 phút khi đang ở màn Home. */
+        const val WIDGET_DATA_REFRESH_MINUTES = 15
+        const val WIDGET_OPTION_SEPARATOR = ':'
+        const val PERCENT = 100
 
         const val DISABLED_ALPHA = 0.4f
         const val SPOTLIGHT_BACKDROP_ALPHA = 0.9f

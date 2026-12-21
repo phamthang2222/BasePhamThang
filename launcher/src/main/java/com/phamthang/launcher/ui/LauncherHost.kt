@@ -2,7 +2,9 @@ package com.phamthang.launcher.ui
 
 import android.view.View
 import android.widget.ImageView
+import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
 
 /** Các hành động mà adapter và lưới của launcher cần từ màn hình chứa nó. */
 interface LauncherHost {
@@ -15,11 +17,16 @@ interface LauncherHost {
     val pageIconSize: Int
     val pageLabelSize: Float
 
+    /** Dữ liệu hiện tại cho widget (giờ, pin, thời tiết, lịch). */
+    val widgetSnapshot: WidgetSnapshot
+
     fun bindIcon(imageView: ImageView, app: LauncherApp)
     fun isNewApp(key: String): Boolean
     fun onAppClick(app: LauncherApp, anchor: View)
     fun onAppLongClick(app: LauncherApp, anchor: View)
     fun onRemoveBadgeClick(app: LauncherApp)
+    fun onWidgetClick(widget: HomeWidget, anchor: View)
+    fun onWidgetRemoveClick(widget: HomeWidget)
     fun buildLibraryItems(query: String): List<LibraryItem>
 
     /** Chạm vào box trong Thư viện (cụm icon nhỏ, nền hoặc tên box): mở folder của box đó. */

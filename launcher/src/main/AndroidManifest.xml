@@ -8,6 +8,13 @@
     <!-- Launcher tự quản lý hình nền: đặt hình nền đã chọn làm hình nền hệ thống (quyền thường, không hỏi người dùng) -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
+    <!-- Widget Thời tiết: tải dự báo từ Open-Meteo, vị trí gần đúng (hỏi khi người dùng chọn "Dùng vị trí hiện tại") -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Widget Lịch: đọc sự kiện sắp tới (hỏi khi thêm widget hoặc chạm vào widget) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Android 11+: cần khai báo để thấy danh sách app và app mặc định (gọi điện, tin nhắn, web, camera) -->
     <queries>
         <intent>
