@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bảng tuỳ chọn kính trượt lên từ dưới (Lưới, Hiệu ứng chuyển trang, Thêm widget) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true">
+
+    <com.phamthang.launcher.glass.GlassView
+        android:id="@+id/sheetBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:glassStroke="@android:color/transparent"
+        app:glassTint="@color/launcher_overlay_scrim" />
+
+    <com.phamthang.launcher.glass.GlassView
+        android:id="@+id/sheetCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="12dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:glassCornerRadius="28dp"
+        app:glassTint="@color/launcher_glass_menu">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingVertical="18dp">
+
+            <TextView
+                android:id="@+id/sheetTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/launcher_text"
+                android:textSize="17sp"
+                tools:text="@string/launcher_grid" />
+
+            <TextView
+                android:id="@+id/sheetHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/launcher_text_secondary"
+                android:textSize="12sp"
+                tools:text="@string/launcher_grid_hint" />
+
+            <LinearLayout
+                android:id="@+id/sheetSegments"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_launcher_pill"
+                android:orientation="horizontal"
+                android:padding="2dp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="14dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/sheetItems"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="bottom"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.phamthang.launcher.glass.GlassView>
+</FrameLayout>

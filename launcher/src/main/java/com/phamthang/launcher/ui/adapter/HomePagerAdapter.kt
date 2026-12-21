@@ -8,12 +8,13 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.launcher.databinding.ItemLauncherLibraryPageBinding
 import com.phamthang.launcher.databinding.ItemLauncherPageBinding
+import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.ui.LauncherHost
 import com.phamthang.launcher.ui.PlacedApp
 import com.phamthang.launcher.ui.widget.CellLayout
 
 /**
- * Adapter cho ViewPager2: các trang Home (lưới ô 4x6), một trang trống tạm khi đang kéo icon,
+ * Adapter cho ViewPager2: các trang Home (lưới theo [GridSize] người dùng chọn), một trang trống tạm khi đang kéo icon,
  * và trang cuối là Thư viện ứng dụng.
  */
 class HomePagerAdapter(
@@ -22,6 +23,7 @@ class HomePagerAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var pages: List<List<PlacedApp>> = emptyList()
+    private var grid: GridSize = GridSize.DEFAULT
     private var libraryQuery: String = ""
     private val attachedPages = mutableSetOf<PageHolder>()
 
@@ -36,9 +38,10 @@ class HomePagerAdapter(
     val homePageCount: Int get() = pages.size + if (hasTrailingEmptyPage) 1 else 0
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submit(newPages: List<List<PlacedApp>>, trailingEmptyPage: Boolean = false) {
+    fun submit(newPages: List<List<PlacedApp>>, newGrid: GridSize, trailingEmptyPage: Boolean = false) {
         val sameCount = newPages.size == pages.size && trailingEmptyPage == hasTrailingEmptyPage
         pages = newPages
+        grid = newGrid
         hasTrailingEmptyPage = trailingEmptyPage
         if (sameCount) {
             // Gắn lại ngay trên view đang có để icon không bị tạo lại (giữ được icon đang kéo).
@@ -111,6 +114,9 @@ class HomePagerAdapter(
 
         fun bind(apps: List<PlacedApp>) {
             applyBottomInset()
+            if (cellLayout.columns != grid.columns || cellLayout.rows != grid.rows) {
+                cellLayout.configure(grid.columns, grid.rows)
+            }
             cellBinder.bindPage(cellLayout, apps)
         }
 

@@ -64,4 +64,15 @@
         <item>T.6</item>
         <item>T.7</item>
     </string-array>
+    <!-- Lưới và hiệu ứng chuyển trang -->
+    <string name="launcher_grid">Lưới màn hình chính</string>
+    <string name="launcher_grid_hint">Ứng dụng được xếp lại theo thứ tự cho vừa lưới mới, không ứng dụng nào bị xoá.</string>
+    <string name="launcher_grid_option">%1$d × %2$d</string>
+    <string name="launcher_transition">Hiệu ứng chuyển trang</string>
+    <string name="launcher_transition_hint">Hiệu ứng khi vuốt giữa các trang màn hình chính.</string>
+    <string name="launcher_transition_slide">Trượt</string>
+    <string name="launcher_transition_cube">Lập phương</string>
+    <string name="launcher_transition_depth">Chiều sâu</string>
+    <string name="launcher_transition_zoom">Thu phóng</string>
+    <string name="launcher_transition_stack">Xếp chồng</string>
 </resources>

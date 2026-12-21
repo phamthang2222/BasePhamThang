@@ -47,4 +47,16 @@
     <dimen name="launcher_folder_padding">20dp</dimen>
     <!-- Làm mờ thêm nền Thư viện trên Android 12+ (cộng với ảnh nền đã mờ sẵn) -->
     <dimen name="launcher_library_extra_blur_radius">28dp</dimen>
+    <!-- Lưới tuỳ chọn: icon co theo ô -->
+    <dimen name="launcher_icon_min_size">40dp</dimen>
+    <dimen name="launcher_icon_cell_chrome_h">20dp</dimen>
+    <dimen name="launcher_icon_cell_chrome_v">40dp</dimen>
+    <dimen name="launcher_label_min_size">9sp</dimen>
+    <!-- Bảng tuỳ chọn (Lưới, Hiệu ứng, Widget) -->
+    <dimen name="launcher_option_preview_width">72dp</dimen>
+    <dimen name="launcher_option_preview_height">140dp</dimen>
+    <dimen name="launcher_option_tile_radius">14dp</dimen>
+    <dimen name="launcher_segment_height">32dp</dimen>
+    <dimen name="launcher_segment_padding">16dp</dimen>
+    <dimen name="launcher_segment_min_width">72dp</dimen>
 </resources>

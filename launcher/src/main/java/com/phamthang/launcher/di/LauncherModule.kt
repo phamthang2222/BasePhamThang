@@ -11,6 +11,8 @@ import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.AppUsageRepositoryImpl
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
+import com.phamthang.launcher.repository.LauncherSettingsRepository
+import com.phamthang.launcher.repository.LauncherSettingsRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperSource
@@ -37,6 +39,10 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindAppUsageRepository(impl: AppUsageRepositoryImpl): AppUsageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLauncherSettingsRepository(impl: LauncherSettingsRepositoryImpl): LauncherSettingsRepository
 
     @Binds
     @Singleton

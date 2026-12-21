@@ -20,15 +20,28 @@ import kotlin.random.Random
 class HomeCellBinder(private val host: LauncherHost) {
 
     fun bindPage(cellLayout: CellLayout, apps: List<PlacedApp>) {
-        bind(cellLayout, apps.map { Cell(it.app, it.item.x, it.item.y, it.item.spanX, it.item.spanY) }, showLabel = true)
+        bind(
+            cellLayout,
+            apps.map { Cell(it.app, it.item.x, it.item.y, it.item.spanX, it.item.spanY) },
+            CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
+        )
     }
 
     fun bindDock(cellLayout: CellLayout, apps: List<LauncherApp>) {
         cellLayout.centerCount = apps.size
-        bind(cellLayout, apps.mapIndexed { index, app -> Cell(app, index, 0) }, showLabel = false)
+        val res = cellLayout.resources
+        bind(
+            cellLayout,
+            apps.mapIndexed { index, app -> Cell(app, index, 0) },
+            CellStyle(
+                showLabel = false,
+                iconSize = res.getDimensionPixelSize(R.dimen.launcher_dock_icon_size),
+                labelSize = res.getDimension(R.dimen.launcher_label_size),
+            ),
+        )
     }
 
-    private fun bind(cellLayout: CellLayout, cells: List<Cell>, showLabel: Boolean) {
+    private fun bind(cellLayout: CellLayout, cells: List<Cell>, style: CellStyle) {
         val existing = cellLayout.children.associateBy { keyOf(it) }
         val wanted = cells.map { it.app.key }.toSet()
         existing.forEach { (key, view) ->
@@ -46,7 +59,7 @@ class HomeCellBinder(private val host: LauncherHost) {
                 params.spanX = cell.spanX
                 params.spanY = cell.spanY
                 if (view.parent == null) cellLayout.addView(view)
-                bindContent(view, cell.app, showLabel)
+                bindContent(view, cell.app, style)
             }
         }
     }
@@ -58,8 +71,18 @@ class HomeCellBinder(private val host: LauncherHost) {
         return binding.root
     }
 
-    private fun bindContent(view: View, app: LauncherApp, showLabel: Boolean) {
+    private fun bindContent(view: View, app: LauncherApp, style: CellStyle) {
         val binding = bindingOf(view) ?: return
+        val showLabel = style.showLabel
+        val iconParams = binding.ivIcon.layoutParams
+        if (iconParams.width != style.iconSize || iconParams.height != style.iconSize) {
+            iconParams.width = style.iconSize
+            iconParams.height = style.iconSize
+            binding.ivIcon.layoutParams = iconParams
+        }
+        if (binding.tvLabel.textSize != style.labelSize) {
+            binding.tvLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, style.labelSize)
+        }
         view.setTag(R.id.launcher_item_key, app.key)
         view.visibility = View.VISIBLE
         view.alpha = if (app.key == host.hiddenKey) 0f else 1f
@@ -80,6 +103,9 @@ class HomeCellBinder(private val host: LauncherHost) {
         view.isLongClickable = false
         binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
     }
+
+    /** Cỡ icon và chữ (px): trang Home co theo lưới, Dock giữ cỡ cố định. */
+    private data class CellStyle(val showLabel: Boolean, val iconSize: Int, val labelSize: Float)
 
     private data class Cell(val app: LauncherApp, val x: Int, val y: Int, val spanX: Int = 1, val spanY: Int = 1)
 
