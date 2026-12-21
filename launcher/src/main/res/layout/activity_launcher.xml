@@ -27,64 +27,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/editBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="8dp"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <ImageView
-                android:id="@+id/btnAddWidget"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_launcher_pill"
-                android:contentDescription="@string/launcher_widget_add"
-                android:padding="8dp"
-                android:src="@drawable/ic_launcher_add" />
-
-            <TextView
-                android:id="@+id/btnEdit"
-                style="@style/LauncherPillButton"
-                android:text="@string/launcher_edit" />
-
-            <ImageView
-                android:id="@+id/btnUndo"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_launcher_pill"
-                android:contentDescription="@string/launcher_undo"
-                android:padding="9dp"
-                android:src="@drawable/ic_launcher_undo" />
-
-            <ImageView
-                android:id="@+id/btnRedo"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_launcher_pill"
-                android:contentDescription="@string/launcher_redo"
-                android:padding="9dp"
-                android:src="@drawable/ic_launcher_redo" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/btnDone"
-                style="@style/LauncherPillButton"
-                android:background="@drawable/bg_launcher_pill_accent"
-                android:text="@string/launcher_done" />
-        </LinearLayout>
-
         <com.phamthang.launcher.glass.GlassView
             android:id="@+id/bannerDefault"
             android:layout_width="match_parent"
@@ -215,6 +157,68 @@
         </com.phamthang.launcher.glass.GlassView>
     </LinearLayout>
     </FrameLayout>
+
+    <!--
+      Thanh chỉnh sửa: chỉ hiện ở chế độ sửa, nằm đúng chỗ thanh trạng thái (thanh trạng thái được ẩn đi).
+      Chiều cao đặt trong code = max(thanh trạng thái, launcher_edit_bar_min_height).
+    -->
+    <LinearLayout
+        android:id="@+id/editBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/launcher_edit_bar_min_height"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/btnAddWidget"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_launcher_pill"
+            android:contentDescription="@string/launcher_widget_add"
+            android:padding="8dp"
+            android:src="@drawable/ic_launcher_add" />
+
+        <TextView
+            android:id="@+id/btnEdit"
+            style="@style/LauncherPillButton"
+            android:text="@string/launcher_edit" />
+
+        <ImageView
+            android:id="@+id/btnUndo"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_launcher_pill"
+            android:contentDescription="@string/launcher_undo"
+            android:padding="9dp"
+            android:src="@drawable/ic_launcher_undo" />
+
+        <ImageView
+            android:id="@+id/btnRedo"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_launcher_pill"
+            android:contentDescription="@string/launcher_redo"
+            android:padding="9dp"
+            android:src="@drawable/ic_launcher_redo" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btnDone"
+            style="@style/LauncherPillButton"
+            android:background="@drawable/bg_launcher_pill_accent"
+            android:text="@string/launcher_done" />
+    </LinearLayout>
 
     <!-- Ảnh chụp màn Home đã làm mờ, hiện dưới menu / tìm kiếm / bảng chọn (xem HomeBlurController) -->
     <ImageView

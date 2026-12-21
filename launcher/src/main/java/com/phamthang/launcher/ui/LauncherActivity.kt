@@ -14,6 +14,7 @@ import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,6 +23,7 @@ import android.provider.CalendarContract
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -37,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.drawToBitmap
@@ -126,6 +129,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     /** 0 = đang ở trang Home, 1 = đang ở Thư viện; ở giữa khi đang vuốt. */
     private var libraryProgress = -1f
     private var systemBarTop = 0
+
+    /** Lề trái/phải/dưới của thanh hệ thống, và chiều cao thanh trạng thái kể cả khi đang ẩn. */
+    private var systemBarLeft = 0
+    private var systemBarRight = 0
+    private var statusBarHeight = 0
+    private var cutoutLeft = 0
+    private var cutoutRight = 0
+
+    /** Chế độ của thanh trên cùng đang áp dụng: null = chưa áp dụng lần nào. */
+    private var editChromeShown: Boolean? = null
     private var systemBarBottom = 0
 
     /** Trạng thái cuộn của ViewPager2: chỉ nhận nhấn giữ / tính chỗ thả khi trang đã đứng yên. */
@@ -326,18 +339,76 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     // region Setup
 
     private fun applyWindowInsets() {
+        // Ẩn thanh trạng thái ở chế độ sửa thì cửa sổ vẫn vẽ cả vùng tai thỏ, không bị dời xuống.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLauncher) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            systemBarTop = bars.top
+            // Lấy kích thước thanh hệ thống kể cả khi đang ẩn: ẩn/hiện thanh trạng thái không làm trang nhảy.
+            val bars = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars())
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            statusBarHeight = maxOf(
+                insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top,
+                cutout.top,
+            )
+            systemBarTop = maxOf(bars.top, cutout.top)
             systemBarBottom = bars.bottom
-            binding.homeContent.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            systemBarLeft = bars.left
+            systemBarRight = bars.right
+            cutoutLeft = cutout.left
+            cutoutRight = cutout.right
             binding.spotlightOverlay.setPadding(
                 binding.spotlightOverlay.paddingLeft,
-                bars.top,
+                systemBarTop,
                 binding.spotlightOverlay.paddingRight,
                 bars.bottom,
             )
+            applyTopChrome(currentState.isEditMode, force = true)
             insets
+        }
+    }
+
+    /**
+     * Chế độ sửa: ẩn thanh trạng thái, thanh chỉnh sửa nằm đúng chỗ đó (vuốt từ mép trên vẫn kéo thanh trạng thái ra tạm).
+     * Chế độ thường: ẩn thanh chỉnh sửa, hiện lại thanh trạng thái.
+     * Phần trên của trang chỉ đổi khi thanh chỉnh sửa cao hơn thanh trạng thái, nên lưới gần như không nhảy.
+     */
+    private fun applyTopChrome(editing: Boolean, force: Boolean = false) {
+        if (!force && editChromeShown == editing) return
+        val changed = editChromeShown != editing
+        editChromeShown = editing
+        val controller = WindowCompat.getInsetsController(window, binding.rootLauncher)
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (editing) controller.hide(WindowInsetsCompat.Type.statusBars())
+        else controller.show(WindowInsetsCompat.Type.statusBars())
+
+        val editBar = binding.editBar
+        val barHeight = maxOf(statusBarHeight, resources.getDimensionPixelSize(R.dimen.launcher_edit_bar_min_height))
+        val params = editBar.layoutParams
+        if (params.height != barHeight) {
+            params.height = barHeight
+            editBar.layoutParams = params
+        }
+        val sidePadding = resources.getDimensionPixelSize(R.dimen.launcher_edit_bar_side_padding)
+        editBar.setPadding(
+            sidePadding + maxOf(systemBarLeft, cutoutLeft),
+            0,
+            sidePadding + maxOf(systemBarRight, cutoutRight),
+            0,
+        )
+        val top = if (editing) barHeight else systemBarTop
+        binding.homeContent.setPadding(systemBarLeft, top, systemBarRight, systemBarBottom)
+
+        if (!changed) return
+        editBar.animate().cancel()
+        if (editing) {
+            editBar.alpha = 0f
+            editBar.visibility = View.VISIBLE
+            editBar.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).start()
+        } else {
+            editBar.visibility = View.GONE
         }
     }
 
@@ -510,7 +581,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         val previous = currentState
         currentState = state
 
-        binding.editBar.visibility = if (state.isEditMode) View.VISIBLE else View.GONE
+        applyTopChrome(state.isEditMode)
         binding.btnUndo.isEnabled = state.canUndo
         binding.btnUndo.alpha = if (state.canUndo) 1f else DISABLED_ALPHA
         binding.btnRedo.isEnabled = state.canRedo
@@ -706,6 +777,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             return false
         }
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
+        // Thanh chỉnh sửa nằm đè mép trên của trang: để các nút tự nhận chạm.
+        if (binding.editBar.isVisible && binding.editBar.containsScreenPoint(rawX, rawY)) return false
         // Trang còn đang trượt: chạm lúc này để dừng trang, không tính là nhấn giữ icon hay màn hình.
         if (pagerScrollState != ViewPager2.SCROLL_STATE_IDLE) return false
         if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
