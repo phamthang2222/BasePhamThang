@@ -91,6 +91,9 @@ class DragController(
     private var lastRawY = 0f
     private var edgeDirection = 0
 
+    /** Chạm mới khi icon còn đang bay về chỗ: nuốt cả cử chỉ để không lọt xuống lưới phía dưới. */
+    private var swallowGesture = false
+
     private val longPressRunnable = Runnable { onLongPress() }
     private val edgeRunnable = Runnable { onEdgeTimeout() }
 
@@ -98,7 +101,11 @@ class DragController(
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> onDown(event)
+            MotionEvent.ACTION_DOWN -> {
+                onDown(event)
+                return swallowGesture
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> onSecondPointer()
             MotionEvent.ACTION_MOVE -> return onMoveBeforeDrag(event)
             MotionEvent.ACTION_UP -> return onUpBeforeDrag(event)
             MotionEvent.ACTION_CANCEL -> reset()
@@ -107,6 +114,12 @@ class DragController(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (swallowGesture) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                swallowGesture = false
+            }
+            return true
+        }
         when (state) {
             State.DRAGGING -> when (event.actionMasked) {
                 MotionEvent.ACTION_MOVE -> moveDrag(event.rawX, event.rawY)
@@ -130,6 +143,7 @@ class DragController(
 
             // Không view con nào nhận chạm (ví dụ chỗ trống trên Dock) nên sự kiện tới thẳng đây.
             State.PRESSING -> when (event.actionMasked) {
+                MotionEvent.ACTION_POINTER_DOWN -> onSecondPointer()
                 MotionEvent.ACTION_MOVE -> onMoveBeforeDrag(event)
                 MotionEvent.ACTION_UP -> onUpBeforeDrag(event)
                 MotionEvent.ACTION_CANCEL -> reset()
@@ -146,8 +160,31 @@ class DragController(
         return state != State.IDLE
     }
 
+    /** Huỷ mọi cử chỉ đang dở (ví dụ khi rời launcher): icon đang kéo được trả về chỗ cũ. */
+    fun cancel() {
+        swallowGesture = false
+        if (state == State.DRAGGING) {
+            drop(Float.NaN, Float.NaN)
+        } else {
+            reset()
+        }
+    }
+
     private fun onDown(event: MotionEvent) {
-        if (state == State.SETTLING) return
+        swallowGesture = false
+        when (state) {
+            State.SETTLING -> {
+                swallowGesture = true
+                return
+            }
+            // Lần kéo trước không nhận được UP/CANCEL: thả icon về chỗ cũ trước khi bắt đầu cử chỉ mới.
+            State.DRAGGING -> {
+                drop(Float.NaN, Float.NaN)
+                swallowGesture = true
+                return
+            }
+            else -> Unit
+        }
         handler.removeCallbacks(longPressRunnable)
         downX = event.rawX
         downY = event.rawY
@@ -223,8 +260,22 @@ class DragController(
         return intercept
     }
 
+    /** Ngón thứ hai chạm xuống: không phải nhấn giữ hay vuốt xuống nữa. */
+    private fun onSecondPointer() {
+        if (state != State.PRESSING && state != State.SWIPING) return
+        handler.removeCallbacks(longPressRunnable)
+        pressSource?.cellView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(PRESS_ANIM_MS)?.start()
+        state = State.IGNORED
+    }
+
     private fun onLongPress() {
         if (state != State.PRESSING) return
+        // Trong lúc chờ, trang có thể đã bắt đầu trượt hoặc một lớp phủ vừa mở: bỏ qua nhấn giữ.
+        if (!host.canHandleGestureAt(downX, downY)) {
+            reset()
+            state = State.IGNORED
+            return
+        }
         longPressFired = true
         val source = pressSource
         when {

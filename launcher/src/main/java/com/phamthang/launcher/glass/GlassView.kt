@@ -54,6 +54,13 @@ class GlassView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** true: vẽ bản mờ đậm của hình nền (nền Thư viện ứng dụng). */
+    var strongBackdrop: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     /** true: chiều cao luôn bằng chiều rộng. */
     var isSquare: Boolean = false
         set(value) {
@@ -87,6 +94,7 @@ class GlassView @JvmOverloads constructor(
             strokePaint.strokeWidth = defaultStroke
             backdropAlpha = array.getFloat(R.styleable.GlassView_glassBackdropAlpha, 1f)
             isSquare = array.getBoolean(R.styleable.GlassView_glassSquare, false)
+            strongBackdrop = array.getBoolean(R.styleable.GlassView_glassStrongBackdrop, false)
         } finally {
             array.recycle()
         }
@@ -128,19 +136,20 @@ class GlassView @JvmOverloads constructor(
         val backdrop = findHost()?.glassBackdrop ?: return
         getLocationOnScreen(location)
         val screen = CropRect(location[0], location[1], location[0] + width, location[1] + height)
+        val bitmap = if (strongBackdrop) backdrop.strongBitmap else backdrop.bitmap
         val src = CropMath.screenToBitmap(
             screen,
             backdrop.screenWidth,
             backdrop.screenHeight,
-            backdrop.bitmap.width,
-            backdrop.bitmap.height,
+            bitmap.width,
+            bitmap.height,
         )
         if (src.width <= 0 || src.height <= 0) return
         srcRect.set(src.left, src.top, src.right, src.bottom)
         dstRect.set(0, 0, width, height)
         bitmapPaint.alpha = (backdropAlpha * MAX_ALPHA).toInt()
         // Không cần clipPath (tốn và răng cưa): view đã được cắt theo outline bo góc bằng phần cứng.
-        canvas.drawBitmap(backdrop.bitmap, srcRect, dstRect, bitmapPaint)
+        canvas.drawBitmap(bitmap, srcRect, dstRect, bitmapPaint)
     }
 
     private fun findHost(): GlassBackdropHost? {

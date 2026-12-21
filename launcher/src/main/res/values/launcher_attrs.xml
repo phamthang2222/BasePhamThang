@@ -7,5 +7,7 @@
         <attr name="glassBackdropAlpha" format="float" />
         <!-- true: chiều cao luôn bằng chiều rộng (box vuông trong Thư viện) -->
         <attr name="glassSquare" format="boolean" />
+        <!-- true: vẽ bản hình nền mờ đậm (nền Thư viện ứng dụng) -->
+        <attr name="glassStrongBackdrop" format="boolean" />
     </declare-styleable>
 </resources>

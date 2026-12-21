@@ -17,9 +17,12 @@ import javax.inject.Singleton
 /**
  * Ảnh hình nền đã cắt đúng tỉ lệ màn hình, thu nhỏ và làm mờ.
  * [bitmap] phủ đúng toàn màn hình [screenWidth]x[screenHeight] (pixel).
+ * [strongBitmap]: cùng ảnh nhưng mờ đậm hơn (nền Thư viện ứng dụng), làm sẵn một lần
+ * để không phải blur toàn màn hình ở mỗi khung hình khi vuốt sang Thư viện.
  */
 class BlurredWallpaper(
     val bitmap: Bitmap,
+    val strongBitmap: Bitmap,
     val screenWidth: Int,
     val screenHeight: Int,
 )
@@ -67,7 +70,9 @@ class GlassBackdrop @Inject constructor(
             small.getPixels(pixels, 0, width, 0, 0, width, height)
             val blurred = BoxBlur.blur(pixels, width, height, BLUR_RADIUS)
             val bitmap = Bitmap.createBitmap(blurred, width, height, Bitmap.Config.ARGB_8888)
-            BlurredWallpaper(bitmap, screenWidth, screenHeight)
+            val strong = BoxBlur.blur(blurred, width, height, STRONG_EXTRA_RADIUS)
+            val strongBitmap = Bitmap.createBitmap(strong, width, height, Bitmap.Config.ARGB_8888)
+            BlurredWallpaper(bitmap, strongBitmap, screenWidth, screenHeight)
         }.getOrNull()
     }
 
@@ -80,5 +85,8 @@ class GlassBackdrop @Inject constructor(
         const val DOWNSCALE = 8
         /** Bán kính tính trên ảnh đã thu nhỏ 1/8, tương đương khoảng 40px trên màn hình. */
         const val BLUR_RADIUS = 5
+
+        /** Làm mờ thêm cho nền Thư viện (tương đương RenderEffect 28dp trước đây). */
+        const val STRONG_EXTRA_RADIUS = 9
     }
 }

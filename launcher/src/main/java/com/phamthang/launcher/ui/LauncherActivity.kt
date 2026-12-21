@@ -11,12 +11,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import android.graphics.Rect
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.BatteryManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -131,6 +128,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
     private var systemBarTop = 0
     private var systemBarBottom = 0
 
+    /** Trạng thái cuộn của ViewPager2: chỉ nhận nhấn giữ / tính chỗ thả khi trang đã đứng yên. */
+    private var pagerScrollState = ViewPager2.SCROLL_STATE_IDLE
+
+    /** Đang vuốt với hiệu ứng 3D/alpha: các trang được vẽ qua hardware layer để GPU chỉ biến đổi một ảnh có sẵn. */
+    private var pageLayersEnabled = false
+
+    /** Toạ độ ngón tay gần nhất khi kéo icon, để tính lại chỗ thả sau khi trang dừng trượt. */
+    private var lastDragX = Float.NaN
+    private var lastDragY = Float.NaN
+
     /** Đang vuốt trang (hoặc vừa vuốt xong): viên thuốc hiện chấm trang thay cho chữ Tìm kiếm. */
     private var pagerScrolling = false
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -223,7 +230,14 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         setContentView(binding.root)
 
         applyWindowInsets()
-        blurController = HomeBlurController(this, binding.homeContent)
+        blurController = HomeBlurController(
+            activity = this,
+            scope = lifecycleScope,
+            content = binding.homeContent,
+            underlays = listOf(binding.libraryBackdrop),
+            layer = binding.homeBlurLayer,
+            backdrop = { backdrop.wallpaper.value },
+        )
         contextMenu = GlassContextMenu(binding.rootLauncher, blurController)
         wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController)
         libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this)
@@ -274,6 +288,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.rootLauncher.doOnLayout { root ->
             lifecycleScope.launch { backdrop.refresh(root.width, root.height) }
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Rời launcher giữa chừng (bấm Home, kéo thanh thông báo...): huỷ cử chỉ đang dở để không kẹt trạng thái.
+        if (::dragController.isInitialized) dragController.cancel()
     }
 
     override fun onStop() {
@@ -327,7 +347,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         binding.vpPages.offscreenPageLimit = 1
         // Gắn lại trang ngay trên view cũ, không có hiệu ứng thay thế.
         (binding.vpPages.getChildAt(0) as? RecyclerView)?.itemAnimator = null
-        binding.vpPages.setPageTransformer(PageTransitions.transformer(PageTransition.DEFAULT))
+        binding.vpPages.setPageTransformer(pageTransformer(PageTransition.DEFAULT))
         // Kích thước vùng trang đổi (lần đầu, hoặc khi Dock đổi cao): tính lại cỡ icon theo lưới.
         binding.vpPages.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop && updateIconMetrics(currentState.layout.grid) && !isDragging) {
@@ -341,6 +361,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
                 updateLibraryProgress(position, positionOffset)
 
             override fun onPageScrollStateChanged(state: Int) {
+                pagerScrollState = state
+                setPageLayersEnabled(state != ViewPager2.SCROLL_STATE_IDLE && currentState.pageTransition != PageTransition.SLIDE)
+                // Kéo icon sang trang khác: trang vừa dừng hẳn thì mới tính lại chỗ thả.
+                if (state == ViewPager2.SCROLL_STATE_IDLE && isDragging && !lastDragX.isNaN()) {
+                    onDragMoved(lastDragX, lastDragY)
+                }
                 mainHandler.removeCallbacks(showSearchPillRunnable)
                 if (state == ViewPager2.SCROLL_STATE_IDLE) {
                     mainHandler.postDelayed(showSearchPillRunnable, PILL_DOTS_HOLD_MS)
@@ -351,6 +377,26 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             }
         })
         binding.searchPill.setOnClickListener { if (!binding.pageIndicator.isVisible) showSpotlight() }
+    }
+
+    /** Hiệu ứng chuyển trang; trong lúc vuốt thì bật hardware layer cho trang (xem [setPageLayersEnabled]). */
+    private fun pageTransformer(transition: PageTransition) = ViewPager2.PageTransformer { page, position ->
+        PageTransitions.apply(transition, page, position)
+        if (pageLayersEnabled && page.layerType != View.LAYER_TYPE_HARDWARE) {
+            page.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        }
+    }
+
+    /**
+     * Cube, depth, zoom, stack xoay/thu nhỏ/làm mờ cả trang: không có layer thì mỗi khung hình phải vẽ lại
+     * mọi icon (và vẽ qua bộ đệm phụ khi đổi alpha). Bật layer chỉ khi đang vuốt rồi tắt ngay để đỡ tốn bộ nhớ.
+     */
+    private fun setPageLayersEnabled(enabled: Boolean) {
+        if (enabled == pageLayersEnabled) return
+        pageLayersEnabled = enabled
+        val recycler = binding.vpPages.getChildAt(0) as? RecyclerView ?: return
+        val type = if (enabled) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
+        recycler.children.forEach { page -> if (page.layerType != type) page.setLayerType(type, null) }
     }
 
     private fun setupDock() {
@@ -367,12 +413,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         }
     }
 
-    /** Android 12+: làm mờ thêm ảnh nền đã mờ sẵn để nền Thư viện mờ đậm như iOS. */
+    /**
+     * Nền Thư viện vẽ bản hình nền mờ đậm đã làm sẵn (glassStrongBackdrop), không dùng RenderEffect
+     * vì blur toàn màn hình ở mỗi khung hình khi vuốt sang Thư viện rất lag.
+     */
     private fun setupLibraryBackdrop() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val radius = resources.getDimension(R.dimen.launcher_library_extra_blur_radius)
-            binding.libraryBackdrop.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
-        }
         applyLibraryProgress(0f)
     }
 
@@ -477,7 +522,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         val gridChanged = previous.layout.grid != state.layout.grid
         if (gridChanged) updateIconMetrics(state.layout.grid)
         if (previous.pageTransition != state.pageTransition) {
-            binding.vpPages.setPageTransformer(PageTransitions.transformer(state.pageTransition))
+            binding.vpPages.setPageTransformer(pageTransformer(state.pageTransition))
         }
         if (previous.sortedApps != state.sortedApps) preloadIcons(state)
         val pagesChanged = force || editChanged || newDotsChanged || gridChanged ||
@@ -644,9 +689,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         libraryFolder.show(
             box = box,
             anchor = anchor,
-            // Android 12+: Thư viện phía sau được làm mờ thêm bằng RenderEffect, nền Thư viện vốn đã mờ,
-            // nên folder chỉ cần lớp tối. Máy cũ không có RenderEffect: folder tự vẽ ảnh nền mờ.
-            backdropAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0f else SPOTLIGHT_BACKDROP_ALPHA,
+            // Phía sau đã có lớp chụp màn hình làm mờ nên folder chỉ cần lớp tối;
+            // không đọc được hình nền thì folder tự vẽ phần nền mờ đậm hơn.
+            backdropAlpha = if (blurController.blursWallpaper) 0f else SPOTLIGHT_BACKDROP_ALPHA,
             topInset = systemBarTop,
             bottomInset = systemBarBottom,
         )
@@ -661,6 +706,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
             return false
         }
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return false
+        // Trang còn đang trượt: chạm lúc này để dừng trang, không tính là nhấn giữ icon hay màn hình.
+        if (pagerScrollState != ViewPager2.SCROLL_STATE_IDLE) return false
         if (binding.vpPages.currentItem >= pagerAdapter.homePageCount) return false
         return binding.vpPages.containsScreenPoint(rawX, rawY) || binding.dockContainer.containsScreenPoint(rawX, rawY)
     }
@@ -729,6 +776,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
 
     override fun onDragMoved(rawX: Float, rawY: Float) {
         val key = dragKey ?: return
+        lastDragX = rawX
+        lastDragY = rawY
+        // Trang đang trượt (đổi trang ở mép): vị trí ô trên trang đang chạy hiệu ứng không đúng, chờ trang dừng.
+        if (pagerScrollState != ViewPager2.SCROLL_STATE_IDLE) return
         val target = findDropTarget(key, rawX, rawY)
         if (target == lastDropTarget) return
         lastDropTarget = target
@@ -752,6 +803,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         isDragging = false
         pendingState = null
         lastDropTarget = null
+        lastDragX = Float.NaN
+        lastDragY = Float.NaN
         binding.vpPages.isUserInputEnabled = true
         val state = viewModel.uiState.value
         render(state, force = true)
@@ -792,7 +845,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         val page = binding.vpPages.currentItem
         if (page >= pagerAdapter.homePageCount) return null
         val cellLayout = pagerAdapter.cellLayoutFor(page) ?: return null
-        val location = IntArray(2).also { cellLayout.getLocationOnScreen(it) }
+        // Trang phủ kín ViewPager2 nên lấy gốc toạ độ của ViewPager2: vẫn đúng khi trang còn đang trượt/xoay.
+        val location = IntArray(2).also { binding.vpPages.getLocationOnScreen(it) }
         val (x, y) = cellLayout.cellAt(rawX - location[0], rawY - location[1])
         if (!isWidget) return DropTarget.Page(page, x, y)
         // Widget: giữ đúng ô ngón tay đang chạm trên widget, toạ độ đích là góc trên trái.
@@ -1210,7 +1264,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, DragHost, GlassBackd
         if (binding.spotlightOverlay.visibility == View.VISIBLE) return
         binding.edtSpotlight.setText("")
         renderSpotlightResults("")
-        // Android 12+ đã làm mờ hình nền bằng hệ thống; máy cũ thì lớp phủ tự vẽ ảnh nền mờ.
+        // Phía sau đã có lớp chụp màn hình làm mờ; không đọc được hình nền thì lớp phủ tự vẽ ảnh nền mờ.
         binding.spotlightOverlay.backdropAlpha = if (blurController.blursWallpaper) 0f else SPOTLIGHT_BACKDROP_ALPHA
         binding.spotlightOverlay.alpha = 0f
         binding.spotlightOverlay.visibility = View.VISIBLE

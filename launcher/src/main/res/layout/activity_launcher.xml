@@ -13,6 +13,7 @@
         android:layout_height="match_parent"
         android:alpha="0"
         android:visibility="invisible"
+        app:glassStrongBackdrop="true"
         app:glassStroke="@android:color/transparent"
         app:glassTint="@color/launcher_library_scrim" />
 
@@ -214,6 +215,16 @@
         </com.phamthang.launcher.glass.GlassView>
     </LinearLayout>
     </FrameLayout>
+
+    <!-- Ảnh chụp màn Home đã làm mờ, hiện dưới menu / tìm kiếm / bảng chọn (xem HomeBlurController) -->
+    <ImageView
+        android:id="@+id/homeBlurLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
 
     <!-- Tìm kiếm: phủ kính mờ toàn màn hình -->
     <com.phamthang.launcher.glass.GlassView

@@ -72,8 +72,11 @@ class GlassOptionSheet(
         view.sheetHint.visibility = if (hint.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         val select: (Option) -> Unit = { option ->
-            dismiss()
-            onSelect(option)
+            // Bảng đang đóng sau lần chọn trước: bỏ qua lần bấm thứ hai.
+            if (binding === view) {
+                dismiss()
+                onSelect(option)
+            }
         }
         if (segments != null) {
             bindSegments(view, segments, segments.selected, select)

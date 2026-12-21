@@ -189,6 +189,9 @@ class GlassContextMenu(
             row.ivMenuIcon.setImageResource(item.icon)
             row.ivMenuIcon.setColorFilter(color)
             row.root.setOnClickListener {
+                // Menu đang mờ dần sau lần bấm trước: không chạy lệnh lần nữa.
+                val current = overlay ?: return@setOnClickListener
+                if (card.parent !== current) return@setOnClickListener
                 dismiss()
                 onSelect(item)
             }
