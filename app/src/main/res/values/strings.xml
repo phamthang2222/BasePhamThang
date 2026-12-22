@@ -67,4 +67,19 @@
     <string name="setup_hello">Hello</string>
     <string name="setup_preparing">Setting up your Home screen…</string>
     <string name="setup_try_now">Explore Your Phone</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Theme</string>
+    <string name="setting_weather">Weather</string>
+    <string name="setting_customize">Customize</string>
+    <string name="setting_default_other">Home Layout</string>
+    <string name="setting_change_app_name">Change app name</string>
+    <string name="setting_change_app_icon">Change app icon</string>
+    <string name="setting_display">Display</string>
+    <string name="setting_general">General</string>
+    <string name="setting_page_transition">Page transition</string>
+    <string name="setting_app_library">App library</string>
+    <string name="setting_hidden_apps">Hidden apps</string>
+    <string name="setting_badge_notifications">Badge notifications</string>
+    <string name="setting_version">Version %1$s</string>
 </resources>
