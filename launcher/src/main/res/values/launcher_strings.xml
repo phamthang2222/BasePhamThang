@@ -86,6 +86,7 @@
     <string name="launcher_widget_remove">Remove Widget</string>
     <string name="launcher_widget_size_small">Small</string>
     <string name="launcher_widget_size_medium">Medium</string>
+    <string name="launcher_widget_size_large">Large</string>
     <string name="launcher_widget_clock">Clock</string>
     <string name="launcher_widget_analog_clock">Analog Clock</string>
     <string name="launcher_widget_weather">Weather</string>

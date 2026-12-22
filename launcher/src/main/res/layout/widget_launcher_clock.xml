@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget Đồng hồ số. Cỡ Vừa hiện thêm cột giờ thế giới bên phải -->
+<!-- Widget Đồng hồ số. Cỡ Vừa hiện thêm cột giờ thế giới bên phải, cỡ Lớn xếp dọc rộng hơn -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/clockRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:padding="@dimen/launcher_widget_padding">
 
     <LinearLayout
+        android:id="@+id/clockMain"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"

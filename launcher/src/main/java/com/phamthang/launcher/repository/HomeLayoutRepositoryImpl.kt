@@ -8,13 +8,20 @@ import com.phamthang.launcher.data.HomeItemEntity.Companion.CONTAINER_PAGE
 import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.model.HomeWidget
+import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.UUID
 import javax.inject.Inject
 
 /**
@@ -28,6 +35,9 @@ class HomeLayoutRepositoryImpl @Inject constructor(
 
     /** Mỗi lúc chỉ một lần đọc hoặc ghi bố cục, để không đọc phải lưới mới kèm vị trí icon cũ. */
     private val mutex = Mutex()
+
+    private val _layoutRevision = MutableSharedFlow<Unit>(replay = 0, extraBufferCapacity = 1)
+    override val layoutRevision: SharedFlow<Unit> = _layoutRevision.asSharedFlow()
 
     override suspend fun load(): Result<HomeLayout?> = withContext(Dispatchers.IO) {
         runCatching { mutex.withLock { read() } }
@@ -60,6 +70,21 @@ class HomeLayoutRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun addWidget(kind: WidgetKind, size: WidgetSize, page: Int): Result<Unit> =
+        withContext(NonCancellable + Dispatchers.IO) {
+            runCatching {
+                mutex.withLock {
+                    val grid = savedGrid()
+                    val base = read() ?: HomeLayout(grid = grid)
+                    val key = HomeWidget.createKey(kind, UUID.randomUUID().toString().take(WIDGET_ID_LENGTH))
+                    val next = HomeLayoutReducer.addWidget(base, key, size.spanX(grid), size.spanY(), page)
+                    dao.replaceAll(toRows(next))
+                }
+                _layoutRevision.tryEmit(Unit)
+                Unit
+            }
+        }
 
     /** Đọc các dòng trong Room thành [HomeLayout]; null nếu chưa có dòng nào. */
     private suspend fun read(): HomeLayout? {
@@ -106,4 +131,8 @@ class HomeLayoutRepositoryImpl @Inject constructor(
 
     /** Lưới người dùng đã chọn; chưa chọn thì là lưới mặc định. */
     private suspend fun savedGrid(): GridSize = settingsRepository.settings.first().grid
+
+    private companion object {
+        const val WIDGET_ID_LENGTH = 8
+    }
 }

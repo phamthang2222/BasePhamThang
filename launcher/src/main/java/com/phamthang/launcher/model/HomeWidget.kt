@@ -14,25 +14,31 @@ enum class WidgetKind(val id: String) {
     }
 }
 
-/** Cỡ widget: Nhỏ 2x2, Vừa rộng hết lưới x 2 hàng (giống iOS). */
+/** Cỡ widget: Nhỏ 2x2, Vừa rộng hết lưới x 2 hàng, Lớn rộng hết lưới x 4 hàng. */
 enum class WidgetSize {
     SMALL,
-    MEDIUM;
+    MEDIUM,
+    LARGE;
 
     /** Số cột widget chiếm trên lưới [grid]. */
     fun spanX(grid: GridSize): Int = if (this == SMALL) SMALL_SPAN else grid.columns
 
-    /** Số hàng widget chiếm (cả hai cỡ đều 2 hàng). */
-    fun spanY(): Int = SMALL_SPAN
+    /** Số hàng widget chiếm: Nhỏ và Vừa là 2 hàng, Lớn là 4 hàng. */
+    fun spanY(): Int = if (this == LARGE) LARGE_SPAN else SMALL_SPAN
 
     companion object {
         private const val SMALL_SPAN = 2
+        private const val LARGE_SPAN = 4
 
-        /** Cỡ suy ra từ số cột đang chiếm: rộng hơn 2 cột là Vừa. */
-        fun ofSpan(spanX: Int): WidgetSize = if (spanX > SMALL_SPAN) MEDIUM else SMALL
+        /** Cỡ suy ra từ số cột và số hàng đang chiếm. */
+        fun ofSpan(spanX: Int, spanY: Int = SMALL_SPAN): WidgetSize = when {
+            spanY > SMALL_SPAN -> LARGE
+            spanX > SMALL_SPAN -> MEDIUM
+            else -> SMALL
+        }
 
         /** Cỡ của widget đang nằm ở ô [item]. */
-        fun of(item: GridItem): WidgetSize = ofSpan(item.spanX)
+        fun of(item: GridItem): WidgetSize = ofSpan(item.spanX, item.spanY)
     }
 }
 

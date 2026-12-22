@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvChip"
+    android:layout_width="wrap_content"
+    android:layout_height="32dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/bg_theme_chip_unselected"
+    android:fontFamily="@font/inter_24pt_medium"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:paddingHorizontal="16dp"
+    android:textColor="@color/theme_text_primary"
+    android:textSize="13sp"
+    tools:text="All" />

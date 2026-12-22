@@ -93,6 +93,19 @@ class LauncherViewModel @Inject constructor(
                 _uiState.update { it.copy(newAppKeys = newUsage.newAppKeys(it.sortedApps)).withLibrary() }
             }
         }
+        viewModelScope.launch {
+            layoutRepository.layoutRevision.collect { reloadLayoutFromExternalChange() }
+        }
+    }
+
+    /** Đọc lại bố cục khi bên ngoài (ví dụ màn Theme) thêm widget; không gọi persist() để tránh vòng lặp. */
+    private suspend fun reloadLayoutFromExternalChange() {
+        if (!hasLoadedLayout) return
+        val saved = layoutRepository.load().getOrNull() ?: return
+        val keys = _uiState.value.sortedApps.map { it.key }
+        val next = arranged(HomeLayoutReducer.reconcile(saved, keys))
+        _uiState.update { it.copy(layout = next).withLibrary() }
+        refreshWidgetData()
     }
 
     /**

@@ -48,6 +48,15 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         runCatching { save(decodeCropped(uri, screenWidth, screenHeight), alsoLockScreen) }
     }
 
+    override suspend fun applyAsset(
+        assetPath: String,
+        screenWidth: Int,
+        screenHeight: Int,
+        alsoLockScreen: Boolean,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching { save(decodeAssetCropped(assetPath, screenWidth, screenHeight), alsoLockScreen) }
+    }
+
     override suspend fun loadCurrent(maxSize: Int): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
             if (!file.exists()) return@runCatching null
@@ -115,9 +124,31 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         }
         val decoded = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
             ?: error("Không đọc được ảnh")
+        return cropAndScale(decoded, width, height)
+    }
+
+    /** Đọc ảnh hình nền từ assets với giảm mẫu và cắt giữa cho khớp màn hình. */
+    private fun decodeAssetCropped(assetPath: String, width: Int, height: Int): Bitmap {
+        val targetWidth = width.coerceAtLeast(1)
+        val targetHeight = height.coerceAtLeast(1)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, bounds) }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = CropMath.sampleSize(bounds.outWidth, bounds.outHeight, targetWidth, targetHeight)
+        }
+        val decoded = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, options) }
+            ?: error("Could not decode wallpaper asset: $assetPath")
+        return cropAndScale(decoded, targetWidth, targetHeight)
+    }
+
+    /** Cắt giữa và co giãn bitmap về đúng kích thước màn hình, giải phóng bitmap trung gian nếu có. */
+    private fun cropAndScale(decoded: Bitmap, width: Int, height: Int): Bitmap {
         val crop = CropMath.centerCrop(decoded.width, decoded.height, width, height)
         val cropped = Bitmap.createBitmap(decoded, crop.left, crop.top, crop.width, crop.height)
-        return Bitmap.createScaledBitmap(cropped, width, height, true)
+        if (cropped !== decoded && !decoded.isRecycled) decoded.recycle()
+        val scaled = Bitmap.createScaledBitmap(cropped, width, height, true)
+        if (scaled !== cropped && !cropped.isRecycled) cropped.recycle()
+        return scaled
     }
 
     private companion object {

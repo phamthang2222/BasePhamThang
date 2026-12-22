@@ -2,6 +2,7 @@
 <!-- Widget Pin: vòng phần trăm. Cỡ Vừa hiện thêm chữ bên phải -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/batteryRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"
@@ -9,6 +10,7 @@
     android:padding="@dimen/launcher_widget_padding">
 
     <FrameLayout
+        android:id="@+id/batteryRingContainer"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1">

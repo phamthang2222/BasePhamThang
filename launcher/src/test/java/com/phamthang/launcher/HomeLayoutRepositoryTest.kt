@@ -6,12 +6,17 @@ import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.LauncherSettings
+import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
 import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -72,6 +77,31 @@ class HomeLayoutRepositoryTest {
         assertTrue(repository.changeGrid(GridSize(4, 7)).isSuccess)
         assertNull(repository.load().getOrThrow())
         assertEquals(GridSize(4, 7), repository.loadOrDefault(listOf("a"), emptyList()).grid)
+    }
+
+    @Test
+    fun addWidget_persistsLargeWidgetAndEmitsLayoutRevision() = runBlocking {
+        var revisions = 0
+        val job = launch {
+            repository.layoutRevision.collect { revisions++ }
+        }
+        yield()
+
+        assertTrue(repository.addWidget(WidgetKind.WEATHER, WidgetSize.LARGE, page = 0).isSuccess)
+        yield()
+
+        val saved = repository.load().getOrThrow()
+        assertEquals(1, saved?.pages?.first()?.size)
+        val item = saved?.pages?.first()?.first()
+        assertEquals(4, item?.spanX)
+        assertEquals(4, item?.spanY)
+        assertEquals(1, revisions)
+
+        // Regular save() must NOT emit layoutRevision to avoid reload loops.
+        assertTrue(repository.save(layout).isSuccess)
+        yield()
+        assertEquals(1, revisions)
+        job.cancel()
     }
 
     private class FakeDao : HomeItemDao() {

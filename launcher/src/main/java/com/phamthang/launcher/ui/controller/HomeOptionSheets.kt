@@ -96,9 +96,9 @@ class HomeOptionSheets(
         )
     }
 
-    /** Bảng Thêm widget: chọn cỡ Nhỏ / Vừa, mỗi loại có bản xem trước với dữ liệu thật. */
+    /** Bảng Thêm widget: chọn cỡ Nhỏ / Vừa / Lớn, mỗi loại có bản xem trước với dữ liệu thật. */
     fun showWidgetGallery() {
-        val sizes = listOf(WidgetSize.SMALL, WidgetSize.MEDIUM)
+        val sizes = listOf(WidgetSize.SMALL, WidgetSize.MEDIUM, WidgetSize.LARGE)
         val snapshot = widgetSnapshot()
         optionSheet.show(
             title = activity.getString(R.string.launcher_widget_add),
@@ -110,6 +110,7 @@ class HomeOptionSheets(
                 labels = listOf(
                     activity.getString(R.string.launcher_widget_size_small),
                     activity.getString(R.string.launcher_widget_size_medium),
+                    activity.getString(R.string.launcher_widget_size_large),
                 ),
                 selected = 0,
                 optionsFor = { index -> widgetOptions(sizes[index], snapshot) },
@@ -135,10 +136,10 @@ class HomeOptionSheets(
     /** Mỗi loại widget ở cỡ [size] là một lựa chọn; id gồm loại và cỡ, ví dụ "clock:SMALL". */
     private fun widgetOptions(size: WidgetSize, snapshot: WidgetSnapshot): List<GlassOptionSheet.Option> {
         val width = resources.getDimensionPixelSize(
-            if (size == WidgetSize.SMALL) {
-                R.dimen.launcher_widget_preview_small
-            } else {
-                R.dimen.launcher_widget_preview_medium_width
+            when (size) {
+                WidgetSize.SMALL -> R.dimen.launcher_widget_preview_small
+                WidgetSize.MEDIUM -> R.dimen.launcher_widget_preview_medium_width
+                WidgetSize.LARGE -> R.dimen.launcher_widget_preview_large
             }
         )
         val height = (width * HomeWidgetViews.aspectOf(size)).toInt()

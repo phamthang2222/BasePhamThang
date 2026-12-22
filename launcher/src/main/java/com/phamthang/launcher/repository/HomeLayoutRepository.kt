@@ -2,12 +2,18 @@ package com.phamthang.launcher.repository
 
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
+import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
+import kotlinx.coroutines.flow.SharedFlow
 
 /**
  * Lưu và đọc bố cục màn Home: lưới, vị trí app và widget, Dock.
  * Đây là nơi duy nhất đọc và lưu [HomeLayout], nên mọi chỗ trong launcher luôn thấy cùng một bố cục và cùng một lưới.
  */
 interface HomeLayoutRepository {
+    /** Phát sự kiện mỗi khi bố cục bị thay đổi từ bên ngoài màn Home (ví dụ thêm widget từ màn Theme). */
+    val layoutRevision: SharedFlow<Unit>
+
     /** Bố cục đã lưu, kèm lưới người dùng đã chọn; Success(null) nếu chưa lưu lần nào. */
     suspend fun load(): Result<HomeLayout?>
 
@@ -27,4 +33,9 @@ interface HomeLayoutRepository {
      * Màn Home đang mở ngầm cũng tự xếp lại, vì nó theo dõi [LauncherSettingsRepository.settings].
      */
     suspend fun changeGrid(grid: GridSize): Result<Unit>
+    /**
+     * Thêm một widget từ ngoài màn Home (màn Theme / Widget detail) vào trang [page],
+     * lưu vào Room rồi phát [layoutRevision] để màn Home đang mở cập nhật ngay.
+     */
+    suspend fun addWidget(kind: WidgetKind, size: WidgetSize, page: Int = 0): Result<Unit>
 }

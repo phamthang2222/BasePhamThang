@@ -27,6 +27,14 @@ interface LauncherWallpaperRepository {
         alsoLockScreen: Boolean = false,
     ): Result<Unit>
 
+    /** Đặt ảnh hình nền từ assets (theme), giải mã giảm mẫu và cắt giữa cho vừa màn hình. */
+    suspend fun applyAsset(
+        assetPath: String,
+        screenWidth: Int,
+        screenHeight: Int,
+        alsoLockScreen: Boolean = true,
+    ): Result<Unit>
+
     /**
      * Ảnh hình nền launcher đã lưu, thu nhỏ để cạnh dài tối đa [maxSize]. Null nếu chưa chọn,
      * hoặc người dùng đã đổi hình nền ở chỗ khác (ảnh lưu không còn khớp hình nền hệ thống).

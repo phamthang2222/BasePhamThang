@@ -231,8 +231,44 @@ class GridWidgetReducerTest {
         assertEquals(WidgetKind.WEATHER, HomeWidget.parse(weather)?.kind)
         assertNull(HomeWidget.parse("com.app/.Main"))
         assertNull(HomeWidget.parse("widget:unknown:1"))
+        assertEquals(WidgetSize.LARGE, WidgetSize.of(GridItem(weather, 0, 0, 4, 4)))
         assertEquals(WidgetSize.MEDIUM, WidgetSize.of(GridItem(weather, 0, 0, 4, 2)))
         assertEquals(WidgetSize.SMALL, WidgetSize.of(GridItem(clock, 0, 0, 2, 2)))
         assertEquals(5, WidgetSize.MEDIUM.spanX(GridSize(5, 7)))
+        assertEquals(5, WidgetSize.LARGE.spanX(GridSize(5, 7)))
+        assertEquals(4, WidgetSize.LARGE.spanY())
+    }
+
+    @Test
+    fun addWidget_large_fitsOn4x5_4x6_and4x7Grids() {
+        val grids = listOf(GridSize(4, 5), GridSize(4, 6), GridSize(4, 7))
+        grids.forEach { grid ->
+            val layout = HomeLayoutReducer.createDefault(keys(grid.cellCount), emptyList(), grid)
+            val result = HomeLayoutReducer.addWidget(
+                layout = layout,
+                key = weather,
+                spanX = WidgetSize.LARGE.spanX(grid),
+                spanY = WidgetSize.LARGE.spanY(),
+                page = 0,
+            )
+            assertEquals(GridItem(weather, 0, 0, grid.columns, 4), result.findItem(weather))
+            assertEquals(keys(grid.cellCount).toSet(), result.homeKeys().toSet() - weather)
+            assertValid(result)
+        }
+    }
+
+    @Test
+    fun changeGrid_preservesLargeWidgetSpanYAndUpdatesSpanX() {
+        val initial = HomeLayout(
+            grid = GridSize(4, 6),
+            pages = listOf(listOf(GridItem(weather, 0, 0, 4, 4), GridItem("a", 0, 4))),
+        )
+        val expanded = HomeLayoutReducer.changeGrid(initial, GridSize(5, 7))
+        assertEquals(GridItem(weather, 0, 0, 5, 4), expanded.findItem(weather))
+        assertValid(expanded)
+
+        val compact = HomeLayoutReducer.changeGrid(expanded, GridSize(4, 5))
+        assertEquals(GridItem(weather, 0, 0, 4, 4), compact.findItem(weather))
+        assertValid(compact)
     }
 }

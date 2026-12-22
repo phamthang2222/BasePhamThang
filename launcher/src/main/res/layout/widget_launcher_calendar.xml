@@ -24,7 +24,23 @@
             android:id="@+id/tvCalendarDay"
             style="@style/LauncherWidgetText.Hero"
             tools:text="21" />
+
+        <TextView
+            android:id="@+id/tvCalendarMonth"
+            style="@style/LauncherWidgetText.Caption"
+            android:visibility="gone"
+            tools:text="December 2026"
+            tools:visibility="visible" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/calendarMonthGrid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <LinearLayout
         android:id="@+id/calendarEvents"

@@ -27,6 +27,7 @@ import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
 import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
+import com.phamthang.base.ui.feature.theme.ActivityTheme
 import com.phamthang.base.ui.feature.weather.WeatherActivity
 import com.phamthang.base.utils.Constants
 import com.phamthang.base.utils.DataProject
@@ -116,7 +117,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
 
     private fun bindShortcuts() {
         binding.cardTheme.clickWithBounce {
-            // TODO: Navigate to Theme screen
+            startActivity(Intent(this, ActivityTheme::class.java))
         }
         binding.cardWeather.clickWithBounce {
             startActivity(Intent(this, WeatherActivity::class.java))

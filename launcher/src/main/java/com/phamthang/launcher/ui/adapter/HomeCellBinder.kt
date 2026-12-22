@@ -70,7 +70,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             val binding = widgetBindingOf(view) ?: return@forEach
             val content = binding.widgetContent.getChildAt(0) as? HomeWidgetContent ?: return@forEach
             val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
-            content.render(snapshot, WidgetSize.ofSpan(params.spanX))
+            content.render(snapshot, WidgetSize.ofSpan(params.spanX, params.spanY))
         }
     }
 

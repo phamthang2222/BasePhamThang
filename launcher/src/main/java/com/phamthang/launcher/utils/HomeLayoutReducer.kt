@@ -94,10 +94,16 @@ object HomeLayoutReducer {
     fun addWidget(layout: HomeLayout, key: String, spanX: Int, spanY: Int, page: Int): HomeLayout {
         if (!HomeWidget.isWidgetKey(key) || layout.findItem(key) != null) return layout
         val grid = layout.grid
+        val clampedSpanX = spanX.coerceIn(1, grid.columns)
+        val clampedSpanY = spanY.coerceIn(1, grid.rows)
         val pages = layout.pages.toMutableList().ifEmpty { mutableListOf(emptyList()) }
         val index = page.coerceIn(0, pages.lastIndex)
-        val cell = findFreeCell(pages[index], spanX, spanY, grid) ?: (0 to 0)
-        val (placed, overflow) = placeWithPush(pages[index], GridItem(key, cell.first, cell.second, spanX, spanY), grid)
+        val cell = findFreeCell(pages[index], clampedSpanX, clampedSpanY, grid) ?: (0 to 0)
+        val (placed, overflow) = placeWithPush(
+            pages[index],
+            GridItem(key, cell.first, cell.second, clampedSpanX, clampedSpanY),
+            grid,
+        )
         pages[index] = placed
         return layout.copy(pages = cascade(pages, index + 1, overflow, grid))
     }
@@ -342,11 +348,17 @@ object HomeLayoutReducer {
 
     /**
      * Chỉnh số ô mà [item] chiếm cho đúng lưới [grid]: widget theo cỡ của nó
-     * ([WidgetSize.MEDIUM] luôn rộng hết trang), và không mục nào to hơn lưới.
+     * ([WidgetSize.MEDIUM] và [WidgetSize.LARGE] luôn rộng hết trang), và không mục nào to hơn lưới.
      */
     private fun fitSpan(item: GridItem, grid: GridSize): GridItem {
-        val spanX = if (HomeWidget.isWidgetKey(item.key)) WidgetSize.of(item).spanX(grid) else item.spanX
-        return item.copy(spanX = spanX.coerceIn(1, grid.columns), spanY = item.spanY.coerceIn(1, grid.rows))
+        if (!HomeWidget.isWidgetKey(item.key)) {
+            return item.copy(spanX = item.spanX.coerceIn(1, grid.columns), spanY = item.spanY.coerceIn(1, grid.rows))
+        }
+        val size = WidgetSize.of(item)
+        return item.copy(
+            spanX = size.spanX(grid).coerceIn(1, grid.columns),
+            spanY = size.spanY().coerceIn(1, grid.rows),
+        )
     }
 
     /**

@@ -21,6 +21,7 @@ import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.navigation.LauncherNavigator
+import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.controller.AppDeleteController
@@ -74,6 +75,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     @Inject
     lateinit var iconProvider: IconProvider
+
+    @Inject
+    lateinit var themeRepository: LauncherThemeRepository
 
     @Inject
     lateinit var backdrop: GlassBackdrop
@@ -130,6 +134,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override fun onResume() {
         super.onResume()
         defaultPrompt.schedule()
+        refreshActiveIconPack()
         refreshDynamicIcons()
         viewModel.refreshWidgetData()
         refreshWidgets()
@@ -329,6 +334,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Vẽ lại khi state đổi, và xử lý các sự kiện một lần (thông báo, đổi hình nền). */
     private fun bindViewModel() {
         collectLifecycleFlow(backdrop.wallpaper) { GlassView.invalidateAll(binding.root) }
+        collectLifecycleFlow(themeRepository.state) { themeState ->
+            if (iconProvider.applyActiveIconPack(themeState.activeIconPackId)) {
+                iconLoader.preload(currentState, pager.currentPage)
+                if (!drag.isDragging) render(currentState, force = true)
+            }
+        }
         collectLifecycleFlow(viewModel.uiState) { state ->
             // Đang kéo icon thì chưa vẽ; lúc thả HomeDragCoordinator sẽ vẽ lại theo state mới nhất.
             if (!drag.isDragging) render(state)
@@ -416,6 +427,15 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Icon Lịch đổi theo ngày: sang ngày mới thì vẽ lại. */
     private fun refreshDynamicIcons() {
         if (iconProvider.refreshDynamicIcons() && !drag.isDragging) render(currentState, force = true)
+    }
+
+    /** Đồng bộ icon pack đang chọn khi quay lại màn Home. */
+    private fun refreshActiveIconPack() {
+        val packId = themeRepository.state.value.activeIconPackId
+        if (iconProvider.applyActiveIconPack(packId)) {
+            iconLoader.preload(currentState, pager.currentPage)
+            if (!drag.isDragging) render(currentState, force = true)
+        }
     }
 
     /** Làm lại ảnh nền mờ cho các lớp kính theo hình nền hiện tại. */

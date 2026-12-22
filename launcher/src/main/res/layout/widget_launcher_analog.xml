@@ -2,6 +2,7 @@
 <!-- Widget Đồng hồ kim. Cỡ Vừa hiện thêm thứ và ngày bên phải -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/analogRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"

@@ -119,5 +119,15 @@
     <color name="color_660099">#660099</color>
     <color name="color_7E0023">#7E0023</color>
 
+    <!-- Theme Settings -->
+    <color name="theme_primary_start">#2547F3</color>
+    <color name="theme_primary_end">#0D33F2</color>
+    <color name="theme_primary">#0D33F2</color>
+    <color name="theme_text_primary">#141414</color>
+    <color name="theme_text_secondary">#767676</color>
+    <color name="theme_text_muted">#A5A5A5</color>
+    <color name="theme_chip_unselected">#E8E8E8</color>
+    <color name="theme_scrim">#80141414</color>
+    <color name="theme_soft_blue">#EEF1FE</color>
 
 </resources>

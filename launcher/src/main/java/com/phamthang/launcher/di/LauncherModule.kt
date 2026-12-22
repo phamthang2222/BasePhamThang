@@ -25,6 +25,10 @@ import com.phamthang.launcher.repository.WeatherDetailRepository
 import com.phamthang.launcher.repository.WeatherDetailRepositoryImpl
 import com.phamthang.launcher.repository.WeatherRepository
 import com.phamthang.launcher.repository.WeatherRepositoryImpl
+import com.phamthang.launcher.theme.LauncherThemeRepository
+import com.phamthang.launcher.theme.LauncherThemeRepositoryImpl
+import com.phamthang.launcher.theme.ThemeCatalogRepository
+import com.phamthang.launcher.theme.ThemeCatalogRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperSource
@@ -80,6 +84,14 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindLauncherWallpaperRepository(impl: LauncherWallpaperRepositoryImpl): LauncherWallpaperRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindThemeCatalogRepository(impl: ThemeCatalogRepositoryImpl): ThemeCatalogRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLauncherThemeRepository(impl: LauncherThemeRepositoryImpl): LauncherThemeRepository
 
     /** Kính mờ lấy ảnh từ hình nền launcher tự quản lý, dự phòng bằng hình nền hệ thống. */
     @Binds

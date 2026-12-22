@@ -17,8 +17,8 @@ object HomeWidgetViews {
     /** Tỉ lệ cao/rộng của thẻ widget Vừa (giống iOS: khoảng 2,1 : 1). */
     const val MEDIUM_ASPECT = 0.47f
 
-    /** Tỉ lệ cao/rộng của thẻ theo cỡ widget: Nhỏ là hình vuông. */
-    fun aspectOf(size: WidgetSize): Float = if (size == WidgetSize.SMALL) 1f else MEDIUM_ASPECT
+    /** Tỉ lệ cao/rộng của thẻ theo cỡ widget: Nhỏ (2×2) và Lớn (4×4) là hình vuông. */
+    fun aspectOf(size: WidgetSize): Float = if (size == WidgetSize.MEDIUM) MEDIUM_ASPECT else 1f
 
     /** Tạo view nội dung ứng với loại widget. */
     fun createContent(context: Context, kind: WidgetKind): BaseWidgetContent = when (kind) {
