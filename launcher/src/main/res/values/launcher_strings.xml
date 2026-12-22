@@ -130,4 +130,22 @@
     <string name="launcher_calendar_all_day">All day</string>
     <string name="launcher_calendar_until">Until %1$s</string>
     <string name="launcher_calendar_range">%1$s – %2$s</string>
+    <!-- Menu nhấn giữ app -->
+    <string name="launcher_app_menu_remove">Remove App</string>
+    <string name="launcher_app_menu_edit">Edit Homescreen</string>
+    <string name="launcher_app_menu_hide">Hide App</string>
+    <string name="launcher_app_menu_select">Select</string>
+    <string name="launcher_app_menu_info">App info</string>
+    <!-- Hộp thoại xoá app -->
+    <string name="launcher_delete_title">Delete “%1$s”</string>
+    <plurals name="launcher_delete_title_many">
+        <item quantity="one">Delete %1$d item</item>
+        <item quantity="other">Delete %1$d items</item>
+    </plurals>
+    <string name="launcher_delete_message">Delete from Home screen will keep application in your App library.</string>
+    <string name="launcher_delete_from_home">Delete from Home screen</string>
+    <string name="launcher_delete_app">Delete application</string>
+    <!-- Chế độ chọn nhiều app -->
+    <string name="launcher_select_delete">Delete selected items</string>
+    <string name="launcher_hide_failed">Could not hide this app.</string>
 </resources>

@@ -23,7 +23,9 @@ import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.navigation.LauncherNavigator
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
+import com.phamthang.launcher.ui.controller.AppDeleteController
 import com.phamthang.launcher.ui.controller.AppIconLoader
+import com.phamthang.launcher.ui.controller.AppUninstaller
 import com.phamthang.launcher.ui.controller.DefaultLauncherPrompt
 import com.phamthang.launcher.ui.controller.ExternalAppLauncher
 import com.phamthang.launcher.ui.controller.HomeDragCoordinator
@@ -37,6 +39,7 @@ import com.phamthang.launcher.ui.controller.SpotlightController
 import com.phamthang.launcher.ui.controller.SystemBarsController
 import com.phamthang.launcher.ui.controller.SystemEventMonitor
 import com.phamthang.launcher.ui.controller.WidgetDataController
+import com.phamthang.launcher.ui.dialog.DeleteDialog
 import com.phamthang.launcher.ui.dialog.ReadyToTryDialog
 import com.phamthang.launcher.ui.homewidget.BatteryInfo
 import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
@@ -62,6 +65,7 @@ import javax.inject.Inject
  * - [HomePagerController], [SearchPillController], [SystemBarsController]: vuốt trang, chấm trang, thanh hệ thống.
  * - [HomeDragCoordinator]: nhấn giữ, kéo thả icon và widget.
  * - [HomeMenus], [HomeOptionSheets], [SpotlightController], [LauncherOverlays]: menu, bảng chọn, tìm kiếm.
+ * - [AppDeleteController], [AppUninstaller]: hỏi xoá app, gỡ khỏi màn hình chính hoặc gỡ cài đặt.
  * - [WidgetDataController], [SystemEventMonitor]: quyền và dữ liệu cho widget, giờ, pin.
  * - [ExternalAppLauncher], [DefaultLauncherPrompt]: mở app khác, mời đặt làm mặc định.
  */
@@ -92,6 +96,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private lateinit var searchPill: SearchPillController
     private lateinit var widgetData: WidgetDataController
     private lateinit var optionSheets: HomeOptionSheets
+    private lateinit var appDelete: AppDeleteController
     private lateinit var menus: HomeMenus
     private lateinit var drag: HomeDragCoordinator
     private lateinit var defaultPrompt: DefaultLauncherPrompt
@@ -112,6 +117,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         createOverlays()
         createActions()
         setupEditBar()
+        setupSelectBar()
         setupBackHandling()
         bindViewModel()
     }
@@ -150,12 +156,13 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         super.onDestroy()
     }
 
-    /** Bấm nút Home khi đang ở launcher: đóng lớp phủ, thoát chế độ sửa hoặc về trang đầu (giống iOS). */
+    /** Bấm nút Home khi đang ở launcher: đóng lớp phủ, thoát chế độ sửa hoặc chế độ chọn, hoặc về trang đầu (giống iOS). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         when {
             overlays.dismissTop() -> Unit
             currentState.isEditMode -> viewModel.exitEditMode()
+            currentState.isSelectMode -> viewModel.exitSelectMode()
             else -> pager.showPage(0)
         }
     }
@@ -166,7 +173,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     /** Phần luôn có trên màn Home: thanh hệ thống, các trang, Dock, viên thuốc Tìm kiếm. */
     private fun createHomeParts() {
-        systemBars = SystemBarsController(window, binding, isEditMode = { currentState.isEditMode })
+        systemBars = SystemBarsController(window, binding, topBar = { topBarFor(currentState) })
         systemBars.attach()
         blurController = HomeBlurController(
             activity = this,
@@ -188,7 +195,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         searchPill = SearchPillController(
             binding = binding,
             pager = pager,
-            keepDots = { currentState.isEditMode || drag.isDragging },
+            keepDots = { currentState.isEditMode || currentState.isSelectMode || drag.isDragging },
             onSearchClick = { overlays.spotlight.show() },
         )
         systemEvents = SystemEventMonitor(this, systemEventListener)
@@ -198,6 +205,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private fun createOverlays() {
         overlays = LauncherOverlays(
             readyDialog = ReadyToTryDialog(binding.rootLauncher, blurController),
+            deleteDialog = DeleteDialog(binding.rootLauncher),
             contextMenu = GlassContextMenu(binding.rootLauncher, blurController),
             wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController),
             optionSheet = GlassOptionSheet(binding.rootLauncher, blurController),
@@ -222,16 +230,26 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             currentState = { currentState },
             widgetSnapshot = { widgetSnapshot },
         )
+        appDelete = AppDeleteController(
+            context = this,
+            dialog = overlays.deleteDialog,
+            uninstaller = AppUninstaller(this, onFailed = externalApps::showToast),
+            viewModel = viewModel,
+            currentState = { currentState },
+        )
         menus = HomeMenus(
             context = this,
             contextMenu = overlays.contextMenu,
             sheets = optionSheets,
             widgetData = widgetData,
             externalApps = externalApps,
+            appDelete = appDelete,
             navigator = navigator,
             viewModel = viewModel,
             iconProvider = iconProvider,
             currentState = { currentState },
+            onHideApp = ::hideApp,
+            onSelectApp = ::startSelecting,
         )
         drag = HomeDragCoordinator(
             binding = binding,
@@ -249,7 +267,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             root = binding.rootLauncher,
             dialog = overlays.readyDialog,
             externalApps = externalApps,
-            canShow = { !overlays.isAnyShowing && !drag.isDragging && !currentState.isEditMode },
+            canShow = {
+                !overlays.isAnyShowing && !drag.isDragging && !currentState.isEditMode && !currentState.isSelectMode
+            },
         )
     }
 
@@ -259,7 +279,38 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         binding.btnEdit.setOnClickListener { menus.showEditMenu(it) }
     }
 
-    /** Nút Back lùi từng bước: lớp phủ, tìm kiếm Thư viện, chế độ sửa, rồi về trang đầu. */
+    /** Các nút trên thanh của chế độ chọn: thùng rác và Xong. */
+    private fun setupSelectBar() {
+        binding.btnSelectDone.setOnClickListener { viewModel.exitSelectMode() }
+        binding.btnSelectDelete.setOnClickListener { appDelete.askDeleteSelected() }
+    }
+
+    /** Ẩn app; folder và tìm kiếm đang mở giữ danh sách cũ nên đóng lại. */
+    private fun hideApp(app: LauncherApp) {
+        closeAppLists()
+        viewModel.hideApp(app.key)
+    }
+
+    /** Vào chế độ chọn và chuyển tới trang chứa [app], vì "Select" cũng có thể được chọn từ Thư viện hoặc tìm kiếm. */
+    private fun startSelecting(app: LauncherApp) {
+        closeAppLists()
+        pager.adapter.exitLibrarySearch()
+        val page = currentState.layout.pageIndexOf(app.key)
+        when {
+            page >= 0 -> pager.showPage(page)
+            // App trên Dock không thuộc trang nào: chỉ cần rời Thư viện.
+            !pager.isOnHomePage -> pager.showPage(0)
+        }
+        viewModel.enterSelectMode(app.key)
+    }
+
+    /** Đóng folder Thư viện và tìm kiếm nếu đang mở. */
+    private fun closeAppLists() {
+        if (overlays.spotlight.isShowing) overlays.spotlight.hide()
+        if (overlays.libraryFolder.isShowing) overlays.libraryFolder.dismiss(animate = false)
+    }
+
+    /** Nút Back lùi từng bước: lớp phủ, tìm kiếm Thư viện, chế độ sửa hoặc chế độ chọn, rồi về trang đầu. */
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -267,6 +318,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
                     overlays.dismissTop() -> Unit
                     pager.adapter.exitLibrarySearch() -> Unit
                     currentState.isEditMode -> viewModel.exitEditMode()
+                    currentState.isSelectMode -> viewModel.exitSelectMode()
                     pager.currentPage != 0 -> pager.showPage(0)
                     // Launcher là màn gốc: nút Back không thoát app.
                 }
@@ -302,25 +354,43 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         val previous = currentState
         currentState = state
 
-        systemBars.applyEditMode(state.isEditMode)
+        systemBars.applyTopBar(topBarFor(state))
         systemBars.setNavigationHidden(state.settings.hideNavigation)
 
-        val editChanged = previous.isEditMode != state.isEditMode
+        val modeChanged = previous.isEditMode != state.isEditMode || previous.isSelectMode != state.isSelectMode
         val gridChanged = previous.layout.grid != state.layout.grid
         val labelsChanged = hasLabelStyleChanged(previous.settings, state.settings)
         if (gridChanged || labelsChanged) iconMetrics.update(state.layout.grid, state.settings)
         pager.setTransition(state.settings.transition)
         if (previous.sortedApps != state.sortedApps) iconLoader.preload(state, pager.currentPage)
 
-        val styleChanged = force || editChanged || gridChanged || labelsChanged
+        val styleChanged = force || modeChanged || gridChanged || labelsChanged
         if (styleChanged || hasPageContentChanged(previous, state)) {
             pager.adapter.submit(state.homePages, state.layout.grid)
         } else if (previous.weather != state.weather || previous.calendar != state.calendar) {
             refreshWidgets()
         }
+        if (modeChanged || previous.selectedKeys != state.selectedKeys || previous.layout != state.layout) {
+            renderSelection(state)
+        }
         if (previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
         if (styleChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
         searchPill.render()
+    }
+
+    /** Vẽ các ô chọn trên trang đang hiển thị; chưa chọn gì thì nút thùng rác mờ đi và không bấm được. */
+    private fun renderSelection(state: LauncherUiState) {
+        pager.adapter.forEachAttachedPage { _, cellLayout -> cellBinder.refreshSelection(cellLayout) }
+        val canDelete = state.selectedOnHome.isNotEmpty()
+        binding.btnSelectDelete.isEnabled = canDelete
+        binding.btnSelectDelete.alpha = if (canDelete) 1f else DISABLED_ALPHA
+    }
+
+    /** Thanh ở mép trên ứng với chế độ hiện tại của màn Home. */
+    private fun topBarFor(state: LauncherUiState): SystemBarsController.TopBar = when {
+        state.isSelectMode -> SystemBarsController.TopBar.SELECT
+        state.isEditMode -> SystemBarsController.TopBar.EDIT
+        else -> SystemBarsController.TopBar.STATUS
     }
 
     /** Cách hiện tên app (ẩn hay hiện, cỡ chữ) có khác lần vẽ trước không. */
@@ -394,6 +464,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override val isEditMode: Boolean get() = currentState.isEditMode
 
+    override val isSelectMode: Boolean get() = currentState.isSelectMode
+
+    override fun isSelected(key: String): Boolean = key in currentState.selectedKeys
+
     override val hiddenKey: String? get() = drag.hiddenKey
 
     override val pageIconSize: Int get() = iconMetrics.iconSize
@@ -412,21 +486,29 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override fun isNewApp(key: String): Boolean = key in currentState.newAppKeys
 
     override fun onAppClick(app: LauncherApp, anchor: View) {
+        // Ở chế độ chọn, trang Thư viện vẫn dùng như thường vì ở đó không có ô chọn; Dock thì bỏ qua.
+        if (currentState.isSelectMode && pager.isOnHomePage) {
+            viewModel.toggleSelected(app.key)
+            return
+        }
         if (currentState.isEditMode) {
             menus.showAppMenu(app, anchor)
             return
         }
         externalApps.launchApp(app, anchor)
-        if (overlays.spotlight.isShowing) overlays.spotlight.hide()
-        if (overlays.libraryFolder.isShowing) overlays.libraryFolder.dismiss(animate = false)
+        closeAppLists()
     }
 
     override fun onAppLongClick(app: LauncherApp, anchor: View) = menus.showAppMenu(app, anchor)
 
-    override fun onRemoveBadgeClick(app: LauncherApp) = menus.showRemoveAppDialog(app)
+    override fun onRemoveBadgeClick(app: LauncherApp) = appDelete.askDelete(app)
 
     override fun onWidgetClick(widget: HomeWidget, anchor: View) {
-        if (currentState.isEditMode) menus.showWidgetMenu(widget, anchor) else widgetData.open(widget)
+        when {
+            currentState.isSelectMode -> viewModel.toggleSelected(widget.key)
+            currentState.isEditMode -> menus.showWidgetMenu(widget, anchor)
+            else -> widgetData.open(widget)
+        }
     }
 
     override fun onWidgetRemoveClick(widget: HomeWidget) = viewModel.removeWidget(widget.key)
@@ -450,4 +532,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     // endregion
+
+    private companion object {
+        const val DISABLED_ALPHA = 0.5f
+    }
 }

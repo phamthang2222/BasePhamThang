@@ -18,6 +18,12 @@ interface LauncherHost {
     /** Đang ở chế độ sửa: icon lắc và có dấu trừ. */
     val isEditMode: Boolean
 
+    /** Đang ở chế độ chọn nhiều app: mỗi app và widget trên trang Home có ô chọn. */
+    val isSelectMode: Boolean
+
+    /** App hoặc widget [key] có đang được chọn không. */
+    fun isSelected(key: String): Boolean
+
     /** Key của icon đang được kéo (ẩn ô thật để chỉ thấy icon nổi); null nếu không kéo. */
     val hiddenKey: String?
 
@@ -41,7 +47,7 @@ interface LauncherHost {
 
     // region Chạm vào app và widget
 
-    /** Bấm icon: mở app, hoặc mở menu của app nếu đang ở chế độ sửa. */
+    /** Bấm icon: mở app, mở menu của app nếu đang ở chế độ sửa, hoặc chọn / bỏ chọn ở chế độ chọn. */
     fun onAppClick(app: LauncherApp, anchor: View)
 
     /** Nhấn giữ icon trong Thư viện hoặc kết quả tìm kiếm. */
@@ -50,7 +56,7 @@ interface LauncherHost {
     /** Bấm dấu trừ trên icon ở chế độ sửa. */
     fun onRemoveBadgeClick(app: LauncherApp)
 
-    /** Bấm widget: mở app liên quan, hoặc mở menu của widget nếu đang ở chế độ sửa. */
+    /** Bấm widget: mở app liên quan, mở menu của widget ở chế độ sửa, hoặc chọn / bỏ chọn ở chế độ chọn. */
     fun onWidgetClick(widget: HomeWidget, anchor: View)
 
     /** Bấm dấu trừ trên widget ở chế độ sửa. */

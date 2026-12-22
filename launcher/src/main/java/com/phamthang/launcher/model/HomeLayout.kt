@@ -55,6 +55,9 @@ data class HomeLayout(
     /** [key] có đang nằm trên Dock không. */
     fun isInDock(key: String): Boolean = key in dock
 
+    /** [key] có đang nằm trên màn hình chính (một trang hoặc Dock) không. */
+    fun isOnHome(key: String): Boolean = isInDock(key) || pageIndexOf(key) >= 0
+
     companion object {
         /** Lưới mặc định 4x6. Lưới đang dùng nằm ở [grid]. */
         const val COLUMNS = 4

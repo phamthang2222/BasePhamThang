@@ -8,7 +8,8 @@ import com.phamthang.launcher.R
 
 /**
  * Ô chứa một widget trên lưới: thẻ kính (con thứ nhất) đặt giữa vùng ô với tỉ lệ [aspect] (cao/rộng)
- * giống iOS (Nhỏ vuông, Vừa dài gấp đôi), nút xoá (con thứ hai) nằm ở góc trên trái của thẻ.
+ * giống iOS (Nhỏ vuông, Vừa dài gấp đôi), nút xoá (con thứ hai)
+ * và ô chọn (con thứ ba) nằm ở góc trên trái của thẻ.
  */
 class WidgetCellLayout @JvmOverloads constructor(
     context: Context,
@@ -26,6 +27,8 @@ class WidgetCellLayout @JvmOverloads constructor(
 
     private val margin = resources.getDimensionPixelSize(R.dimen.launcher_widget_margin)
     private val badgeOffset = resources.getDimensionPixelSize(R.dimen.launcher_remove_badge_size) / 3
+    private val checkboxOffsetX = resources.getDimensionPixelOffset(R.dimen.launcher_checkbox_widget_offset_x)
+    private val checkboxOffsetY = resources.getDimensionPixelOffset(R.dimen.launcher_checkbox_widget_offset_y)
 
     init {
         clipChildren = false
@@ -34,6 +37,7 @@ class WidgetCellLayout @JvmOverloads constructor(
 
     val card: View? get() = getChildAt(0)
     private val badge: View? get() = getChildAt(1)
+    private val checkbox: View? get() = getChildAt(2)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
@@ -51,6 +55,7 @@ class WidgetCellLayout @JvmOverloads constructor(
             MeasureSpec.makeMeasureSpec(cardHeight, MeasureSpec.EXACTLY),
         )
         badge?.let { measureChild(it, widthMeasureSpec, heightMeasureSpec) }
+        checkbox?.let { measureChild(it, widthMeasureSpec, heightMeasureSpec) }
         setMeasuredDimension(width, height)
     }
 
@@ -63,6 +68,11 @@ class WidgetCellLayout @JvmOverloads constructor(
             val badgeLeft = left - badgeOffset
             val badgeTop = top - badgeOffset
             it.layout(badgeLeft, badgeTop, badgeLeft + it.measuredWidth, badgeTop + it.measuredHeight)
+        }
+        checkbox?.let {
+            val checkboxLeft = left + checkboxOffsetX
+            val checkboxTop = top + checkboxOffsetY
+            it.layout(checkboxLeft, checkboxTop, checkboxLeft + it.measuredWidth, checkboxTop + it.measuredHeight)
         }
     }
 

@@ -36,4 +36,13 @@
         android:padding="3dp"
         android:src="@drawable/ic_launcher_minus"
         android:visibility="gone" />
+
+    <!-- Ô chọn ở chế độ chọn nhiều app; WidgetCellLayout đặt ở góc trên trái của thẻ -->
+    <ImageView
+        android:id="@+id/ivWidgetSelect"
+        android:layout_width="@dimen/launcher_checkbox_size"
+        android:layout_height="@dimen/launcher_checkbox_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_launcher_checkbox_off"
+        android:visibility="gone" />
 </com.phamthang.launcher.ui.homewidget.WidgetCellLayout>

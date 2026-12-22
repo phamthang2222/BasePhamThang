@@ -2,6 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:gravity="center"
     android:orientation="vertical"
     android:paddingVertical="6dp">
@@ -33,6 +35,18 @@
             android:elevation="4dp"
             android:padding="3dp"
             android:src="@drawable/ic_launcher_minus"
+            android:visibility="gone" />
+
+        <!-- Ô chọn ở chế độ chọn nhiều app -->
+        <ImageView
+            android:id="@+id/ivSelect"
+            android:layout_width="@dimen/launcher_checkbox_size"
+            android:layout_height="@dimen/launcher_checkbox_size"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="@dimen/launcher_checkbox_icon_offset"
+            android:layout_marginTop="@dimen/launcher_checkbox_icon_offset"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_launcher_checkbox_off"
             android:visibility="gone" />
     </FrameLayout>
 

@@ -1,0 +1,59 @@
+package com.phamthang.launcher.ui.controller
+
+import android.content.Context
+import com.phamthang.launcher.R
+import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.ui.LauncherUiState
+import com.phamthang.launcher.ui.LauncherViewModel
+import com.phamthang.launcher.ui.dialog.DeleteDialog
+
+/**
+ * Xoá app: hỏi bằng [DeleteDialog] rồi gỡ khỏi màn hình chính (app vẫn còn trong Thư viện) hoặc gỡ cài đặt.
+ * Dùng cho mục "Remove App" của menu, dấu trừ ở chế độ sửa và nút thùng rác ở chế độ chọn nhiều app.
+ */
+class AppDeleteController(
+    private val context: Context,
+    private val dialog: DeleteDialog,
+    private val uninstaller: AppUninstaller,
+    private val viewModel: LauncherViewModel,
+    private val currentState: () -> LauncherUiState,
+) {
+
+    /** Hỏi xoá một app. App chỉ còn trong Thư viện thì không có nút "Delete from Home screen". */
+    fun askDelete(app: LauncherApp) {
+        dialog.show(
+            title = context.getString(R.string.launcher_delete_title, app.label),
+            onDeleteFromHome = { viewModel.removeFromHome(setOf(app.key)) }
+                .takeIf { currentState().layout.isOnHome(app.key) },
+            onDeleteApp = { uninstaller.uninstall(listOf(app)) },
+        )
+    }
+
+    /**
+     * Hỏi xoá các app và widget đang được chọn; xoá xong thì thoát chế độ chọn.
+     * Widget không phải app riêng nên ở cả hai cách xoá đều chỉ bị gỡ khỏi màn hình chính.
+     */
+    fun askDeleteSelected() {
+        val state = currentState()
+        val keys = state.selectedOnHome
+        if (keys.isEmpty()) return
+        val apps = keys.mapNotNull { state.apps[it] }
+        val widgetKeys = keys - apps.map { it.key }.toSet()
+        val title = apps.singleOrNull()?.takeIf { widgetKeys.isEmpty() }
+            ?.let { context.getString(R.string.launcher_delete_title, it.label) }
+            ?: context.resources.getQuantityString(R.plurals.launcher_delete_title_many, keys.size, keys.size)
+        val deleteApps = {
+            viewModel.removeFromHome(widgetKeys)
+            viewModel.exitSelectMode()
+            uninstaller.uninstall(apps)
+        }
+        dialog.show(
+            title = title,
+            onDeleteFromHome = {
+                viewModel.removeFromHome(keys)
+                viewModel.exitSelectMode()
+            },
+            onDeleteApp = deleteApps.takeIf { apps.isNotEmpty() },
+        )
+    }
+}

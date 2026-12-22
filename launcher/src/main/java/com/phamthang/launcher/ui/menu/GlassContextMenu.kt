@@ -12,6 +12,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
+import com.phamthang.launcher.databinding.ItemLauncherAppMenuRowBinding
 import com.phamthang.launcher.databinding.ItemLauncherMenuRowBinding
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
@@ -21,7 +22,7 @@ import com.phamthang.launcher.ui.motion.LauncherMotion
 /**
  * Menu nhấn giữ kiểu kính của iOS, thay cho PopupMenu:
  * nền phía sau tối và mờ, icon được "nhấc" lên, bảng kính tối có icon cho từng mục,
- * mục xoá màu đỏ. Bảng tự đặt dưới icon nếu đủ chỗ, không thì đặt phía trên.
+ * mục xoá màu đỏ. Riêng menu của app dùng bảng trắng theo Figma ([Style.APP]). Bảng tự đặt dưới icon nếu đủ chỗ, không thì đặt phía trên.
  *
  * Lớp phủ được thêm vào [root] (DragLayer), nên chạm ra ngoài bảng là đóng menu.
  */
@@ -37,6 +38,15 @@ class GlassContextMenu(
         @DrawableRes val icon: Int,
         val destructive: Boolean = false,
     )
+
+    /** Kiểu bảng menu. */
+    enum class Style {
+        /** Bảng kính tối, chữ bên trái, icon bên phải. */
+        GLASS,
+
+        /** Bảng trắng nhỏ, icon bên trái, chữ bên phải (menu của app, Figma 30049:68291). */
+        APP,
+    }
 
     /** Vị trí của view được nhấn, tính theo [root]. */
     private class AnchorBounds(val left: Int, val top: Int, val width: Int, val height: Int)
@@ -54,8 +64,15 @@ class GlassContextMenu(
      *
      * @param anchor view được nhấn (icon app hoặc nút).
      * @param lifted ảnh icon để "nhấc" lên trên nền mờ; null với nút thường (ví dụ nút Sửa).
+     * @param style kiểu bảng menu.
      */
-    fun show(anchor: View, items: List<Item>, lifted: Drawable?, onSelect: (Item) -> Unit) {
+    fun show(
+        anchor: View,
+        items: List<Item>,
+        lifted: Drawable?,
+        style: Style = Style.GLASS,
+        onSelect: (Item) -> Unit,
+    ) {
         dismiss(animate = false)
         if (items.isEmpty() || root.width == 0) return
 
@@ -63,10 +80,12 @@ class GlassContextMenu(
         val bounds = boundsOf(anchor)
         val liftedView = lifted?.let { addLiftedIcon(layer, it, bounds) }
 
-        val card = createCard(items, onSelect)
+        val card = when (style) {
+            Style.GLASS -> createGlassCard(items, onSelect)
+            Style.APP -> createAppCard(items, onSelect)
+        }
         val margin = resources.getDimensionPixelSize(R.dimen.launcher_menu_margin)
-        val menuWidth = resources.getDimensionPixelSize(R.dimen.launcher_menu_width)
-            .coerceAtMost(root.width - 2 * margin)
+        val menuWidth = measureWidth(card, style).coerceAtMost(root.width - 2 * margin)
         card.measure(
             View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
@@ -100,6 +119,16 @@ class GlassContextMenu(
         } else {
             layer.animate().cancel()
             root.removeView(layer)
+        }
+    }
+
+    /** Bảng kính rộng cố định; bảng của app rộng theo chữ dài nhất để không bị cắt khi máy đặt chữ to. */
+    private fun measureWidth(card: View, style: Style): Int = when (style) {
+        Style.GLASS -> resources.getDimensionPixelSize(R.dimen.launcher_menu_width)
+        Style.APP -> {
+            val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            card.measure(unspecified, unspecified)
+            card.measuredWidth.coerceAtLeast(resources.getDimensionPixelSize(R.dimen.launcher_app_menu_min_width))
         }
     }
 
@@ -174,7 +203,7 @@ class GlassContextMenu(
     }
 
     /** Bảng kính chứa danh sách mục. */
-    private fun createCard(items: List<Item>, onSelect: (Item) -> Unit): GlassView {
+    private fun createGlassCard(items: List<Item>, onSelect: (Item) -> Unit): GlassView {
         val context = root.context
         val card = GlassView(context).apply {
             cornerRadius = resources.getDimension(R.dimen.launcher_menu_radius)
@@ -196,7 +225,32 @@ class GlassContextMenu(
         return card
     }
 
-    /** Một dòng: tên và icon, mục xoá thì màu đỏ. */
+    /** Bảng trắng của menu app. */
+    private fun createAppCard(items: List<Item>, onSelect: (Item) -> Unit): View {
+        val context = root.context
+        val paddingVertical = resources.getDimensionPixelSize(R.dimen.launcher_app_menu_padding_vertical)
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+            dividerDrawable = AppCompatResources.getDrawable(context, R.drawable.divider_launcher_app_menu)
+            dividerPadding = resources.getDimensionPixelSize(R.dimen.launcher_app_menu_padding)
+            setBackgroundResource(R.drawable.bg_launcher_app_menu)
+            clipToOutline = true
+            elevation = resources.getDimension(R.dimen.launcher_menu_elevation)
+            setPadding(0, paddingVertical, 0, paddingVertical)
+            isClickable = true
+        }
+        items.forEach { item ->
+            val row = ItemLauncherAppMenuRowBinding.inflate(LayoutInflater.from(context), card, false)
+            row.tvAppMenuLabel.setText(item.label)
+            row.ivAppMenuIcon.setImageResource(item.icon)
+            row.root.setOnClickListener { onRowClick(card, item, onSelect) }
+            card.addView(row.root)
+        }
+        return card
+    }
+
+    /** Một dòng của bảng kính: tên và icon, mục xoá thì màu đỏ. */
     private fun createRow(list: LinearLayout, item: Item, onClick: () -> Unit): View {
         val row = ItemLauncherMenuRowBinding.inflate(LayoutInflater.from(list.context), list, false)
         val colorRes = if (item.destructive) R.color.launcher_destructive else R.color.launcher_text

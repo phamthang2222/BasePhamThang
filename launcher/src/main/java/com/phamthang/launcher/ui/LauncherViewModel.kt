@@ -19,6 +19,7 @@ import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.CalendarRepository
+import com.phamthang.launcher.repository.HiddenAppsRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.WeatherRepository
@@ -36,6 +37,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -52,6 +55,7 @@ import javax.inject.Inject
 class LauncherViewModel @Inject constructor(
     private val appRepository: AppRepository,
     private val layoutRepository: HomeLayoutRepository,
+    private val hiddenAppsRepository: HiddenAppsRepository,
     private val usageRepository: AppUsageRepository,
     private val wallpaperRepository: LauncherWallpaperRepository,
     private val settingsRepository: LauncherSettingsRepository,
@@ -75,7 +79,10 @@ class LauncherViewModel @Inject constructor(
             settingsRepository.settings.collect(::onSettingsChanged)
         }
         viewModelScope.launch {
-            appRepository.observeApps().collect { apps -> onAppsChanged(apps) }
+            // App đang ẩn được coi như chưa cài: không có trên Home, Dock, Thư viện hay kết quả tìm kiếm.
+            combine(appRepository.observeApps(), hiddenAppsRepository.hiddenKeys) { apps, hidden ->
+                apps.filterNot { it.key in hidden }
+            }.distinctUntilChanged().collect { apps -> onAppsChanged(apps) }
         }
         viewModelScope.launch {
             weatherRepository.state.collect { weather -> _uiState.update { it.copy(weather = weather) } }
@@ -89,7 +96,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * Danh sách app vừa đọc xong hoặc vừa thay đổi (cài, gỡ, cập nhật).
+     * Danh sách app (không gồm app đang ẩn) vừa đọc xong hoặc vừa thay đổi (cài, gỡ, cập nhật, ẩn, hiện lại).
      * Lần đầu thì đọc bố cục đã lưu, chưa có thì tạo mặc định; sau đó thêm app mới và bỏ app đã gỡ khỏi bố cục.
      */
     private suspend fun onAppsChanged(apps: List<LauncherApp>) {
@@ -133,10 +140,29 @@ class LauncherViewModel @Inject constructor(
     // region Chế độ sửa
 
     /** Vào chế độ sửa: icon lắc, kéo thả được và hiện thanh chỉnh sửa. */
-    fun enterEditMode() = _uiState.update { it.copy(isEditMode = true) }
+    fun enterEditMode() = _uiState.update { it.copy(isEditMode = true, isSelectMode = false, selectedKeys = emptySet()) }
 
     /** Thoát chế độ sửa. Bố cục đã được lưu sau mỗi thay đổi nên không cần lưu thêm. */
     fun exitEditMode() = _uiState.update { it.copy(isEditMode = false) }
+
+    // endregion
+
+    // region Chế độ chọn nhiều app
+
+    /** Vào chế độ chọn với [key] được chọn sẵn; đang chọn dở thì giữ các mục đã chọn. App trên Dock không chọn được. */
+    fun enterSelectMode(key: String) = _uiState.update {
+        val selected = if (it.layout.pageIndexOf(key) >= 0) it.selectedKeys + key else it.selectedKeys
+        it.copy(isEditMode = false, isSelectMode = true, selectedKeys = selected)
+    }
+
+    /** Thoát chế độ chọn và bỏ chọn tất cả. */
+    fun exitSelectMode() = _uiState.update { it.copy(isSelectMode = false, selectedKeys = emptySet()) }
+
+    /** Chọn hoặc bỏ chọn một app hay widget trên trang Home. */
+    fun toggleSelected(key: String) = _uiState.update {
+        if (!it.isSelectMode || it.layout.pageIndexOf(key) < 0) return@update it
+        it.copy(selectedKeys = if (key in it.selectedKeys) it.selectedKeys - key else it.selectedKeys + key)
+    }
 
     // endregion
 
@@ -163,23 +189,20 @@ class LauncherViewModel @Inject constructor(
             _uiState.value.layout, key, target, dropEmptyPages = false, autoArrange = isAutoArrange,
         )
 
-    /** Chuyển app sang trang khác từ menu nhấn giữ. */
-    fun moveToPage(key: String, targetPage: Int) =
-        applyLayoutChange { HomeLayoutReducer.moveToPage(it, key, targetPage) }
+    /** Gỡ các mục [keys] khỏi màn hình chính; app vẫn còn trong Thư viện, widget thì mất hẳn. */
+    fun removeFromHome(keys: Set<String>) = applyLayoutChange { HomeLayoutReducer.removeFromHome(it, keys) }
 
-    /** Thêm app vào Dock, hoặc bỏ ra nếu đang ở Dock. Dock đầy thì báo cho người dùng. */
-    fun toggleDock(key: String) = applyLayoutChange { layout ->
-        if (layout.isInDock(key)) {
-            HomeLayoutReducer.removeFromDock(layout, key)
-        } else {
-            HomeLayoutReducer.addToDock(layout, key).also { result ->
-                if (result == null) _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_dock_full))
+    /**
+     * Ẩn app khỏi màn Home, Dock, Thư viện và tìm kiếm. Hiện lại ở màn "Hidden apps" trong cài đặt;
+     * app hiện lại nằm ở ô trống cuối màn Home, giống app mới cài.
+     */
+    fun hideApp(key: String) {
+        viewModelScope.launch {
+            hiddenAppsRepository.hide(key).onFailure {
+                _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_hide_failed))
             }
         }
     }
-
-    /** Gỡ khỏi màn hình chính; app vẫn còn trong Thư viện. */
-    fun removeFromHome(key: String) = applyLayoutChange { HomeLayoutReducer.removeFromHome(it, key) }
 
     /** Đưa app từ Thư viện ra màn hình chính. */
     fun addToHome(key: String) = applyLayoutChange { HomeLayoutReducer.addToHome(it, key) }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một app đang ẩn: icon, tên và nút hiện lại -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="8dp">
+
+    <ImageView
+        android:id="@+id/ivAppIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/ic_setting_hidden_apps" />
+
+    <TextView
+        android:id="@+id/tvAppName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_24pt_medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/black1_in_app"
+        android:textSize="16sp"
+        tools:text="Calculator" />
+
+    <TextView
+        android:id="@+id/btnUnhide"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="12dp"
+        android:text="@string/hidden_apps_unhide"
+        android:textColor="@color/color_2547F3"
+        android:textSize="14sp" />
+</LinearLayout>

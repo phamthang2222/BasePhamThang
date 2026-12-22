@@ -60,4 +60,17 @@
     <color name="launcher_widget_clock_face">#F2FFFFFF</color>
     <color name="launcher_widget_clock_hand">#FF1C1C1E</color>
     <color name="launcher_widget_clock_tick">#991C1C1E</color>
+    <!-- Menu nhấn giữ app và hộp thoại xoá nền trắng (Figma 30049:68291, 30049:69644) -->
+    <color name="launcher_sheet_bg">#FFFFFFFF</color>
+    <color name="launcher_sheet_text">#FF141414</color>
+    <color name="launcher_sheet_text_secondary">#FF767676</color>
+    <color name="launcher_sheet_danger">#FFEC2513</color>
+    <color name="launcher_sheet_button_danger_bg">#FFFAFAFA</color>
+    <color name="launcher_sheet_button_plain">#FFE8E8E8</color>
+    <color name="launcher_app_menu_divider">#40E8E8E8</color>
+    <color name="launcher_delete_scrim">#80141414</color>
+    <color name="launcher_primary_gradient_start">#FF2547F3</color>
+    <color name="launcher_primary_gradient_end">#FF0D33F2</color>
+    <!-- Ô chọn ở chế độ chọn nhiều app -->
+    <color name="launcher_checkbox_fill">#80141414</color>
 </resources>

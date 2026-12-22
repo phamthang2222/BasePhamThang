@@ -139,6 +139,42 @@
             android:text="@string/launcher_done" />
     </LinearLayout>
 
+    <!-- Thanh của chế độ chọn nhiều app: xoá các mục đã chọn / Xong. Chỗ đặt và chiều cao giống editBar. -->
+    <LinearLayout
+        android:id="@+id/selectBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/launcher_edit_bar_min_height"
+        android:layout_gravity="top"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <ImageView
+            android:id="@+id/btnSelectDelete"
+            style="@style/LauncherSelectPill"
+            android:contentDescription="@string/launcher_select_delete"
+            android:paddingVertical="5dp"
+            android:src="@drawable/ic_launcher_select_delete" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btnSelectDone"
+            style="@style/LauncherSelectPill"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/launcher_done"
+            android:textColor="@color/launcher_text"
+            android:textSize="14sp" />
+    </LinearLayout>
+
     <!-- Ảnh chụp màn Home đã làm mờ, hiện dưới menu / tìm kiếm / bảng chọn (xem HomeBlurController) -->
     <ImageView
         android:id="@+id/homeBlurLayer"

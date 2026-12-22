@@ -2,6 +2,7 @@ package com.phamthang.launcher.di
 
 import android.content.Context
 import androidx.room.Room
+import com.phamthang.launcher.data.HiddenAppDao
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.LauncherDatabase
 import com.phamthang.launcher.data.weather.OpenMeteoApi
@@ -14,6 +15,8 @@ import com.phamthang.launcher.repository.CalendarRepository
 import com.phamthang.launcher.repository.CalendarRepositoryImpl
 import com.phamthang.launcher.repository.DeviceLocationProvider
 import com.phamthang.launcher.repository.DeviceLocationProviderImpl
+import com.phamthang.launcher.repository.HiddenAppsRepository
+import com.phamthang.launcher.repository.HiddenAppsRepositoryImpl
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
 import com.phamthang.launcher.repository.LauncherSettingsRepository
@@ -46,6 +49,10 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindHomeLayoutRepository(impl: HomeLayoutRepositoryImpl): HomeLayoutRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHiddenAppsRepository(impl: HiddenAppsRepositoryImpl): HiddenAppsRepository
 
     @Binds
     @Singleton
@@ -83,7 +90,7 @@ abstract class LauncherModule {
         @Singleton
         fun provideLauncherDatabase(@ApplicationContext context: Context): LauncherDatabase =
             Room.databaseBuilder(context, LauncherDatabase::class.java, "launcher_database")
-                .addMigrations(LauncherDatabase.MIGRATION_1_2)
+                .addMigrations(LauncherDatabase.MIGRATION_1_2, LauncherDatabase.MIGRATION_2_3)
                 .fallbackToDestructiveMigration()
                 .build()
 
@@ -103,5 +110,9 @@ abstract class LauncherModule {
         @Provides
         @Singleton
         fun provideHomeItemDao(database: LauncherDatabase): HomeItemDao = database.homeItemDao()
+
+        @Provides
+        @Singleton
+        fun provideHiddenAppDao(database: LauncherDatabase): HiddenAppDao = database.hiddenAppDao()
     }
 }

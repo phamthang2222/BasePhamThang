@@ -6,7 +6,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.ImageView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.drawToBitmap
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.HomeWidget
@@ -18,17 +17,25 @@ import com.phamthang.launcher.ui.LauncherViewModel
 import com.phamthang.launcher.ui.menu.GlassContextMenu
 import com.phamthang.launcher.utils.IconProvider
 
-/** Nội dung các menu kính (nút Sửa, nhấn giữ app, nhấn giữ widget) và việc cần làm khi chọn từng mục. */
+/**
+ * Nội dung các menu (nút Sửa, nhấn giữ app, nhấn giữ widget) và việc cần làm khi chọn từng mục.
+ *
+ * @param onHideApp chọn "Hide App" cho một app.
+ * @param onSelectApp chọn "Select": vào chế độ chọn nhiều app, bắt đầu từ app này.
+ */
 class HomeMenus(
     private val context: Context,
     private val contextMenu: GlassContextMenu,
     private val sheets: HomeOptionSheets,
     private val widgetData: WidgetDataController,
     private val externalApps: ExternalAppLauncher,
+    private val appDelete: AppDeleteController,
     private val navigator: LauncherNavigator,
     private val viewModel: LauncherViewModel,
     private val iconProvider: IconProvider,
     private val currentState: () -> LauncherUiState,
+    private val onHideApp: (LauncherApp) -> Unit,
+    private val onSelectApp: (LauncherApp) -> Unit,
 ) {
     private val resources = context.resources
 
@@ -56,21 +63,18 @@ class HomeMenus(
         })
     }
 
-    /** Menu khi nhấn giữ icon: icon được nhấc lên trên nền mờ, mục Xoá ứng dụng màu đỏ. */
+    /** Menu khi nhấn giữ icon (Figma 30049:68291): icon được nhấc lên trên nền mờ, bảng trắng bên cạnh. */
     fun showAppMenu(app: LauncherApp, anchor: View) {
-        val pageIndex = currentState().layout.pageIndexOf(app.key)
-        contextMenu.show(anchor, appMenuItems(app, pageIndex), liftedIcon(app, anchor), onSelect = { item ->
+        contextMenu.show(anchor, appMenuItems(app), liftedIcon(app, anchor), GlassContextMenu.Style.APP) { item ->
             when (item.id) {
+                REMOVE_APP -> appDelete.askDelete(app)
                 EDIT -> viewModel.enterEditMode()
-                TOGGLE_DOCK -> viewModel.toggleDock(app.key)
-                PREV_PAGE -> viewModel.moveToPage(app.key, pageIndex - 1)
-                NEXT_PAGE -> viewModel.moveToPage(app.key, pageIndex + 1)
-                REMOVE_HOME -> viewModel.removeFromHome(app.key)
                 ADD_HOME -> viewModel.addToHome(app.key)
+                HIDE_APP -> onHideApp(app)
+                SELECT -> onSelectApp(app)
                 APP_INFO -> externalApps.openAppInfo(app)
-                UNINSTALL -> externalApps.uninstallApp(app)
             }
-        })
+        }
     }
 
     /** Menu khi nhấn giữ widget: Sửa màn hình chính, Đổi vị trí (chỉ Thời tiết), Xoá widget. */
@@ -94,47 +98,26 @@ class HomeMenus(
         })
     }
 
-    /** Bấm dấu trừ trên icon ở chế độ sửa: hỏi chỉ gỡ khỏi màn hình chính hay xoá hẳn app. */
-    fun showRemoveAppDialog(app: LauncherApp) {
-        AlertDialog.Builder(context)
-            .setTitle(context.getString(R.string.launcher_remove_dialog_title, app.label))
-            .setMessage(R.string.launcher_remove_dialog_message)
-            .setPositiveButton(R.string.launcher_remove_from_home) { _, _ -> viewModel.removeFromHome(app.key) }
-            .setNeutralButton(R.string.launcher_uninstall) { _, _ -> externalApps.uninstallApp(app) }
-            .setNegativeButton(R.string.launcher_cancel, null)
-            .show()
-    }
-
     /**
-     * Các mục tuỳ theo app đang nằm ở đâu: trên trang Home, trong Dock, hay chỉ có trong Thư viện.
-     *
-     * @param pageIndex trang Home đang chứa app; âm nếu app không nằm trên trang nào.
+     * Năm mục theo Figma. Edit chỉ hiện khi chưa ở chế độ sửa. App chỉ còn trong Thư viện thì không sửa
+     * hay chọn được trên màn hình chính, thay vào đó có mục đưa app trở lại màn hình chính.
      */
-    private fun appMenuItems(app: LauncherApp, pageIndex: Int): List<GlassContextMenu.Item> {
+    private fun appMenuItems(app: LauncherApp): List<GlassContextMenu.Item> {
         val state = currentState()
-        val inDock = state.layout.isInDock(app.key)
-        val onHome = pageIndex >= 0 || inDock
+        val onHome = state.layout.isOnHome(app.key)
         return buildList {
-            add(GlassContextMenu.Item(UNINSTALL, R.string.launcher_uninstall, R.drawable.ic_launcher_menu_delete, destructive = true))
-            if (!state.isEditMode && onHome) {
-                add(GlassContextMenu.Item(EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
+            add(GlassContextMenu.Item(REMOVE_APP, R.string.launcher_app_menu_remove, R.drawable.ic_launcher_app_menu_remove))
+            if (onHome && !state.isEditMode) {
+                add(GlassContextMenu.Item(EDIT, R.string.launcher_app_menu_edit, R.drawable.ic_launcher_app_menu_edit))
             }
+            if (!onHome) {
+                add(GlassContextMenu.Item(ADD_HOME, R.string.launcher_add_to_home, R.drawable.ic_launcher_app_menu_edit))
+            }
+            add(GlassContextMenu.Item(HIDE_APP, R.string.launcher_app_menu_hide, R.drawable.ic_launcher_app_menu_hide))
             if (onHome) {
-                val dockLabel = if (inDock) R.string.launcher_remove_from_dock else R.string.launcher_add_to_dock
-                add(GlassContextMenu.Item(TOGGLE_DOCK, dockLabel, R.drawable.ic_launcher_menu_dock))
+                add(GlassContextMenu.Item(SELECT, R.string.launcher_app_menu_select, R.drawable.ic_launcher_app_menu_select))
             }
-            if (pageIndex > 0) {
-                add(GlassContextMenu.Item(PREV_PAGE, R.string.launcher_move_prev_page, R.drawable.ic_launcher_menu_prev))
-            }
-            if (pageIndex >= 0) {
-                add(GlassContextMenu.Item(NEXT_PAGE, R.string.launcher_move_next_page, R.drawable.ic_launcher_menu_next))
-            }
-            if (onHome) {
-                add(GlassContextMenu.Item(REMOVE_HOME, R.string.launcher_remove_from_home, R.drawable.ic_launcher_menu_remove))
-            } else {
-                add(GlassContextMenu.Item(ADD_HOME, R.string.launcher_add_to_home, R.drawable.ic_launcher_menu_add))
-            }
-            add(GlassContextMenu.Item(APP_INFO, R.string.launcher_app_info, R.drawable.ic_launcher_menu_info))
+            add(GlassContextMenu.Item(APP_INFO, R.string.launcher_app_menu_info, R.drawable.ic_launcher_app_menu_info))
         }
     }
 
@@ -146,13 +129,11 @@ class HomeMenus(
     /** Mã của từng mục menu, chỉ dùng để biết mục nào vừa được chọn. */
     private companion object {
         const val EDIT = 101
-        const val TOGGLE_DOCK = 102
-        const val PREV_PAGE = 103
-        const val NEXT_PAGE = 104
-        const val REMOVE_HOME = 105
+        const val REMOVE_APP = 102
+        const val HIDE_APP = 103
+        const val SELECT = 104
         const val ADD_HOME = 106
         const val APP_INFO = 107
-        const val UNINSTALL = 108
         const val WALLPAPER = 109
         const val GRID = 100
         const val TRANSITION = 111

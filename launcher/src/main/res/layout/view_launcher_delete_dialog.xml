@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hộp thoại xoá app hoặc các mục đã chọn (Figma 30049:69644) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/launcher_delete_scrim"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingHorizontal="16dp">
+
+    <LinearLayout
+        android:id="@+id/deleteCard"
+        android:layout_width="@dimen/launcher_delete_dialog_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_launcher_delete_card"
+        android:clickable="true"
+        android:elevation="@dimen/launcher_menu_elevation"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvDeleteTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/launcher_inter_semibold"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:textColor="@color/launcher_sheet_text"
+            android:textSize="20sp"
+            app:lineHeight="28sp"
+            tools:text="@string/launcher_delete_title" />
+
+        <TextView
+            android:id="@+id/tvDeleteMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/launcher_delete_message"
+            android:textColor="@color/launcher_sheet_text_secondary"
+            android:textSize="16sp"
+            app:lineHeight="24sp" />
+
+        <TextView
+            android:id="@+id/btnDeleteFromHome"
+            style="@style/LauncherDialogButton"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_launcher_button_primary"
+            android:text="@string/launcher_delete_from_home"
+            android:textColor="@color/launcher_text" />
+
+        <TextView
+            android:id="@+id/btnDeleteApp"
+            style="@style/LauncherDialogButton"
+            android:background="@drawable/bg_launcher_button_danger"
+            android:text="@string/launcher_delete_app"
+            android:textColor="@color/launcher_sheet_danger" />
+
+        <TextView
+            android:id="@+id/btnDeleteCancel"
+            style="@style/LauncherDialogButton"
+            android:background="@drawable/bg_launcher_button_plain"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:text="@string/launcher_cancel"
+            android:textColor="@color/launcher_sheet_text" />
+    </LinearLayout>
+</FrameLayout>

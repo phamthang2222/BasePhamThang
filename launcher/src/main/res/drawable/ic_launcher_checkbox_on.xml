@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Checkbox" trong chế độ chọn (30049:74732): đã chọn -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0 -20Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="@color/launcher_primary_gradient_end"
+                android:endX="12"
+                android:endY="22"
+                android:startColor="@color/launcher_primary_gradient_start"
+                android:startX="12"
+                android:startY="2"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M7 12.0594L11.1176 16L17 9"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

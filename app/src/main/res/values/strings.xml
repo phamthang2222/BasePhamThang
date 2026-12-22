@@ -83,6 +83,10 @@
     <string name="setting_badge_notifications">Badge notifications</string>
     <string name="setting_version">Version %1$s</string>
 
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">No hidden apps. Touch and hold an app on the Home screen, then tap Hide App.</string>
+    <string name="hidden_apps_unhide">Unhide</string>
+
     <!-- Home Layout Screen -->
     <string name="home_layout_title">Home layout</string>
     <string name="home_layout_screen_grid">Screen grid</string>

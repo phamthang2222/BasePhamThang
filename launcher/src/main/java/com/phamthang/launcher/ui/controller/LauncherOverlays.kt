@@ -1,5 +1,6 @@
 package com.phamthang.launcher.ui.controller
 
+import com.phamthang.launcher.ui.dialog.DeleteDialog
 import com.phamthang.launcher.ui.dialog.ReadyToTryDialog
 import com.phamthang.launcher.ui.library.LibraryFolderOverlay
 import com.phamthang.launcher.ui.menu.GlassContextMenu
@@ -14,6 +15,7 @@ import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
  */
 class LauncherOverlays(
     val readyDialog: ReadyToTryDialog,
+    val deleteDialog: DeleteDialog,
     val contextMenu: GlassContextMenu,
     val wallpaperPicker: WallpaperPickerPanel,
     val optionSheet: GlassOptionSheet,
@@ -22,13 +24,14 @@ class LauncherOverlays(
 ) {
     /** true nếu có ít nhất một lớp phủ đang mở. */
     val isAnyShowing: Boolean
-        get() = readyDialog.isShowing || contextMenu.isShowing || wallpaperPicker.isShowing ||
-            optionSheet.isShowing || libraryFolder.isShowing || spotlight.isShowing
+        get() = readyDialog.isShowing || deleteDialog.isShowing || contextMenu.isShowing ||
+            wallpaperPicker.isShowing || optionSheet.isShowing || libraryFolder.isShowing || spotlight.isShowing
 
     /** Đóng lớp phủ nằm trên cùng. Trả về false nếu không có lớp nào đang mở. */
     fun dismissTop(): Boolean {
         when {
             readyDialog.isShowing -> readyDialog.dismiss()
+            deleteDialog.isShowing -> deleteDialog.dismiss()
             contextMenu.isShowing -> contextMenu.dismiss()
             wallpaperPicker.isShowing -> wallpaperPicker.dismiss()
             optionSheet.isShowing -> optionSheet.dismiss()

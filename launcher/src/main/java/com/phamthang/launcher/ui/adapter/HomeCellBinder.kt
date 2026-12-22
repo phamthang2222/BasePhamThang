@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import androidx.core.view.children
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherAppBinding
@@ -34,7 +35,12 @@ class HomeCellBinder(private val host: LauncherHost) {
         bind(
             cellLayout,
             cells,
-            CellStyle(showLabel = host.showPageLabels, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
+            CellStyle(
+                showLabel = host.showPageLabels,
+                iconSize = host.pageIconSize,
+                labelSize = host.pageLabelSize,
+                selectable = host.isSelectMode,
+            ),
         )
     }
 
@@ -48,7 +54,13 @@ class HomeCellBinder(private val host: LauncherHost) {
         bind(
             cellLayout,
             apps.mapIndexed { index, app -> Cell.App(app, GridItem(app.key, index, 0)) },
-            CellStyle(showLabel = false, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
+            CellStyle(
+                showLabel = false,
+                iconSize = host.pageIconSize,
+                labelSize = host.pageLabelSize,
+                // Dock không có ô chọn (theo Figma).
+                selectable = false,
+            ),
         )
     }
 
@@ -60,6 +72,23 @@ class HomeCellBinder(private val host: LauncherHost) {
             val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
             content.render(snapshot, WidgetSize.ofSpan(params.spanX))
         }
+    }
+
+    /** Cập nhật ô chọn của mọi app và widget trên trang sau khi chọn hoặc bỏ chọn, không gắn lại cả trang. */
+    fun refreshSelection(cellLayout: CellLayout) {
+        cellLayout.children.forEach { view ->
+            val checkbox = bindingOf(view)?.ivSelect ?: widgetBindingOf(view)?.ivWidgetSelect ?: return@forEach
+            bindCheckbox(view, checkbox, selectable = host.isSelectMode)
+        }
+    }
+
+    /** Hiện hoặc ẩn ô chọn của ô [view] và đánh dấu nếu đang được chọn. */
+    private fun bindCheckbox(view: View, checkbox: ImageView, selectable: Boolean) {
+        val selected = selectable && keyOf(view)?.let(host::isSelected) == true
+        checkbox.visibility = if (selectable) View.VISIBLE else View.GONE
+        checkbox.setImageResource(if (selected) R.drawable.ic_launcher_checkbox_on else R.drawable.ic_launcher_checkbox_off)
+        // Trình đọc màn hình đọc "đã chọn" theo thuộc tính này.
+        view.isSelected = selected
     }
 
     /** Làm cho lưới chứa đúng [cells]: bỏ view thừa, dùng lại view cũ theo key, tạo view còn thiếu. */
@@ -113,7 +142,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         return binding.root
     }
 
-    /** Đổ dữ liệu app vào ô: icon, tên, chấm "mới", dấu trừ và hiệu ứng lắc ở chế độ sửa. */
+    /** Đổ dữ liệu app vào ô: icon, tên, chấm "mới", dấu trừ và hiệu ứng lắc ở chế độ sửa, ô chọn ở chế độ chọn. */
     private fun bindApp(view: View, app: LauncherApp, style: CellStyle) {
         val binding = bindingOf(view) ?: return
         val iconParams = binding.ivIcon.layoutParams
@@ -139,6 +168,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         val editing = host.isEditMode
         binding.ivRemove.visibility = if (editing) View.VISIBLE else View.GONE
         if (editing) view.startJiggle() else view.stopJiggle()
+        bindCheckbox(view, binding.ivSelect, style.selectable)
 
         // Nhấn giữ và kéo do DragController xử lý; ở đây chỉ nhận bấm.
         view.setOnClickListener { host.onAppClick(app, binding.ivIcon) }
@@ -146,7 +176,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
     }
 
-    /** Đổ dữ liệu vào ô widget; dấu trừ và hiệu ứng lắc giống ô app. */
+    /** Đổ dữ liệu vào ô widget; dấu trừ, hiệu ứng lắc và ô chọn giống ô app. */
     private fun bindWidget(view: View, cell: Cell.Widget) {
         val binding = widgetBindingOf(view) ?: return
         val widget = cell.widget
@@ -160,14 +190,20 @@ class HomeCellBinder(private val host: LauncherHost) {
         val editing = host.isEditMode
         binding.ivWidgetRemove.visibility = if (editing) View.VISIBLE else View.GONE
         if (editing) view.startJiggle() else view.stopJiggle()
+        bindCheckbox(view, binding.ivWidgetSelect, selectable = host.isSelectMode)
 
         view.setOnClickListener { host.onWidgetClick(widget, binding.widgetCard) }
         view.isLongClickable = false
         binding.ivWidgetRemove.setOnClickListener { host.onWidgetRemoveClick(widget) }
     }
 
-    /** Cách vẽ ô app: có hiện tên không, cỡ icon và cỡ chữ (px, co theo lưới đang chọn). */
-    private data class CellStyle(val showLabel: Boolean, val iconSize: Int, val labelSize: Float)
+    /** Cách vẽ ô app: có hiện tên không, cỡ icon và cỡ chữ (px, co theo lưới đang chọn), có ô chọn không. */
+    private data class CellStyle(
+        val showLabel: Boolean,
+        val iconSize: Int,
+        val labelSize: Float,
+        val selectable: Boolean,
+    )
 
     /** Một mục cần đặt lên lưới: app hoặc widget. */
     private sealed interface Cell {

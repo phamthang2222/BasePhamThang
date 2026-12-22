@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 30049:80247: nút xoá các mục đã chọn -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:pathData="M17.5 4.98333C14.725 4.70833 11.9333 4.56667 9.15 4.56667C7.5 4.56667 5.85 4.65 4.2 4.81667L2.5 4.98333"
+        android:fillColor="#EC2513"
+        android:strokeWidth="1.25"
+        android:strokeColor="#EC2513"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7.08333 4.14167L7.26667 3.05C7.4 2.25833 7.5 1.66667 8.90833 1.66667H11.0917C12.5 1.66667 12.6083 2.29167 12.7333 3.05833L12.9167 4.14167"
+        android:strokeWidth="1.25"
+        android:strokeColor="#EC2513"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.7083 7.61667L15.1667 16.0083C15.075 17.3167 15 18.3333 12.675 18.3333H7.325C5 18.3333 4.925 17.3167 4.83333 16.0083L4.29167 7.61667"
+        android:strokeWidth="1.25"
+        android:strokeColor="#EC2513"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.60833 13.75H11.3833"
+        android:strokeWidth="1.25"
+        android:strokeColor="#EC2513"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7.91667 10.4167H12.0833"
+        android:strokeWidth="1.25"
+        android:strokeColor="#EC2513"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

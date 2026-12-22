@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền trắng của menu nhấn giữ app (Figma 30049:68291) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/launcher_sheet_bg" />
+    <corners android:radius="@dimen/launcher_app_menu_radius" />
+</shape>

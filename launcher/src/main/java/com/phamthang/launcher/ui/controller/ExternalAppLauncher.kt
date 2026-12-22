@@ -47,10 +47,6 @@ class ExternalAppLauncher(
         startSafely(intent, R.string.launcher_settings_failed)
     }
 
-    /** Hộp thoại gỡ cài đặt của hệ thống; người dùng vẫn phải tự xác nhận ở đó. */
-    fun uninstallApp(app: LauncherApp) =
-        startSafely(Intent(Intent.ACTION_DELETE, packageUri(app)), R.string.launcher_settings_failed)
-
     /** Danh sách báo thức trong app Đồng hồ. */
     fun openAlarms() = startSafely(Intent(AlarmClock.ACTION_SHOW_ALARMS), R.string.launcher_open_failed)
 

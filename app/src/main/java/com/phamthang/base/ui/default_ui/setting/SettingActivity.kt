@@ -25,6 +25,7 @@ import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
+import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
 import com.phamthang.base.ui.feature.weather.WeatherActivity
 import com.phamthang.base.utils.Constants
@@ -173,7 +174,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_hidden_apps,
             R.string.setting_hidden_apps
         ) {
-            // TODO: Navigate to Hidden apps
+            startActivity(Intent(this, HiddenAppsActivity::class.java))
         }
         bindSettingRow(
             binding.rowBadgeNotifications,

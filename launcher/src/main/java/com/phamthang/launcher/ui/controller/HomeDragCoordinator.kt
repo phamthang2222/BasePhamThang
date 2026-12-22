@@ -81,6 +81,8 @@ class HomeDragCoordinator(
 
     override fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean {
         if (overlays.isAnyShowing) return false
+        // Chế độ chọn nhiều app chỉ có bấm để chọn và vuốt trang: không kéo, không mở menu hay tìm kiếm.
+        if (currentState().isSelectMode) return false
         // Thanh chỉnh sửa nằm đè mép trên của trang: để các nút tự nhận chạm.
         if (binding.editBar.isVisible && binding.editBar.containsScreenPoint(rawX, rawY)) return false
         // Trang còn đang trượt: chạm lúc này để dừng trang, không tính là nhấn giữ icon hay màn hình.

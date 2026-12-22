@@ -187,10 +187,13 @@ object HomeLayoutReducer {
     }
 
     /** "Xóa khỏi Màn hình chính": app vẫn còn trong Thư viện ứng dụng, ô cũ để trống. */
-    fun removeFromHome(layout: HomeLayout, key: String): HomeLayout = layout.copy(
-        pages = dropEmptyPages(layout.pages.map { page -> page.filterNot { it.key == key } }),
-        dock = layout.dock - key,
-        libraryOnly = layout.libraryOnly + key,
+    fun removeFromHome(layout: HomeLayout, key: String): HomeLayout = removeFromHome(layout, setOf(key))
+
+    /** Gỡ nhiều mục cùng lúc: app vẫn còn trong Thư viện ứng dụng, widget thì mất hẳn. */
+    fun removeFromHome(layout: HomeLayout, keys: Set<String>): HomeLayout = layout.copy(
+        pages = dropEmptyPages(layout.pages.map { page -> page.filterNot { it.key in keys } }),
+        dock = layout.dock.filterNot { it in keys },
+        libraryOnly = layout.libraryOnly + keys.filterNot { HomeWidget.isWidgetKey(it) },
     )
 
     /** Đưa app từ Thư viện ứng dụng trở lại ô trống đầu tiên của trang cuối. */

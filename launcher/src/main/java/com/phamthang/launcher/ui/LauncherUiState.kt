@@ -38,6 +38,10 @@ data class LauncherUiState(
     val sortedApps: List<LauncherApp> = emptyList(),
     val layout: HomeLayout = HomeLayout(),
     val isEditMode: Boolean = false,
+    /** Chế độ chọn nhiều app: mỗi app và widget trên trang Home có một ô chọn. Không bật cùng lúc với [isEditMode]. */
+    val isSelectMode: Boolean = false,
+    /** Key của các app và widget đã chọn; dùng [selectedOnHome] khi cần xử lý chúng. */
+    val selectedKeys: Set<String> = emptySet(),
     /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
     val newAppKeys: Set<String> = emptySet(),
     /** Các box của Thư viện ứng dụng (Gợi ý, Gần đây, rồi theo danh mục). */
@@ -65,6 +69,10 @@ data class LauncherUiState(
     /** App trên Dock theo thứ tự. */
     val dock: List<LauncherApp>
         get() = layout.dock.mapNotNull { apps[it] }
+
+    /** Các mục đã chọn mà vẫn còn trên trang Home (app có thể vừa bị gỡ cài đặt ở nơi khác). */
+    val selectedOnHome: Set<String>
+        get() = selectedKeys.filterTo(mutableSetOf()) { layout.pageIndexOf(it) >= 0 }
 
     /** Trên màn Home có widget loại [kind] không; không có thì khỏi tải dữ liệu cho nó. */
     fun hasWidget(kind: WidgetKind): Boolean =
