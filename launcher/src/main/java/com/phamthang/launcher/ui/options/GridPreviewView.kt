@@ -8,6 +8,7 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.GridSize
+import com.phamthang.launcher.model.HomeLayout
 
 /**
  * Hình thu nhỏ màn Home với lưới [grid]: khung máy bo góc, các ô icon tròn góc và Dock ở dưới.
@@ -61,9 +62,10 @@ class GridPreviewView(
         rect.set(pad, h - dockHeight - pad, w - pad, h - pad)
         val dockCorner = dockHeight / 2.5f
         canvas.drawRoundRect(rect, dockCorner, dockCorner, dockPaint)
-        val dockIcon = dockHeight * DOCK_ICON_RATIO
-        val dockCell = (w - pad * 2f) / DOCK_ICONS
-        for (i in 0 until DOCK_ICONS) {
+        // Giống màn Home thật: icon trên Dock không to hơn icon trên trang.
+        val dockIcon = minOf(dockHeight * DOCK_ICON_RATIO, icon)
+        val dockCell = (w - pad * 2f) / HomeLayout.DOCK_SIZE
+        for (i in 0 until HomeLayout.DOCK_SIZE) {
             val cx = pad + dockCell * (i + 0.5f)
             val cy = h - pad - dockHeight / 2f
             rect.set(cx - dockIcon / 2f, cy - dockIcon / 2f, cx + dockIcon / 2f, cy + dockIcon / 2f)
@@ -78,6 +80,5 @@ class GridPreviewView(
         const val ICON_RATIO = 0.68f
         const val ICON_CORNER_RATIO = 0.28f
         const val DOCK_ICON_RATIO = 0.62f
-        const val DOCK_ICONS = 4
     }
 }

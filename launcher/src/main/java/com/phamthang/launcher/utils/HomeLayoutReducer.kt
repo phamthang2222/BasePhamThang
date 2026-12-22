@@ -6,6 +6,7 @@ import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.HomeLayout.Companion.DOCK_SIZE
 import com.phamthang.launcher.model.HomeWidget
+import com.phamthang.launcher.model.WidgetSize
 
 /**
  * Các phép biến đổi bố cục Home dạng hàm thuần (không phụ thuộc Android) để dễ unit test.
@@ -67,6 +68,7 @@ object HomeLayoutReducer {
     /**
      * Đổi kích thước lưới. Mỗi trang được xếp lại theo thứ tự đọc: widget giữ chỗ cũ nếu còn vừa,
      * app lấp vào các ô trống từ trên xuống; phần không vừa dồn sang đầu trang sau (không mất app nào).
+     * Widget cỡ Vừa đổi chiều rộng theo số cột mới để luôn rộng hết trang.
      */
     fun changeGrid(layout: HomeLayout, grid: GridSize): HomeLayout {
         if (grid == layout.grid) return layout
@@ -305,20 +307,30 @@ object HomeLayoutReducer {
     private fun sanitize(items: List<GridItem>, grid: GridSize): Pair<List<GridItem>, List<GridItem>> {
         val result = mutableListOf<GridItem>()
         val pending = mutableListOf<GridItem>()
-        items.forEach { item ->
+        // Widget phải nới rộng theo lưới được đặt trước, để app nhường chỗ chứ không phải widget.
+        val (resized, unchanged) = items.map { it to fitSpan(it, grid) }.partition { (old, new) -> new.spanX > old.spanX }
+        val ordered = resized.map { (_, new) -> new.copy(x = new.x.coerceIn(0, grid.columns - new.spanX)) } +
+            unchanged.map { (_, new) -> new }
+        ordered.forEach { item ->
             val inBounds = item.spanX in 1..grid.columns && item.spanY in 1..grid.rows &&
                 item.x in 0..grid.columns - item.spanX && item.y in 0..grid.rows - item.spanY
             if (inBounds && result.none { it.overlaps(item) }) result.add(item) else pending.add(item)
         }
         val overflow = mutableListOf<GridItem>()
         pending.forEach { item ->
-            val spanX = item.spanX.coerceIn(1, grid.columns)
-            val spanY = item.spanY.coerceIn(1, grid.rows)
-            val cell = findFreeCell(result, spanX, spanY, grid)
-            val fixed = item.copy(spanX = spanX, spanY = spanY)
-            if (cell == null) overflow.add(fixed) else result.add(fixed.copy(x = cell.first, y = cell.second))
+            val cell = findFreeCell(result, item.spanX, item.spanY, grid)
+            if (cell == null) overflow.add(item) else result.add(item.copy(x = cell.first, y = cell.second))
         }
         return sortReading(result) to overflow
+    }
+
+    /**
+     * Chỉnh số ô mà [item] chiếm cho đúng lưới [grid]: widget theo cỡ của nó
+     * ([WidgetSize.MEDIUM] luôn rộng hết trang), và không mục nào to hơn lưới.
+     */
+    private fun fitSpan(item: GridItem, grid: GridSize): GridItem {
+        val spanX = if (HomeWidget.isWidgetKey(item.key)) WidgetSize.of(item).spanX(grid) else item.spanX
+        return item.copy(spanX = spanX.coerceIn(1, grid.columns), spanY = item.spanY.coerceIn(1, grid.rows))
     }
 
     /**
@@ -331,17 +343,15 @@ object HomeLayoutReducer {
         val overflow = mutableListOf<GridItem>()
         val (spanned, singles) = items.partition { !it.isSingleCell }
         spanned.forEach { item ->
-            val spanX = item.spanX.coerceIn(1, grid.columns)
-            val spanY = item.spanY.coerceIn(1, grid.rows)
-            val resized = item.copy(spanX = spanX, spanY = spanY)
+            val resized = fitSpan(item, grid)
             val keep = resized.copy(
-                x = item.x.coerceIn(0, grid.columns - spanX),
-                y = item.y.coerceIn(0, grid.rows - spanY),
+                x = item.x.coerceIn(0, grid.columns - resized.spanX),
+                y = item.y.coerceIn(0, grid.rows - resized.spanY),
             )
             when {
                 result.none { it.overlaps(keep) } -> result.add(keep)
                 else -> {
-                    val cell = findFreeCell(result, spanX, spanY, grid)
+                    val cell = findFreeCell(result, resized.spanX, resized.spanY, grid)
                     if (cell == null) overflow.add(resized) else result.add(resized.copy(x = cell.first, y = cell.second))
                 }
             }

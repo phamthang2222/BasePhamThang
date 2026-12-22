@@ -74,6 +74,7 @@ class HomeOptionSheets(
     /** Bảng chọn hiệu ứng: mỗi ô tự chạy thử hiệu ứng; chọn xong thì chạy thử thêm một lần trên màn Home thật. */
     fun showTransitionPicker() {
         val current = currentState().pageTransition
+        val grid = currentState().layout.grid
         optionSheet.show(
             title = activity.getString(R.string.launcher_transition),
             hint = activity.getString(R.string.launcher_transition_hint),
@@ -85,7 +86,7 @@ class HomeOptionSheets(
                     previewWidth = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_width),
                     previewHeight = resources.getDimensionPixelSize(R.dimen.launcher_option_preview_height),
                     selected = transition == current,
-                    createPreview = { context -> TransitionPreviewView(context, transition) },
+                    createPreview = { context -> TransitionPreviewView(context, transition, grid) },
                 )
             },
             onSelect = { option ->

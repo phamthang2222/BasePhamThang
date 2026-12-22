@@ -28,8 +28,11 @@ enum class WidgetSize {
     companion object {
         private const val SMALL_SPAN = 2
 
-        /** Cỡ suy ra từ số ô đang chiếm: rộng hơn 2 ô là Vừa. */
-        fun of(item: GridItem): WidgetSize = if (item.spanX > SMALL_SPAN) MEDIUM else SMALL
+        /** Cỡ suy ra từ số cột đang chiếm: rộng hơn 2 cột là Vừa. */
+        fun ofSpan(spanX: Int): WidgetSize = if (spanX > SMALL_SPAN) MEDIUM else SMALL
+
+        /** Cỡ của widget đang nằm ở ô [item]. */
+        fun of(item: GridItem): WidgetSize = ofSpan(item.spanX)
     }
 }
 

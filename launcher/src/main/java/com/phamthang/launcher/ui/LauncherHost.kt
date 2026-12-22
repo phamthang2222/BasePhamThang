@@ -21,7 +21,7 @@ interface LauncherHost {
     /** Key của icon đang được kéo (ẩn ô thật để chỉ thấy icon nổi); null nếu không kéo. */
     val hiddenKey: String?
 
-    /** Cỡ icon (px) và cỡ chữ tên app (px) trên trang Home, co lại theo kích thước lưới. */
+    /** Cỡ icon (px) và cỡ chữ tên app (px) trên trang Home và Dock, co lại theo kích thước lưới. */
     val pageIconSize: Int
     val pageLabelSize: Float
 

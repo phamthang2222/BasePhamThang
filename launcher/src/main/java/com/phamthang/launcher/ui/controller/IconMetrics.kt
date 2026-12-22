@@ -5,8 +5,9 @@ import com.phamthang.launcher.databinding.ActivityLauncherBinding
 import com.phamthang.launcher.model.GridSize
 
 /**
- * Cỡ icon và cỡ chữ tên app trên trang Home. Lưới càng nhiều ô thì icon càng nhỏ, để vừa một ô.
- * Dock không dùng lớp này vì icon trên Dock có cỡ cố định.
+ * Cỡ icon và cỡ chữ tên app trên màn Home. Lưới càng nhiều ô thì icon càng nhỏ, để vừa một ô.
+ * Trang Home và Dock dùng chung cỡ này nên đổi lưới là cả hai đổi theo. Chiều cao Dock thì giữ nguyên
+ * (launcher_dock_row_height), vì cỡ icon lại tính từ phần màn hình còn lại phía trên Dock.
  */
 class IconMetrics(private val binding: ActivityLauncherBinding) {
 

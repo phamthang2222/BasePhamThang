@@ -2,7 +2,6 @@
 <resources>
     <dimen name="launcher_icon_size">60dp</dimen>
     <dimen name="launcher_icon_render_size">72dp</dimen>
-    <dimen name="launcher_dock_icon_size">60dp</dimen>
     <dimen name="launcher_remove_badge_size">22dp</dimen>
     <dimen name="launcher_page_padding">16dp</dimen>
     <dimen name="launcher_dock_radius">32dp</dimen>
@@ -13,6 +12,8 @@
     <dimen name="launcher_drag_edge_width">32dp</dimen>
     <dimen name="launcher_drag_elevation">8dp</dimen>
     <dimen name="launcher_dock_min_height">72dp</dimen>
+    <!-- Hàng icon trên Dock khi có app = icon cỡ chuẩn 60dp + đệm của ô 24dp; giữ nguyên khi icon nhỏ lại theo lưới -->
+    <dimen name="launcher_dock_row_height">84dp</dimen>
     <dimen name="launcher_page_indicator_padding">8dp</dimen>
     <!-- Kính mờ -->
     <dimen name="launcher_glass_stroke_width">0.8dp</dimen>

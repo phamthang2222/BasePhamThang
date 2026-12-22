@@ -110,6 +110,42 @@ class GridWidgetReducerTest {
     }
 
     @Test
+    fun changeGrid_toMoreColumns_widensMediumWidgetToFullRow() {
+        val layout = HomeLayoutReducer.addWidget(
+            HomeLayoutReducer.createDefault(keys(10), emptyList()), weather, 4, 2, page = 0,
+        )
+        val result = HomeLayoutReducer.changeGrid(layout, GridSize(5, 6))
+
+        assertEquals(5, result.findItem(weather)?.spanX)
+        assertEquals(0, result.findItem(weather)?.x)
+        assertEquals(keys(10).toSet(), result.homeKeys().toSet() - weather)
+        assertValid(result)
+
+        // Đổi về 4 cột thì widget thu lại vừa trang.
+        val back = HomeLayoutReducer.changeGrid(result, GridSize(4, 6))
+        assertEquals(4, back.findItem(weather)?.spanX)
+        assertValid(back)
+    }
+
+    @Test
+    fun reconcile_widensMediumWidgetSavedWithOldGrid_andAppsMakeRoom() {
+        // Bố cục lưu từ bản cũ: lưới 5 cột nhưng widget Vừa vẫn rộng 4, app nằm ở cột còn lại.
+        val layout = HomeLayout(
+            grid = GridSize(5, 6),
+            pages = listOf(listOf(GridItem("a", 0, 0), GridItem(weather, 1, 0, 4, 2), GridItem(clock, 0, 2, 2, 2), GridItem("b", 0, 1))),
+        )
+        val result = HomeLayoutReducer.reconcile(layout, listOf("a", "b"))
+
+        assertEquals(GridItem(weather, 0, 0, 5, 2), result.findItem(weather))
+        assertEquals(GridItem(clock, 0, 2, 2, 2), result.findItem(clock))
+        assertEquals(setOf("a", "b", weather, clock), result.homeKeys().toSet())
+        assertEquals(1, result.pages.size)
+        assertValid(result)
+        // Lần đọc sau không đổi gì thêm.
+        assertEquals(result, HomeLayoutReducer.reconcile(result, listOf("a", "b")))
+    }
+
+    @Test
     fun changeGrid_sameGrid_returnsSameLayout() {
         val layout = HomeLayoutReducer.createDefault(keys(5), emptyList())
         assertTrue(layout === HomeLayoutReducer.changeGrid(layout, GridSize.DEFAULT))

@@ -70,9 +70,6 @@ class LauncherViewModel @Inject constructor(
     private var hasLoadedLayout = false
     private var saveJob: Job? = null
     private var usage = AppUsage()
-
-    /** Lưới đã lưu trong cài đặt, để chỉ ghi lại khi thật sự đổi. */
-    private var savedGrid: GridSize? = null
     private var placeSearchJob: Job? = null
 
     init {
@@ -102,11 +99,8 @@ class LauncherViewModel @Inject constructor(
         } else {
             hasLoadedLayout = true
             val settings = settingsRepository.load().getOrDefault(LauncherSettings())
-            savedGrid = settings.grid
             _uiState.update { it.copy(pageTransition = settings.transition) }
-            // Lưới lưu trong cài đặt; reconcile bên dưới sửa các ô không vừa lưới.
-            layoutRepository.load().getOrNull()?.copy(grid = settings.grid)
-                ?: HomeLayoutReducer.createDefault(keys, appRepository.preferredDockKeys(apps), settings.grid)
+            layoutRepository.loadOrDefault(keys, appRepository.preferredDockKeys(apps))
         }
         val layout = HomeLayoutReducer.reconcile(baseLayout, keys)
         _uiState.update {
@@ -222,17 +216,11 @@ class LauncherViewModel @Inject constructor(
         persist(layout)
     }
 
-    /** Lưu bố cục ở luồng nền; thay đổi liên tiếp thì chỉ cần lần lưu cuối. */
+    /** Lưu bố cục (kể cả lưới) ở luồng nền; thay đổi liên tiếp thì chỉ cần lần lưu cuối. */
     private fun persist(layout: HomeLayout) {
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
-            val gridResult = if (layout.grid != savedGrid) {
-                settingsRepository.setGrid(layout.grid).onSuccess { savedGrid = layout.grid }
-            } else {
-                Result.success(Unit)
-            }
-            val layoutResult = layoutRepository.save(layout)
-            if (gridResult.isFailure || layoutResult.isFailure) {
+            layoutRepository.save(layout).onFailure {
                 _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_save_failed))
             }
         }

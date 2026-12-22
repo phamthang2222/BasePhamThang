@@ -315,7 +315,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             refreshWidgets()
         }
         if (previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
-        if (force || editChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
+        if (force || editChanged || gridChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
         searchPill.render()
     }
 

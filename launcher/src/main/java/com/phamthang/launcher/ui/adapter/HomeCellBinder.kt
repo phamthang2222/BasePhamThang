@@ -34,18 +34,17 @@ class HomeCellBinder(private val host: LauncherHost) {
         bind(cellLayout, cells, CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize))
     }
 
-    /** Vẽ các app trên Dock: căn giữa, không có tên, cỡ icon cố định. */
+    /** Vẽ các app trên Dock: căn giữa, không có tên, icon cùng cỡ với icon trên trang Home. */
     fun bindDock(cellLayout: CellLayout, apps: List<LauncherApp>) {
         cellLayout.centerCount = apps.size
-        val res = cellLayout.resources
+        // Icon nhỏ lại theo lưới thì Dock vẫn cao như cũ, để vùng đặt icon trên trang không đổi theo.
+        cellLayout.minimumHeight = cellLayout.resources.getDimensionPixelSize(
+            if (apps.isEmpty()) R.dimen.launcher_dock_min_height else R.dimen.launcher_dock_row_height,
+        )
         bind(
             cellLayout,
             apps.mapIndexed { index, app -> Cell.App(app, GridItem(app.key, index, 0)) },
-            CellStyle(
-                showLabel = false,
-                iconSize = res.getDimensionPixelSize(R.dimen.launcher_dock_icon_size),
-                labelSize = res.getDimension(R.dimen.launcher_label_size),
-            ),
+            CellStyle(showLabel = false, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
         )
     }
 
@@ -55,7 +54,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             val binding = widgetBindingOf(view) ?: return@forEach
             val content = binding.widgetContent.getChildAt(0) as? HomeWidgetContent ?: return@forEach
             val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
-            content.render(snapshot, if (params.spanX > SMALL_SPAN) WidgetSize.MEDIUM else WidgetSize.SMALL)
+            content.render(snapshot, WidgetSize.ofSpan(params.spanX))
         }
     }
 
@@ -163,7 +162,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         binding.ivWidgetRemove.setOnClickListener { host.onWidgetRemoveClick(widget) }
     }
 
-    /** Cỡ icon và chữ (px): trang Home co theo lưới, Dock giữ cỡ cố định. */
+    /** Cách vẽ ô app: có hiện tên không, cỡ icon và cỡ chữ (px, co theo lưới đang chọn). */
     private data class CellStyle(val showLabel: Boolean, val iconSize: Int, val labelSize: Float)
 
     /** Một mục cần đặt lên lưới: app hoặc widget. */
@@ -181,8 +180,6 @@ class HomeCellBinder(private val host: LauncherHost) {
     }
 
     companion object {
-        private const val SMALL_SPAN = 2
-
         /** Key của app hoặc widget đang nằm trong ô [view]. */
         fun keyOf(view: View): String? = view.getTag(R.id.launcher_item_key) as? String
 

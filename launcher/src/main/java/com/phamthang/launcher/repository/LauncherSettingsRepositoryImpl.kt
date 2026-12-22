@@ -33,7 +33,10 @@ class LauncherSettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setGrid(grid: GridSize): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching { prefs.edit(commit = true) { putString(KEY_GRID, grid.id) } }
+        runCatching {
+            // Được gọi mỗi lần lưu bố cục: lưới không đổi thì khỏi ghi lại.
+            if (prefs.getString(KEY_GRID, null) != grid.id) prefs.edit(commit = true) { putString(KEY_GRID, grid.id) }
+        }
     }
 
     override suspend fun setTransition(transition: PageTransition): Result<Unit> = withContext(Dispatchers.IO) {

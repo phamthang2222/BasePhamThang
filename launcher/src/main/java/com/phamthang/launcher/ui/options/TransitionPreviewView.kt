@@ -13,17 +13,18 @@ import com.phamthang.launcher.ui.motion.PageTransitions
 
 /**
  * Ô xem trước hiệu ứng chuyển trang: hai trang thu nhỏ lặp lại thao tác vuốt sang trang sau rồi quay về,
- * dùng đúng hàm biến đổi của [PageTransitions] như ViewPager2 thật.
+ * dùng đúng hàm biến đổi của [PageTransitions] như ViewPager2 thật và đúng lưới [grid] đang dùng.
  */
 class TransitionPreviewView(
     context: Context,
     private val transition: PageTransition,
+    grid: GridSize,
 ) : FrameLayout(context) {
 
-    private val first = GridPreviewView(context, GridSize.DEFAULT)
+    private val first = GridPreviewView(context, grid)
     private val second = GridPreviewView(
         context,
-        GridSize.DEFAULT,
+        grid,
         ContextCompat.getColor(context, R.color.launcher_preview_screen_alt),
     )
     private var animator: ValueAnimator? = null

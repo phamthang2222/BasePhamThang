@@ -9,7 +9,7 @@ interface LauncherSettingsRepository {
     /** Tuỳ chọn đã lưu; mục chưa chọn thì là giá trị mặc định. */
     suspend fun load(): Result<LauncherSettings>
 
-    /** Lưu kích thước lưới. */
+    /** Lưu kích thước lưới. Màn Home không gọi thẳng hàm này mà lưu qua [HomeLayoutRepository.save]. */
     suspend fun setGrid(grid: GridSize): Result<Unit>
 
     /** Lưu hiệu ứng chuyển trang. */

@@ -2,12 +2,9 @@ package com.phamthang.launcher.setup
 
 import com.phamthang.launcher.glass.GlassBackdrop
 import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
-import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.preferredDockKeys
-import com.phamthang.launcher.utils.HomeLayoutReducer
 import com.phamthang.launcher.utils.IconProvider
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -22,7 +19,6 @@ import javax.inject.Singleton
 class LauncherPreloader @Inject constructor(
     private val appRepository: AppRepository,
     private val layoutRepository: HomeLayoutRepository,
-    private val settingsRepository: LauncherSettingsRepository,
     private val iconProvider: IconProvider,
     private val glassBackdrop: GlassBackdrop,
 ) {
@@ -31,11 +27,8 @@ class LauncherPreloader @Inject constructor(
     suspend fun prepare(screenWidth: Int, screenHeight: Int): Result<Unit> = runCatching {
         val apps = appRepository.observeApps().first()
         val byKey = apps.associateBy { it.key }
-        val layout = layoutRepository.load().getOrNull() ?: run {
-            val settings = settingsRepository.load().getOrDefault(LauncherSettings())
-            HomeLayoutReducer.createDefault(apps.map { it.key }, appRepository.preferredDockKeys(apps), settings.grid)
-                .also { layoutRepository.save(it).getOrThrow() }
-        }
+        val layout = layoutRepository.loadOrDefault(apps.map { it.key }, appRepository.preferredDockKeys(apps))
+        layoutRepository.save(layout).getOrThrow()
         // Icon thấy ngay khi mở: trang đầu và Dock. Các trang sau LauncherActivity tự vẽ dần.
         val firstKeys = layout.dock + layout.pages.firstOrNull().orEmpty().map { it.key }
         firstKeys.mapNotNull { byKey[it] }.forEach { app -> runCatching { iconProvider.load(app) } }

@@ -2,11 +2,22 @@ package com.phamthang.launcher.repository
 
 import com.phamthang.launcher.model.HomeLayout
 
-/** Lưu và đọc bố cục màn Home (vị trí app, widget, Dock). */
+/**
+ * Lưu và đọc bố cục màn Home: lưới, vị trí app và widget, Dock.
+ * Đây là nơi duy nhất đọc và lưu [HomeLayout], nên mọi chỗ trong launcher luôn thấy cùng một bố cục và cùng một lưới.
+ */
 interface HomeLayoutRepository {
-    /** Bố cục đã lưu; Success(null) nếu chưa lưu lần nào. */
+    /** Bố cục đã lưu, kèm lưới người dùng đã chọn; Success(null) nếu chưa lưu lần nào. */
     suspend fun load(): Result<HomeLayout?>
 
-    /** Ghi đè toàn bộ bố cục đã lưu. */
+    /**
+     * Bố cục đã lưu; chưa có thì tạo bố cục mặc định theo lưới đã chọn (chưa ghi xuống bộ nhớ).
+     *
+     * @param sortedKeys key của các app đang cài, sắp theo tên.
+     * @param preferredDock key của các app nên đặt sẵn trên Dock.
+     */
+    suspend fun loadOrDefault(sortedKeys: List<String>, preferredDock: List<String>): HomeLayout
+
+    /** Ghi đè toàn bộ bố cục đã lưu, kể cả lưới. */
     suspend fun save(layout: HomeLayout): Result<Unit>
 }
