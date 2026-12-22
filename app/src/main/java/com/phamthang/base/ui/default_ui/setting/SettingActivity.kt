@@ -25,6 +25,8 @@ import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
+import com.phamthang.base.ui.feature.app_library.AppLibraryActivity
+import com.phamthang.base.ui.feature.badge_notifications.BadgeNotificationsActivity
 import com.phamthang.base.ui.feature.change_app_name.ChangeAppNameActivity
 import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
@@ -170,7 +172,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_app_library,
             R.string.setting_app_library
         ) {
-            // TODO: Navigate to App library
+            startActivity(Intent(this, AppLibraryActivity::class.java))
         }
         bindSettingRow(
             binding.rowHiddenApps,
@@ -184,7 +186,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_badge_notifications,
             R.string.setting_badge_notifications
         ) {
-            // TODO: Navigate to Badge notifications
+            startActivity(Intent(this, BadgeNotificationsActivity::class.java))
         }
     }
 

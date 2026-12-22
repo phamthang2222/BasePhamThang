@@ -6,8 +6,10 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.view.children
 import com.phamthang.launcher.R
+import com.phamthang.launcher.badge.BadgeCounter
 import com.phamthang.launcher.databinding.ItemLauncherAppBinding
 import com.phamthang.launcher.databinding.ItemLauncherWidgetBinding
 import com.phamthang.launcher.model.GridItem
@@ -79,6 +81,27 @@ class HomeCellBinder(private val host: LauncherHost) {
         cellLayout.children.forEach { view ->
             val checkbox = bindingOf(view)?.ivSelect ?: widgetBindingOf(view)?.ivWidgetSelect ?: return@forEach
             bindCheckbox(view, checkbox, selectable = host.isSelectMode)
+        }
+    }
+
+    /** Cập nhật badge thông báo của mọi app trên Home hoặc Dock mà không gắn lại cả trang. */
+    fun refreshBadges(cellLayout: CellLayout, selectable: Boolean = host.isSelectMode) {
+        val showBadge = !selectable && !host.isEditMode
+        cellLayout.children.forEach { view ->
+            val binding = bindingOf(view) ?: return@forEach
+            val packageName = binding.tvBadge.tag as? String ?: return@forEach
+            bindBadge(binding.tvBadge, packageName, showBadge)
+        }
+    }
+
+    /** Hiện hoặc ẩn badge thông báo trên ô app. */
+    private fun bindBadge(badge: TextView, packageName: String, showBadge: Boolean) {
+        val count = if (showBadge) host.badgeCount(packageName) else 0
+        if (count > 0) {
+            badge.text = BadgeCounter.formatBadgeText(count)
+            badge.visibility = View.VISIBLE
+        } else {
+            badge.visibility = View.GONE
         }
     }
 
@@ -167,6 +190,8 @@ class HomeCellBinder(private val host: LauncherHost) {
 
         val editing = host.isEditMode
         binding.ivRemove.visibility = if (editing) View.VISIBLE else View.GONE
+        binding.tvBadge.tag = app.packageName
+        bindBadge(binding.tvBadge, app.packageName, showBadge = !style.selectable && !editing)
         if (editing) view.startJiggle() else view.stopJiggle()
         bindCheckbox(view, binding.ivSelect, style.selectable)
 

@@ -222,4 +222,45 @@
     <string name="change_app_name_empty">No apps found</string>
     <string name="change_app_name_reset_dialog_title">Reset all app names?</string>
     <string name="change_app_name_reset_dialog_message">All apps will return to their original names on Home and in App Library.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">App library</string>
+    <string name="app_library_reset">Reset</string>
+    <string name="app_library_manage_library">Manage Library</string>
+    <string name="app_library_choose_category">Choose a category</string>
+    <string name="app_library_default_category">Default</string>
+    <string name="app_library_add_folder">Add Folder</string>
+    <string name="app_library_edit_folder">Rename folder</string>
+    <string name="app_library_folder_name">Folder name</string>
+    <string name="app_library_folder_clear_desc">Clear folder name</string>
+    <string name="app_library_error_duplicate">This folder name is already in use.</string>
+    <string name="app_library_error_too_long">Name too long. Try a shorter name.</string>
+    <string name="app_library_empty_title">No library here</string>
+    <string name="app_library_save">Save</string>
+    <string name="app_library_cancel">Cancel</string>
+    <string name="app_library_rename">Rename</string>
+    <string name="app_library_delete">Delete</string>
+    <string name="app_library_delete_folder_title">Delete folder?</string>
+    <string name="app_library_delete_folder_message">Apps inside will return to their default categories.</string>
+    <string name="app_library_reset_dialog_title">Reset app library?</string>
+    <string name="app_library_reset_dialog_message">All custom folders will be removed and apps will return to their default categories.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Badge notifications</string>
+    <string name="badge_notif_detail_title">Notifications</string>
+    <string name="badge_notif_banner_title">Notification access needed</string>
+    <string name="badge_notif_banner_message">Give Launcher iOS 27 access to notifications to show counts on Home.</string>
+    <string name="badge_notif_open_setting">Open setting</string>
+    <string name="badge_notif_allowed">Allowed</string>
+    <string name="badge_notif_not_allowed">Not allowed</string>
+    <string name="badge_notif_allow_access">Allow notification access</string>
+    <string name="badge_notif_bucket_realtime">Real-time</string>
+    <string name="badge_notif_bucket_realtime_desc">Ongoing communication from apps in use, navigation, phone calls, and more</string>
+    <string name="badge_notif_bucket_conversations">Conversations</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, text messages, and other communications</string>
+    <string name="badge_notif_bucket_notifications">Notifications</string>
+    <string name="badge_notif_bucket_notifications_desc">May ring or vibrate based on settings</string>
+    <string name="badge_notif_bucket_silent">Silent</string>
+    <string name="badge_notif_bucket_silent_desc">Notifications that never make sound or vibrations</string>
+    <string name="badge_notif_empty">No apps found</string>
 </resources>

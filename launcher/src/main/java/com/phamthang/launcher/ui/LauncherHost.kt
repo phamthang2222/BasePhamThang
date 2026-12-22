@@ -40,6 +40,9 @@ interface LauncherHost {
     /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
     fun isNewApp(key: String): Boolean
 
+    /** Số lượng badge thông báo hiện tại của [packageName]. */
+    fun badgeCount(packageName: String): Int
+
     /** Gắn icon của [app] vào [imageView]; chưa có sẵn thì tải ngầm rồi gắn sau. */
     fun bindIcon(imageView: ImageView, app: LauncherApp)
 

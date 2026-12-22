@@ -20,4 +20,6 @@ enum class LibraryCategory {
 data class LibraryGroup<T>(
     val category: LibraryCategory,
     val apps: List<T>,
+    val customFolderId: String? = null,
+    val customTitle: String? = null,
 )

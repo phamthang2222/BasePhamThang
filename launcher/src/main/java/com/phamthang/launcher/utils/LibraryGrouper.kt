@@ -1,13 +1,16 @@
 package com.phamthang.launcher.utils
 
+import com.phamthang.launcher.library.CustomLibraryFolder
+import com.phamthang.launcher.library.FolderNameValidation
+import com.phamthang.launcher.library.parseCustomFolderId
 import com.phamthang.launcher.model.LibraryCategory
 import com.phamthang.launcher.model.LibraryGroup
 
 /**
  * Chia app vào các box của Thư viện ứng dụng (thuần Kotlin để unit test được).
  *
- * Thứ tự: Gợi ý (app mở nhiều nhất) → Đã thêm gần đây (theo ngày cài) → các nhóm danh mục.
- * Một app vẫn nằm trong box danh mục của nó dù đã có trong Gợi ý hay Gần đây, giống iOS.
+ * Thứ tự: Gợi ý (app mở nhiều nhất) → Đã thêm gần đây (theo ngày cài) → thư mục tuỳ chỉnh → các nhóm danh mục.
+ * Một app vẫn nằm trong box danh mục/thư mục của nó dù đã có trong Gợi ý hay Gần đây, giống iOS.
  * Nhóm trống thì không có box.
  */
 object LibraryGrouper {
@@ -19,6 +22,8 @@ object LibraryGrouper {
      * @param apps danh sách app theo thứ tự muốn hiện trong mỗi box (thường là theo tên).
      * @param launchCounts số lần mở theo key.
      * @param fallbackSuggestionKeys bù vào Gợi ý khi chưa đủ app có lượt mở (ví dụ app trên Dock, trang đầu).
+     * @param customFolders danh sách thư mục tuỳ chỉnh theo thứ tự hiển thị.
+     * @param appFolderOverrides map từ key app sang tên [LibraryCategory] hoặc `"custom:<folderId>"`.
      */
     fun <T> group(
         apps: List<T>,
@@ -27,6 +32,8 @@ object LibraryGrouper {
         installTimeOf: (T) -> Long,
         launchCounts: Map<String, Int>,
         fallbackSuggestionKeys: List<String> = emptyList(),
+        customFolders: List<CustomLibraryFolder> = emptyList(),
+        appFolderOverrides: Map<String, String> = emptyMap(),
     ): List<LibraryGroup<T>> {
         if (apps.isEmpty()) return emptyList()
         val byKey = apps.associateBy(keyOf)
@@ -41,9 +48,37 @@ object LibraryGrouper {
             .take(SPECIAL_GROUP_LIMIT)
         if (recent.isNotEmpty()) result += LibraryGroup(LibraryCategory.RECENT, recent)
 
-        apps.groupBy { categoryFor(categoryOf(it)) }
-            .toSortedMap(compareBy { it.ordinal })
-            .forEach { (category, list) -> result += LibraryGroup(category, list) }
+        val customFoldersById = customFolders.associateBy { it.id }
+        val customBuckets = LinkedHashMap<String, MutableList<T>>()
+        val builtInBuckets = sortedMapOf<LibraryCategory, MutableList<T>>(compareBy { it.ordinal })
+
+        apps.forEach { app ->
+            val overrideRef = appFolderOverrides[keyOf(app)]
+            val customId = overrideRef?.let(::parseCustomFolderId)
+            if (customId != null && customId in customFoldersById) {
+                customBuckets.getOrPut(customId) { mutableListOf() }.add(app)
+                return@forEach
+            }
+            val builtIn = overrideRef?.let(FolderNameValidation::builtInCategoryOf)
+                ?: categoryFor(categoryOf(app))
+            builtInBuckets.getOrPut(builtIn) { mutableListOf() }.add(app)
+        }
+
+        customFolders.forEach { folder ->
+            val folderApps = customBuckets[folder.id]
+            if (!folderApps.isNullOrEmpty()) {
+                result += LibraryGroup(
+                    category = LibraryCategory.OTHER,
+                    apps = folderApps,
+                    customFolderId = folder.id,
+                    customTitle = folder.name,
+                )
+            }
+        }
+
+        builtInBuckets.forEach { (category, list) ->
+            result += LibraryGroup(category, list)
+        }
         return result
     }
 

@@ -2,11 +2,15 @@ package com.phamthang.launcher.di
 
 import android.content.Context
 import androidx.room.Room
+import com.phamthang.launcher.badge.BadgeNotificationRepository
+import com.phamthang.launcher.badge.BadgeNotificationRepositoryImpl
 import com.phamthang.launcher.data.HiddenAppDao
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.LauncherDatabase
 import com.phamthang.launcher.data.weather.OpenMeteoApi
 import com.phamthang.launcher.glass.WallpaperSource
+import com.phamthang.launcher.library.AppLibraryRepository
+import com.phamthang.launcher.library.AppLibraryRepositoryImpl
 import com.phamthang.launcher.repository.AppRepository
 import com.phamthang.launcher.repository.AppRepositoryImpl
 import com.phamthang.launcher.repository.AppUsageRepository
@@ -98,6 +102,14 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindLauncherThemeRepository(impl: LauncherThemeRepositoryImpl): LauncherThemeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppLibraryRepository(impl: AppLibraryRepositoryImpl): AppLibraryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBadgeNotificationRepository(impl: BadgeNotificationRepositoryImpl): BadgeNotificationRepository
 
     /** Kính mờ lấy ảnh từ hình nền launcher tự quản lý, dự phòng bằng hình nền hệ thống. */
     @Binds

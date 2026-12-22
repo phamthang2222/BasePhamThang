@@ -4,6 +4,9 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.R
+import com.phamthang.launcher.badge.BadgeNotificationRepository
+import com.phamthang.launcher.library.AppLibraryConfig
+import com.phamthang.launcher.library.AppLibraryRepository
 import com.phamthang.launcher.model.AppUsage
 import com.phamthang.launcher.model.CalendarState
 import com.phamthang.launcher.model.DropTarget
@@ -61,6 +64,8 @@ class LauncherViewModel @Inject constructor(
     private val settingsRepository: LauncherSettingsRepository,
     private val weatherRepository: WeatherRepository,
     private val calendarRepository: CalendarRepository,
+    private val appLibraryRepository: AppLibraryRepository,
+    private val badgeRepository: BadgeNotificationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -72,6 +77,7 @@ class LauncherViewModel @Inject constructor(
     private var hasLoadedLayout = false
     private var saveJob: Job? = null
     private var usage = AppUsage()
+    private var libraryConfig = AppLibraryConfig()
     private var placeSearchJob: Job? = null
 
     init {
@@ -95,6 +101,17 @@ class LauncherViewModel @Inject constructor(
         }
         viewModelScope.launch {
             layoutRepository.layoutRevision.collect { reloadLayoutFromExternalChange() }
+        }
+        viewModelScope.launch {
+            appLibraryRepository.config.collect { config ->
+                libraryConfig = config
+                _uiState.update { it.withLibrary() }
+            }
+        }
+        viewModelScope.launch {
+            badgeRepository.badgeCounts.collect { counts ->
+                _uiState.update { if (it.badgeCounts == counts) it else it.copy(badgeCounts = counts) }
+            }
         }
     }
 
@@ -396,6 +413,8 @@ class LauncherViewModel @Inject constructor(
             installTimeOf = { it.firstInstallTime },
             launchCounts = usage.launchCounts,
             fallbackSuggestionKeys = fallback,
+            customFolders = libraryConfig.customFolders,
+            appFolderOverrides = libraryConfig.appFolderOverrides,
         )
         return if (groups == libraryGroups) this else copy(libraryGroups = groups)
     }

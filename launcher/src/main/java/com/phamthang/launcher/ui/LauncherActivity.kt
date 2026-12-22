@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.lifecycleScope
+import com.phamthang.launcher.badge.BadgeNotificationRepository
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
 import com.phamthang.launcher.glass.BlurredWallpaper
 import com.phamthang.launcher.glass.GlassBackdrop
@@ -17,6 +18,7 @@ import com.phamthang.launcher.glass.GlassBackdropHost
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.glass.OverlayStyle
+import com.phamthang.launcher.library.customFolderRef
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LauncherSettings
@@ -85,6 +87,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     @Inject
     lateinit var navigator: LauncherNavigator
 
+    @Inject
+    lateinit var badgeRepository: BadgeNotificationRepository
+
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels()
 
@@ -136,6 +141,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         defaultPrompt.schedule()
         refreshActiveIconPack()
         refreshDynamicIcons()
+        badgeRepository.refreshAccessStatus()
         viewModel.refreshWidgetData()
         refreshWidgets()
         // Hình nền có thể vừa đổi trong lúc rời launcher: làm lại ảnh nền mờ nếu cần.
@@ -376,16 +382,26 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         if (previous.sortedApps != state.sortedApps) iconLoader.preload(state, pager.currentPage)
 
         val styleChanged = force || modeChanged || gridChanged || labelsChanged
+        val badgesChanged = previous.badgeCounts != state.badgeCounts
         if (styleChanged || hasPageContentChanged(previous, state)) {
             pager.adapter.submit(state.homePages, state.layout.grid)
-        } else if (previous.weather != state.weather || previous.calendar != state.calendar) {
-            refreshWidgets()
+        } else {
+            if (previous.weather != state.weather || previous.calendar != state.calendar) {
+                refreshWidgets()
+            }
+            if (badgesChanged) {
+                refreshPageBadges()
+            }
         }
         if (modeChanged || previous.selectedKeys != state.selectedKeys || previous.layout != state.layout) {
             renderSelection(state)
         }
         if (previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
-        if (styleChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
+        if (styleChanged || previous.dock != state.dock) {
+            cellBinder.bindDock(binding.dockCells, state.dock)
+        } else if (badgesChanged) {
+            cellBinder.refreshBadges(binding.dockCells, selectable = false)
+        }
         searchPill.render()
     }
 
@@ -422,6 +438,13 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private fun refreshWidgets() {
         val snapshot = widgetSnapshot
         pager.adapter.forEachAttachedPage { _, cellLayout -> cellBinder.refreshWidgets(cellLayout, snapshot) }
+    }
+
+    /** Vẽ lại badge thông báo trên các trang Home đang hiển thị. */
+    private fun refreshPageBadges() {
+        pager.adapter.forEachAttachedPage { _, cellLayout ->
+            cellBinder.refreshBadges(cellLayout, selectable = currentState.isSelectMode)
+        }
     }
 
     /** Icon Lịch đổi theo ngày: sang ngày mới thì vẽ lại. */
@@ -505,6 +528,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override fun isNewApp(key: String): Boolean = key in currentState.newAppKeys
 
+    override fun badgeCount(packageName: String): Int = currentState.badgeCounts[packageName] ?: 0
+
     override fun onAppClick(app: LauncherApp, anchor: View) {
         // Ở chế độ chọn, trang Thư viện vẫn dùng như thường vì ở đó không có ô chọn; Dock thì bỏ qua.
         if (currentState.isSelectMode && pager.isOnHomePage) {
@@ -537,7 +562,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         if (query.isBlank()) currentState.sortedApps else viewModel.searchApps(query)
 
     override fun buildLibraryBoxes(): List<LibraryBox> = currentState.libraryGroups.map { group ->
-        LibraryBox(id = group.category.name, title = getString(group.category.titleRes), apps = group.apps)
+        LibraryBox(
+            id = group.customFolderId?.let(::customFolderRef) ?: group.category.name,
+            title = group.customTitle ?: getString(group.category.titleRes),
+            apps = group.apps,
+        )
     }
 
     override fun onLibraryBoxClick(box: LibraryBox, anchor: View) {

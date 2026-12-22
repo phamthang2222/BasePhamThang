@@ -44,6 +44,8 @@ data class LauncherUiState(
     val selectedKeys: Set<String> = emptySet(),
     /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
     val newAppKeys: Set<String> = emptySet(),
+    /** Số lượng thông báo chưa đọc theo packageName để hiện badge trên icon. */
+    val badgeCounts: Map<String, Int> = emptyMap(),
     /** Các box của Thư viện ứng dụng (Gợi ý, Gần đây, rồi theo danh mục). */
     val libraryGroups: List<LibraryGroup<LauncherApp>> = emptyList(),
     /** Tuỳ chọn hiển thị (hiệu ứng, ẩn tên app, cỡ chữ...). Riêng lưới đang vẽ lấy ở [layout]. */
