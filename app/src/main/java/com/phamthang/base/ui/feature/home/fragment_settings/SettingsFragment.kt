@@ -1,5 +1,6 @@
 package com.phamthang.base.ui.feature.home.fragment_settings
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
@@ -15,6 +16,7 @@ import com.phamthang.base.databinding.IncludeSettingRowBinding
 import com.phamthang.base.extention.clickWithBounce
 import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
+import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
 
 class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
@@ -57,7 +59,7 @@ class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
             R.drawable.ic_setting_home_layout,
             R.string.setting_default_other
         ) {
-            // TODO: Navigate to Home layout / Default launcher settings
+            startActivity(Intent(requireContext(), HomeLayoutActivity::class.java))
         }
         bindSettingRow(
             binding.rowAppName,
