@@ -1,6 +1,7 @@
 package com.phamthang.launcher.ui.controller
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -11,6 +12,7 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.navigation.LauncherNavigator
 import com.phamthang.launcher.ui.LauncherUiState
 import com.phamthang.launcher.ui.LauncherViewModel
 import com.phamthang.launcher.ui.menu.GlassContextMenu
@@ -23,6 +25,7 @@ class HomeMenus(
     private val sheets: HomeOptionSheets,
     private val widgetData: WidgetDataController,
     private val externalApps: ExternalAppLauncher,
+    private val navigator: LauncherNavigator,
     private val viewModel: LauncherViewModel,
     private val iconProvider: IconProvider,
     private val currentState: () -> LauncherUiState,
@@ -32,17 +35,23 @@ class HomeMenus(
     /** Menu của nút Sửa trên thanh chỉnh sửa. */
     fun showEditMenu(anchor: View) {
         val items = listOf(
-            GlassContextMenu.Item(WALLPAPER, R.string.launcher_wallpaper, R.drawable.ic_launcher_menu_wallpaper),
-            GlassContextMenu.Item(GRID, R.string.launcher_grid, R.drawable.ic_launcher_menu_grid),
-            GlassContextMenu.Item(TRANSITION, R.string.launcher_transition, R.drawable.ic_launcher_menu_transition),
             GlassContextMenu.Item(ADD_WIDGET, R.string.launcher_widget_add, R.drawable.ic_launcher_menu_widget),
+            GlassContextMenu.Item(SETTING, R.string.launcher_setting, R.drawable.ic_launcher_menu_setting),
         )
         contextMenu.show(anchor, items, lifted = null, onSelect = { item ->
             when (item.id) {
                 WALLPAPER -> sheets.showWallpaperPicker()
                 GRID -> sheets.showGridPicker()
                 TRANSITION -> sheets.showTransitionPicker()
-                ADD_WIDGET -> sheets.showWidgetGallery()
+                ADD_WIDGET ->{
+//                    sheets.showWidgetGallery()
+                    viewModel.exitEditMode()
+                    navigator.openAddWidget(context)
+                }
+                SETTING -> {
+                    viewModel.exitEditMode()
+                    navigator.openSettings(context)
+                }
             }
         })
     }
@@ -67,12 +76,12 @@ class HomeMenus(
     /** Menu khi nhấn giữ widget: Sửa màn hình chính, Đổi vị trí (chỉ Thời tiết), Xoá widget. */
     fun showWidgetMenu(widget: HomeWidget, anchor: View) {
         val items = buildList {
-            if (!currentState().isEditMode) {
-                add(GlassContextMenu.Item(EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
-            }
-            if (widget.kind == WidgetKind.WEATHER) {
-                add(GlassContextMenu.Item(WEATHER_PLACE, R.string.launcher_weather_choose_place, R.drawable.ic_launcher_menu_location))
-            }
+            /* if (!currentState().isEditMode) {
+                 add(GlassContextMenu.Item(EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
+             }
+             if (widget.kind == WidgetKind.WEATHER) {
+                 add(GlassContextMenu.Item(WEATHER_PLACE, R.string.launcher_weather_choose_place, R.drawable.ic_launcher_menu_location))
+             }*/
             add(GlassContextMenu.Item(REMOVE_WIDGET, R.string.launcher_widget_remove, R.drawable.ic_launcher_menu_remove, destructive = true))
         }
         val lifted = runCatching { BitmapDrawable(resources, anchor.drawToBitmap()) }.getOrNull()
@@ -136,19 +145,20 @@ class HomeMenus(
 
     /** Mã của từng mục menu, chỉ dùng để biết mục nào vừa được chọn. */
     private companion object {
-        const val EDIT = 1
-        const val TOGGLE_DOCK = 2
-        const val PREV_PAGE = 3
-        const val NEXT_PAGE = 4
-        const val REMOVE_HOME = 5
-        const val ADD_HOME = 6
-        const val APP_INFO = 7
-        const val UNINSTALL = 8
-        const val WALLPAPER = 9
-        const val GRID = 10
-        const val TRANSITION = 11
-        const val ADD_WIDGET = 12
-        const val REMOVE_WIDGET = 13
-        const val WEATHER_PLACE = 14
+        const val EDIT = 101
+        const val TOGGLE_DOCK = 102
+        const val PREV_PAGE = 103
+        const val NEXT_PAGE = 104
+        const val REMOVE_HOME = 105
+        const val ADD_HOME = 106
+        const val APP_INFO = 107
+        const val UNINSTALL = 108
+        const val WALLPAPER = 109
+        const val GRID = 100
+        const val TRANSITION = 111
+        const val ADD_WIDGET = 112
+        const val REMOVE_WIDGET = 113
+        const val WEATHER_PLACE = 114
+        const val SETTING = 115
     }
 }

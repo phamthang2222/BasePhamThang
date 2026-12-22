@@ -1,7 +1,9 @@
 package com.phamthang.base.di
 
+import com.phamthang.base.navigation.LauncherNavigatorImpl
 import com.phamthang.base.repository.WallpaperRepository
 import com.phamthang.base.repository.WallpaperRepositoryImpl
+import com.phamthang.launcher.navigation.LauncherNavigator
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,5 +19,11 @@ abstract class RepositoryModule {
     abstract fun bindWallpaperRepository(
         wallpaperRepositoryImpl: WallpaperRepositoryImpl
     ): WallpaperRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLauncherNavigator(
+        launcherNavigatorImpl: LauncherNavigatorImpl
+    ): LauncherNavigator
 
 }

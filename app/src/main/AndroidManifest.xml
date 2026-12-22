@@ -7,8 +7,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
-    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
 
     <application
         android:name=".App"
@@ -21,29 +26,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApp">
         <activity
-            android:name="com.phamthang.base.ui.default_ui.splash.SplashActivity"
+            android:name=".ui.default_ui.splash.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
-           <!-- <intent-filter>
+
+            <!--
+            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>-->
+            </intent-filter>
+            -->
         </activity>
         <activity
-            android:name="com.phamthang.base.ui.feature.home.HomeActivity"
+            android:name=".ui.feature.home.HomeActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
-             <intent-filter>
-                 <action android:name="android.intent.action.MAIN" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
 
-                 <category android:name="android.intent.category.LAUNCHER" />
-             </intent-filter>
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
         </activity>
         <activity
-            android:name="com.phamthang.base.ui.default_ui.permission.PermissionActivity"
+            android:name=".ui.default_ui.permission.PermissionActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
@@ -53,48 +61,47 @@
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
         <activity
-            android:name="com.phamthang.base.ui.default_ui.tutorial.TutorialActivity"
+            android:name=".ui.default_ui.tutorial.TutorialActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
         <activity
-            android:name="com.phamthang.base.ui.default_ui.language.LanguageStartActivity"
+            android:name=".ui.default_ui.language.LanguageStartActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.default_ui.no_internet.NoInternetActivity"
+            android:name=".ui.default_ui.no_internet.NoInternetActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.default_ui.wallpaper.SetWallpaperActivity"
+            android:name=".ui.default_ui.wallpaper.SetWallpaperActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.default_ui.setup.SetupActivity"
+            android:name=".ui.default_ui.setup.SetupActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.default_ui.welcome_back.WelcomeBackActivity"
+            android:name=".ui.default_ui.welcome_back.WelcomeBackActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity"
+            android:name=".ui.default_ui.setting.SettingActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <activity
-            android:name="com.phamthang.base.ui.feature.weather.WeatherActivity"
+            android:name=".ui.feature.home_layout.HomeLayoutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity
+            android:name=".ui.feature.weather.WeatherActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
@@ -120,6 +127,11 @@
         <meta-data
             android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
             android:value="true" />
+
+        <activity
+            android:name=".ui.feature.add_widget.AddWidgetActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

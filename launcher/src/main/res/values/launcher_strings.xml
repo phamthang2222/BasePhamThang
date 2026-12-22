@@ -81,6 +81,7 @@
     <string name="launcher_transition_stack">Stack</string>
     <!-- Widget -->
     <string name="launcher_widget_add">Add Widget</string>
+    <string name="launcher_setting">Setting</string>
     <string name="launcher_widget_add_hint">Widgets are added to the current page. Drag them like apps.</string>
     <string name="launcher_widget_remove">Remove Widget</string>
     <string name="launcher_widget_size_small">Small</string>

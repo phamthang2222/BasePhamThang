@@ -21,7 +21,6 @@
             android:layout_height="28dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_launcher_menu_wallpaper"
             android:visibility="gone"
             app:tint="@color/launcher_text"
             tools:visibility="visible" />

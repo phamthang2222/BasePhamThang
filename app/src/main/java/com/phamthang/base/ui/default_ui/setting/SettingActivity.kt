@@ -1,6 +1,12 @@
 package com.phamthang.base.ui.default_ui.setting
 
+import android.content.Intent
 import android.view.View
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
@@ -13,10 +19,14 @@ import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.base.CommonVM
 import com.phamthang.base.databinding.ActivitySettingBinding
+import com.phamthang.base.databinding.IncludeSettingRowBinding
 import com.phamthang.base.extention.clickWithBounce
 import com.phamthang.base.extention.getAppVersionName
+import com.phamthang.base.extention.tap
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
+import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
+import com.phamthang.base.ui.feature.weather.WeatherActivity
 import com.phamthang.base.utils.Constants
 import com.phamthang.base.utils.DataProject
 import com.phamthang.base.utils.SystemUtil
@@ -35,7 +45,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
     override fun getViewDataBinding(): ActivitySettingBinding = ActivitySettingBinding.inflate(layoutInflater)
 
     override fun initView() {
-        EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_view)
+       /* EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_view)
         if (sharePrefApp.isRated) {
             binding.llRate.visibility = View.GONE
         } else {
@@ -68,7 +78,16 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
                 })
         }
 
-        binding.tvCurrentLanguage.text = getCurrentLanguage()
+        binding.tvCurrentLanguage.text = getCurrentLanguage()*/
+
+
+        // app setting
+
+        applyStatusBarInset()
+        bindShortcuts()
+        bindCustomizeSection()
+        bindDisplaySection()
+        bindFooter()
 
     }
 
@@ -76,15 +95,13 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
 
     }
 
-    override fun onResume() {
-        super.onResume()
-
-        lifecycleScope.launch {
-            delay(500L)
-            AppOpenManager.getInstance().enableAppResumeWithActivity(SettingActivity::class.java)
+    private fun applyStatusBarInset() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val statusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            view.updatePadding(top = statusBarTop)
+            insets
         }
     }
-
 
     private fun getCurrentLanguage(): String {
         val currentIsoLang = SystemUtil.getPreLanguage(this)
@@ -95,4 +112,93 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
         return currentLang ?: "UnKnown"
     }
 
+
+    private fun bindShortcuts() {
+        binding.cardTheme.clickWithBounce {
+            // TODO: Navigate to Theme screen
+        }
+        binding.cardWeather.clickWithBounce {
+            startActivity(Intent(this, WeatherActivity::class.java))
+        }
+    }
+
+    private fun bindCustomizeSection() {
+        bindSettingRow(
+            binding.rowHomeLayout,
+            R.drawable.ic_setting_home_layout,
+            R.string.setting_default_other
+        ) {
+            startActivity(Intent(this, HomeLayoutActivity::class.java))
+        }
+        bindSettingRow(
+            binding.rowAppName,
+            R.drawable.ic_setting_app_name,
+            R.string.setting_change_app_name
+        ) {
+            // TODO: Navigate to Change app name
+        }
+        bindSettingRow(
+            binding.rowAppIcon,
+            R.drawable.ic_setting_app_icon,
+            R.string.setting_change_app_icon
+        ) {
+            // TODO: Navigate to Change app icon
+        }
+    }
+
+    private fun bindDisplaySection() {
+        bindSettingRow(
+            binding.rowGeneral,
+            R.drawable.ic_setting_general,
+            R.string.setting_general
+        ) {
+            // TODO: Navigate to General settings
+        }
+        bindSettingRow(
+            binding.rowPageTransition,
+            R.drawable.ic_setting_page_transition,
+            R.string.setting_page_transition
+        ) {
+            // TODO: Navigate to Page transition
+        }
+        bindSettingRow(
+            binding.rowAppLibrary,
+            R.drawable.ic_setting_app_library,
+            R.string.setting_app_library
+        ) {
+            // TODO: Navigate to App library
+        }
+        bindSettingRow(
+            binding.rowHiddenApps,
+            R.drawable.ic_setting_hidden_apps,
+            R.string.setting_hidden_apps
+        ) {
+            // TODO: Navigate to Hidden apps
+        }
+        bindSettingRow(
+            binding.rowBadgeNotifications,
+            R.drawable.ic_setting_badge_notifications,
+            R.string.setting_badge_notifications
+        ) {
+            // TODO: Navigate to Badge notifications
+        }
+    }
+
+    private fun bindSettingRow(
+        row: IncludeSettingRowBinding,
+        @DrawableRes iconRes: Int,
+        @StringRes titleRes: Int,
+        onClick: () -> Unit
+    ) {
+        row.ivIcon.setImageResource(iconRes)
+        row.tvTitle.setText(titleRes)
+        row.root.tap { onClick() }
+    }
+
+    private fun bindFooter() {
+        binding.tvVersion.text = getString(
+            R.string.setting_version,
+            this.getAppVersionName()
+        )
+    }
 }

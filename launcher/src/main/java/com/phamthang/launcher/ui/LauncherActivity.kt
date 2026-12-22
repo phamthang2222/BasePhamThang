@@ -20,6 +20,7 @@ import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LauncherSettings
+import com.phamthang.launcher.navigation.LauncherNavigator
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.controller.AppIconLoader
@@ -72,6 +73,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     @Inject
     lateinit var backdrop: GlassBackdrop
+
+    @Inject
+    lateinit var navigator: LauncherNavigator
 
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels()
@@ -224,6 +228,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             sheets = optionSheets,
             widgetData = widgetData,
             externalApps = externalApps,
+            navigator = navigator,
             viewModel = viewModel,
             iconProvider = iconProvider,
             currentState = { currentState },
@@ -252,7 +257,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private fun setupEditBar() {
         binding.btnDone.setOnClickListener { viewModel.exitEditMode() }
         binding.btnEdit.setOnClickListener { menus.showEditMenu(it) }
-        binding.btnAddWidget.setOnClickListener { optionSheets.showWidgetGallery() }
     }
 
     /** Nút Back lùi từng bước: lớp phủ, tìm kiếm Thư viện, chế độ sửa, rồi về trang đầu. */
