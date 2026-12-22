@@ -17,6 +17,7 @@ import com.phamthang.base.extention.clickWithBounce
 import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
+import com.phamthang.base.ui.feature.weather.WeatherActivity
 
 class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
@@ -49,7 +50,7 @@ class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
             // TODO: Navigate to Theme screen
         }
         binding.cardWeather.clickWithBounce {
-            // TODO: Navigate to Weather screen
+            startActivity(Intent(requireContext(), WeatherActivity::class.java))
         }
     }
 

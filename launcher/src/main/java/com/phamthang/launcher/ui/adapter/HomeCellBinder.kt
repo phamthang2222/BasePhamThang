@@ -28,10 +28,14 @@ import kotlin.random.Random
  */
 class HomeCellBinder(private val host: LauncherHost) {
 
-    /** Vẽ app và widget của một trang Home, icon có tên và co theo lưới. */
+    /** Vẽ app và widget của một trang Home; icon co theo lưới, tên app có thể được ẩn trong cài đặt. */
     fun bindPage(cellLayout: CellLayout, page: HomePage) {
         val cells = page.apps.map { Cell.App(it.app, it.item) } + page.widgets.map { Cell.Widget(it.widget, it.item) }
-        bind(cellLayout, cells, CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize))
+        bind(
+            cellLayout,
+            cells,
+            CellStyle(showLabel = host.showPageLabels, iconSize = host.pageIconSize, labelSize = host.pageLabelSize),
+        )
     }
 
     /** Vẽ các app trên Dock: căn giữa, không có tên, icon cùng cỡ với icon trên trang Home. */

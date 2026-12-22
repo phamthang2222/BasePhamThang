@@ -6,8 +6,8 @@ import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.model.LibraryGroup
-import com.phamthang.launcher.model.PageTransition
 import com.phamthang.launcher.model.WeatherPlace
 import com.phamthang.launcher.model.WeatherState
 import com.phamthang.launcher.model.WidgetKind
@@ -38,14 +38,12 @@ data class LauncherUiState(
     val sortedApps: List<LauncherApp> = emptyList(),
     val layout: HomeLayout = HomeLayout(),
     val isEditMode: Boolean = false,
-    val canUndo: Boolean = false,
-    val canRedo: Boolean = false,
     /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
     val newAppKeys: Set<String> = emptySet(),
     /** Các box của Thư viện ứng dụng (Gợi ý, Gần đây, rồi theo danh mục). */
     val libraryGroups: List<LibraryGroup<LauncherApp>> = emptyList(),
-    /** Hiệu ứng khi vuốt giữa các trang Home. */
-    val pageTransition: PageTransition = PageTransition.DEFAULT,
+    /** Tuỳ chọn hiển thị (hiệu ứng, ẩn tên app, cỡ chữ...). Riêng lưới đang vẽ lấy ở [layout]. */
+    val settings: LauncherSettings = LauncherSettings(),
     /** Dữ liệu cho widget Thời tiết và Lịch. */
     val weather: WeatherState = WeatherState(),
     val calendar: CalendarState = CalendarState(),

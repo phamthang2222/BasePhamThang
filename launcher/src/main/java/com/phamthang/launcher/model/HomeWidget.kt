@@ -38,7 +38,7 @@ enum class WidgetSize {
 
 /**
  * Một widget trên trang Home. Được lưu như một ô của lưới với key dạng "widget:<loại>:<id>",
- * nên dùng chung cơ chế đặt, kéo thả, Undo/Redo và lưu Room với icon app.
+ * nên dùng chung cơ chế đặt, kéo thả và lưu Room với icon app.
  * Key app là "package/activity" và package không chứa dấu ":", nên không thể trùng.
  */
 data class HomeWidget(val key: String, val kind: WidgetKind) {

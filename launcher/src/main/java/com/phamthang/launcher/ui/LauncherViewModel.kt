@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -45,7 +46,7 @@ import javax.inject.Inject
  * Giữ và thay đổi trạng thái màn Home.
  *
  * Cách tính vị trí icon nằm ở [HomeLayoutReducer] (hàm thuần, có unit test); lớp này lo thứ tự thao tác,
- * Hoàn tác / Làm lại, lưu xuống bộ nhớ và tải dữ liệu cho widget.
+ * lưu xuống bộ nhớ và tải dữ liệu cho widget.
  */
 @HiltViewModel
 class LauncherViewModel @Inject constructor(
@@ -64,15 +65,15 @@ class LauncherViewModel @Inject constructor(
     private val _events = MutableSharedFlow<LauncherEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<LauncherEvent> = _events.asSharedFlow()
 
-    /** Các bố cục trước đó để Hoàn tác, và các bố cục vừa hoàn tác để Làm lại. Xoá khi vào hoặc thoát chế độ sửa. */
-    private val undoStack = ArrayDeque<HomeLayout>()
-    private val redoStack = ArrayDeque<HomeLayout>()
     private var hasLoadedLayout = false
     private var saveJob: Job? = null
     private var usage = AppUsage()
     private var placeSearchJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            settingsRepository.settings.collect(::onSettingsChanged)
+        }
         viewModelScope.launch {
             appRepository.observeApps().collect { apps -> onAppsChanged(apps) }
         }
@@ -98,11 +99,13 @@ class LauncherViewModel @Inject constructor(
             _uiState.value.layout
         } else {
             hasLoadedLayout = true
-            val settings = settingsRepository.load().getOrDefault(LauncherSettings())
-            _uiState.update { it.copy(pageTransition = settings.transition) }
-            layoutRepository.loadOrDefault(keys, appRepository.preferredDockKeys(apps))
+            val settings = settingsRepository.settings.first()
+            _uiState.update { it.copy(settings = settings) }
+            val saved = layoutRepository.loadOrDefault(keys, appRepository.preferredDockKeys(apps))
+            // Lưới có thể vừa được đổi ở màn "Home layout" trong lúc đang đọc bố cục.
+            HomeLayoutReducer.changeGrid(saved, _uiState.value.settings.grid)
         }
-        val layout = HomeLayoutReducer.reconcile(baseLayout, keys)
+        val layout = arranged(HomeLayoutReducer.reconcile(baseLayout, keys))
         _uiState.update {
             it.copy(
                 isLoading = false,
@@ -116,36 +119,24 @@ class LauncherViewModel @Inject constructor(
         if (!wasLoaded) refreshWidgetData()
     }
 
-    // region Chế độ sửa, Hoàn tác và Làm lại
-
-    /** Vào chế độ sửa; lịch sử Hoàn tác bắt đầu lại từ đầu. */
-    fun enterEditMode() {
-        if (_uiState.value.isEditMode) return
-        undoStack.clear()
-        redoStack.clear()
-        _uiState.update { it.copy(isEditMode = true, canUndo = false, canRedo = false) }
+    /**
+     * Tuỳ chọn vừa đổi, ở màn Home hoặc ở màn "Home layout" của app (màn Home khi đó vẫn chạy ngầm):
+     * xếp lại icon nếu lưới khác, và dồn icon nếu vừa bật Auto arrange.
+     */
+    private fun onSettingsChanged(settings: LauncherSettings) {
+        _uiState.update { it.copy(settings = settings) }
+        // Chưa đọc xong bố cục: onAppsChanged sẽ áp dụng các tuỳ chọn này.
+        if (_uiState.value.isLoading) return
+        applyLayoutChange { HomeLayoutReducer.changeGrid(it, settings.grid) }
     }
+
+    // region Chế độ sửa
+
+    /** Vào chế độ sửa: icon lắc, kéo thả được và hiện thanh chỉnh sửa. */
+    fun enterEditMode() = _uiState.update { it.copy(isEditMode = true) }
 
     /** Thoát chế độ sửa. Bố cục đã được lưu sau mỗi thay đổi nên không cần lưu thêm. */
-    fun exitEditMode() {
-        undoStack.clear()
-        redoStack.clear()
-        _uiState.update { it.copy(isEditMode = false, canUndo = false, canRedo = false) }
-    }
-
-    /** Quay lại bố cục trước thay đổi gần nhất. */
-    fun undo() {
-        val previous = undoStack.removeLastOrNull() ?: return
-        redoStack.addLast(_uiState.value.layout)
-        commit(previous)
-    }
-
-    /** Làm lại thay đổi vừa hoàn tác. */
-    fun redo() {
-        val next = redoStack.removeLastOrNull() ?: return
-        undoStack.addLast(_uiState.value.layout)
-        commit(next)
-    }
+    fun exitEditMode() = _uiState.update { it.copy(isEditMode = false) }
 
     // endregion
 
@@ -157,7 +148,7 @@ class LauncherViewModel @Inject constructor(
      */
     fun moveItem(key: String, target: DropTarget): HomeLayout? {
         val current = _uiState.value.layout
-        val next = HomeLayoutReducer.moveItem(current, key, target)
+        val next = HomeLayoutReducer.moveItem(current, key, target, autoArrange = isAutoArrange)
         if (next == null) {
             if (target is DropTarget.Dock) _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_dock_full))
             return null
@@ -168,7 +159,9 @@ class LauncherViewModel @Inject constructor(
 
     /** Bố cục xem trước khi đang kéo (giữ trang trống để chỉ số trang không đổi). Không lưu. */
     fun previewMove(key: String, target: DropTarget): HomeLayout? =
-        HomeLayoutReducer.moveItem(_uiState.value.layout, key, target, dropEmptyPages = false)
+        HomeLayoutReducer.moveItem(
+            _uiState.value.layout, key, target, dropEmptyPages = false, autoArrange = isAutoArrange,
+        )
 
     /** Chuyển app sang trang khác từ menu nhấn giữ. */
     fun moveToPage(key: String, targetPage: Int) =
@@ -191,30 +184,27 @@ class LauncherViewModel @Inject constructor(
     /** Đưa app từ Thư viện ra màn hình chính. */
     fun addToHome(key: String) = applyLayoutChange { HomeLayoutReducer.addToHome(it, key) }
 
-    /** Đổi kích thước lưới Home (có Undo/Redo như mọi thay đổi bố cục khác). */
+    /** Đổi kích thước lưới Home, icon và widget được xếp lại cho vừa. */
     fun changeGrid(grid: GridSize) = applyLayoutChange { HomeLayoutReducer.changeGrid(it, grid) }
 
     /**
-     * Mọi thay đổi bố cục đi qua đây: nhớ bố cục cũ để hoàn tác rồi áp dụng bố cục mới.
-     * [transform] trả về null khi không thực hiện được; bố cục không đổi thì không ghi vào lịch sử.
+     * Mọi thay đổi bố cục đi qua đây: tính bố cục mới, hiện lên rồi lưu lại.
+     * Đang bật Auto arrange thì icon được dồn lại sau mỗi thay đổi.
+     * [transform] trả về null khi không thực hiện được; bố cục không đổi thì không làm gì.
      */
     private fun applyLayoutChange(transform: (HomeLayout) -> HomeLayout?) {
         val current = _uiState.value.layout
-        val next = transform(current) ?: return
+        val next = arranged(transform(current) ?: return)
         if (next == current) return
-        undoStack.addLast(current)
-        if (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
-        redoStack.clear()
-        commit(next)
+        _uiState.update { it.copy(layout = next).withLibrary() }
+        persist(next)
     }
 
-    /** Hiện bố cục mới và lưu lại. */
-    private fun commit(layout: HomeLayout) {
-        _uiState.update {
-            it.copy(layout = layout, canUndo = undoStack.isNotEmpty(), canRedo = redoStack.isNotEmpty()).withLibrary()
-        }
-        persist(layout)
-    }
+    private val isAutoArrange: Boolean get() = _uiState.value.settings.autoArrange
+
+    /** [layout] sau khi dồn icon nếu đang bật Auto arrange, ngược lại giữ nguyên. */
+    private fun arranged(layout: HomeLayout): HomeLayout =
+        if (isAutoArrange) HomeLayoutReducer.autoArrange(layout) else layout
 
     /** Lưu bố cục (kể cả lưới) ở luồng nền; thay đổi liên tiếp thì chỉ cần lần lưu cuối. */
     private fun persist(layout: HomeLayout) {
@@ -315,10 +305,9 @@ class LauncherViewModel @Inject constructor(
 
     /** Đổi hiệu ứng khi vuốt trang và lưu lại. */
     fun setPageTransition(transition: PageTransition) {
-        if (_uiState.value.pageTransition == transition) return
-        _uiState.update { it.copy(pageTransition = transition) }
+        if (_uiState.value.settings.transition == transition) return
         viewModelScope.launch {
-            settingsRepository.setTransition(transition).onFailure {
+            settingsRepository.update { it.copy(transition = transition) }.onFailure {
                 _events.tryEmit(LauncherEvent.ShowMessage(R.string.launcher_save_failed))
             }
         }
@@ -378,7 +367,6 @@ class LauncherViewModel @Inject constructor(
     // endregion
 
     private companion object {
-        const val MAX_HISTORY = 30
         const val WIDGET_ID_LENGTH = 8
         const val CALENDAR_EVENT_LIMIT = 3
         const val CALENDAR_WINDOW_MS = 2 * 24 * 60 * 60 * 1000L

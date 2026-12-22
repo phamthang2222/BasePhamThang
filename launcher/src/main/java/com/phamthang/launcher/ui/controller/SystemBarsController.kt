@@ -15,7 +15,8 @@ import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
  * Quản lý mép trên và mép dưới màn hình: chừa chỗ cho thanh hệ thống, tai thỏ,
- * và đổi qua lại giữa thanh trạng thái (chế độ thường) với thanh chỉnh sửa (chế độ sửa).
+ * đổi qua lại giữa thanh trạng thái (chế độ thường) với thanh chỉnh sửa (chế độ sửa),
+ * và ẩn thanh điều hướng nếu người dùng chọn Hide navigation.
  */
 class SystemBarsController(
     private val window: Window,
@@ -32,9 +33,12 @@ class SystemBarsController(
     /** Chế độ của thanh trên cùng đang áp dụng: null = chưa áp dụng lần nào. */
     private var appliedEditMode: Boolean? = null
 
-    /** Khoảng phải tránh ở mép trên (thanh trạng thái hoặc tai thỏ) và mép dưới (thanh điều hướng), theo px. */
+    /** Đang ẩn thanh điều hướng theo cài đặt Hide navigation. */
+    private var isNavigationHidden = false
+
+    /** Khoảng phải tránh ở mép trên (thanh trạng thái hoặc tai thỏ) và mép dưới (thanh điều hướng, 0 khi đang ẩn), theo px. */
     val topInset: Int get() = maxOf(bars.top, cutout.top)
-    val bottomInset: Int get() = bars.bottom
+    val bottomInset: Int get() = if (isNavigationHidden) 0 else bars.bottom
 
     /** Vẽ tràn viền và bắt đầu theo dõi kích thước thanh hệ thống. */
     fun attach() {
@@ -59,10 +63,37 @@ class SystemBarsController(
             insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top,
             cutout.top,
         )
-        val spotlight = binding.spotlightOverlay
-        spotlight.setPadding(spotlight.paddingLeft, topInset, spotlight.paddingRight, bottomInset)
+        applySpotlightPadding()
         applyEditMode(isEditMode(), force = true)
     }
+
+    /**
+     * Ẩn hoặc hiện lại thanh điều hướng dưới cùng, chỉ trong màn Home. Khi ẩn, Dock hạ xuống lấp chỗ của thanh;
+     * vuốt từ mép dưới lên thì thanh hiện tạm rồi tự ẩn. Thanh trạng thái không bị ảnh hưởng.
+     */
+    fun setNavigationHidden(hidden: Boolean) {
+        if (isNavigationHidden == hidden) return
+        isNavigationHidden = hidden
+        if (hidden) {
+            insetsController().hide(WindowInsetsCompat.Type.navigationBars())
+        } else {
+            insetsController().show(WindowInsetsCompat.Type.navigationBars())
+        }
+        applySpotlightPadding()
+        applyEditMode(isEditMode(), force = true)
+    }
+
+    /** Lớp tìm kiếm phủ kín màn hình nên tự chừa chỗ cho hai mép. */
+    private fun applySpotlightPadding() {
+        val spotlight = binding.spotlightOverlay
+        spotlight.setPadding(spotlight.paddingLeft, topInset, spotlight.paddingRight, bottomInset)
+    }
+
+    /** Nơi ẩn / hiện thanh hệ thống; thanh đang ẩn thì vuốt từ mép màn hình để hiện tạm. */
+    private fun insetsController(): WindowInsetsControllerCompat =
+        WindowCompat.getInsetsController(window, binding.rootLauncher).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
     /**
      * Chế độ sửa: ẩn thanh trạng thái, thanh chỉnh sửa nằm đúng chỗ đó (vuốt từ mép trên vẫn kéo thanh trạng thái ra tạm).
@@ -76,16 +107,14 @@ class SystemBarsController(
         if (!force && !modeChanged) return
         appliedEditMode = editing
 
-        val insetsController = WindowCompat.getInsetsController(window, binding.rootLauncher)
-        insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (editing) {
-            insetsController.hide(WindowInsetsCompat.Type.statusBars())
+            insetsController().hide(WindowInsetsCompat.Type.statusBars())
         } else {
-            insetsController.show(WindowInsetsCompat.Type.statusBars())
+            insetsController().show(WindowInsetsCompat.Type.statusBars())
         }
 
         val editBarHeight = resizeEditBar()
-        binding.homeContent.setPadding(bars.left, if (editing) editBarHeight else topInset, bars.right, bars.bottom)
+        binding.homeContent.setPadding(bars.left, if (editing) editBarHeight else topInset, bars.right, bottomInset)
         if (modeChanged) toggleEditBar(editing)
     }
 

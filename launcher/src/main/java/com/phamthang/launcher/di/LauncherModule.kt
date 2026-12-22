@@ -18,6 +18,8 @@ import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
 import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.LauncherSettingsRepositoryImpl
+import com.phamthang.launcher.repository.WeatherDetailRepository
+import com.phamthang.launcher.repository.WeatherDetailRepositoryImpl
 import com.phamthang.launcher.repository.WeatherRepository
 import com.phamthang.launcher.repository.WeatherRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
@@ -33,7 +35,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
-/** Khai báo cho Hilt: interface nào dùng class nào, và cách tạo database, API thời tiết. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class LauncherModule {
@@ -57,6 +58,10 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWeatherDetailRepository(impl: WeatherDetailRepositoryImpl): WeatherDetailRepository
 
     @Binds
     @Singleton

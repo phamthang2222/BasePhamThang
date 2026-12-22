@@ -1,0 +1,72 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="210dp"
+    android:height="195dp"
+    android:viewportWidth="210"
+    android:viewportHeight="195">
+    <!-- Radial glow approximating SVG filter0_d_0_48 (feGaussianBlur stdDeviation=11.3077) -->
+    <path android:pathData="M73.782,102.398 a55,55 0 1,0 110,0 a55,55 0 1,0 -110,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="128.782"
+                android:centerY="102.398"
+                android:gradientRadius="55"
+                android:type="radial">
+                <item android:color="#75FFCC47" android:offset="0.55" />
+                <item android:color="#00FFCC47" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Sunlight circle -->
+    <path android:pathData="M90.4615,102.398 a38.3205,38.3205 0 1,0 76.641,0 a38.3205,38.3205 0 1,0 -76.641,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="128.782"
+                android:startY="64.0771"
+                android:endX="128.782"
+                android:endY="140.718"
+                android:type="linear">
+                <item android:color="#FFFFF4A6" android:offset="0" />
+                <item android:color="#FFFFD33A" android:offset="0.5" />
+                <item android:color="#FFFFA423" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Breeze -->
+    <path
+        android:fillColor="#C2FFFFFF"
+        android:pathData="M38.9482,91.7183C38.9482,91.0244 39.5108,90.4619 40.2047,90.4619H60.3072C61.0011,90.4619 61.5636,91.0244 61.5636,91.7183C61.5636,92.4122 61.0011,92.9747 60.3072,92.9747H40.2047C39.5108,92.9747 38.9482,92.4122 38.9482,91.7183Z" />
+    <path
+        android:fillColor="#C2FFFFFF"
+        android:pathData="M145.743,70.3589C145.743,69.6651 146.306,69.1025 147,69.1025H157.051C157.745,69.1025 158.307,69.6651 158.307,70.3589C158.307,71.0528 157.745,71.6154 157.051,71.6154H147C146.306,71.6154 145.743,71.0528 145.743,70.3589Z" />
+    <path
+        android:fillColor="#C2FFFFFF"
+        android:pathData="M155.795,138.205C155.795,137.511 156.357,136.948 157.051,136.948H172.128C172.822,136.948 173.385,137.511 173.385,138.205C173.385,138.899 172.822,139.461 172.128,139.461H157.051C156.357,139.461 155.795,138.899 155.795,138.205Z" />
+    <!-- Clouds / Soft edge -->
+    <path android:pathData="M10,191.25V167.5C10,155 28.75,146.25 37.5,151.25C50,113.75 110,112.5 118.75,157.5C146.25,150 162.5,166.25 166.25,191.25H10Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="10"
+                android:startY="123.409"
+                android:endX="10"
+                android:endY="191.25"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0" />
+                <item android:color="#FFD0E6FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M72.5,191.25C76.25,171.25 95,161.25 112.5,166.25C123.75,143.75 141.25,140 162.5,146.25C173.75,123.75 192.5,123.75 205,123.75V191.25H72.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="72.5"
+                android:startY="123.75"
+                android:endX="72.5"
+                android:endY="191.25"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0" />
+                <item android:color="#FFD0E6FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -19,9 +19,13 @@ import com.phamthang.base.databinding.ActivityHomeLayoutBinding
 import com.phamthang.base.databinding.IncludeHomeLayoutGridItemBinding
 import com.phamthang.base.databinding.IncludeHomeLayoutToggleRowBinding
 import com.phamthang.base.extention.tap
+import com.phamthang.base.extention.toast
+import com.phamthang.launcher.R as LauncherR
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
+/** Màn Home layout: chọn lưới, ẩn thanh điều hướng, tự dồn icon, ẩn tên app và cỡ chữ cho màn Home của launcher. */
 @AndroidEntryPoint
 class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>() {
 
@@ -40,9 +44,15 @@ class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>
     override fun bindViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
+                // Chưa đọc xong tuỳ chọn đã lưu thì chưa vẽ, để không nháy giá trị mặc định.
+                viewModel.uiState.filterNotNull().collect { state ->
                     renderState(state)
                 }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.saveFailed.collect { toast(getString(LauncherR.string.launcher_save_failed)) }
             }
         }
     }

@@ -2,8 +2,6 @@
 <resources>
     <string name="launcher_done">Done</string>
     <string name="launcher_edit">Edit</string>
-    <string name="launcher_undo">Undo</string>
-    <string name="launcher_redo">Redo</string>
     <string name="launcher_wallpaper">Wallpaper</string>
     <string name="launcher_search">Search</string>
     <string name="launcher_search_apps">Search apps</string>
@@ -22,7 +20,7 @@
     <string name="launcher_is_not_default">This app is not your default Home screen yet.</string>
     <string name="launcher_open_preview">Open Home screen</string>
     <string name="launcher_setup_title">Home Screen Launcher</string>
-    <string name="launcher_setup_description">A clean Home screen with pages of rounded icons, a glass Dock, App Library and quick search. Long press an empty area to edit, drag icons to rearrange, and use Undo or Redo while editing.</string>
+    <string name="launcher_setup_description">A clean Home screen with pages of rounded icons, a glass Dock, App Library and quick search. Long press an empty area to edit and drag icons to rearrange.</string>
     <string name="launcher_edit_home">Edit Home Screen</string>
     <string name="launcher_add_to_dock">Add to Dock</string>
     <string name="launcher_remove_from_dock">Remove from Dock</string>

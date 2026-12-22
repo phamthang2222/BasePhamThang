@@ -138,26 +138,6 @@
             style="@style/LauncherPillButton"
             android:text="@string/launcher_edit" />
 
-        <ImageView
-            android:id="@+id/btnUndo"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_launcher_pill"
-            android:contentDescription="@string/launcher_undo"
-            android:padding="9dp"
-            android:src="@drawable/ic_launcher_undo" />
-
-        <ImageView
-            android:id="@+id/btnRedo"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_launcher_pill"
-            android:contentDescription="@string/launcher_redo"
-            android:padding="9dp"
-            android:src="@drawable/ic_launcher_redo" />
-
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"

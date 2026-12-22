@@ -112,6 +112,7 @@ object HomeLayoutReducer {
      * Kéo thả: đưa [key] (đang ở trang, Dock hoặc chỉ trong Thư viện) tới [target].
      * Trả về null nếu không thả được (Dock đầy).
      *
+     * @param autoArrange true khi đang bật Auto arrange: dồn icon trước và sau khi đặt, để icon rơi đúng ô đã thả.
      * @param dropEmptyPages false khi xem trước lúc đang kéo, để chỉ số trang không bị lệch.
      */
     fun moveItem(
@@ -119,14 +120,16 @@ object HomeLayoutReducer {
         key: String,
         target: DropTarget,
         dropEmptyPages: Boolean = true,
+        autoArrange: Boolean = false,
     ): HomeLayout? {
-        val removed = layout.copy(
+        val lifted = layout.copy(
             pages = layout.pages.map { page -> page.filterNot { it.key == key } },
             dock = layout.dock - key,
             libraryOnly = layout.libraryOnly - key,
         )
+        val removed = if (autoArrange) autoArrange(lifted) else lifted
         val grid = layout.grid
-        val result = when (target) {
+        val placedLayout = when (target) {
             is DropTarget.Dock -> {
                 if (HomeWidget.isWidgetKey(key) || removed.dock.size >= DOCK_SIZE) return null
                 val dock = removed.dock.toMutableList()
@@ -146,7 +149,17 @@ object HomeLayoutReducer {
                 removed.copy(pages = cascade(pages, target.page + 1, overflow, grid))
             }
         }
+        val result = if (autoArrange) autoArrange(placedLayout) else placedLayout
         return if (dropEmptyPages) result.copy(pages = dropEmptyPages(result.pages)) else result
+    }
+
+    /**
+     * Auto arrange: trong từng trang, dồn app vào các ô trống theo thứ tự đọc. Widget đứng yên,
+     * app không chuyển sang trang khác. Bố cục đã kín thì trả về chính [layout].
+     */
+    fun autoArrange(layout: HomeLayout): HomeLayout {
+        val pages = layout.pages.map { page -> pack(page, layout.grid) }
+        return if (pages == layout.pages) layout else layout.copy(pages = pages)
     }
 
     /** Chuyển app sang trang [targetPage] (từ menu). Bằng số trang hiện có thì tạo trang mới. */
@@ -366,6 +379,16 @@ object HomeLayoutReducer {
             result.add(first.copy(x = 0, y = 0, spanX = 1, spanY = 1))
         }
         return sortReading(result) to overflow
+    }
+
+    /** Dồn app của một trang vào các ô không có widget, giữ nguyên thứ tự đọc. */
+    private fun pack(items: List<GridItem>, grid: GridSize): List<GridItem> {
+        val (singles, spanned) = sortReading(items).partition { it.isSingleCell }
+        val available = readingOrderCells(grid).filter { (x, y) -> spanned.none { it.covers(x, y) } }
+        val packed = singles.mapIndexed { index, item ->
+            available.getOrNull(index)?.let { (x, y) -> item.copy(x = x, y = y) } ?: item
+        }
+        return sortReading(spanned + packed)
     }
 
     /** Đặt [key] vào ô trống đầu tiên tìm thấy từ trang đầu; mọi trang đều đầy thì thêm trang mới. */

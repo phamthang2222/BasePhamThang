@@ -1,5 +1,6 @@
 package com.phamthang.launcher.repository
 
+import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 
 /**
@@ -20,4 +21,10 @@ interface HomeLayoutRepository {
 
     /** Ghi đè toàn bộ bố cục đã lưu, kể cả lưới. */
     suspend fun save(layout: HomeLayout): Result<Unit>
+
+    /**
+     * Đổi lưới từ ngoài màn Home (màn "Home layout" của app): xếp lại bố cục đã lưu theo [grid] rồi lưu.
+     * Màn Home đang mở ngầm cũng tự xếp lại, vì nó theo dõi [LauncherSettingsRepository.settings].
+     */
+    suspend fun changeGrid(grid: GridSize): Result<Unit>
 }

@@ -33,7 +33,7 @@ sealed interface DropTarget {
 }
 
 /**
- * Bố cục màn Home, chỉ chứa key của app để dễ lưu và so sánh (Undo/Redo).
+ * Bố cục màn Home, chỉ chứa key của app để dễ lưu và so sánh.
  *
  * @property grid kích thước lưới mỗi trang (người dùng chọn, mặc định [COLUMNS]x[ROWS]).
  * @property pages các trang Home; mỗi trang là danh sách ô đã đặt trên lưới [grid], có thể có ô trống.

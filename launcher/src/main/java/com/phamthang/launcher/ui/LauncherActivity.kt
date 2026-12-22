@@ -19,6 +19,7 @@ import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.controller.AppIconLoader
@@ -247,10 +248,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         )
     }
 
-    /** Các nút trên thanh chỉnh sửa: Hoàn tác, Làm lại, Xong, Sửa, Thêm widget. */
+    /** Các nút trên thanh chỉnh sửa: Xong, Sửa, Thêm widget. */
     private fun setupEditBar() {
-        binding.btnUndo.setOnClickListener { viewModel.undo() }
-        binding.btnRedo.setOnClickListener { viewModel.redo() }
         binding.btnDone.setOnClickListener { viewModel.exitEditMode() }
         binding.btnEdit.setOnClickListener { menus.showEditMenu(it) }
         binding.btnAddWidget.setOnClickListener { optionSheets.showWidgetGallery() }
@@ -300,24 +299,31 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         currentState = state
 
         systemBars.applyEditMode(state.isEditMode)
-        renderHistoryButton(binding.btnUndo, state.canUndo)
-        renderHistoryButton(binding.btnRedo, state.canRedo)
+        systemBars.setNavigationHidden(state.settings.hideNavigation)
 
         val editChanged = previous.isEditMode != state.isEditMode
         val gridChanged = previous.layout.grid != state.layout.grid
-        if (gridChanged) iconMetrics.update(state.layout.grid)
-        pager.setTransition(state.pageTransition)
+        val labelsChanged = hasLabelStyleChanged(previous.settings, state.settings)
+        if (gridChanged || labelsChanged) iconMetrics.update(state.layout.grid, state.settings)
+        pager.setTransition(state.settings.transition)
         if (previous.sortedApps != state.sortedApps) iconLoader.preload(state, pager.currentPage)
 
-        if (force || editChanged || gridChanged || hasPageContentChanged(previous, state)) {
+        val styleChanged = force || editChanged || gridChanged || labelsChanged
+        if (styleChanged || hasPageContentChanged(previous, state)) {
             pager.adapter.submit(state.homePages, state.layout.grid)
         } else if (previous.weather != state.weather || previous.calendar != state.calendar) {
             refreshWidgets()
         }
         if (previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
-        if (force || editChanged || gridChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
+        if (styleChanged || previous.dock != state.dock) cellBinder.bindDock(binding.dockCells, state.dock)
         searchPill.render()
     }
+
+    /** Cách hiện tên app (ẩn hay hiện, cỡ chữ) có khác lần vẽ trước không. */
+    private fun hasLabelStyleChanged(previous: LauncherSettings, settings: LauncherSettings): Boolean =
+        previous.hideAppName != settings.hideAppName ||
+            previous.flexibleTextSize != settings.flexibleTextSize ||
+            previous.textSizePercent != settings.textSizePercent
 
     /** Nội dung các trang (kể cả Thư viện) có khác lần vẽ trước không. */
     private fun hasPageContentChanged(previous: LauncherUiState, state: LauncherUiState): Boolean =
@@ -326,12 +332,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             previous.pages != state.pages ||
             previous.sortedApps != state.sortedApps ||
             previous.libraryGroups != state.libraryGroups
-
-    /** Bật hoặc làm mờ nút Hoàn tác / Làm lại. */
-    private fun renderHistoryButton(button: View, enabled: Boolean) {
-        button.isEnabled = enabled
-        button.alpha = if (enabled) 1f else DISABLED_ALPHA
-    }
 
     /** Vẽ lại nội dung widget trên các trang đang hiển thị (trang khác sẽ được vẽ khi gắn lại). */
     private fun refreshWidgets() {
@@ -362,7 +362,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         }
 
         override fun onPageAreaResized() {
-            if (iconMetrics.update(currentState.layout.grid) && !drag.isDragging) {
+            if (iconMetrics.update(currentState.layout.grid, currentState.settings) && !drag.isDragging) {
                 // Đang giữa lượt layout nên phải chờ xong mới gắn lại trang.
                 binding.vpPages.post { render(currentState, force = true) }
             }
@@ -395,6 +395,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override val pageIconSize: Int get() = iconMetrics.iconSize
 
     override val pageLabelSize: Float get() = iconMetrics.labelSize
+
+    override val showPageLabels: Boolean get() = !currentState.settings.hideAppName
 
     override val widgetSnapshot: WidgetSnapshot
         get() = WidgetSnapshot(System.currentTimeMillis(), battery, currentState.weather, currentState.calendar)
@@ -444,9 +446,4 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     // endregion
-
-    private companion object {
-        /** Độ mờ của nút Hoàn tác / Làm lại khi không dùng được. */
-        const val DISABLED_ALPHA = 0.4f
-    }
 }

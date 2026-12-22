@@ -2,8 +2,6 @@
 <resources>
     <string name="launcher_done">Xong</string>
     <string name="launcher_edit">Sửa</string>
-    <string name="launcher_undo">Hoàn tác</string>
-    <string name="launcher_redo">Làm lại</string>
     <string name="launcher_wallpaper">Hình nền</string>
     <string name="launcher_search">Tìm kiếm</string>
     <string name="launcher_search_apps">Tìm ứng dụng</string>
@@ -22,7 +20,7 @@
     <string name="launcher_is_not_default">Ứng dụng này chưa phải Màn hình chính mặc định.</string>
     <string name="launcher_open_preview">Mở Màn hình chính</string>
     <string name="launcher_setup_title">Launcher Màn hình chính</string>
-    <string name="launcher_setup_description">Màn hình chính gọn gàng với các trang icon bo góc, Dock kính mờ, Thư viện ứng dụng và tìm kiếm nhanh. Nhấn giữ chỗ trống để sửa, kéo icon để sắp xếp, dùng Hoàn tác hoặc Làm lại khi đang sửa.</string>
+    <string name="launcher_setup_description">Màn hình chính gọn gàng với các trang icon bo góc, Dock kính mờ, Thư viện ứng dụng và tìm kiếm nhanh. Nhấn giữ chỗ trống để sửa và kéo icon để sắp xếp.</string>
     <string name="launcher_edit_home">Chỉnh sửa Màn hình chính</string>
     <string name="launcher_add_to_dock">Thêm vào Dock</string>
     <string name="launcher_remove_from_dock">Xóa khỏi Dock</string>

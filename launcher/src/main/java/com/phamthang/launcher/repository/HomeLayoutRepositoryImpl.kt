@@ -8,9 +8,12 @@ import com.phamthang.launcher.data.HomeItemEntity.Companion.CONTAINER_PAGE
 import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
-import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -23,57 +26,84 @@ class HomeLayoutRepositoryImpl @Inject constructor(
     private val settingsRepository: LauncherSettingsRepository,
 ) : HomeLayoutRepository {
 
+    /** Mỗi lúc chỉ một lần đọc hoặc ghi bố cục, để không đọc phải lưới mới kèm vị trí icon cũ. */
+    private val mutex = Mutex()
+
     override suspend fun load(): Result<HomeLayout?> = withContext(Dispatchers.IO) {
-        runCatching {
-            val items = dao.getAll()
-            if (items.isEmpty()) return@runCatching null
-            val pages = items.filter { it.container == CONTAINER_PAGE }
-                .groupBy { it.page }
-                .toSortedMap()
-                .values
-                .map { page ->
-                    page.sortedWith(compareBy({ it.cellY }, { it.cellX }))
-                        .map { GridItem(it.componentKey, it.cellX, it.cellY, it.spanX, it.spanY) }
-                }
-            HomeLayout(
-                grid = savedGrid(),
-                pages = pages.ifEmpty { listOf(emptyList()) },
-                dock = items.filter { it.container == CONTAINER_DOCK }.sortedBy { it.rank }.map { it.componentKey },
-                libraryOnly = items.filter { it.container == CONTAINER_LIBRARY_ONLY }.map { it.componentKey }.toSet(),
-            )
-        }
+        runCatching { mutex.withLock { read() } }
     }
 
     override suspend fun loadOrDefault(sortedKeys: List<String>, preferredDock: List<String>): HomeLayout =
         load().getOrNull() ?: HomeLayoutReducer.createDefault(sortedKeys, preferredDock, savedGrid())
 
-    override suspend fun save(layout: HomeLayout): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
-            val gridResult = settingsRepository.setGrid(layout.grid)
-            val pageItems = layout.pages.flatMapIndexed { pageIndex, page ->
-                page.mapIndexed { rank, item ->
-                    HomeItemEntity(
-                        componentKey = item.key,
-                        container = CONTAINER_PAGE,
-                        page = pageIndex,
-                        rank = rank,
-                        cellX = item.x,
-                        cellY = item.y,
-                        spanX = item.spanX,
-                        spanY = item.spanY,
-                    )
-                }
+    override suspend fun save(layout: HomeLayout): Result<Unit> {
+        // Báo lưới mới trước khi chuyển sang luồng nền: cài đặt và bố cục trên màn Home không bao giờ lệch nhau.
+        val gridResult = settingsRepository.update { it.copy(grid = layout.grid) }
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                mutex.withLock { dao.replaceAll(toRows(layout)) }
+                // Lưu lưới lỗi thì vẫn lưu vị trí icon ở trên, rồi mới báo lỗi.
+                gridResult.getOrThrow()
             }
-            val dockItems = layout.dock.mapIndexed { rank, key -> HomeItemEntity(key, CONTAINER_DOCK, 0, rank) }
-            val libraryItems = layout.libraryOnly.mapIndexed { rank, key ->
-                HomeItemEntity(key, CONTAINER_LIBRARY_ONLY, 0, rank)
-            }
-            dao.replaceAll(pageItems + dockItems + libraryItems)
-            // Lưu lưới lỗi thì vẫn lưu vị trí icon ở trên, rồi mới báo lỗi.
-            gridResult.getOrThrow()
         }
     }
 
-    /** Lưới người dùng đã chọn; chưa chọn hoặc đọc lỗi thì là lưới mặc định. */
-    private suspend fun savedGrid(): GridSize = settingsRepository.load().getOrDefault(LauncherSettings()).grid
+    // Rời màn hình ngay sau khi bấm thì vẫn phải xếp lại và lưu xong, nên phần này không huỷ được.
+    override suspend fun changeGrid(grid: GridSize): Result<Unit> = withContext(NonCancellable + Dispatchers.IO) {
+        runCatching {
+            mutex.withLock {
+                val current = read()
+                val gridResult = settingsRepository.update { it.copy(grid = grid) }
+                // Chưa có bố cục thì chỉ cần nhớ lưới: lần đầu mở launcher sẽ tạo bố cục theo lưới này.
+                if (current != null) dao.replaceAll(toRows(HomeLayoutReducer.changeGrid(current, grid)))
+                gridResult.getOrThrow()
+            }
+        }
+    }
+
+    /** Đọc các dòng trong Room thành [HomeLayout]; null nếu chưa có dòng nào. */
+    private suspend fun read(): HomeLayout? {
+        val items = dao.getAll()
+        if (items.isEmpty()) return null
+        val pages = items.filter { it.container == CONTAINER_PAGE }
+            .groupBy { it.page }
+            .toSortedMap()
+            .values
+            .map { page ->
+                page.sortedWith(compareBy({ it.cellY }, { it.cellX }))
+                    .map { GridItem(it.componentKey, it.cellX, it.cellY, it.spanX, it.spanY) }
+            }
+        return HomeLayout(
+            grid = savedGrid(),
+            pages = pages.ifEmpty { listOf(emptyList()) },
+            dock = items.filter { it.container == CONTAINER_DOCK }.sortedBy { it.rank }.map { it.componentKey },
+            libraryOnly = items.filter { it.container == CONTAINER_LIBRARY_ONLY }.map { it.componentKey }.toSet(),
+        )
+    }
+
+    /** Đổi [layout] thành các dòng để ghi vào Room. */
+    private fun toRows(layout: HomeLayout): List<HomeItemEntity> {
+        val pageItems = layout.pages.flatMapIndexed { pageIndex, page ->
+            page.mapIndexed { rank, item ->
+                HomeItemEntity(
+                    componentKey = item.key,
+                    container = CONTAINER_PAGE,
+                    page = pageIndex,
+                    rank = rank,
+                    cellX = item.x,
+                    cellY = item.y,
+                    spanX = item.spanX,
+                    spanY = item.spanY,
+                )
+            }
+        }
+        val dockItems = layout.dock.mapIndexed { rank, key -> HomeItemEntity(key, CONTAINER_DOCK, 0, rank) }
+        val libraryItems = layout.libraryOnly.mapIndexed { rank, key ->
+            HomeItemEntity(key, CONTAINER_LIBRARY_ONLY, 0, rank)
+        }
+        return pageItems + dockItems + libraryItems
+    }
+
+    /** Lưới người dùng đã chọn; chưa chọn thì là lưới mặc định. */
+    private suspend fun savedGrid(): GridSize = settingsRepository.settings.first().grid
 }

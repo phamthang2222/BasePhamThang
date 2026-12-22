@@ -1,17 +1,19 @@
 package com.phamthang.launcher.repository
 
-import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.LauncherSettings
-import com.phamthang.launcher.model.PageTransition
+import kotlinx.coroutines.flow.Flow
 
-/** Tuỳ chọn hiển thị của launcher: lưới và hiệu ứng chuyển trang. */
+/**
+ * Tuỳ chọn hiển thị của launcher. Màn Home và màn "Home layout" của app dùng chung một repository này,
+ * nên đổi ở một nơi thì nơi kia thấy ngay.
+ */
 interface LauncherSettingsRepository {
-    /** Tuỳ chọn đã lưu; mục chưa chọn thì là giá trị mặc định. */
-    suspend fun load(): Result<LauncherSettings>
+    /** Tuỳ chọn hiện tại, rồi mỗi lần có thay đổi; mục chưa chọn thì là giá trị mặc định. */
+    val settings: Flow<LauncherSettings>
 
-    /** Lưu kích thước lưới. Màn Home không gọi thẳng hàm này mà lưu qua [HomeLayoutRepository.save]. */
-    suspend fun setGrid(grid: GridSize): Result<Unit>
-
-    /** Lưu hiệu ứng chuyển trang. */
-    suspend fun setTransition(transition: PageTransition): Result<Unit>
+    /**
+     * Đổi tuỳ chọn: [settings] có giá trị mới ngay, sau đó mới ghi xuống bộ nhớ.
+     * Muốn đổi lưới thì dùng [HomeLayoutRepository.changeGrid], vì icon cũng phải xếp lại theo lưới mới.
+     */
+    suspend fun update(transform: (LauncherSettings) -> LauncherSettings): Result<Unit>
 }

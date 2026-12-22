@@ -14,7 +14,7 @@
     android:paddingTop="12dp"
     android:paddingBottom="12dp">
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="72dp"
         android:layout_height="140dp"
         app:cardCornerRadius="8dp"
@@ -105,7 +105,7 @@
                     android:background="@color/white" />
             </LinearLayout>
         </FrameLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:layout_width="wrap_content"
