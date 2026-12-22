@@ -39,6 +39,7 @@ class ClockWidgetView(context: Context) : BaseWidgetContent(context) {
         }
     }
 
+    /** Tạo các dòng giờ thế giới, bỏ qua thành phố trùng múi giờ của máy. */
     private fun buildWorldRows() {
         val localId = TimeZone.getDefault().id
         val inflater = LayoutInflater.from(context)
@@ -50,6 +51,7 @@ class ClockWidgetView(context: Context) : BaseWidgetContent(context) {
         }
     }
 
+    /** Thành phố trong danh sách giờ thế giới. */
     private data class WorldCity(val zoneId: String, val nameRes: Int)
 
     private companion object {

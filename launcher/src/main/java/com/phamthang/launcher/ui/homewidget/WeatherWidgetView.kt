@@ -68,6 +68,7 @@ class WeatherWidgetView(context: Context) : BaseWidgetContent(context) {
         binding.weatherSide.requestLayout()
     }
 
+    /** Hàng dự báo theo giờ; ô đầu tiên là "Bây giờ". */
     private fun bindHourly(snapshot: WidgetSnapshot) {
         val hours = snapshot.weather.report?.hourly.orEmpty()
         if (hourCells.isEmpty()) {

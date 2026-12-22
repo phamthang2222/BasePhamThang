@@ -11,7 +11,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** Lưu lưới và hiệu ứng chuyển trang trong SharedPreferences riêng của launcher. */
+/**
+ * Lưu lưới và hiệu ứng chuyển trang trong SharedPreferences riêng của launcher.
+ * Ghi bằng commit ở luồng nền, để luồng chính không phải chờ ghi xong khi Activity dừng.
+ */
 class LauncherSettingsRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : LauncherSettingsRepository {
@@ -30,11 +33,11 @@ class LauncherSettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setGrid(grid: GridSize): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching { prefs.edit { putString(KEY_GRID, grid.id) } }
+        runCatching { prefs.edit(commit = true) { putString(KEY_GRID, grid.id) } }
     }
 
     override suspend fun setTransition(transition: PageTransition): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching { prefs.edit { putString(KEY_TRANSITION, transition.name) } }
+        runCatching { prefs.edit(commit = true) { putString(KEY_TRANSITION, transition.name) } }
     }
 
     private companion object {

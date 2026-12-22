@@ -36,6 +36,7 @@ object WeatherMapper {
         )
     }
 
+    /** Vài giờ tới kể từ [nowMillis], bỏ giờ thiếu số liệu. */
     private fun toHourly(dto: ForecastDto, nowMillis: Long): List<HourlyWeather> {
         val hourly = dto.hourly ?: return emptyList()
         val times = hourly.time.orEmpty()
@@ -53,6 +54,7 @@ object WeatherMapper {
         }.take(HOURLY_COUNT)
     }
 
+    /** Kết quả tìm thành phố, bỏ mục thiếu tên hoặc toạ độ. */
     fun toPlaces(dto: GeocodingDto): List<WeatherPlace> = dto.results.orEmpty().mapNotNull { place ->
         val name = place.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
         val latitude = place.latitude ?: return@mapNotNull null

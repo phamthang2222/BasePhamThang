@@ -13,6 +13,7 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherWallpaperTileBinding
 import com.phamthang.launcher.databinding.ViewLauncherWallpaperPickerBinding
 import com.phamthang.launcher.glass.HomeBlurController
+import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.wallpaper.WallpaperPreset
 import com.phamthang.launcher.wallpaper.WallpaperPresets
 
@@ -28,17 +29,16 @@ class WallpaperPickerPanel(
 
     val isShowing: Boolean get() = binding != null
 
+    /**
+     * Mở bảng. [onPreset]: chọn hình có sẵn; [onPickPhoto]: bấm ô "Chọn ảnh".
+     * [bottomInset]: phần đáy bị thanh điều hướng che (px).
+     */
     fun show(bottomInset: Int, onPreset: (WallpaperPreset) -> Unit, onPickPhoto: () -> Unit) {
         if (isShowing) return
         val context = root.context
         val view = ViewLauncherWallpaperPickerBinding.inflate(LayoutInflater.from(context), root, false)
-        val flat = !blurController.blursWallpaper
-        view.pickerBackdrop.tintColor = ContextCompat.getColor(
-            context,
-            if (flat) R.color.launcher_overlay_scrim_flat else R.color.launcher_overlay_scrim,
-        )
-        view.pickerBackdrop.backdropAlpha = if (flat) FLAT_BACKDROP_ALPHA else 0f
-        view.pickerCard.backdropAlpha = if (flat) 1f else 0f
+        OverlayStyle.applyScrim(view.pickerBackdrop, blurController)
+        OverlayStyle.applyCard(view.pickerCard, blurController)
         (view.pickerCard.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin += bottomInset
         view.root.setOnClickListener { dismiss() }
 
@@ -64,6 +64,7 @@ class WallpaperPickerPanel(
             .setInterpolator(DecelerateInterpolator()).start()
     }
 
+    /** Đóng bảng và trả lại màn Home rõ nét. */
     fun dismiss() {
         val view = binding ?: return
         binding = null
@@ -72,6 +73,7 @@ class WallpaperPickerPanel(
         view.root.animate().alpha(0f).setDuration(FADE_MS).withEndAction { root.removeView(view.root) }.start()
     }
 
+    /** Thêm một ô vào hàng hình nền; [preset] = null là ô "Chọn ảnh". */
     private fun addTile(
         picker: ViewLauncherWallpaperPickerBinding,
         nameRes: Int,
@@ -112,6 +114,5 @@ class WallpaperPickerPanel(
         const val FADE_MS = 160L
         const val SLIDE_MS = 260L
         const val SLIDE_FRACTION = 3f
-        const val FLAT_BACKDROP_ALPHA = 0.9f
     }
 }

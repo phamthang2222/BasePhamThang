@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô nhập tìm kiếm trong Thư viện (Figma 30001:4425): nền trắng, bo góc 24. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/launcher_search_field_bg" />
+    <corners android:radius="@dimen/launcher_library_search_radius" />
+</shape>

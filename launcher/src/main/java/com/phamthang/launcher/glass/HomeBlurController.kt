@@ -63,6 +63,7 @@ class HomeBlurController(
     val blursWallpaper: Boolean
         get() = backdrop() != null
 
+    /** Lớp phủ [owner] báo cần làm mờ (khi mở) hoặc không cần nữa (khi đóng). */
     fun setBlurred(owner: Any, blurred: Boolean) {
         val wasBlurred = owners.isNotEmpty()
         if (blurred) owners.add(owner) else owners.remove(owner)
@@ -72,18 +73,7 @@ class HomeBlurController(
         }
     }
 
-    /** Bỏ mờ ngay, không hiệu ứng (ví dụ khi rời launcher). */
-    fun clear() {
-        owners.clear()
-        generation++
-        captureJob?.cancel()
-        layer.animate().cancel()
-        content.visibility = View.VISIBLE
-        layer.alpha = 0f
-        layer.visibility = View.GONE
-        layer.setImageDrawable(null)
-    }
-
+    /** Chụp màn hình, làm mờ ở luồng nền rồi cho hiện dần. */
     private fun blurIn() {
         val token = ++generation
         layer.animate().cancel()
@@ -109,6 +99,7 @@ class HomeBlurController(
         }
     }
 
+    /** Hiện dần lớp mờ; phủ kín rồi thì ẩn màn Home thật. */
     private fun fadeIn(token: Int) {
         layer.visibility = View.VISIBLE
         layer.animate()
@@ -121,6 +112,7 @@ class HomeBlurController(
             .start()
     }
 
+    /** Hiện lại màn Home thật và cho lớp mờ tan dần. */
     private fun blurOut() {
         val token = ++generation
         captureJob?.cancel()

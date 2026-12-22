@@ -83,7 +83,7 @@ class WeatherRepositoryImpl @Inject constructor(
             ensureLoaded()
             runCatching {
                 withContext(Dispatchers.IO) {
-                    prefs.edit {
+                    prefs.edit(commit = true) {
                         if (place == null) remove(KEY_PLACE) else putString(KEY_PLACE, gson.toJson(place))
                         remove(KEY_REPORT)
                     }
@@ -94,6 +94,7 @@ class WeatherRepositoryImpl @Inject constructor(
         return saved.mapCatching { refresh(force = true).getOrThrow() }
     }
 
+    /** Đọc thành phố đã chọn và số liệu đã lưu, một lần duy nhất (gọi khi đang giữ [mutex]). */
     private suspend fun ensureLoaded() {
         if (loaded) return
         loaded = true
@@ -111,8 +112,9 @@ class WeatherRepositoryImpl @Inject constructor(
         if (restored != null) _state.value = restored
     }
 
+    /** Lưu số liệu vừa tải để lần sau mở lên có ngay. */
     private suspend fun saveReport(report: WeatherReport) = withContext(Dispatchers.IO) {
-        runCatching { prefs.edit { putString(KEY_REPORT, gson.toJson(report)) } }
+        runCatching { prefs.edit(commit = true) { putString(KEY_REPORT, gson.toJson(report)) } }
     }
 
     private companion object {

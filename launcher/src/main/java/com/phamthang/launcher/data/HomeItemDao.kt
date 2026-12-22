@@ -6,9 +6,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 
+/** Truy vấn bảng bố cục màn Home. */
 @Dao
 abstract class HomeItemDao {
 
+    /** Mọi mục trên màn Home, theo thứ tự trang. */
     @Query("SELECT * FROM home_items ORDER BY container, page, `rank`")
     abstract suspend fun getAll(): List<HomeItemEntity>
 
@@ -18,6 +20,7 @@ abstract class HomeItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAll(items: List<HomeItemEntity>)
 
+    /** Thay toàn bộ bố cục trong một giao dịch: lỗi giữa chừng thì bố cục cũ vẫn còn nguyên. */
     @Transaction
     open suspend fun replaceAll(items: List<HomeItemEntity>) {
         clear()

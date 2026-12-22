@@ -10,6 +10,7 @@ import android.provider.Settings
 /** Kiểm tra và yêu cầu đặt app làm màn hình chính (launcher) mặc định. */
 object DefaultLauncherHelper {
 
+    /** App có đang là màn hình chính mặc định không. */
     fun isDefaultLauncher(context: Context): Boolean {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val resolved = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
@@ -33,7 +34,9 @@ object DefaultLauncherHelper {
         return homeSettingsIntent()
     }
 
+    /** Trang chọn "Ứng dụng màn hình chính" trong Cài đặt. */
     fun homeSettingsIntent(): Intent = Intent(Settings.ACTION_HOME_SETTINGS)
 
+    /** Trang Cài đặt chung, dùng khi máy không có trang trên. */
     fun fallbackIntent(): Intent = Intent(Settings.ACTION_SETTINGS)
 }

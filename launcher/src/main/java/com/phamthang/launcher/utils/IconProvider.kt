@@ -50,6 +50,7 @@ class IconProvider @Inject constructor(
     @Volatile
     private var calendarDayStamp: Int = todayStamp()
 
+    /** Icon đã có trong bộ nhớ; null nếu chưa tải. */
     fun getCached(key: String): Bitmap? = cache.get(key)
 
     /**
@@ -65,6 +66,7 @@ class IconProvider @Inject constructor(
         return true
     }
 
+    /** Lấy icon của [app], chưa có trong bộ nhớ thì vẽ ở luồng nền. */
     suspend fun load(app: LauncherApp): Bitmap {
         cache.get(app.key)?.let { return it }
         return withContext(Dispatchers.IO) {
@@ -80,8 +82,6 @@ class IconProvider @Inject constructor(
         }
     }
 
-    fun clear() = cache.evictAll()
-
     /**
      * Tải trước icon vào cache (theo thứ tự truyền vào, nên đưa Dock và trang đầu lên trước)
      * để lần đầu vuốt sang trang mới không thấy icon trống rồi mới hiện.
@@ -90,11 +90,13 @@ class IconProvider @Inject constructor(
         apps.forEach { app -> if (cache.get(app.key) == null) load(app) }
     }
 
+    /** Bộ nhớ dành cho icon: một phần bộ nhớ của app, trong khoảng cho phép. */
     private fun cacheSizeKb(): Int {
         val maxKb = (Runtime.getRuntime().maxMemory() / BYTES_PER_KB).toInt()
         return (maxKb / CACHE_MEMORY_FRACTION).coerceIn(MIN_CACHE_SIZE_KB, MAX_CACHE_SIZE_KB)
     }
 
+    /** Vẽ icon thành hình vuông bo góc; icon kiểu cũ được đặt trên nền trắng. */
     private fun renderRoundedIcon(drawable: Drawable, size: Int): Bitmap {
         val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val contentCanvas = Canvas(content)
@@ -126,6 +128,7 @@ class IconProvider @Inject constructor(
         return result
     }
 
+    /** Vẽ icon Lịch với thứ và ngày hôm nay. */
     private fun renderCalendarIcon(size: Int): Bitmap {
         val calendar = Calendar.getInstance()
         val weekdays = context.resources.getStringArray(R.array.launcher_weekdays_short)
@@ -158,11 +161,13 @@ class IconProvider @Inject constructor(
         return result
     }
 
+    /** App Lịch mặc định của máy; bỏ qua nếu hệ thống trả về hộp thoại chọn app. */
     private fun resolveCalendarPackage(): String? = runCatching {
         val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
         context.packageManager.resolveActivity(intent, 0)?.activityInfo?.packageName
     }.getOrNull()?.takeIf { it != SYSTEM_RESOLVER_PACKAGE }
 
+    /** Mã của ngày hôm nay, để biết đã sang ngày mới chưa. */
     private fun todayStamp(): Int {
         val calendar = Calendar.getInstance()
         return calendar.get(Calendar.YEAR) * DAYS_PER_YEAR_STAMP + calendar.get(Calendar.DAY_OF_YEAR)

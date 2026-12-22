@@ -22,8 +22,13 @@ data class HomeItemEntity(
     @ColumnInfo(defaultValue = "0") val itemType: Int = ITEM_TYPE_APP,
 ) {
     companion object {
+        /** Nằm trên trang Home. */
         const val CONTAINER_PAGE = 0
+
+        /** Nằm trên Dock. */
         const val CONTAINER_DOCK = 1
+
+        /** Đã gỡ khỏi màn Home, chỉ còn trong Thư viện. */
         const val CONTAINER_LIBRARY_ONLY = 2
 
         const val ITEM_TYPE_APP = 0

@@ -19,6 +19,10 @@ import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
 
+/**
+ * Lưu ảnh hình nền trong bộ nhớ riêng của app, kèm mã hình nền hệ thống lúc đặt
+ * để biết sau đó người dùng có đổi hình nền ở nơi khác không.
+ */
 class LauncherWallpaperRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : LauncherWallpaperRepository {
@@ -60,6 +64,7 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         }.getOrNull()
     }
 
+    /** Ghi file rồi đặt làm hình nền hệ thống. Ghi ra file tạm trước để không bao giờ có ảnh dở dang. */
     private suspend fun save(bitmap: Bitmap, alsoLockScreen: Boolean) = withContext(Dispatchers.IO) {
         val temp = File(context.filesDir, "$FILE_NAME.tmp")
         FileOutputStream(temp).use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
@@ -74,9 +79,11 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
             WallpaperManager.FLAG_SYSTEM
         }
         val id = manager.setBitmap(bitmap, null, true, flags)
-        prefs.edit { putInt(KEY_SYSTEM_ID, if (id > 0) id else manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)) }
+        val savedId = if (id > 0) id else manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+        prefs.edit(commit = true) { putInt(KEY_SYSTEM_ID, savedId) }
     }
 
+    /** Vẽ dải màu chéo và quầng sáng ở góc trên trái. */
     private fun renderPreset(preset: WallpaperPreset, width: Int, height: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -98,6 +105,7 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         return bitmap
     }
 
+    /** Đọc ảnh người dùng chọn ở cỡ vừa đủ (đỡ tốn bộ nhớ) rồi cắt giữa cho khớp màn hình. */
     private fun decodeCropped(uri: Uri, width: Int, height: Int): Bitmap {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

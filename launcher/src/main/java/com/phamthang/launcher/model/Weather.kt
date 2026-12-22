@@ -37,6 +37,7 @@ data class WeatherPlace(
     val region: String? = null,
 )
 
+/** Dự báo cho một giờ, hiện ở widget Thời tiết cỡ Vừa. */
 data class HourlyWeather(
     val timeMillis: Long,
     val temperature: Int,
@@ -57,9 +58,12 @@ data class WeatherReport(
     val fetchedAtMillis: Long,
 )
 
+/** Tình trạng dữ liệu thời tiết, để widget chọn hiện số liệu hay thông báo. */
 enum class WeatherStatus {
     /** Đang tải lần đầu (chưa có dữ liệu cũ). */
     LOADING,
+
+    /** Có số liệu mới trong [WeatherState.report]. */
     READY,
 
     /** Chưa chọn thành phố và chưa có quyền vị trí (hoặc không lấy được vị trí). */
@@ -69,6 +73,7 @@ enum class WeatherStatus {
     ERROR,
 }
 
+/** Mọi thứ widget Thời tiết cần: tình trạng, số liệu gần nhất và nơi đang xem. */
 data class WeatherState(
     val status: WeatherStatus = WeatherStatus.LOADING,
     val report: WeatherReport? = null,

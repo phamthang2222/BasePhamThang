@@ -6,6 +6,7 @@ data class CropRect(val left: Int, val top: Int, val right: Int, val bottom: Int
     val height: Int get() = bottom - top
 }
 
+/** Các phép tính cắt và thu nhỏ ảnh hình nền, viết thuần Kotlin để unit test được. */
 object CropMath {
 
     /**

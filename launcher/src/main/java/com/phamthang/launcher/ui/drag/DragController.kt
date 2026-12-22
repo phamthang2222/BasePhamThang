@@ -35,14 +35,26 @@ interface DragHost {
 
     /** Có nhận cử chỉ bắt đầu tại điểm này không (ví dụ: không khi đang ở Thư viện hay tìm kiếm). */
     fun canHandleGestureAt(rawX: Float, rawY: Float): Boolean
+
+    /** App hoặc widget dưới ngón tay; null nếu là chỗ trống. */
     fun hitTestIcon(rawX: Float, rawY: Float): DragSource?
 
+    /** Nhấn giữ app hoặc widget ngoài chế độ sửa. */
     fun onIconLongPress(source: DragSource)
+
+    /** Nhấn giữ chỗ trống ngoài chế độ sửa. */
     fun onEmptyLongPress()
+
+    /** Chạm chỗ trống trong chế độ sửa. */
     fun onEmptyTap()
+
+    /** Vuốt xuống trên màn Home. */
     fun onSwipeDown()
 
+    /** Bắt đầu nhấc icon lên: ẩn ô thật, chuẩn bị xem trước. */
     fun onDragStarted(source: DragSource)
+
+    /** Ngón tay di chuyển khi đang kéo: cập nhật vị trí xem trước. */
     fun onDragMoved(rawX: Float, rawY: Float)
 
     /** Đổi trang khi giữ icon ở mép; direction -1 = trang trước, 1 = trang sau. Trả về true nếu đã đổi. */
@@ -53,6 +65,8 @@ interface DragHost {
 
     /** Khung icon thật sau khi thả (toạ độ screen) để icon nổi bay về; null nếu không thấy. */
     fun findIconRectOnScreen(key: String): Rect?
+
+    /** Icon nổi đã bay về chỗ xong: hiện lại ô thật. */
     fun onDragFinished(key: String)
 }
 
@@ -68,7 +82,29 @@ class DragController(
     private val host: DragHost,
 ) : DragLayer.TouchHandler {
 
-    private enum class State { IDLE, IGNORED, PRESSING, MENU_SHOWN, SWIPING, DRAGGING, SETTLING }
+    /** Các bước của một cử chỉ. */
+    private enum class State {
+        /** Chưa có ngón tay nào chạm. */
+        IDLE,
+
+        /** Cử chỉ này để view khác xử lý. */
+        IGNORED,
+
+        /** Đang chạm, chưa biết là bấm, nhấn giữ hay vuốt. */
+        PRESSING,
+
+        /** Menu nhấn giữ đang mở mà ngón tay chưa nhấc: kéo tiếp là di chuyển icon. */
+        MENU_SHOWN,
+
+        /** Đang vuốt xuống để mở tìm kiếm. */
+        SWIPING,
+
+        /** Đang kéo icon. */
+        DRAGGING,
+
+        /** Đã thả, icon đang bay về chỗ. */
+        SETTLING,
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val touchSlop = ViewConfiguration.get(dragLayer.context).scaledTouchSlop
@@ -96,8 +132,6 @@ class DragController(
 
     private val longPressRunnable = Runnable { onLongPress() }
     private val edgeRunnable = Runnable { onEdgeTimeout() }
-
-    val isDragging: Boolean get() = state == State.DRAGGING || state == State.SETTLING
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -170,6 +204,7 @@ class DragController(
         }
     }
 
+    /** Ngón tay vừa chạm: xác định chạm vào gì và bắt đầu đếm giờ nhấn giữ. */
     private fun onDown(event: MotionEvent) {
         swallowGesture = false
         when (state) {
@@ -199,6 +234,10 @@ class DragController(
         handler.postDelayed(longPressRunnable, timeout)
     }
 
+    /**
+     * Di chuyển khi chưa kéo: quyết định đây là kéo icon, vuốt xuống, hay vuốt trang (để ViewPager2 xử lý).
+     * Trả về true nếu giành lấy cử chỉ từ các view con.
+     */
     private fun onMoveBeforeDrag(event: MotionEvent): Boolean {
         when (state) {
             State.PRESSING -> {
@@ -238,6 +277,7 @@ class DragController(
         }
     }
 
+    /** Nhấc ngón tay khi chưa kéo. Trả về true để view con không coi đây là một lần bấm. */
     private fun onUpBeforeDrag(event: MotionEvent): Boolean {
         val intercept = when (state) {
             State.PRESSING -> {
@@ -268,6 +308,7 @@ class DragController(
         state = State.IGNORED
     }
 
+    /** Hết giờ nhấn giữ: chỗ trống thì vào chế độ sửa, icon thì mở menu, còn đang sửa thì chờ kéo. */
     private fun onLongPress() {
         if (state != State.PRESSING) return
         // Trong lúc chờ, trang có thể đã bắt đầu trượt hoặc một lớp phủ vừa mở: bỏ qua nhấn giữ.
@@ -296,6 +337,7 @@ class DragController(
         }
     }
 
+    /** Chuyển từ nhấn giữ sang kéo. */
     private fun startDragFromPress(event: MotionEvent) {
         val source = pressSource ?: run {
             state = State.IGNORED
@@ -311,6 +353,7 @@ class DragController(
         moveDrag(event.rawX, event.rawY)
     }
 
+    /** Tạo bản icon nổi đúng chỗ icon thật rồi phóng to nhẹ. */
     private fun createDragView(source: DragSource) {
         val layerLocation = IntArray(2).also { dragLayer.getLocationOnScreen(it) }
         val iconLocation = IntArray(2).also { source.iconView.getLocationOnScreen(it) }
@@ -338,6 +381,7 @@ class DragController(
         dragView = view
     }
 
+    /** Đưa icon nổi theo ngón tay và kiểm tra có đang ở mép màn hình không. */
     private fun moveDrag(rawX: Float, rawY: Float) {
         val view = dragView ?: return
         lastRawX = rawX
@@ -349,6 +393,7 @@ class DragController(
         updateEdgeHover(rawX - layerLocation[0])
     }
 
+    /** Vào vùng mép thì hẹn giờ đổi trang, rời mép thì huỷ. */
     private fun updateEdgeHover(localX: Float) {
         val direction = when {
             localX < edgeWidth -> -1
@@ -361,6 +406,7 @@ class DragController(
         if (direction != 0) handler.postDelayed(edgeRunnable, EDGE_HOVER_MS)
     }
 
+    /** Đã giữ ở mép đủ lâu: đổi trang. */
     private fun onEdgeTimeout() {
         if (state != State.DRAGGING || edgeDirection == 0) return
         if (host.onEdgeHover(edgeDirection)) {
@@ -370,6 +416,7 @@ class DragController(
         }
     }
 
+    /** Thả icon. Toạ độ NaN nghĩa là cử chỉ bị huỷ, icon về chỗ cũ. */
     private fun drop(rawX: Float, rawY: Float) {
         val source = dragSource ?: return reset()
         handler.removeCallbacks(edgeRunnable)
@@ -404,6 +451,7 @@ class DragController(
             .start()
     }
 
+    /** Dọn icon nổi và sẵn sàng nhận cử chỉ mới. */
     private fun finishDrag(source: DragSource) {
         dragView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         dragView = null
@@ -412,6 +460,7 @@ class DragController(
         host.onDragFinished(source.key)
     }
 
+    /** Bỏ cử chỉ đang chờ; không đụng tới icon đang kéo hoặc đang bay về chỗ. */
     private fun reset() {
         handler.removeCallbacks(longPressRunnable)
         pressSource?.cellView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(PRESS_ANIM_MS)?.start()

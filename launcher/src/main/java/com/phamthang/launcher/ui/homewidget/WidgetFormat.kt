@@ -12,6 +12,7 @@ import java.util.TimeZone
 /** Định dạng giờ, ngày và biểu tượng thời tiết dùng chung cho các widget (theo ngôn ngữ và kiểu 12/24 giờ của máy). */
 object WidgetFormat {
 
+    /** Giờ và phút theo kiểu 12/24 giờ của máy, ở múi giờ [zone]. */
     fun time(context: Context, millis: Long, zone: TimeZone = TimeZone.getDefault()): String {
         val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
         return java.text.SimpleDateFormat(pattern, Locale.getDefault()).apply { timeZone = zone }.format(Date(millis))
@@ -26,12 +27,16 @@ object WidgetFormat {
     /** Ví dụ "Thứ Hai, 21 tháng 12". */
     fun longDate(millis: Long): String = format("EEEEdMMMM", millis)
 
+    /** Thứ viết hoa, ví dụ "THỨ HAI". */
     fun weekday(millis: Long): String = format("EEEE", millis).uppercase(Locale.getDefault())
 
+    /** Ngày trong tháng, ví dụ "21". */
     fun dayOfMonth(millis: Long): String = format("d", millis)
 
+    /** Tháng và năm theo ngôn ngữ máy. */
     fun monthYear(millis: Long): String = format("MMMMyyyy", millis)
 
+    /** Định dạng theo [skeleton]; thứ tự ngày tháng tự đổi theo ngôn ngữ máy. */
     private fun format(skeleton: String, millis: Long): String {
         val locale = Locale.getDefault()
         val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
@@ -42,6 +47,7 @@ object WidgetFormat {
     fun zoneCity(zone: TimeZone = TimeZone.getDefault()): String =
         zone.id.substringAfterLast('/').replace('_', ' ')
 
+    /** Biểu tượng thời tiết; trời quang có bản ngày và đêm. */
     fun emoji(condition: WeatherCondition, isDay: Boolean): String = when (condition) {
         WeatherCondition.CLEAR -> if (isDay) "☀️" else "🌙"
         WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "☁️"
@@ -54,6 +60,7 @@ object WidgetFormat {
         WeatherCondition.UNKNOWN -> "🌡️"
     }
 
+    /** Chữ mô tả thời tiết. */
     @StringRes
     fun conditionName(condition: WeatherCondition): Int = when (condition) {
         WeatherCondition.CLEAR -> R.string.launcher_weather_clear

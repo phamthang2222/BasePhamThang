@@ -14,8 +14,8 @@ import com.phamthang.launcher.ui.LauncherHost
 import kotlin.random.Random
 
 /**
- * Lưới icon dùng chung cho trang Home, Dock và kết quả tìm kiếm.
- * Danh sách là mutable để ItemTouchHelper có thể kéo thả trực tiếp.
+ * KHÔNG CÒN DÙNG: có thể xoá file này.
+ * Trang Home và Dock nay dùng [HomeCellBinder], tìm kiếm dùng LibrarySearchAdapter, folder dùng LibraryFolderAdapter.
  */
 class AppIconAdapter(
     private val host: LauncherHost,

@@ -11,9 +11,11 @@ data class GridItem(
     val spanX: Int = 1,
     val spanY: Int = 1,
 ) {
+    /** Ô (cellX, cellY) có nằm trong mục này không. */
     fun covers(cellX: Int, cellY: Int): Boolean =
         cellX in x until x + spanX && cellY in y until y + spanY
 
+    /** Mục này có chồng lên [other] không (dùng ít nhất một ô chung). */
     fun overlaps(other: GridItem): Boolean =
         x < other.x + other.spanX && other.x < x + spanX &&
             y < other.y + other.spanY && other.y < y + spanY
@@ -23,7 +25,10 @@ data class GridItem(
 
 /** Nơi thả icon khi kéo. */
 sealed interface DropTarget {
+    /** Ô ([x], [y]) trên trang Home thứ [page]. */
     data class Page(val page: Int, val x: Int, val y: Int) : DropTarget
+
+    /** Vị trí thứ [index] trên Dock. */
     data class Dock(val index: Int) : DropTarget
 }
 
@@ -41,20 +46,24 @@ data class HomeLayout(
     val dock: List<String> = emptyList(),
     val libraryOnly: Set<String> = emptySet(),
 ) {
+    /** Trang đang chứa [key]; -1 nếu không nằm trên trang nào. */
     fun pageIndexOf(key: String): Int = pages.indexOfFirst { page -> page.any { it.key == key } }
 
+    /** Ô đang chứa [key] trên các trang; null nếu không có. */
     fun findItem(key: String): GridItem? = pages.firstNotNullOfOrNull { page -> page.firstOrNull { it.key == key } }
 
+    /** [key] có đang nằm trên Dock không. */
     fun isInDock(key: String): Boolean = key in dock
 
     companion object {
         /** Lưới mặc định 4x6. Lưới đang dùng nằm ở [grid]. */
         const val COLUMNS = 4
         const val ROWS = 6
-        const val PAGE_SIZE = COLUMNS * ROWS
-        const val DOCK_SIZE = 4
 
-        /** Số cột của các danh sách icon (Tìm kiếm, folder Thư viện), không phụ thuộc lưới Home. */
-        const val LIST_COLUMNS = 4
+        /** Số ô của một trang ở lưới mặc định. */
+        const val PAGE_SIZE = COLUMNS * ROWS
+
+        /** Số app tối đa trên Dock. */
+        const val DOCK_SIZE = 4
     }
 }

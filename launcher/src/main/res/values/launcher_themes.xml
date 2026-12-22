@@ -25,46 +25,6 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <!--
-      Kính theo Figma: hình nền đã làm mờ sẵn + lớp màu + dải sáng dọc + viền sáng cạnh trên + viền + bóng.
-      Muốn đổi kiểu kính (theme sau này) chỉ cần đổi các style/màu dưới đây.
-    -->
-    <style name="LauncherGlass">
-        <item name="glassStrokeWidth">@dimen/launcher_glass_box_stroke_width</item>
-        <item name="glassStroke">@color/launcher_library_box_stroke</item>
-        <item name="glassHighlight">@color/launcher_glass_highlight</item>
-        <item name="glassShadowColor">@color/launcher_glass_shadow</item>
-        <item name="android:elevation">@dimen/launcher_library_box_elevation</item>
-    </style>
-
-    <!-- Box trong Thư viện ứng dụng (Figma 30001:3764) -->
-    <style name="LauncherGlass.LibraryBox">
-        <item name="glassCornerRadius">@dimen/launcher_library_box_radius</item>
-        <item name="glassTint">@color/launcher_library_box_fill</item>
-        <item name="glassSheenTop">@color/launcher_glass_sheen_top</item>
-        <item name="glassSheenMid">@color/launcher_glass_sheen_mid</item>
-        <item name="glassSheenBottom">@color/launcher_glass_sheen_bottom</item>
-        <item name="glassRestingBackdrop">true</item>
-    </style>
-
-    <!-- Ô tìm kiếm "App Library" (Figma 30001:3753) -->
-    <style name="LauncherGlass.LibrarySearch">
-        <item name="glassCornerRadius">@dimen/launcher_library_search_radius</item>
-        <item name="glassTint">@color/launcher_library_search_fill</item>
-        <item name="glassSheenTop">@color/launcher_library_search_sheen_top</item>
-        <item name="glassSheenBottom">@color/launcher_library_search_sheen_bottom</item>
-        <item name="glassRestingBackdrop">true</item>
-    </style>
-
-    <!-- Khung kính chứa lưới app của folder Thư viện (Figma 30001:4082) -->
-    <style name="LauncherGlass.Folder">
-        <item name="glassCornerRadius">@dimen/launcher_folder_radius</item>
-        <item name="glassTint">@color/launcher_folder_fill</item>
-        <item name="glassSheenTop">@color/launcher_glass_sheen_top</item>
-        <item name="glassSheenMid">@color/launcher_glass_sheen_mid</item>
-        <item name="glassSheenBottom">@color/launcher_glass_sheen_bottom</item>
-    </style>
-
     <!-- Icon lớn trong box Thư viện -->
     <style name="LauncherLibraryBoxIcon">
         <item name="android:layout_width">0dp</item>

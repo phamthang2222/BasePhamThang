@@ -2,6 +2,7 @@ package com.phamthang.launcher.repository
 
 /** Vị trí gần đúng của máy để xem thời tiết. */
 interface DeviceLocationProvider {
+    /** Đã được cấp quyền vị trí chưa. */
     fun hasPermission(): Boolean
 
     /** Toạ độ (vĩ độ, kinh độ); null nếu chưa có quyền hoặc máy chưa có vị trí nào. */

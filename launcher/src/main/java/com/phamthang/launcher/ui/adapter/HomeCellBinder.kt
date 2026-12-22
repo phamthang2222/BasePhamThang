@@ -28,11 +28,13 @@ import kotlin.random.Random
  */
 class HomeCellBinder(private val host: LauncherHost) {
 
+    /** Vẽ app và widget của một trang Home, icon có tên và co theo lưới. */
     fun bindPage(cellLayout: CellLayout, page: HomePage) {
         val cells = page.apps.map { Cell.App(it.app, it.item) } + page.widgets.map { Cell.Widget(it.widget, it.item) }
         bind(cellLayout, cells, CellStyle(showLabel = true, iconSize = host.pageIconSize, labelSize = host.pageLabelSize))
     }
 
+    /** Vẽ các app trên Dock: căn giữa, không có tên, cỡ icon cố định. */
     fun bindDock(cellLayout: CellLayout, apps: List<LauncherApp>) {
         cellLayout.centerCount = apps.size
         val res = cellLayout.resources
@@ -57,6 +59,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         }
     }
 
+    /** Làm cho lưới chứa đúng [cells]: bỏ view thừa, dùng lại view cũ theo key, tạo view còn thiếu. */
     private fun bind(cellLayout: CellLayout, cells: List<Cell>, style: CellStyle) {
         val existing = cellLayout.children.associateBy { keyOf(it) }
         val wanted = cells.associateBy { it.key }
@@ -89,6 +92,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         }
     }
 
+    /** Tạo ô app mới (chưa có nội dung). */
     private fun inflateApp(cellLayout: CellLayout): View {
         val binding = ItemLauncherAppBinding.inflate(LayoutInflater.from(cellLayout.context), cellLayout, false)
         binding.root.layoutParams = CellLayout.LayoutParams(0, 0)
@@ -96,6 +100,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         return binding.root
     }
 
+    /** Tạo ô widget mới với nội dung theo loại widget. */
     private fun inflateWidget(cellLayout: CellLayout, widget: HomeWidget): View {
         val context = cellLayout.context
         val binding = ItemLauncherWidgetBinding.inflate(LayoutInflater.from(context), cellLayout, false)
@@ -105,6 +110,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         return binding.root
     }
 
+    /** Đổ dữ liệu app vào ô: icon, tên, chấm "mới", dấu trừ và hiệu ứng lắc ở chế độ sửa. */
     private fun bindApp(view: View, app: LauncherApp, style: CellStyle) {
         val binding = bindingOf(view) ?: return
         val iconParams = binding.ivIcon.layoutParams
@@ -137,6 +143,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
     }
 
+    /** Đổ dữ liệu vào ô widget; dấu trừ và hiệu ứng lắc giống ô app. */
     private fun bindWidget(view: View, cell: Cell.Widget) {
         val binding = widgetBindingOf(view) ?: return
         val widget = cell.widget
@@ -159,6 +166,7 @@ class HomeCellBinder(private val host: LauncherHost) {
     /** Cỡ icon và chữ (px): trang Home co theo lưới, Dock giữ cỡ cố định. */
     private data class CellStyle(val showLabel: Boolean, val iconSize: Int, val labelSize: Float)
 
+    /** Một mục cần đặt lên lưới: app hoặc widget. */
     private sealed interface Cell {
         val key: String
         val item: GridItem
@@ -175,11 +183,14 @@ class HomeCellBinder(private val host: LauncherHost) {
     companion object {
         private const val SMALL_SPAN = 2
 
+        /** Key của app hoặc widget đang nằm trong ô [view]. */
         fun keyOf(view: View): String? = view.getTag(R.id.launcher_item_key) as? String
 
+        /** Binding nếu [view] là ô app, ngược lại null. */
         fun bindingOf(view: View): ItemLauncherAppBinding? =
             view.getTag(R.id.launcher_item_binding) as? ItemLauncherAppBinding
 
+        /** Binding nếu [view] là ô widget, ngược lại null. */
         fun widgetBindingOf(view: View): ItemLauncherWidgetBinding? =
             view.getTag(R.id.launcher_widget_binding) as? ItemLauncherWidgetBinding
 
@@ -189,6 +200,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         /** Widget to hơn icon nhiều nên lắc nhẹ hơn để không bị chói. */
         private const val WIDGET_JIGGLE_FACTOR = 0.35f
 
+        /** Bắt đầu lắc (chế độ sửa). Mỗi ô lệch nhịp ngẫu nhiên một chút để trông tự nhiên như iOS. */
         private fun View.startJiggle() {
             val running = getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator
             if (running?.isRunning == true) return
@@ -206,6 +218,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             setTag(R.id.launcher_jiggle_animator, animator)
         }
 
+        /** Dừng lắc và trả ô về góc thẳng. */
         private fun View.stopJiggle() {
             (getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator)?.cancel()
             setTag(R.id.launcher_jiggle_animator, null)

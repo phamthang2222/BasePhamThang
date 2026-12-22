@@ -15,6 +15,7 @@ class DragLayer @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
 
+    /** Nơi xử lý chạm; ý nghĩa các hàm giống hàm cùng tên của ViewGroup. */
     interface TouchHandler {
         fun onInterceptTouchEvent(event: MotionEvent): Boolean
         fun onTouchEvent(event: MotionEvent): Boolean

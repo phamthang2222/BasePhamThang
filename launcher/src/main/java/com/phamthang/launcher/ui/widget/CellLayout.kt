@@ -1,7 +1,6 @@
 package com.phamthang.launcher.ui.widget
 
 import android.content.Context
-import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -46,6 +45,7 @@ class CellLayout @JvmOverloads constructor(
         clipToPadding = false
     }
 
+    /** Đổi số cột, số hàng của lưới. */
     fun configure(columns: Int, rows: Int) {
         this.columns = columns.coerceAtLeast(1)
         this.rows = rows.coerceAtLeast(1)
@@ -140,18 +140,11 @@ class CellLayout @JvmOverloads constructor(
         return ((localX - paddingLeft - offset) / cellWidth).toInt().coerceIn(0, count - 1)
     }
 
-    /** Khung của ô trên màn hình (toạ độ screen). */
-    fun cellRectOnScreen(cellX: Int, cellY: Int, count: Int = centerCount): Rect {
-        val location = IntArray(2)
-        getLocationOnScreen(location)
-        val left = location[0] + paddingLeft + centerOffset(count) + cellX * cellWidth
-        val top = location[1] + paddingTop + cellY * cellHeight
-        return Rect(left, top, left + cellWidth, top + cellHeight)
-    }
-
+    /** Khoảng lùi từ mép trái để [count] ô nằm giữa. */
     private fun centerOffset(count: Int): Int =
         if (count in 1 until columns) (columns - count) * cellWidth / 2 else 0
 
+    /** Chạy [action] cho mọi con trừ con đang GONE. */
     private inline fun forEachChild(action: (View, LayoutParams) -> Unit) {
         for (i in 0 until childCount) {
             val child = getChildAt(i)
@@ -170,11 +163,11 @@ class CellLayout @JvmOverloads constructor(
 
     override fun shouldDelayChildPressedState(): Boolean = false
 
+    /** Vị trí và kích thước của một con, tính theo ô. */
     class LayoutParams(
         var cellX: Int,
         var cellY: Int,
         var spanX: Int = 1,
         var spanY: Int = 1,
     ) : ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-
 }

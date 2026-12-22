@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+/** Đọc app bằng LauncherApps và tự đọc lại mỗi khi có app được cài, gỡ hoặc cập nhật. */
 class AppRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : AppRepository {
@@ -49,6 +50,7 @@ class AppRepositoryImpl @Inject constructor(
         awaitClose { launcherApps?.unregisterCallback(callback) }
     }.conflate().distinctUntilChanged()
 
+    /** Mọi app mở được của người dùng hiện tại, trừ chính launcher này. */
     private fun loadApps(): List<LauncherApp> {
         val user = Process.myUserHandle()
         val activities = launcherApps?.getActivityList(null, user).orEmpty()

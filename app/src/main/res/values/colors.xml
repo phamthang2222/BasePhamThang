@@ -105,6 +105,9 @@
     <color name="test">#B2FAA21F</color>
     <color name="text_nav_unselected">#D1D5DB</color>
     <color name="orange_in_app">#F56600</color>
+    <color name="color_FAFAFA">#FAFAFA</color>
+    <color name="color_D6D6D6">#D6D6D6</color>
+    <color name="color_575757">#575757</color>
 
 
 </resources>

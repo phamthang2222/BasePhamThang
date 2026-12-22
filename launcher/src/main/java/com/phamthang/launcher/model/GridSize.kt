@@ -6,6 +6,7 @@ package com.phamthang.launcher.model
  */
 data class GridSize(val columns: Int, val rows: Int) {
 
+    /** Số ô trên một trang. */
     val cellCount: Int get() = columns * rows
 
     /** Chuỗi lưu trong cài đặt, ví dụ "4x6". */

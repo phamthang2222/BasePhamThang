@@ -9,6 +9,7 @@ data class ForecastDto(
     @SerializedName("daily") val daily: DailyDto? = null,
 )
 
+/** Thời tiết hiện tại. */
 data class CurrentDto(
     @SerializedName("time") val time: Long? = null,
     @SerializedName("temperature_2m") val temperature: Double? = null,
@@ -16,6 +17,7 @@ data class CurrentDto(
     @SerializedName("is_day") val isDay: Int? = null,
 )
 
+/** Dự báo theo giờ: các danh sách song song, cùng vị trí là cùng một giờ. */
 data class HourlyDto(
     @SerializedName("time") val time: List<Long>? = null,
     @SerializedName("temperature_2m") val temperature: List<Double?>? = null,
@@ -23,16 +25,19 @@ data class HourlyDto(
     @SerializedName("is_day") val isDay: List<Int?>? = null,
 )
 
+/** Nhiệt độ cao nhất và thấp nhất theo ngày. */
 data class DailyDto(
     @SerializedName("time") val time: List<Long>? = null,
     @SerializedName("temperature_2m_max") val max: List<Double?>? = null,
     @SerializedName("temperature_2m_min") val min: List<Double?>? = null,
 )
 
+/** Kết quả tìm thành phố. */
 data class GeocodingDto(
     @SerializedName("results") val results: List<GeocodingPlaceDto>? = null,
 )
 
+/** Một thành phố trong kết quả tìm. */
 data class GeocodingPlaceDto(
     @SerializedName("name") val name: String? = null,
     @SerializedName("latitude") val latitude: Double? = null,

@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
@@ -20,13 +21,15 @@ import com.phamthang.launcher.R
  * trong suốt và viền sáng mảnh. Nếu không có ảnh nền mờ (không đọc được hình nền) thì chỉ còn
  * lớp màu, vẫn giữ được cảm giác kính.
  *
- * Thuộc tính XML: glassCornerRadius, glassTint, glassStroke, glassBackdropAlpha, glassSquare.
+ * Thuộc tính XML: glassCornerRadius, glassTint, glassStroke, glassBackdropAlpha, glassSquare,
+ * glassStrongBackdrop, glassRestingBackdrop, glassFallbackTint.
  */
 class GlassView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
 
+    /** Bán kính bo góc (px). */
     var cornerRadius: Float = 0f
         set(value) {
             field = value
@@ -34,6 +37,7 @@ class GlassView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Lớp màu trong suốt phủ trên ảnh nền mờ. */
     var tintColor: Int
         get() = tintPaint.color
         set(value) {
@@ -41,6 +45,7 @@ class GlassView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Màu viền mảnh; 0 = không vẽ viền. */
     var strokeColor: Int
         get() = strokePaint.color
         set(value) {
@@ -214,6 +219,7 @@ class GlassView @JvmOverloads constructor(
         }
     }
 
+    /** Tìm màn hình cung cấp ảnh nền mờ (Activity chứa view này), nhớ lại cho lần vẽ sau. */
     private fun findHost(): GlassBackdropHost? {
         cachedHost?.let { return it }
         var current: Context? = context
@@ -230,7 +236,7 @@ class GlassView @JvmOverloads constructor(
         /** Vẽ lại mọi [GlassView] bên dưới [root], gọi khi ảnh nền mờ thay đổi. */
         fun invalidateAll(root: View) {
             if (root is GlassView) root.invalidate()
-            if (root is android.view.ViewGroup) {
+            if (root is ViewGroup) {
                 for (i in 0 until root.childCount) invalidateAll(root.getChildAt(i))
             }
         }

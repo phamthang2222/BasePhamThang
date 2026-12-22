@@ -2,10 +2,9 @@ package com.phamthang.launcher.ui.dialog
 
 import android.view.LayoutInflater
 import android.widget.FrameLayout
-import androidx.core.content.ContextCompat
-import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ViewLauncherReadyDialogBinding
 import com.phamthang.launcher.glass.HomeBlurController
+import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
@@ -20,17 +19,13 @@ class ReadyToTryDialog(
 
     val isShowing: Boolean get() = binding != null
 
+    /** Hiện hộp thoại; [onSetDefault] chạy khi bấm "Đặt làm mặc định". */
     fun show(onSetDefault: () -> Unit) {
         if (isShowing) return
         val context = root.context
         val view = ViewLauncherReadyDialogBinding.inflate(LayoutInflater.from(context), root, false)
-        val flat = !blurController.blursWallpaper
-        view.readyBackdrop.tintColor = ContextCompat.getColor(
-            context,
-            if (flat) R.color.launcher_overlay_scrim_flat else R.color.launcher_overlay_scrim,
-        )
-        view.readyBackdrop.backdropAlpha = if (flat) FLAT_BACKDROP_ALPHA else 0f
-        view.readyCard.backdropAlpha = if (flat) 1f else 0f
+        OverlayStyle.applyScrim(view.readyBackdrop, blurController)
+        OverlayStyle.applyCard(view.readyCard, blurController)
         view.btnReadySetDefault.setOnClickListener {
             dismiss()
             onSetDefault()
@@ -50,6 +45,7 @@ class ReadyToTryDialog(
             .setInterpolator(LauncherMotion.EMPHASIZED).start()
     }
 
+    /** Đóng hộp thoại và trả lại màn Home rõ nét. */
     fun dismiss() {
         val view = binding ?: return
         binding = null
@@ -62,6 +58,5 @@ class ReadyToTryDialog(
         const val FADE_MS = 180L
         const val SCALE_MS = 280L
         const val START_SCALE = 1.08f
-        const val FLAT_BACKDROP_ALPHA = 0.9f
     }
 }

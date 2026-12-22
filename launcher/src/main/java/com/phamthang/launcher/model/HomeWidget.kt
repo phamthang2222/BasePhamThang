@@ -9,6 +9,7 @@ enum class WidgetKind(val id: String) {
     BATTERY("battery");
 
     companion object {
+        /** Loại widget theo [id] đã lưu; null nếu là loại không còn hỗ trợ. */
         fun fromId(id: String): WidgetKind? = entries.firstOrNull { it.id == id }
     }
 }
@@ -18,8 +19,10 @@ enum class WidgetSize {
     SMALL,
     MEDIUM;
 
+    /** Số cột widget chiếm trên lưới [grid]. */
     fun spanX(grid: GridSize): Int = if (this == SMALL) SMALL_SPAN else grid.columns
 
+    /** Số hàng widget chiếm (cả hai cỡ đều 2 hàng). */
     fun spanY(): Int = SMALL_SPAN
 
     companion object {
@@ -40,10 +43,13 @@ data class HomeWidget(val key: String, val kind: WidgetKind) {
     companion object {
         private const val PREFIX = "widget:"
 
+        /** Phân biệt key của widget với key của app. */
         fun isWidgetKey(key: String): Boolean = key.startsWith(PREFIX)
 
+        /** Tạo key cho widget mới; [id] là chuỗi ngẫu nhiên để đặt được nhiều widget cùng loại. */
         fun createKey(kind: WidgetKind, id: String): String = "$PREFIX${kind.id}:$id"
 
+        /** Đọc lại widget từ key đã lưu; null nếu là key của app hoặc loại lạ. */
         fun parse(key: String): HomeWidget? {
             if (!isWidgetKey(key)) return null
             val kindId = key.removePrefix(PREFIX).substringBefore(':')

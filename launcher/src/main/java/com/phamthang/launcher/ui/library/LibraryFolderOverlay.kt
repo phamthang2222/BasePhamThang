@@ -7,31 +7,23 @@ import android.view.View
 import androidx.recyclerview.widget.GridLayoutManager
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ViewLauncherLibraryFolderBinding
+import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.ui.LauncherHost
-import com.phamthang.launcher.ui.LibraryItem
 import com.phamthang.launcher.ui.motion.LauncherMotion
 import kotlin.math.abs
 
 /**
  * Folder của một box trong Thư viện ứng dụng (Figma "App Library / Folder"): tên box chữ lớn và
- * khung kính chứa lưới 3 cột. Nền là hình nền + lớp làm tối; Thư viện phía sau ([hiddenBehind]) mờ dần
- * rồi ẩn, nên không phải chụp/blur màn hình (nhẹ hơn nhiều).
+ * khung kính chứa lưới 3 cột, phía sau là Thư viện bị làm mờ thêm và tối đi.
  *
  * Mở bằng hiệu ứng phóng ra từ vị trí box; đóng khi chạm ra ngoài, vuốt xuống, bấm Back hoặc mở app.
  */
 class LibraryFolderOverlay(
     private val binding: ViewLauncherLibraryFolderBinding,
-    /** Các view của màn Home/Thư viện cần ẩn khi folder mở (chỉ để lại hình nền phía sau). */
-    private val hiddenBehind: List<View>,
+    private val blurController: HomeBlurController,
     host: LauncherHost,
 ) {
     private val adapter = LibraryFolderAdapter(host)
-
-    /** Độ trong suốt của [hiddenBehind] trước khi mở folder, để trả lại đúng khi đóng. */
-    private val savedAlpha = FloatArray(hiddenBehind.size)
-
-    /** true khi Thư viện đang hiện lại dần (mở folder khác ngay lúc này thì giữ độ trong suốt đã lưu). */
-    private var restoring = false
 
     /** Figma đặt nội dung folder cao hơn tâm màn hình 28dp: thêm gấp đôi vào padding dưới. */
     private val centerOffset = binding.root.resources.getDimensionPixelSize(R.dimen.launcher_folder_center_offset) * 2
@@ -47,6 +39,7 @@ class LibraryFolderOverlay(
         setupDismissGestures()
     }
 
+    /** Chạm ra ngoài hoặc vuốt nhanh xuống thì đóng folder. */
     @SuppressLint("ClickableViewAccessibility")
     private fun setupDismissGestures() {
         val minFling = binding.root.resources.displayMetrics.density * MIN_FLING_DP_PER_S
@@ -71,16 +64,18 @@ class LibraryFolderOverlay(
     }
 
     /**
-     * Mở folder cho [box], phóng ra từ [anchor].
+     * Mở folder cho [box]. [backdropAlpha]: độ đậm ảnh nền mờ mà folder tự vẽ
+     * (0 khi phía sau đã có ảnh màn hình làm mờ của [HomeBlurController]).
      * [topInset]/[bottomInset]: khoảng tránh thanh trạng thái và thanh điều hướng.
      */
-    fun show(box: LibraryItem.Box, anchor: View, topInset: Int, bottomInset: Int) {
+    fun show(box: LibraryBox, anchor: View, backdropAlpha: Float, topInset: Int, bottomInset: Int) {
         if (isShowing) return
         this.anchor = anchor
         val root = binding.root
         binding.tvFolderTitle.text = box.title
         adapter.submit(box.apps)
         binding.rvFolder.scrollToPosition(0)
+        root.backdropAlpha = backdropAlpha
         binding.folderContent.setPadding(
             binding.folderContent.paddingLeft,
             topInset,
@@ -105,43 +100,19 @@ class LibraryFolderOverlay(
             content.animate().scaleX(1f).scaleY(1f).alpha(1f)
                 .setDuration(LauncherMotion.SETTLE_MS)
                 .setInterpolator(LauncherMotion.EMPHASIZED)
-                // Trong lúc phóng to, kính giữ ảnh nền của khung hình đầu; vẽ lại để khớp vị trí thật.
+                // Trong lúc phóng to, kính giữ hình của khung đầu; vẽ lại cho khớp vị trí thật.
                 .withEndAction { binding.folderGlass.invalidate() }
                 .start()
         }
-        hideBehind()
+        blurController.setBlurred(this, true)
     }
 
-    /** Thư viện phía sau mờ dần rồi ẩn, chỉ còn hình nền + lớp làm tối của folder. */
-    private fun hideBehind() {
-        hiddenBehind.forEachIndexed { index, view ->
-            view.animate().cancel()
-            if (!restoring) savedAlpha[index] = view.alpha
-            view.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_IN_MS)
-                .setInterpolator(LauncherMotion.EMPHASIZED).start()
-        }
-    }
-
-    private fun restoreBehind(animate: Boolean) {
-        restoring = animate
-        hiddenBehind.forEachIndexed { index, view ->
-            view.animate().cancel()
-            if (animate) {
-                view.animate().alpha(savedAlpha[index]).setDuration(LauncherMotion.OVERLAY_OUT_MS)
-                    .setInterpolator(LauncherMotion.EXIT)
-                    .withEndAction { restoring = false }
-                    .start()
-            } else {
-                view.alpha = savedAlpha[index]
-            }
-        }
-    }
-
+    /** Đóng folder; [animate] = false khi vừa mở app, để màn hình sạch ngay phía sau app. */
     fun dismiss(animate: Boolean = true) {
         if (!isShowing) return
         val root = binding.root
         val content = binding.folderContent
-        restoreBehind(animate)
+        blurController.setBlurred(this, false)
         if (!animate) {
             root.animate().cancel()
             content.animate().cancel()
@@ -159,6 +130,7 @@ class LibraryFolderOverlay(
             .start()
     }
 
+    /** Ẩn hẳn và trả mọi giá trị hiệu ứng về ban đầu cho lần mở sau. */
     private fun hideNow() {
         binding.root.visibility = View.GONE
         binding.root.alpha = 1f

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiêu đề chữ cái trong danh sách tìm kiếm A–Z (Figma 30001:4438). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvSearchLetter"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/launcher_search_header_height"
+    android:fontFamily="@font/launcher_inter_semibold"
+    android:gravity="center_vertical"
+    android:importantForAccessibility="no"
+    android:includeFontPadding="false"
+    android:textColor="@color/launcher_text"
+    android:textSize="16sp" />

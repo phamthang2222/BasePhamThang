@@ -5,9 +5,17 @@ import android.widget.ImageView
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.ui.library.LibraryBox
 
-/** Các hành động mà adapter và lưới của launcher cần từ màn hình chứa nó. */
+/**
+ * Những gì các adapter và ô trên lưới cần từ màn hình chứa chúng ([LauncherActivity]).
+ * Nhờ interface này, adapter không phải biết tới Activity hay ViewModel.
+ */
 interface LauncherHost {
+
+    // region Trạng thái để vẽ
+
+    /** Đang ở chế độ sửa: icon lắc và có dấu trừ. */
     val isEditMode: Boolean
 
     /** Key của icon đang được kéo (ẩn ô thật để chỉ thấy icon nổi); null nếu không kéo. */
@@ -20,23 +28,43 @@ interface LauncherHost {
     /** Dữ liệu hiện tại cho widget (giờ, pin, thời tiết, lịch). */
     val widgetSnapshot: WidgetSnapshot
 
-    fun bindIcon(imageView: ImageView, app: LauncherApp)
+    /** App mới cài, chưa mở lần nào: hiện chấm xanh trước tên. */
     fun isNewApp(key: String): Boolean
+
+    /** Gắn icon của [app] vào [imageView]; chưa có sẵn thì tải ngầm rồi gắn sau. */
+    fun bindIcon(imageView: ImageView, app: LauncherApp)
+
+    // endregion
+
+    // region Chạm vào app và widget
+
+    /** Bấm icon: mở app, hoặc mở menu của app nếu đang ở chế độ sửa. */
     fun onAppClick(app: LauncherApp, anchor: View)
+
+    /** Nhấn giữ icon trong Thư viện hoặc kết quả tìm kiếm. */
     fun onAppLongClick(app: LauncherApp, anchor: View)
+
+    /** Bấm dấu trừ trên icon ở chế độ sửa. */
     fun onRemoveBadgeClick(app: LauncherApp)
+
+    /** Bấm widget: mở app liên quan, hoặc mở menu của widget nếu đang ở chế độ sửa. */
     fun onWidgetClick(widget: HomeWidget, anchor: View)
+
+    /** Bấm dấu trừ trên widget ở chế độ sửa. */
     fun onWidgetRemoveClick(widget: HomeWidget)
-    fun buildLibraryItems(query: String): List<LibraryItem>
+
+    // endregion
+
+    // region Thư viện ứng dụng
+
+    /** Các box của Thư viện ứng dụng. */
+    fun buildLibraryBoxes(): List<LibraryBox>
+
+    /** App cho danh sách tìm kiếm A–Z; [query] trống = mọi app. */
+    fun searchLibraryApps(query: String): List<LauncherApp>
 
     /** Chạm vào box trong Thư viện (cụm icon nhỏ, nền hoặc tên box): mở folder của box đó. */
-    fun onLibraryBoxClick(box: LibraryItem.Box, anchor: View)
-}
+    fun onLibraryBoxClick(box: LibraryBox, anchor: View)
 
-sealed interface LibraryItem {
-    /** Một box kính trong Thư viện: [id] ổn định để DiffUtil nhận ra box cũ. */
-    data class Box(val id: String, val title: String, val apps: List<LauncherApp>) : LibraryItem
-
-    /** Một app trong kết quả tìm kiếm của Thư viện. */
-    data class App(val app: LauncherApp) : LibraryItem
+    // endregion
 }

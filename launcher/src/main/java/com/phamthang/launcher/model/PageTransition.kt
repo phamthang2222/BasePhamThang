@@ -20,6 +20,7 @@ enum class PageTransition {
     companion object {
         val DEFAULT = SLIDE
 
+        /** Đọc hiệu ứng đã lưu; chuỗi lạ hoặc chưa lưu thì trả về [DEFAULT]. */
         fun fromId(id: String?): PageTransition = entries.firstOrNull { it.name == id } ?: DEFAULT
     }
 }

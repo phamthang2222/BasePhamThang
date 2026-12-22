@@ -6,6 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.phamthang.launcher.model.HomeLayout
 
+/** Database riêng của launcher, chỉ lưu bố cục màn Home. */
 @Database(entities = [HomeItemEntity::class], version = 2, exportSchema = false)
 abstract class LauncherDatabase : RoomDatabase() {
     abstract fun homeItemDao(): HomeItemDao

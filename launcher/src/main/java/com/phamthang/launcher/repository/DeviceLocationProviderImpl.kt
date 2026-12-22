@@ -8,6 +8,7 @@ import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +52,7 @@ class DeviceLocationProviderImpl @Inject constructor(
         return location?.let { it.latitude to it.longitude }
     }
 
+    /** Xin vị trí mới một lần; null nếu máy cũ, tắt vị trí hoặc chờ quá lâu. */
     @SuppressLint("MissingPermission")
     private suspend fun requestFresh(manager: LocationManager): Location? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
@@ -62,7 +64,7 @@ class DeviceLocationProviderImpl @Inject constructor(
         }
         return withTimeoutOrNull(FRESH_LOCATION_TIMEOUT_MS) {
             suspendCancellableCoroutine<Location?> { continuation ->
-                val signal = android.os.CancellationSignal()
+                val signal = CancellationSignal()
                 continuation.invokeOnCancellation { signal.cancel() }
                 runCatching {
                     manager.getCurrentLocation(provider, signal, ContextCompat.getMainExecutor(context)) { location ->

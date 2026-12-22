@@ -11,6 +11,7 @@ import retrofit2.http.Url
  */
 interface OpenMeteoApi {
 
+    /** Thời tiết hiện tại, vài giờ tới và nhiệt độ cao/thấp của hôm nay tại một toạ độ. */
     @GET("v1/forecast")
     suspend fun forecast(
         @Query("latitude") latitude: Double,

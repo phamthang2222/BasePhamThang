@@ -11,6 +11,7 @@ import com.phamthang.launcher.model.WidgetSize
 
 /** Nội dung bên trong thẻ kính của một widget. */
 interface HomeWidgetContent {
+    /** Vẽ lại theo dữ liệu [snapshot] ở cỡ [size]. */
     fun render(snapshot: WidgetSnapshot, size: WidgetSize)
 }
 
@@ -33,6 +34,7 @@ abstract class BaseWidgetContent(context: Context) : FrameLayout(context), HomeW
         applyTextScale(this, appliedScale)
     }
 
+    /** Lớp con đổ dữ liệu vào view. [sizeChanged] = true khi vừa đổi giữa Nhỏ và Vừa, cần xếp lại bố cục. */
     protected abstract fun onRender(snapshot: WidgetSnapshot, size: WidgetSize, sizeChanged: Boolean)
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -45,6 +47,7 @@ abstract class BaseWidgetContent(context: Context) : FrameLayout(context), HomeW
         post { applyTextScale(this, appliedScale) }
     }
 
+    /** Đổi cỡ mọi chữ bên trong [view]; cỡ gốc được nhớ trong tag để nhân tỉ lệ nhiều lần không bị cộng dồn. */
     private fun applyTextScale(view: View, scale: Float) {
         if (view is TextView) {
             val base = view.getTag(R.id.launcher_widget_text_size) as? Float

@@ -11,6 +11,7 @@ data class CalendarEvent(
     val color: Int,
 )
 
+/** Dữ liệu cho widget Lịch: đã có quyền đọc lịch chưa, và các sự kiện sắp tới. */
 data class CalendarState(
     val hasPermission: Boolean = false,
     val events: List<CalendarEvent> = emptyList(),

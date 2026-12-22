@@ -31,6 +31,7 @@ class WeatherPlaceDialog(
 
     val isShowing: Boolean get() = dialog?.isShowing == true
 
+    /** Mở hộp thoại; không làm gì nếu đang mở. */
     fun show() {
         if (isShowing) return
         val view = DialogLauncherWeatherPlaceBinding.inflate(LayoutInflater.from(context))
@@ -67,10 +68,12 @@ class WeatherPlaceDialog(
             .show()
     }
 
+    /** Đóng hộp thoại; [onClosed] được gọi sau đó. */
     fun dismiss() {
         dialog?.dismiss()
     }
 
+    /** Hiện kết quả tìm và dòng trạng thái (đang tìm, lỗi, không có kết quả). */
     fun update(state: PlaceSearchState) {
         val view = binding ?: return
         places = state.results

@@ -50,13 +50,16 @@ class GlassBackdrop @Inject constructor(
     /** Đọc lại hình nền nếu đã đổi (gọi ở onResume). Không làm gì nếu hình nền và màn hình như cũ. */
     suspend fun refresh(screenWidth: Int, screenHeight: Int) = mutex.withLock {
         if (screenWidth <= 0 || screenHeight <= 0) return@withLock
-        val key = "${wallpaperId()}:$screenWidth:$screenHeight"
+        // Hỏi mã hình nền là gọi sang tiến trình hệ thống: không làm ở luồng chính.
+        val id = withContext(Dispatchers.IO) { wallpaperId() }
+        val key = "$id:$screenWidth:$screenHeight"
         if (key == loadedKey) return@withLock
         val result = withContext(Dispatchers.Default) { build(screenWidth, screenHeight) }
         loadedKey = key
         _wallpaper.value = result
     }
 
+    /** Cắt hình nền theo màn hình, thu nhỏ rồi làm mờ hai mức; null nếu không đọc được hình nền. */
     private suspend fun build(screenWidth: Int, screenHeight: Int): BlurredWallpaper? {
         val raw = source.load(LOAD_MAX_SIZE) ?: return null
         return runCatching {
@@ -76,13 +79,16 @@ class GlassBackdrop @Inject constructor(
         }.getOrNull()
     }
 
+    /** Mã của hình nền hệ thống, đổi mỗi khi người dùng đổi hình nền; -1 nếu không đọc được. */
     private fun wallpaperId(): Int =
         runCatching { WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM) }
             .getOrDefault(-1)
 
     private companion object {
+        /** Cạnh dài tối đa (px) của ảnh đọc vào. */
         const val LOAD_MAX_SIZE = 720
         const val DOWNSCALE = 8
+
         /** Bán kính tính trên ảnh đã thu nhỏ 1/8, tương đương khoảng 40px trên màn hình. */
         const val BLUR_RADIUS = 5
 

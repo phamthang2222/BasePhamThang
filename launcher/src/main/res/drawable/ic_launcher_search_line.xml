@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kính lúp nét mảnh (Figma vuesax/linear/search-normal), tô màu bằng app:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="21dp"
+    android:height="21dp"
+    android:viewportWidth="21"
+    android:viewportHeight="21">
+    <path
+        android:pathData="M17.5,9.625C17.5,13.9742 13.9742,17.5 9.625,17.5C5.27576,17.5 1.75,13.9742 1.75,9.625C1.75,5.27576 5.27576,1.75 9.625,1.75C13.9742,1.75 17.5,5.27576 17.5,9.625Z"
+        android:strokeWidth="1.3125"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16.5637,18.1036C17.0274,19.5036 18.0862,19.6436 18.8999,18.4186C19.6437,17.2986 19.1537,16.3798 17.8062,16.3798C16.8087,16.3711 16.2487,17.1498 16.5637,18.1036Z"
+        android:strokeWidth="1.3125"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

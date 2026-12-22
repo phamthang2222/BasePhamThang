@@ -1,21 +1,18 @@
 package com.phamthang.launcher.ui.motion
 
 import android.view.View
-import androidx.viewpager2.widget.ViewPager2
 import com.phamthang.launcher.model.PageTransition
 import kotlin.math.abs
 
 /**
  * Năm hiệu ứng chuyển trang cho ViewPager2 của màn Home.
  *
- * [position] theo quy ước của ViewPager2: 0 = trang đang ở giữa, -1 = lệch hẳn sang trái, 1 = sang phải.
+ * Tham số position theo quy ước của ViewPager2: 0 = trang đang ở giữa, -1 = lệch hẳn sang trái, 1 = sang phải.
  * Mỗi lần gọi đều đặt lại toàn bộ thuộc tính trước, nên đổi hiệu ứng giữa chừng không để lại trạng thái cũ.
  */
 object PageTransitions {
 
-    fun transformer(transition: PageTransition): ViewPager2.PageTransformer =
-        ViewPager2.PageTransformer { page, position -> apply(transition, page, position) }
-
+    /** Biến đổi [page] theo hiệu ứng [transition] tại vị trí [position]. */
     fun apply(transition: PageTransition, page: View, position: Float) {
         reset(page)
         if (position <= -1f || position >= 1f) return
@@ -28,6 +25,7 @@ object PageTransitions {
         }
     }
 
+    /** Trả trang về trạng thái bình thường. */
     private fun reset(page: View) {
         page.alpha = 1f
         page.translationX = 0f

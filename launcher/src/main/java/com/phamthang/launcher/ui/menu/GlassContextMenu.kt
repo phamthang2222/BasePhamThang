@@ -15,6 +15,7 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherMenuRowBinding
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
+import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
@@ -29,6 +30,7 @@ class GlassContextMenu(
     private val blurController: HomeBlurController,
 ) {
 
+    /** Một dòng trong menu. [id] để nơi gọi biết mục nào được chọn; [destructive] = tô đỏ. */
     data class Item(
         val id: Int,
         @StringRes val label: Int,
@@ -36,103 +38,132 @@ class GlassContextMenu(
         val destructive: Boolean = false,
     )
 
+    /** Vị trí của view được nhấn, tính theo [root]. */
+    private class AnchorBounds(val left: Int, val top: Int, val width: Int, val height: Int)
+
+    /** Chỗ đặt bảng, và bảng nằm phía nào của icon (để biết hướng "bung" ra). */
+    private class Placement(val left: Int, val top: Int, val alignLeft: Boolean, val below: Boolean)
+
+    private val resources = root.resources
     private var overlay: FrameLayout? = null
-    private var onDismiss: (() -> Unit)? = null
 
     val isShowing: Boolean get() = overlay != null
 
     /**
+     * Mở menu tại [anchor], thay cho menu đang mở nếu có.
+     *
      * @param anchor view được nhấn (icon app hoặc nút).
      * @param lifted ảnh icon để "nhấc" lên trên nền mờ; null với nút thường (ví dụ nút Sửa).
      */
-    fun show(
-        anchor: View,
-        items: List<Item>,
-        lifted: Drawable?,
-        onSelect: (Item) -> Unit,
-        onDismiss: (() -> Unit)? = null,
-    ) {
+    fun show(anchor: View, items: List<Item>, lifted: Drawable?, onSelect: (Item) -> Unit) {
         dismiss(animate = false)
         if (items.isEmpty() || root.width == 0) return
-        val context = root.context
-        val res = context.resources
-        val flat = !blurController.blursWallpaper
 
+        val layer = createLayer()
+        val bounds = boundsOf(anchor)
+        val liftedView = lifted?.let { addLiftedIcon(layer, it, bounds) }
+
+        val card = createCard(items, onSelect)
+        val margin = resources.getDimensionPixelSize(R.dimen.launcher_menu_margin)
+        val menuWidth = resources.getDimensionPixelSize(R.dimen.launcher_menu_width)
+            .coerceAtMost(root.width - 2 * margin)
+        card.measure(
+            View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val placement = placeCard(bounds, menuWidth, card.measuredHeight, margin)
+        layer.addView(
+            card,
+            FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                leftMargin = placement.left
+                topMargin = placement.top
+            },
+        )
+        card.pivotX = if (placement.alignLeft) 0f else menuWidth.toFloat()
+        card.pivotY = if (placement.below) 0f else card.measuredHeight.toFloat()
+
+        root.addView(layer, FrameLayout.LayoutParams(MATCH, MATCH))
+        overlay = layer
+        blurController.setBlurred(this, true)
+        animateOpen(layer, card, liftedView)
+    }
+
+    /** Đóng menu; [animate] = false khi bắt đầu kéo icon hoặc thay bằng menu khác. */
+    fun dismiss(animate: Boolean = true) {
+        val layer = overlay ?: return
+        overlay = null
+        blurController.setBlurred(this, false)
+        if (animate) {
+            layer.isClickable = false
+            layer.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_OUT_MS)
+                .setInterpolator(LauncherMotion.EXIT).withEndAction { root.removeView(layer) }.start()
+        } else {
+            layer.animate().cancel()
+            root.removeView(layer)
+        }
+    }
+
+    /** Lớp phủ kín màn hình với nền tối; chạm vào đâu ngoài bảng cũng đóng menu. */
+    private fun createLayer(): FrameLayout {
+        val context = root.context
         val layer = FrameLayout(context).apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { dismiss() }
         }
-
-        // Nền: ảnh nền mờ (máy cũ) hoặc chỉ lớp tối (Android 12+ đã có blur của hệ thống).
-        val backdrop = GlassView(context).apply {
+        val scrim = GlassView(context).apply {
             cornerRadius = 0f
             strokeColor = 0
-            tintColor = ContextCompat.getColor(
-                context,
-                if (flat) R.color.launcher_overlay_scrim_flat else R.color.launcher_overlay_scrim,
-            )
-            backdropAlpha = if (flat) FLAT_BACKDROP_ALPHA else 0f
         }
-        layer.addView(backdrop, FrameLayout.LayoutParams(MATCH, MATCH))
+        OverlayStyle.applyScrim(scrim, blurController)
+        layer.addView(scrim, FrameLayout.LayoutParams(MATCH, MATCH))
+        return layer
+    }
 
+    private fun boundsOf(anchor: View): AnchorBounds {
         val rootLocation = IntArray(2).also { root.getLocationOnScreen(it) }
         val anchorLocation = IntArray(2).also { anchor.getLocationOnScreen(it) }
-        val anchorLeft = anchorLocation[0] - rootLocation[0]
-        val anchorTop = anchorLocation[1] - rootLocation[1]
+        return AnchorBounds(
+            left = anchorLocation[0] - rootLocation[0],
+            top = anchorLocation[1] - rootLocation[1],
+            width = anchor.width,
+            height = anchor.height,
+        )
+    }
 
-        val liftedView = lifted?.let { drawable ->
-            ImageView(context).apply {
-                setImageDrawable(drawable)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                elevation = res.getDimension(R.dimen.launcher_drag_elevation)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }.also {
-                layer.addView(
-                    it,
-                    FrameLayout.LayoutParams(anchor.width, anchor.height).apply {
-                        leftMargin = anchorLeft
-                        topMargin = anchorTop
-                    },
-                )
-            }
+    /** Vẽ một bản icon rõ nét đúng chỗ icon thật, nằm trên nền mờ. */
+    private fun addLiftedIcon(layer: FrameLayout, icon: Drawable, bounds: AnchorBounds): ImageView {
+        val view = ImageView(root.context).apply {
+            setImageDrawable(icon)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            elevation = resources.getDimension(R.dimen.launcher_drag_elevation)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
+        val params = FrameLayout.LayoutParams(bounds.width, bounds.height).apply {
+            leftMargin = bounds.left
+            topMargin = bounds.top
+        }
+        layer.addView(view, params)
+        return view
+    }
 
-        val card = buildCard(items, flat, onSelect)
-        val menuWidth = res.getDimensionPixelSize(R.dimen.launcher_menu_width)
-            .coerceAtMost(root.width - 2 * res.getDimensionPixelSize(R.dimen.launcher_menu_margin))
-        card.measure(
-            View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-        )
-        val menuHeight = card.measuredHeight
-        val gap = res.getDimensionPixelSize(R.dimen.launcher_menu_gap)
-        val margin = res.getDimensionPixelSize(R.dimen.launcher_menu_margin)
+    /** Đặt bảng dưới icon nếu đủ chỗ, không thì phía trên; canh theo mép icon gần cạnh màn hình hơn. */
+    private fun placeCard(bounds: AnchorBounds, menuWidth: Int, menuHeight: Int, margin: Int): Placement {
+        val gap = resources.getDimensionPixelSize(R.dimen.launcher_menu_gap)
+        val topIfBelow = bounds.top + bounds.height + gap
+        val below = topIfBelow + menuHeight <= root.height - root.paddingBottom - margin
+        val top = if (below) topIfBelow else (bounds.top - gap - menuHeight).coerceAtLeast(margin)
 
-        val belowTop = anchorTop + anchor.height + gap
-        val showBelow = belowTop + menuHeight <= root.height - root.paddingBottom - margin
-        val top = if (showBelow) belowTop else (anchorTop - gap - menuHeight).coerceAtLeast(margin)
-        val alignLeft = anchorLeft + anchor.width / 2 < root.width / 2
-        val preferredLeft = if (alignLeft) anchorLeft else anchorLeft + anchor.width - menuWidth
+        val alignLeft = bounds.left + bounds.width / 2 < root.width / 2
+        val preferredLeft = if (alignLeft) bounds.left else bounds.left + bounds.width - menuWidth
         val left = preferredLeft.coerceIn(margin, (root.width - margin - menuWidth).coerceAtLeast(margin))
-        layer.addView(
-            card,
-            FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                leftMargin = left
-                topMargin = top
-            },
-        )
+        return Placement(left, top, alignLeft, below)
+    }
 
-        root.addView(layer, FrameLayout.LayoutParams(MATCH, MATCH))
-        overlay = layer
-        this.onDismiss = onDismiss
-        blurController.setBlurred(this, true)
-
-        // Hiệu ứng: nền hiện dần, bảng "bung" ra từ phía icon, icon phóng nhẹ.
+    /** Nền hiện dần, bảng "bung" ra từ phía icon, icon phóng nhẹ. */
+    private fun animateOpen(layer: View, card: View, liftedView: View?) {
         layer.alpha = 0f
         layer.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).start()
-        card.pivotX = if (alignLeft) 0f else menuWidth.toFloat()
-        card.pivotY = if (showBelow) 0f else menuHeight.toFloat()
         card.scaleX = START_SCALE
         card.scaleY = START_SCALE
         card.alpha = 0f
@@ -142,63 +173,48 @@ class GlassContextMenu(
             ?.setInterpolator(LauncherMotion.EMPHASIZED)?.start()
     }
 
-    fun dismiss(animate: Boolean = true) {
-        val layer = overlay ?: return
-        overlay = null
-        blurController.setBlurred(this, false)
-        val callback = onDismiss
-        onDismiss = null
-        if (animate) {
-            layer.isClickable = false
-            layer.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_OUT_MS)
-                .setInterpolator(LauncherMotion.EXIT).withEndAction { root.removeView(layer) }.start()
-        } else {
-            layer.animate().cancel()
-            root.removeView(layer)
-        }
-        callback?.invoke()
-    }
-
-    private fun buildCard(items: List<Item>, flat: Boolean, onSelect: (Item) -> Unit): GlassView {
+    /** Bảng kính chứa danh sách mục. */
+    private fun createCard(items: List<Item>, onSelect: (Item) -> Unit): GlassView {
         val context = root.context
-        val res = context.resources
         val card = GlassView(context).apply {
-            cornerRadius = res.getDimension(R.dimen.launcher_menu_radius)
+            cornerRadius = resources.getDimension(R.dimen.launcher_menu_radius)
             tintColor = ContextCompat.getColor(
                 context,
-                if (flat) R.color.launcher_glass_menu_flat else R.color.launcher_glass_menu,
+                if (blurController.blursWallpaper) R.color.launcher_glass_menu else R.color.launcher_glass_menu_flat,
             )
-            // Trên Android 12+ phía sau đã mờ sẵn; máy cũ thì bảng tự vẽ ảnh nền mờ.
-            backdropAlpha = if (flat) 1f else 0f
-            elevation = res.getDimension(R.dimen.launcher_menu_elevation)
+            elevation = resources.getDimension(R.dimen.launcher_menu_elevation)
             isClickable = true
         }
+        OverlayStyle.applyCard(card, blurController)
         val list = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
             dividerDrawable = AppCompatResources.getDrawable(context, R.drawable.divider_launcher_menu)
         }
-        val inflater = LayoutInflater.from(context)
-        val normalColor = ContextCompat.getColor(context, R.color.launcher_text)
-        val destructiveColor = ContextCompat.getColor(context, R.color.launcher_destructive)
-        items.forEach { item ->
-            val row = ItemLauncherMenuRowBinding.inflate(inflater, list, false)
-            val color = if (item.destructive) destructiveColor else normalColor
-            row.tvMenuLabel.setText(item.label)
-            row.tvMenuLabel.setTextColor(color)
-            row.ivMenuIcon.setImageResource(item.icon)
-            row.ivMenuIcon.setColorFilter(color)
-            row.root.setOnClickListener {
-                // Menu đang mờ dần sau lần bấm trước: không chạy lệnh lần nữa.
-                val current = overlay ?: return@setOnClickListener
-                if (card.parent !== current) return@setOnClickListener
-                dismiss()
-                onSelect(item)
-            }
-            list.addView(row.root)
-        }
+        items.forEach { item -> list.addView(createRow(list, item) { onRowClick(card, item, onSelect) }) }
         card.addView(list, FrameLayout.LayoutParams(MATCH, ViewGroup.LayoutParams.WRAP_CONTENT))
         return card
+    }
+
+    /** Một dòng: tên và icon, mục xoá thì màu đỏ. */
+    private fun createRow(list: LinearLayout, item: Item, onClick: () -> Unit): View {
+        val row = ItemLauncherMenuRowBinding.inflate(LayoutInflater.from(list.context), list, false)
+        val colorRes = if (item.destructive) R.color.launcher_destructive else R.color.launcher_text
+        val color = ContextCompat.getColor(list.context, colorRes)
+        row.tvMenuLabel.setText(item.label)
+        row.tvMenuLabel.setTextColor(color)
+        row.ivMenuIcon.setImageResource(item.icon)
+        row.ivMenuIcon.setColorFilter(color)
+        row.root.setOnClickListener { onClick() }
+        return row.root
+    }
+
+    private fun onRowClick(card: View, item: Item, onSelect: (Item) -> Unit) {
+        // Menu đang mờ dần sau lần bấm trước: không chạy lệnh lần nữa.
+        val current = overlay ?: return
+        if (card.parent !== current) return
+        dismiss()
+        onSelect(item)
     }
 
     private companion object {
@@ -206,6 +222,5 @@ class GlassContextMenu(
         const val OPEN_MS = 300L
         const val START_SCALE = 0.6f
         const val LIFT_SCALE = 1.08f
-        const val FLAT_BACKDROP_ALPHA = 0.9f
     }
 }

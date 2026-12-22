@@ -1,6 +1,7 @@
 package com.phamthang.launcher.ui.homewidget
 
 import android.content.Context
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
@@ -38,6 +39,7 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
 
     private fun orientationFor(medium: Boolean) = if (medium) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
 
+    /** Nhỏ: ngày ở trên, sự kiện ở dưới. Vừa: ngày bên trái, sự kiện bên phải. */
     private fun applyArrangement(medium: Boolean) {
         binding.calendarRoot.orientation = orientationFor(medium)
         val dateParams = binding.calendarDate.layoutParams as LinearLayout.LayoutParams
@@ -47,18 +49,19 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
             dateParams.marginEnd = resources.getDimensionPixelSize(R.dimen.launcher_widget_padding)
             eventsParams.width = 0
             eventsParams.height = LinearLayout.LayoutParams.MATCH_PARENT
-            binding.calendarEvents.gravity = android.view.Gravity.CENTER_VERTICAL
+            binding.calendarEvents.gravity = Gravity.CENTER_VERTICAL
         } else {
             dateParams.marginEnd = 0
             eventsParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             eventsParams.height = 0
-            binding.calendarEvents.gravity = android.view.Gravity.BOTTOM
+            binding.calendarEvents.gravity = Gravity.BOTTOM
         }
         eventsParams.weight = 1f
         binding.calendarDate.layoutParams = dateParams
         binding.calendarEvents.layoutParams = eventsParams
     }
 
+    /** Thêm một dòng sự kiện: vạch màu của lịch, tên và giờ. */
     private fun addEvent(event: CalendarEvent, now: Long) {
         val row = ItemLauncherWidgetEventBinding.inflate(LayoutInflater.from(context), binding.calendarEvents, false)
         row.tvEventTitle.text = event.title.ifBlank { context.getString(R.string.launcher_calendar_untitled) }
@@ -78,6 +81,7 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
         binding.calendarEvents.addView(row.root)
     }
 
+    /** Thêm dòng thông báo thay cho sự kiện (chưa có quyền, không có sự kiện). */
     private fun addMessage(textRes: Int) {
         val row = ItemLauncherWidgetEventBinding.inflate(LayoutInflater.from(context), binding.calendarEvents, false)
         row.eventColor.visibility = View.GONE

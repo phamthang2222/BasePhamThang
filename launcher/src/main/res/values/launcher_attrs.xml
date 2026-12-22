@@ -13,15 +13,5 @@
         <attr name="glassRestingBackdrop" format="boolean" />
         <!-- Màu khi không đọc được hình nền để làm mờ -->
         <attr name="glassFallbackTint" format="color" />
-        <!-- Độ dày viền; mặc định launcher_glass_stroke_width -->
-        <attr name="glassStrokeWidth" format="dimension" />
-        <!-- Dải màu dọc phủ trên lớp màu (Figma: linear-gradient 180deg). Bỏ glassSheenMid nếu chỉ có 2 màu -->
-        <attr name="glassSheenTop" format="color" />
-        <attr name="glassSheenMid" format="color" />
-        <attr name="glassSheenBottom" format="color" />
-        <!-- Viền sáng phía trong ở cạnh trên (Figma: inner shadow trắng) -->
-        <attr name="glassHighlight" format="color" />
-        <!-- Màu bóng đổ khi có android:elevation (Android 9+) -->
-        <attr name="glassShadowColor" format="color" />
     </declare-styleable>
 </resources>

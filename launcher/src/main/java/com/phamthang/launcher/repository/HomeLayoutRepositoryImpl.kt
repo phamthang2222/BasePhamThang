@@ -11,6 +11,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+/**
+ * Lưu bố cục trong Room, mỗi app hoặc widget là một dòng [HomeItemEntity].
+ * Kích thước lưới không nằm ở đây mà ở [LauncherSettingsRepository].
+ */
 class HomeLayoutRepositoryImpl @Inject constructor(
     private val dao: HomeItemDao,
 ) : HomeLayoutRepository {

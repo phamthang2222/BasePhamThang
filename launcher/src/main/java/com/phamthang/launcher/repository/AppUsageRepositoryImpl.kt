@@ -34,11 +34,14 @@ class AppUsageRepositoryImpl @Inject constructor(
         mutex.withLock {
             val current = state.value ?: AppUsage()
             val count = (current.launchCounts[key] ?: 0) + 1
-            withContext(Dispatchers.IO) { prefs.edit { putInt(COUNT_PREFIX + key, count) } }
+            // Ghi ngay ở luồng nền (commit) thay vì apply(): Activity sắp dừng để mở app,
+            // mà apply() có thể bắt luồng chính chờ ghi xong ở onStop (nguy cơ ANR).
+            withContext(Dispatchers.IO) { prefs.edit(commit = true) { putInt(COUNT_PREFIX + key, count) } }
             state.value = current.copy(launchCounts = current.launchCounts + (key to count))
         }
     }
 
+    /** Đọc từ bộ nhớ một lần duy nhất; đọc lỗi thì coi như chưa mở app nào. */
     private suspend fun ensureLoaded() = mutex.withLock {
         if (state.value != null) return@withLock
         state.value = withContext(Dispatchers.IO) {
@@ -46,9 +49,10 @@ class AppUsageRepositoryImpl @Inject constructor(
         }
     }
 
+    /** Đọc thống kê đã lưu; lần chạy đầu tiên thì ghi lại mốc thời gian để phân biệt app mới cài sau đó. */
     private fun read(): AppUsage {
         val baseline = prefs.getLong(KEY_BASELINE, 0L).takeIf { it > 0L }
-            ?: System.currentTimeMillis().also { now -> prefs.edit { putLong(KEY_BASELINE, now) } }
+            ?: System.currentTimeMillis().also { now -> prefs.edit(commit = true) { putLong(KEY_BASELINE, now) } }
         val counts = prefs.all.mapNotNull { (key, value) ->
             if (key.startsWith(COUNT_PREFIX) && value is Int) key.removePrefix(COUNT_PREFIX) to value else null
         }.toMap()

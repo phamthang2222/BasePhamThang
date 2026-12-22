@@ -1,59 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Trang Thư viện ứng dụng: ô tìm kiếm kính + lưới box 2 cột (hoặc kết quả tìm kiếm 4 cột). -->
+<!--
+  Trang Thư viện ứng dụng (Figma "App Library / Categories" và "App Library / Search").
+  Bình thường: viên kính "App Library" + lưới box 2 cột.
+  Chạm vào viên kính: ô nhập trắng + nút Cancel, bên dưới là khung kính chứa danh sách app A–Z.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.phamthang.launcher.glass.GlassView
-        style="@style/LauncherGlass.LibrarySearch"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/launcher_library_search_height"
         android:layout_marginHorizontal="@dimen/launcher_page_padding"
         android:layout_marginTop="12dp">
 
-        <LinearLayout
+        <!-- Viên kính "App Library": chạm để vào chế độ tìm kiếm -->
+        <com.phamthang.launcher.glass.GlassView
+            android:id="@+id/librarySearchPill"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp">
+            android:clickable="true"
+            android:contentDescription="@string/launcher_app_library"
+            android:focusable="true"
+            app:glassBackdropAlpha="0"
+            app:glassCornerRadius="@dimen/launcher_library_search_radius"
+            app:glassStroke="@color/launcher_library_box_stroke"
+            app:glassTint="@color/launcher_library_box_fill">
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_launcher_search"
-                app:tint="@color/launcher_text" />
-
-            <EditText
-                android:id="@+id/edtLibrarySearch"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:background="@null"
-                android:fontFamily="sans-serif"
-                android:hint="@string/launcher_app_library"
-                android:imeOptions="actionSearch"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:maxLines="1"
-                android:minWidth="40dp"
-                android:textColor="@color/launcher_text"
-                android:textColorHint="@color/launcher_text_secondary"
-                android:textSize="17sp" />
-        </LinearLayout>
-    </com.phamthang.launcher.glass.GlassView>
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvLibrary"
+                <ImageView
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_launcher_search_line"
+                    app:tint="@color/launcher_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/launcher_inter_regular"
+                    android:importantForAccessibility="no"
+                    android:includeFontPadding="false"
+                    android:text="@string/launcher_app_library"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </com.phamthang.launcher.glass.GlassView>
+
+        <!-- Chế độ tìm kiếm: ô nhập trắng + Cancel -->
+        <LinearLayout
+            android:id="@+id/librarySearchRow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="@dimen/launcher_search_field_height"
+                android:layout_weight="1"
+                android:background="@drawable/bg_launcher_search_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_launcher_search_line"
+                    app:tint="@color/launcher_search_field_icon" />
+
+                <EditText
+                    android:id="@+id/edtLibrarySearch"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/launcher_inter_medium"
+                    android:hint="@string/launcher_app_library"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/launcher_search_field_text"
+                    android:textColorHint="@color/launcher_search_field_hint"
+                    android:textCursorDrawable="@drawable/cursor_launcher_search"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnLibrarySearchCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/launcher_search_field_height"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:fontFamily="@font/launcher_inter_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/launcher_cancel"
+                android:textColor="@color/launcher_text"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:overScrollMode="never"
-        android:paddingHorizontal="6dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="24dp" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvLibrary"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingHorizontal="6dp"
+            android:paddingTop="@dimen/launcher_search_gap"
+            android:paddingBottom="24dp" />
+
+        <!-- Khung kính chứa danh sách app A–Z (Figma 30001:4436) -->
+        <com.phamthang.launcher.glass.GlassView
+            android:id="@+id/librarySearchPanel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="@dimen/launcher_page_padding"
+            android:layout_marginTop="@dimen/launcher_search_gap"
+            android:layout_marginBottom="@dimen/launcher_page_padding"
+            android:visibility="gone"
+            app:glassBackdropAlpha="0"
+            app:glassCornerRadius="@dimen/launcher_search_panel_radius"
+            app:glassStroke="@color/launcher_search_panel_stroke"
+            app:glassTint="@color/launcher_search_panel_fill"
+            tools:visibility="visible">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvLibrarySearch"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="20dp" />
+        </com.phamthang.launcher.glass.GlassView>
+    </FrameLayout>
 </LinearLayout>

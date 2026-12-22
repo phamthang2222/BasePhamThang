@@ -34,6 +34,7 @@ class AnalogClockFaceView @JvmOverloads constructor(
     }
     private val calendar = Calendar.getInstance()
 
+    /** Thời điểm đang hiện trên mặt đồng hồ. */
     var timeMillis: Long = System.currentTimeMillis()
         set(value) {
             field = value
@@ -72,6 +73,7 @@ class AnalogClockFaceView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, radius * 0.06f, accentPaint)
     }
 
+    /** Vẽ một kim từ tâm; 0 độ là hướng 12 giờ. */
     private fun drawHand(canvas: Canvas, cx: Float, cy: Float, degrees: Double, length: Float, width: Float) {
         val angle = Math.toRadians(degrees)
         handPaint.strokeWidth = width

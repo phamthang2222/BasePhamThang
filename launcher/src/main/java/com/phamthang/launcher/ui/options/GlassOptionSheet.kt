@@ -1,6 +1,7 @@
 package com.phamthang.launcher.ui.options
 
 import android.content.Context
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherOptionTileBinding
 import com.phamthang.launcher.databinding.ViewLauncherOptionSheetBinding
 import com.phamthang.launcher.glass.HomeBlurController
+import com.phamthang.launcher.glass.OverlayStyle
 
 /**
  * Bảng tuỳ chọn kính trượt lên từ dưới, dùng chung cho Lưới, Hiệu ứng chuyển trang và Thêm widget:
@@ -47,6 +49,12 @@ class GlassOptionSheet(
 
     val isShowing: Boolean get() = binding != null
 
+    /**
+     * Mở bảng, thay cho bảng đang mở nếu có. Chọn xong bảng tự đóng rồi mới gọi [onSelect].
+     *
+     * @param bottomInset phần đáy bị thanh điều hướng che (px).
+     * @param segments có thì hàng lựa chọn lấy từ đây, bỏ qua [options].
+     */
     fun show(
         title: CharSequence,
         hint: CharSequence?,
@@ -58,13 +66,8 @@ class GlassOptionSheet(
         if (isShowing) dismiss(animate = false)
         val context = root.context
         val view = ViewLauncherOptionSheetBinding.inflate(LayoutInflater.from(context), root, false)
-        val flat = !blurController.blursWallpaper
-        view.sheetBackdrop.tintColor = ContextCompat.getColor(
-            context,
-            if (flat) R.color.launcher_overlay_scrim_flat else R.color.launcher_overlay_scrim,
-        )
-        view.sheetBackdrop.backdropAlpha = if (flat) FLAT_BACKDROP_ALPHA else 0f
-        view.sheetCard.backdropAlpha = if (flat) 1f else 0f
+        OverlayStyle.applyScrim(view.sheetBackdrop, blurController)
+        OverlayStyle.applyCard(view.sheetCard, blurController)
         (view.sheetCard.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin += bottomInset
         view.root.setOnClickListener { dismiss() }
         view.sheetTitle.text = title
@@ -96,6 +99,7 @@ class GlassOptionSheet(
             .setInterpolator(DecelerateInterpolator()).start()
     }
 
+    /** Đóng bảng; [animate] = false khi cần thay ngay bằng bảng khác. */
     fun dismiss(animate: Boolean = true) {
         val view = binding ?: return
         binding = null
@@ -108,6 +112,7 @@ class GlassOptionSheet(
         }
     }
 
+    /** Vẽ nhóm nút và đánh dấu nút [selected]; bấm nút khác thì vẽ lại cả nhóm và hàng lựa chọn. */
     private fun bindSegments(
         sheet: ViewLauncherOptionSheetBinding,
         segments: Segments,
@@ -122,7 +127,7 @@ class GlassOptionSheet(
         segments.labels.forEachIndexed { index, label ->
             val button = TextView(context).apply {
                 text = label
-                gravity = android.view.Gravity.CENTER
+                gravity = Gravity.CENTER
                 setTextColor(ContextCompat.getColor(context, R.color.launcher_text))
                 textSize = SEGMENT_TEXT_SP
                 setPadding(paddingH, 0, paddingH, 0)
@@ -145,6 +150,7 @@ class GlassOptionSheet(
         }
     }
 
+    /** Dựng lại hàng ô xem trước từ [options]. */
     private fun fillOptions(sheet: ViewLauncherOptionSheetBinding, options: List<Option>, onSelect: (Option) -> Unit) {
         val context = root.context
         val inflater = LayoutInflater.from(context)
@@ -171,7 +177,6 @@ class GlassOptionSheet(
         const val FADE_MS = 160L
         const val SLIDE_MS = 260L
         const val SLIDE_FRACTION = 3f
-        const val FLAT_BACKDROP_ALPHA = 0.9f
         const val SEGMENT_TEXT_SP = 13f
     }
 }

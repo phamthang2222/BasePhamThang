@@ -29,9 +29,12 @@ data class PlaceSearchState(
     val failed: Boolean = false,
 )
 
+/** Toàn bộ trạng thái của màn Home. [LauncherViewModel] tạo ra, [LauncherActivity] chỉ việc vẽ theo. */
 data class LauncherUiState(
     val isLoading: Boolean = true,
+    /** App đã cài, tra theo key. */
     val apps: Map<String, LauncherApp> = emptyMap(),
+    /** Cùng các app đó, sắp theo tên. */
     val sortedApps: List<LauncherApp> = emptyList(),
     val layout: HomeLayout = HomeLayout(),
     val isEditMode: Boolean = false,
@@ -48,6 +51,7 @@ data class LauncherUiState(
     val calendar: CalendarState = CalendarState(),
     val placeSearch: PlaceSearchState = PlaceSearchState(),
 ) {
+    /** App trên từng trang, theo bố cục (bỏ qua key của app đã gỡ và của widget). */
     val pages: List<List<PlacedApp>>
         get() = layout.pages.map { page -> page.mapNotNull { item -> apps[item.key]?.let { PlacedApp(item, it) } } }
 
@@ -60,14 +64,18 @@ data class LauncherUiState(
             )
         }
 
+    /** App trên Dock theo thứ tự. */
     val dock: List<LauncherApp>
         get() = layout.dock.mapNotNull { apps[it] }
 
+    /** Trên màn Home có widget loại [kind] không; không có thì khỏi tải dữ liệu cho nó. */
     fun hasWidget(kind: WidgetKind): Boolean =
         layout.pages.any { page -> page.any { HomeWidget.parse(it.key)?.kind == kind } }
 }
 
+/** Việc chỉ làm một lần (không nằm trong state, để không lặp lại khi xoay màn hình). */
 sealed interface LauncherEvent {
+    /** Hiện thông báo ngắn. */
     data class ShowMessage(@StringRes val messageRes: Int) : LauncherEvent
 
     /** Vừa đổi hình nền launcher: làm lại ảnh nền mờ cho kính. */

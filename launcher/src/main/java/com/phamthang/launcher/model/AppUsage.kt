@@ -4,7 +4,7 @@ package com.phamthang.launcher.model
  * Thống kê mở app do launcher tự đếm (không cần quyền đặc biệt).
  *
  * @property baselineTime lúc launcher chạy lần đầu: app cài trước thời điểm này không bị coi là "mới".
- * @property launchCounts số lần mở theo key của app (dùng cho chấm "mới" và nhóm Gợi ý ở giai đoạn 3).
+ * @property launchCounts số lần mở theo key của app (dùng cho chấm "mới" và nhóm Gợi ý trong Thư viện).
  */
 data class AppUsage(
     val baselineTime: Long = Long.MAX_VALUE,
@@ -14,6 +14,7 @@ data class AppUsage(
     fun isNew(key: String, firstInstallTime: Long): Boolean =
         firstInstallTime > baselineTime && launchCounts[key] == null
 
+    /** Key của mọi app "mới" trong [apps], xem [isNew]. */
     fun newAppKeys(apps: List<LauncherApp>): Set<String> =
         apps.filter { isNew(it.key, it.firstInstallTime) }.mapTo(mutableSetOf()) { it.key }
 }

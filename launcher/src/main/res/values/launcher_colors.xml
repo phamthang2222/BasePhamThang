@@ -12,7 +12,7 @@
     <color name="launcher_badge">#E68E8E93</color>
     <color name="launcher_accent">#FF0A84FF</color>
     <color name="launcher_fallback_bg">#FF1C1C1E</color>
-    <!-- Kính mờ giai đoạn 2 -->
+    <!-- Kính mờ -->
     <color name="launcher_glass_menu">#B31E1E22</color>
     <color name="launcher_glass_menu_flat">#E62A2A2E</color>
     <color name="launcher_overlay_scrim">#59000000</color>
@@ -25,28 +25,24 @@
     <color name="launcher_calendar_weekday">#FFFF3B30</color>
     <color name="launcher_calendar_day">#FF1C1C1E</color>
     <!-- Thư viện ứng dụng dạng box -->
-    <!-- Kính box/ô tìm kiếm theo Figma (node 30001:3764, 30001:3753). Figma ghi RGBA, ở đây là ARGB. -->
-    <color name="launcher_library_box_fill">#38FFFFFF</color>
-    <color name="launcher_library_box_stroke">#96FFFFFF</color>
-    <color name="launcher_glass_sheen_top">#1FFFFFFF</color>
-    <color name="launcher_glass_sheen_mid">#02FFFFFF</color>
-    <color name="launcher_glass_sheen_bottom">#04FFFFFF</color>
-    <color name="launcher_glass_highlight">#85FFFFFF</color>
-    <color name="launcher_glass_shadow">#FF050833</color>
-    <color name="launcher_library_search_fill">#4209183C</color>
-    <color name="launcher_library_search_sheen_top">#2BFFFFFF</color>
-    <color name="launcher_library_search_sheen_bottom">#10FFFFFF</color>
-    <!-- Lớp làm tối nền Thư viện ("Wallpaper / Legibility", Figma 30001:3738) -->
-    <color name="launcher_library_legibility_top">#66071548</color>
-    <color name="launcher_library_legibility_mid">#63160D50</color>
-    <color name="launcher_library_legibility_bottom">#4A120B46</color>
-    <!-- Folder Thư viện (Figma 30001:3115) -->
-    <color name="launcher_folder_legibility_top">#66081353</color>
-    <color name="launcher_folder_legibility_mid">#800C1041</color>
-    <color name="launcher_folder_legibility_bottom">#8710104F</color>
+    <color name="launcher_library_scrim">#59000000</color>
+    <color name="launcher_library_box_fill">#2EFFFFFF</color>
+    <color name="launcher_library_box_stroke">#33FFFFFF</color>
+    <color name="launcher_folder_scrim">#66000000</color>
+    <!-- Khung kính chứa lưới app của folder (Figma 30001:4082) -->
     <color name="launcher_folder_fill">#3BFFFFFF</color>
+    <color name="launcher_folder_stroke">#4DFFFFFF</color>
     <color name="launcher_folder_title_shadow">#73031033</color>
-    <color name="launcher_app_label_shadow">#EB060B28</color>
+    <!-- Tìm kiếm trong Thư viện (Figma "App Library / Search", 30001:3116). Figma ghi RGBA, ở đây là ARGB. -->
+    <color name="launcher_search_field_bg">#FFFFFFFF</color>
+    <color name="launcher_search_field_text">#FF141414</color>
+    <color name="launcher_search_field_hint">#FFD6D6D6</color>
+    <color name="launcher_search_field_icon">#FF4A586F</color>
+    <color name="launcher_search_cursor_start">#FF2547F3</color>
+    <color name="launcher_search_cursor_end">#FF0D33F2</color>
+    <color name="launcher_search_panel_fill">#470B123F</color>
+    <color name="launcher_search_panel_stroke">#96FFFFFF</color>
+    <color name="launcher_search_divider">#33FFFFFF</color>
     <!-- Bảng tuỳ chọn -->
     <color name="launcher_preview_screen">#FF3A4A7A</color>
     <color name="launcher_preview_screen_alt">#FF7A4A6A</color>

@@ -17,9 +17,18 @@ object LauncherMotion {
     /** Biến mất: tăng tốc nhẹ về cuối. */
     val EXIT: Interpolator = PathInterpolator(0.4f, 0f, 1f, 1f)
 
+    /** Icon trượt sang ô khác khi sắp xếp. */
     const val REORDER_MS = 260L
+
+    /** Icon bay về chỗ sau khi thả; folder phóng ra. */
     const val SETTLE_MS = 300L
+
+    /** Hiện dần các chi tiết nhỏ. */
     const val FADE_MS = 160L
+
+    /** Lớp phủ hiện ra. */
     const val OVERLAY_IN_MS = 220L
+
+    /** Lớp phủ biến mất. */
     const val OVERLAY_OUT_MS = 180L
 }

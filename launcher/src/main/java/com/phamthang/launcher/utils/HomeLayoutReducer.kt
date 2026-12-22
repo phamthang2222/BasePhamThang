@@ -358,6 +358,7 @@ object HomeLayoutReducer {
         return sortReading(result) to overflow
     }
 
+    /** Đặt [key] vào ô trống đầu tiên tìm thấy từ trang đầu; mọi trang đều đầy thì thêm trang mới. */
     private fun placeInFirstFreeCell(pages: List<List<GridItem>>, key: String, grid: GridSize): List<List<GridItem>> {
         pages.forEachIndexed { index, page ->
             val cell = findFreeCell(page, grid = grid) ?: return@forEachIndexed
@@ -366,6 +367,7 @@ object HomeLayoutReducer {
         return pages + listOf(listOf(GridItem(key, 0, 0)))
     }
 
+    /** Xếp [keys] lần lượt kín từng trang. */
     private fun paginate(keys: List<String>, grid: GridSize): List<List<GridItem>> =
         keys.chunked(grid.cellCount)
             .map { chunk -> chunk.mapIndexed { index, key -> GridItem(key, index % grid.columns, index / grid.columns) } }
@@ -387,11 +389,14 @@ object HomeLayoutReducer {
         return result
     }
 
+    /** Bỏ trang trống nhưng luôn giữ lại ít nhất một trang. */
     private fun dropEmptyPages(pages: List<List<GridItem>>): List<List<GridItem>> =
         pages.filter { it.isNotEmpty() }.ifEmpty { listOf(emptyList()) }
 
+    /** Sắp theo thứ tự đọc: trên xuống dưới, trái sang phải. */
     private fun sortReading(items: List<GridItem>): List<GridItem> = items.sortedWith(compareBy({ it.y }, { it.x }))
 
+    /** Mọi ô của lưới theo thứ tự đọc. */
     private fun readingOrderCells(grid: GridSize): List<Pair<Int, Int>> =
         (0 until grid.rows).flatMap { y -> (0 until grid.columns).map { x -> x to y } }
 }

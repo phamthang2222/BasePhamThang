@@ -14,6 +14,7 @@ data class WallpaperPreset(
     val glowColor: Int,
 )
 
+/** Danh sách hình nền có sẵn, theo thứ tự hiện trong bảng chọn. */
 object WallpaperPresets {
     val ALL: List<WallpaperPreset> = listOf(
         WallpaperPreset(

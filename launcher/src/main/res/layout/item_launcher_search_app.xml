@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một app trong danh sách tìm kiếm A–Z (Figma 30001:4440): icon 42dp, tên 16sp, vạch ngăn bên dưới. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/searchAppRow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/launcher_search_row_height"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ivIcon"
+            android:layout_width="@dimen/launcher_search_row_icon"
+            android:layout_height="@dimen/launcher_search_row_icon"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/tvLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/launcher_search_row_icon_gap"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/launcher_text"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="@color/launcher_search_divider" />
+</LinearLayout>

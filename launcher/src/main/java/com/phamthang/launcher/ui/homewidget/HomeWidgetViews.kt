@@ -17,8 +17,10 @@ object HomeWidgetViews {
     /** Tỉ lệ cao/rộng của thẻ widget Vừa (giống iOS: khoảng 2,1 : 1). */
     const val MEDIUM_ASPECT = 0.47f
 
+    /** Tỉ lệ cao/rộng của thẻ theo cỡ widget: Nhỏ là hình vuông. */
     fun aspectOf(size: WidgetSize): Float = if (size == WidgetSize.SMALL) 1f else MEDIUM_ASPECT
 
+    /** Tạo view nội dung ứng với loại widget. */
     fun createContent(context: Context, kind: WidgetKind): BaseWidgetContent = when (kind) {
         WidgetKind.CLOCK -> ClockWidgetView(context)
         WidgetKind.ANALOG_CLOCK -> AnalogClockWidgetView(context)
@@ -41,6 +43,7 @@ object HomeWidgetViews {
         return card
     }
 
+    /** Tên loại widget trong bảng Thêm widget. */
     @StringRes
     fun nameRes(kind: WidgetKind): Int = when (kind) {
         WidgetKind.CLOCK -> R.string.launcher_widget_clock

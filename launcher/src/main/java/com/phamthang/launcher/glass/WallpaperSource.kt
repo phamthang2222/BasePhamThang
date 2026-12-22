@@ -1,5 +1,6 @@
 package com.phamthang.launcher.glass
 
+import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -21,15 +22,19 @@ interface WallpaperSource {
     suspend fun load(maxSize: Int): Bitmap?
 }
 
+/** Đọc hình nền hệ thống (chỉ là dự phòng, xem [WallpaperSource]). */
 class SystemWallpaperSource @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : WallpaperSource {
 
+    // Không khai báo quyền đọc hình nền: máy chặn thì runCatching trả về null và kính dùng màu trong suốt.
+    @SuppressLint("MissingPermission")
     override suspend fun load(maxSize: Int): Bitmap? {
         val drawable = runCatching { WallpaperManager.getInstance(context).peekDrawable() }.getOrNull() ?: return null
         return runCatching { drawable.toScaledBitmap(maxSize) }.getOrNull()
     }
 
+    /** Đổi sang bitmap thu nhỏ để cạnh dài tối đa [maxSize]. */
     private fun Drawable.toScaledBitmap(maxSize: Int): Bitmap? {
         val sourceWidth = if (this is BitmapDrawable) bitmap?.width ?: intrinsicWidth else intrinsicWidth
         val sourceHeight = if (this is BitmapDrawable) bitmap?.height ?: intrinsicHeight else intrinsicHeight

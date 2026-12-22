@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Folder của một box trong Thư viện (Figma "App Library / Folder", node 30001:3115):
-  nền = hình nền + lớp làm tối dạng dải màu (Thư viện phía sau được ẩn đi), tên nhóm chữ lớn
-  và khung kính bo góc 42 chứa lưới 3 cột. Kính vẽ từ ảnh nền đã làm mờ sẵn, không blur trực tiếp.
+  nền phía sau mờ + tối, tên nhóm chữ lớn ở giữa và khung kính bo góc 42 chứa lưới app 3 cột.
 -->
 <com.phamthang.launcher.glass.GlassView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -12,12 +11,8 @@
     android:clickable="true"
     android:focusable="true"
     android:visibility="gone"
-    app:glassBackdropAlpha="0"
-    app:glassSheenBottom="@color/launcher_folder_legibility_bottom"
-    app:glassSheenMid="@color/launcher_folder_legibility_mid"
-    app:glassSheenTop="@color/launcher_folder_legibility_top"
     app:glassStroke="@android:color/transparent"
-    app:glassTint="@android:color/transparent">
+    app:glassTint="@color/launcher_folder_scrim">
 
     <LinearLayout
         android:id="@+id/folderContent"
@@ -35,7 +30,6 @@
             android:ellipsize="end"
             android:fontFamily="@font/launcher_inter_medium"
             android:gravity="center"
-            android:lineHeight="@dimen/launcher_folder_title_line_height"
             android:maxLines="2"
             android:shadowColor="@color/launcher_folder_title_shadow"
             android:shadowDy="1"
@@ -43,14 +37,18 @@
             android:textColor="@color/launcher_text"
             android:textSize="@dimen/launcher_folder_title_size" />
 
+        <!-- Khung kính chứa lưới app (Figma 30001:4082). Chạm vào khung không đóng folder. -->
         <com.phamthang.launcher.glass.GlassView
             android:id="@+id/folderGlass"
-            style="@style/LauncherGlass.Folder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clickable="true"
             android:paddingHorizontal="@dimen/launcher_folder_grid_padding_h"
-            android:paddingVertical="@dimen/launcher_folder_grid_padding_v">
+            android:paddingVertical="@dimen/launcher_folder_grid_padding_v"
+            app:glassBackdropAlpha="0"
+            app:glassCornerRadius="@dimen/launcher_folder_radius"
+            app:glassStroke="@color/launcher_folder_stroke"
+            app:glassTint="@color/launcher_folder_fill">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFolder"

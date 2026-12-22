@@ -34,6 +34,7 @@ class BatteryRingView @JvmOverloads constructor(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    /** Đặt phần trăm pin (0–100) và trạng thái sạc. */
     fun setLevel(level: Int, charging: Boolean) {
         if (level == this.level && charging == this.charging) return
         this.level = level.coerceIn(0, MAX_LEVEL)
