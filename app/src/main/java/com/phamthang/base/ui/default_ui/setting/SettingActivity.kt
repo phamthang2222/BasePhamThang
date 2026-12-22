@@ -25,8 +25,10 @@ import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
+import com.phamthang.base.ui.feature.change_app_name.ChangeAppNameActivity
 import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
+import com.phamthang.base.ui.feature.page_transition.PageTransitionActivity
 import com.phamthang.base.ui.feature.theme.ActivityTheme
 import com.phamthang.base.ui.feature.weather.WeatherActivity
 import com.phamthang.base.utils.Constants
@@ -137,7 +139,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_app_name,
             R.string.setting_change_app_name
         ) {
-            // TODO: Navigate to Change app name
+            startActivity(Intent(this, ChangeAppNameActivity::class.java))
         }
         bindSettingRow(
             binding.rowAppIcon,
@@ -161,7 +163,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_page_transition,
             R.string.setting_page_transition
         ) {
-            // TODO: Navigate to Page transition
+            startActivity(Intent(this, PageTransitionActivity::class.java))
         }
         bindSettingRow(
             binding.rowAppLibrary,

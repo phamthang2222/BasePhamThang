@@ -2,25 +2,28 @@ package com.phamthang.launcher.model
 
 /** Hiệu ứng khi vuốt giữa các trang Home (Chỉnh sửa → Hiệu ứng chuyển trang). */
 enum class PageTransition {
-    /** Trượt ngang thường, giống iOS. */
-    SLIDE,
+    /** Trượt ngang mặc định. */
+    DEFAULT,
 
-    /** Trang xoay như hai mặt của khối hộp. */
-    CUBE,
+    /** Lật trang 3D quanh trục dọc ở giữa màn hình. */
+    FLIP,
 
-    /** Trang cũ lùi ra sau và mờ dần. */
-    DEPTH,
+    /** Trang thu nhỏ và mờ nhẹ khi rời khỏi giữa màn hình. */
+    ZOOM_IN,
 
-    /** Trang thu nhỏ khi vuốt, phóng to khi vào giữa. */
-    ZOOM,
-
-    /** Trang mới trượt đè lên trang cũ như xếp bài. */
-    STACK;
+    /** Hai trang chồng lên nhau và mờ dần chuyển tiếp. */
+    FADE;
 
     companion object {
-        val DEFAULT = SLIDE
+        val INITIAL: PageTransition = DEFAULT
 
-        /** Đọc hiệu ứng đã lưu; chuỗi lạ hoặc chưa lưu thì trả về [DEFAULT]. */
-        fun fromId(id: String?): PageTransition = entries.firstOrNull { it.name == id } ?: DEFAULT
+        /** Đọc hiệu ứng đã lưu (tương thích ngược với các tên cũ); chuỗi lạ hoặc null thì trả về [DEFAULT]. */
+        fun fromId(id: String?): PageTransition = when (id) {
+            "DEFAULT", "SLIDE" -> DEFAULT
+            "FLIP", "CUBE" -> FLIP
+            "ZOOM_IN", "ZOOM" -> ZOOM_IN
+            "FADE", "DEPTH", "STACK" -> FADE
+            else -> DEFAULT
+        }
     }
 }

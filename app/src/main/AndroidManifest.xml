@@ -101,6 +101,16 @@
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
         <activity
+            android:name=".ui.feature.page_transition.PageTransitionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity
+            android:name=".ui.feature.change_app_name.ChangeAppNameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity
             android:name=".ui.feature.hidden_apps.HiddenAppsActivity"
             android:exported="false"
             android:screenOrientation="portrait"

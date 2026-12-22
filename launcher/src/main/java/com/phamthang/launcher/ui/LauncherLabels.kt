@@ -11,11 +11,10 @@ import com.phamthang.launcher.model.PageTransition
 @get:StringRes
 val PageTransition.nameRes: Int
     get() = when (this) {
-        PageTransition.SLIDE -> R.string.launcher_transition_slide
-        PageTransition.CUBE -> R.string.launcher_transition_cube
-        PageTransition.DEPTH -> R.string.launcher_transition_depth
-        PageTransition.ZOOM -> R.string.launcher_transition_zoom
-        PageTransition.STACK -> R.string.launcher_transition_stack
+        PageTransition.DEFAULT -> R.string.launcher_transition_default
+        PageTransition.FLIP -> R.string.launcher_transition_flip
+        PageTransition.ZOOM_IN -> R.string.launcher_transition_zoom_in
+        PageTransition.FADE -> R.string.launcher_transition_fade
     }
 
 /** Tên nhóm hiện dưới mỗi box của Thư viện ứng dụng. */

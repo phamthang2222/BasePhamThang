@@ -130,4 +130,9 @@
     <color name="theme_scrim">#80141414</color>
     <color name="theme_soft_blue">#EEF1FE</color>
 
+    <!-- Change App Name -->
+    <color name="app_name_error">#EC2513</color>
+    <color name="app_name_error_text">#DB1706</color>
+    <color name="app_name_dialog_scrim">#7307112D</color>
+
 </resources>

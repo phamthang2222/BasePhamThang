@@ -13,6 +13,8 @@ import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.AppUsageRepositoryImpl
 import com.phamthang.launcher.repository.CalendarRepository
 import com.phamthang.launcher.repository.CalendarRepositoryImpl
+import com.phamthang.launcher.repository.CustomAppNameRepository
+import com.phamthang.launcher.repository.CustomAppNameRepositoryImpl
 import com.phamthang.launcher.repository.DeviceLocationProvider
 import com.phamthang.launcher.repository.DeviceLocationProviderImpl
 import com.phamthang.launcher.repository.HiddenAppsRepository
@@ -49,6 +51,10 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindAppRepository(impl: AppRepositoryImpl): AppRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCustomAppNameRepository(impl: CustomAppNameRepositoryImpl): CustomAppNameRepository
 
     @Binds
     @Singleton

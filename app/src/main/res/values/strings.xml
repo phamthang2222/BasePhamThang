@@ -203,4 +203,23 @@
     <string name="theme_widget_size_small">Small (2×2)</string>
     <string name="theme_widget_size_medium">Medium (4×2)</string>
     <string name="theme_widget_size_large">Large (4×4)</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Page transition</string>
+    <string name="page_transition_default">Default</string>
+    <string name="page_transition_flip">Flip</string>
+    <string name="page_transition_zoom_in">Zoom in</string>
+    <string name="page_transition_fade">Fade</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Change app name</string>
+    <string name="change_app_name_reset">Reset</string>
+    <string name="change_app_name_label">App name</string>
+    <string name="change_app_name_error_too_long">Name too long. Try a shorter name.</string>
+    <string name="change_app_name_save">Save</string>
+    <string name="change_app_name_cancel">Cancel</string>
+    <string name="change_app_name_clear_desc">Clear app name</string>
+    <string name="change_app_name_empty">No apps found</string>
+    <string name="change_app_name_reset_dialog_title">Reset all app names?</string>
+    <string name="change_app_name_reset_dialog_message">All apps will return to their original names on Home and in App Library.</string>
 </resources>

@@ -88,7 +88,7 @@ class HomePagerController(
 
             override fun onPageScrollStateChanged(state: Int) {
                 isIdle = state == ViewPager2.SCROLL_STATE_IDLE
-                setPageLayersEnabled(!isIdle && transition != PageTransition.SLIDE)
+                setPageLayersEnabled(!isIdle && transition != PageTransition.DEFAULT)
                 listener.onScrollStateChanged(isIdle)
             }
         })
@@ -146,7 +146,7 @@ class HomePagerController(
     }
 
     /**
-     * Cube, depth, zoom, stack xoay/thu nhỏ/làm mờ cả trang: không có layer thì mỗi khung hình phải vẽ lại
+     * Flip, Zoom in, Fade xoay/thu nhỏ/làm mờ cả trang: không có layer thì mỗi khung hình phải vẽ lại
      * mọi icon (và vẽ qua bộ đệm phụ khi đổi alpha). Bật layer chỉ khi đang vuốt rồi tắt ngay để đỡ tốn bộ nhớ.
      */
     private fun setPageLayersEnabled(enabled: Boolean) {

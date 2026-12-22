@@ -18,20 +18,34 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** Đọc app bằng LauncherApps và tự đọc lại mỗi khi có app được cài, gỡ hoặc cập nhật. */
+/** Đọc app bằng LauncherApps và tự đọc lại mỗi khi có app được cài, gỡ, cập nhật hoặc đổi tên tuỳ chỉnh. */
 class AppRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val customAppNameRepository: CustomAppNameRepository,
 ) : AppRepository {
 
     private val launcherApps: LauncherApps? = context.getSystemService(LauncherApps::class.java)
 
-    override fun observeApps(): Flow<List<LauncherApp>> = callbackFlow {
+    override fun observeApps(): Flow<List<LauncherApp>> =
+        combine(observeInstalledApps(), customAppNameRepository.customNames) { apps, customNames ->
+            apps.map { app ->
+                val resolvedLabel = CustomAppNameRepository.resolveLabel(
+                    appKey = app.key,
+                    originalLabel = app.originalLabel,
+                    overrides = customNames,
+                )
+                if (resolvedLabel == app.label) app else app.copy(label = resolvedLabel)
+            }.sortedBy { it.label.lowercase() }
+        }.distinctUntilChanged()
+
+    private fun observeInstalledApps(): Flow<List<LauncherApp>> = callbackFlow {
         fun refresh() {
             launch(Dispatchers.IO) {
                 send(runCatching { loadApps() }.getOrDefault(emptyList()))
@@ -48,7 +62,7 @@ class AppRepositoryImpl @Inject constructor(
         launcherApps?.registerCallback(callback, Handler(Looper.getMainLooper()))
         refresh()
         awaitClose { launcherApps?.unregisterCallback(callback) }
-    }.conflate().distinctUntilChanged()
+    }.conflate()
 
     /** Mọi app mở được của người dùng hiện tại, trừ chính launcher này. */
     private fun loadApps(): List<LauncherApp> {
@@ -57,11 +71,12 @@ class AppRepositoryImpl @Inject constructor(
         return activities
             .filter { it.componentName.packageName != context.packageName }
             .map { info ->
+                val rawLabel = info.label?.toString().orEmpty()
                 LauncherApp(
                     key = info.componentName.flattenToShortString(),
                     packageName = info.componentName.packageName,
                     activityName = info.componentName.className,
-                    label = info.label?.toString().orEmpty(),
+                    label = rawLabel,
                     category = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         info.applicationInfo.category
                     } else {
@@ -69,6 +84,7 @@ class AppRepositoryImpl @Inject constructor(
                     },
                     user = user,
                     firstInstallTime = info.firstInstallTime,
+                    originalLabel = rawLabel,
                 )
             }
             .sortedBy { it.label.lowercase() }
