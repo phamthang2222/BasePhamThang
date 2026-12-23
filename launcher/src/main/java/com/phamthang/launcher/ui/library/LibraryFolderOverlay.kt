@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
-import androidx.recyclerview.widget.GridLayoutManager
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ViewLauncherLibraryFolderBinding
 import com.phamthang.launcher.glass.HomeBlurController
@@ -14,7 +13,8 @@ import kotlin.math.abs
 
 /**
  * Folder của một box trong Thư viện ứng dụng (Figma "App Library / Folder"): tên box chữ lớn và
- * khung kính chứa lưới 3 cột, phía sau là Thư viện bị làm mờ thêm và tối đi.
+ * khung kính chứa lưới 3 cột, cao 3 đến 4 hàng (xem [LibraryFolderLayoutManager]), phía sau là Thư viện
+ * bị làm mờ thêm và tối đi.
  *
  * Mở bằng hiệu ứng phóng ra từ vị trí box; đóng khi chạm ra ngoài, vuốt xuống, bấm Back hoặc mở app.
  */
@@ -34,7 +34,7 @@ class LibraryFolderOverlay(
     val isShowing: Boolean get() = binding.root.visibility == View.VISIBLE
 
     init {
-        binding.rvFolder.layoutManager = GridLayoutManager(binding.root.context, LibraryFolderAdapter.COLUMNS)
+        binding.rvFolder.layoutManager = LibraryFolderLayoutManager(binding.root.context)
         binding.rvFolder.adapter = adapter
         setupDismissGestures()
     }

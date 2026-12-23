@@ -5,13 +5,15 @@ import com.phamthang.launcher.model.WeatherDetailReport
 data class WeatherUiState(
     val hasLocationPermission: Boolean = false,
     val isLoading: Boolean = false,
-    val report: WeatherDetailReport? = null
+    val report: WeatherDetailReport? = null,
+    val heroBackgroundUrl: String? = null,
 ) {
     companion object {
         fun noPermission(): WeatherUiState = WeatherUiState(
             hasLocationPermission = false,
             isLoading = false,
-            report = null
+            report = null,
+            heroBackgroundUrl = null,
         )
     }
 }

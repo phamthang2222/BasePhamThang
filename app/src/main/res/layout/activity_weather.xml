@@ -87,12 +87,19 @@
                         android:clipChildren="true">
 
                         <ImageView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/ivHeroBackground"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_gravity="end|bottom"
                             android:contentDescription="@null"
-                            android:scaleType="fitEnd"
-                            android:src="@drawable/ic_weather_hero_morning_light" />
+                            android:scaleType="centerCrop"
+                            android:visibility="invisible" />
+
+                        <View
+                            android:id="@+id/viewHeroScrim"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#40000000"
+                            android:visibility="gone" />
 
                         <LinearLayout
                             android:id="@+id/layoutHeroLocation"
@@ -165,6 +172,10 @@
                                 android:fontFamily="@font/inter_24pt_medium"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/white"
+                                android:shadowColor="@color/black"
+                                android:shadowDx="2"
+                                android:shadowRadius="1"
+                                android:shadowDy="1"
                                 android:textSize="16sp"
                                 tools:text="Partly Cloudy" />
 
@@ -176,6 +187,10 @@
                                 android:fontFamily="@font/inter_24pt_medium"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/white"
+                                android:shadowColor="@color/black"
+                                android:shadowDx="2"
+                                android:shadowRadius="1"
+                                android:shadowDy="1"
                                 android:textSize="16sp"
                                 tools:text="H:32°  L:24°" />
                         </LinearLayout>

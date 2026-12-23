@@ -4,8 +4,10 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
@@ -20,6 +22,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityWeatherBinding
@@ -43,6 +51,7 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
     private val hourlyAdapter = WeatherHourlyAdapter()
     private val dailyAdapter = WeatherDailyAdapter()
     private var hasRequestedPermissionOnce = false
+    private var loadedHeroBgUrl: String? = null
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -116,9 +125,6 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
                 handlePermissionRequestOrSettings()
             }
         }
-        binding.ivSetting.tap {
-            openAppSettings()
-        }
     }
 
     private fun hasLocationPermission(): Boolean {
@@ -164,6 +170,7 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
 
     private fun renderState(state: WeatherUiState) {
         binding.swipeRefresh.isRefreshing = state.isLoading
+        updateHeroBackground(state.heroBackgroundUrl)
         val placeholder = getString(R.string.weather_placeholder)
         val report = state.report
 
@@ -173,6 +180,59 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
         }
 
         renderReport(report, placeholder)
+    }
+
+    private fun updateHeroBackground(url: String?) {
+        Log.d(TAG_HERO_BG, "updateHeroBackground url=$url w=${binding.ivHeroBackground.width} h=${binding.ivHeroBackground.height} vis=${binding.ivHeroBackground.visibility}")
+        if (url.isNullOrBlank()) {
+            loadedHeroBgUrl = null
+            Glide.with(this).clear(binding.ivHeroBackground)
+            showFallbackHeroBackground()
+            return
+        }
+        if (url == loadedHeroBgUrl && binding.ivHeroBackground.isVisible) {
+            Log.d(TAG_HERO_BG, "skip already loaded url=$url")
+            return
+        }
+        loadedHeroBgUrl = url
+        Glide.with(this)
+            .load(url)
+            .centerCrop()
+            .transition(DrawableTransitionOptions.withCrossFade())
+            .listener(object : RequestListener<Drawable> {
+                override fun onLoadFailed(
+                    e: GlideException?,
+                    model: Any?,
+                    target: Target<Drawable>,
+                    isFirstResource: Boolean,
+                ): Boolean {
+                    Log.e(TAG_HERO_BG, "Glide onLoadFailed url=$url", e)
+                    e?.logRootCauses(TAG_HERO_BG)
+                    showFallbackHeroBackground()
+                    return false
+                }
+
+                override fun onResourceReady(
+                    resource: Drawable,
+                    model: Any,
+                    target: Target<Drawable>?,
+                    dataSource: DataSource,
+                    isFirstResource: Boolean,
+                ): Boolean {
+                    Log.d(TAG_HERO_BG, "Glide onResourceReady url=$url source=$dataSource")
+                    binding.ivHeroBackground.visibility = View.VISIBLE
+                    return false
+                }
+            })
+            .into(binding.ivHeroBackground)
+    }
+
+    private fun showFallbackHeroBackground() {
+        binding.ivHeroBackground.visibility = View.INVISIBLE
+    }
+
+    private companion object {
+        const val TAG_HERO_BG = "WeatherHeroBg"
     }
 
     private fun renderEmptyState(hasPermission: Boolean, placeholder: String) {
