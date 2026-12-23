@@ -31,9 +31,6 @@ class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
     override fun initView() {
         applyStatusBarInset()
         bindShortcuts()
-        bindCustomizeSection()
-        bindDisplaySection()
-        bindFooter()
     }
 
     override fun bindViewModel() = Unit
@@ -47,75 +44,10 @@ class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
     }
 
     private fun bindShortcuts() {
-        binding.cardTheme.clickWithBounce {
-            // TODO: Navigate to Theme screen
-        }
-        binding.cardWeather.clickWithBounce {
-            startActivity(Intent(requireContext(), WeatherActivity::class.java))
-        }
+
     }
 
-    private fun bindCustomizeSection() {
-        bindSettingRow(
-            binding.rowHomeLayout,
-            R.drawable.ic_setting_home_layout,
-            R.string.setting_default_other
-        ) {
-            startActivity(Intent(requireContext(), HomeLayoutActivity::class.java))
-        }
-        bindSettingRow(
-            binding.rowAppName,
-            R.drawable.ic_setting_app_name,
-            R.string.setting_change_app_name
-        ) {
-            // TODO: Navigate to Change app name
-        }
-        bindSettingRow(
-            binding.rowAppIcon,
-            R.drawable.ic_setting_app_icon,
-            R.string.setting_change_app_icon
-        ) {
-            // TODO: Navigate to Change app icon
-        }
-    }
 
-    private fun bindDisplaySection() {
-        bindSettingRow(
-            binding.rowGeneral,
-            R.drawable.ic_setting_general,
-            R.string.setting_general
-        ) {
-            // TODO: Navigate to General settings
-        }
-        bindSettingRow(
-            binding.rowPageTransition,
-            R.drawable.ic_setting_page_transition,
-            R.string.setting_page_transition
-        ) {
-            // TODO: Navigate to Page transition
-        }
-        bindSettingRow(
-            binding.rowAppLibrary,
-            R.drawable.ic_setting_app_library,
-            R.string.setting_app_library
-        ) {
-            // TODO: Navigate to App library
-        }
-        bindSettingRow(
-            binding.rowHiddenApps,
-            R.drawable.ic_setting_hidden_apps,
-            R.string.setting_hidden_apps
-        ) {
-            startActivity(Intent(requireContext(), HiddenAppsActivity::class.java))
-        }
-        bindSettingRow(
-            binding.rowBadgeNotifications,
-            R.drawable.ic_setting_badge_notifications,
-            R.string.setting_badge_notifications
-        ) {
-            // TODO: Navigate to Badge notifications
-        }
-    }
 
     private fun bindSettingRow(
         row: IncludeSettingRowBinding,
@@ -128,10 +60,4 @@ class SettingsFragment : BaseFragment<CommonVM, FragmentSettingsBinding>() {
         row.root.tap { onClick() }
     }
 
-    private fun bindFooter() {
-        binding.tvVersion.text = getString(
-            R.string.setting_version,
-            requireContext().getAppVersionName()
-        )
-    }
 }

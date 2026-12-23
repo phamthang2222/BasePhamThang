@@ -38,12 +38,7 @@
             android:textColor="@color/black1_in_app"
             android:textSize="20sp" />
 
-        <ImageView
-            android:id="@+id/ivSetting"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_weather_setting" />
+
     </LinearLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -62,7 +57,7 @@
             android:clipToPadding="false"
             android:overScrollMode="never"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="32dp">
+            android:paddingBottom="40dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -205,6 +200,7 @@
                     app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
+                    android:layout_marginHorizontal="2dp"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -261,6 +257,7 @@
                     app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
+                    android:layout_marginHorizontal="2dp"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -301,6 +298,7 @@
                     app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
+                    android:layout_marginHorizontal="2dp"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -401,6 +399,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:clipChildren="false"
+                    android:layout_marginHorizontal="2dp"
+
                     android:clipToPadding="false"
                     android:orientation="horizontal">
 
@@ -423,6 +423,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:clipChildren="false"
+                    android:layout_marginHorizontal="2dp"
+
                     android:clipToPadding="false"
                     android:orientation="horizontal">
 
@@ -446,6 +448,8 @@
                     android:layout_marginTop="16dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
+                    android:layout_marginHorizontal="2dp"
+
                     android:orientation="horizontal">
 
                     <include
@@ -469,6 +473,8 @@
                     app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
+                    android:layout_marginHorizontal="2dp"
+
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -596,6 +602,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:clipChildren="false"
+                    android:layout_marginHorizontal="2dp"
+
                     android:clipToPadding="false"
                     android:orientation="horizontal">
 
@@ -619,6 +627,8 @@
                     android:layout_marginTop="16dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
+                    android:layout_marginHorizontal="2dp"
+
                     android:orientation="horizontal">
 
                     <include

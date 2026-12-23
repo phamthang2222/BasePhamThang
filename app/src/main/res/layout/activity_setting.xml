@@ -51,156 +51,79 @@
                 android:clipToPadding="false"
                 android:orientation="horizontal">
 
-                <!-- Theme Card -->
-                <androidx.cardview.widget.CardView
+                <FrameLayout
                     android:id="@+id/cardTheme"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:clickable="true"
-                    android:clipChildren="true"
-                    android:focusable="true"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="4dp"
-                    app:strokeWidth="0dp">
+                    android:background="@drawable/bg_setting_card_theme"
+                    android:clipChildren="true">
 
-                    <FrameLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_setting_card_theme"
-                        android:clipChildren="true">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp">
 
-                        <FrameLayout
-                            android:layout_width="76dp"
-                            android:layout_height="152dp"
-                            android:layout_gravity="bottom|start"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginBottom="-42dp"
-                            android:rotation="-10.95">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:padding="4dp"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_setting_theme_screen_1" />
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:scaleType="fitXY"
-                                android:src="@drawable/img_setting_iphone_frame" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="76dp"
-                            android:layout_height="152dp"
-                            android:layout_gravity="bottom|end"
-                            android:layout_marginEnd="4dp"
-                            android:layout_marginBottom="-46dp"
-                            android:rotation="8.91">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:padding="4dp"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_setting_theme_screen_2" />
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:scaleType="fitXY"
-                                android:src="@drawable/img_setting_iphone_frame" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="8dp">
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_24pt_semibold"
+                            android:includeFontPadding="false"
+                            android:text="@string/setting_theme"
+                            android:textColor="@color/black1_in_app"
+                            android:textSize="16sp" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/inter_24pt_semibold"
-                                android:includeFontPadding="false"
-                                android:text="@string/setting_theme"
-                                android:textColor="@color/black1_in_app"
-                                android:textSize="16sp" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_setting_card_arrow_right" />
-                        </LinearLayout>
-                    </FrameLayout>
-                </androidx.cardview.widget.CardView>
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_setting_card_arrow_right" />
+                    </LinearLayout>
+                </FrameLayout>
 
                 <Space
                     android:layout_width="16dp"
                     android:layout_height="match_parent" />
 
-                <!-- Weather Card -->
-                <androidx.cardview.widget.CardView
+                <FrameLayout
                     android:id="@+id/cardWeather"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:clickable="true"
-                    android:clipChildren="true"
-                    android:focusable="true"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="4dp"
-                    app:strokeWidth="0dp">
+                    android:background="@drawable/bg_setting_card_weather"
+                    android:clipChildren="true">
 
-                    <FrameLayout
+
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_setting_card_weather"
-                        android:clipChildren="true">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_24pt_semibold"
+                            android:includeFontPadding="false"
+                            android:text="@string/setting_weather"
+                            android:textColor="@color/black1_in_app"
+                            android:textSize="16sp" />
 
                         <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
                             android:contentDescription="@null"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/ic_setting_weather_bg" />
+                            android:src="@drawable/ic_setting_card_arrow_right" />
+                    </LinearLayout>
+                </FrameLayout>
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="8dp">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/inter_24pt_semibold"
-                                android:includeFontPadding="false"
-                                android:text="@string/setting_weather"
-                                android:textColor="@color/black1_in_app"
-                                android:textSize="16sp" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_setting_card_arrow_right" />
-                        </LinearLayout>
-                    </FrameLayout>
-                </androidx.cardview.widget.CardView>
             </LinearLayout>
 
             <!-- Customize Section -->
@@ -218,6 +141,7 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="2dp"
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="4dp"
@@ -269,6 +193,7 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="2dp"
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="4dp"

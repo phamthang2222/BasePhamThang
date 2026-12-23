@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/color_FAFAFA"
     android:orientation="vertical">
-
+<!--
     <LinearLayout
         android:id="@+id/layoutTopBar"
         android:layout_width="match_parent"
@@ -43,7 +43,7 @@
             android:clipToPadding="false"
             android:orientation="vertical">
 
-            <!-- Shortcuts Row -->
+            &lt;!&ndash; Shortcuts Row &ndash;&gt;
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="144dp"
@@ -51,7 +51,7 @@
                 android:clipToPadding="false"
                 android:orientation="horizontal">
 
-                <!-- Theme Card -->
+                &lt;!&ndash; Theme Card &ndash;&gt;
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardTheme"
                     android:layout_width="0dp"
@@ -149,7 +149,7 @@
                     android:layout_width="16dp"
                     android:layout_height="match_parent" />
 
-                <!-- Weather Card -->
+                &lt;!&ndash; Weather Card &ndash;&gt;
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardWeather"
                     android:layout_width="0dp"
@@ -203,7 +203,7 @@
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
-            <!-- Customize Section -->
+            &lt;!&ndash; Customize Section &ndash;&gt;
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -254,7 +254,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Display Section -->
+            &lt;!&ndash; Display Section &ndash;&gt;
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -325,7 +325,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Footer -->
+            &lt;!&ndash; Footer &ndash;&gt;
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -354,6 +354,6 @@
                     tools:text="Version 1.0.0" />
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>-->
 
 </LinearLayout>
