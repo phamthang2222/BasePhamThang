@@ -6,7 +6,9 @@ import android.view.View
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
+import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.PageTransition
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
@@ -96,6 +98,7 @@ class HomePagerController(
 
     /** Dock là lưới một hàng; chiều cao Dock đổi thì chừa lại đáy trang. */
     private fun setupDock() {
+        binding.homeContent.setTag(R.id.launcher_glass_frame, true)
         binding.dockCells.configure(columns = HomeLayout.DOCK_SIZE, rows = 1)
         // Dock nằm đè lên trang: chừa đáy trang Home đúng bằng chiều cao Dock để icon không bị che.
         binding.dockArea.onHeightChanged { height ->
@@ -180,6 +183,7 @@ class HomePagerController(
         val backdrop = binding.libraryBackdrop
         backdrop.alpha = progress
         backdrop.visibility = if (progress <= 0f) View.INVISIBLE else View.VISIBLE
+        if (progress == 0f) GlassView.invalidateAll(dock)
     }
 
     private fun View.onHeightChanged(action: (height: Int) -> Unit) {

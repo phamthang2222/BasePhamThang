@@ -11,7 +11,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.launcher.badge.BadgeNotificationRepository
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
@@ -117,6 +116,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private var currentState = LauncherUiState()
     private var battery = BatteryInfo()
     private var pendingPhotoWidgetKey: String? = null
+    private var wasStopped = false
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -151,6 +151,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override fun onResume() {
         super.onResume()
+        wasStopped = false
         defaultPrompt.schedule()
         refreshActiveIconPack()
         refreshDynamicIcons()
@@ -170,6 +171,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override fun onStop() {
         super.onStop()
+        wasStopped = true
         systemEvents.stop()
     }
 
@@ -183,7 +185,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Bấm nút Home: giữ nguyên trang khi từ app khác quay về; nếu đang ở sẵn màn Home thì đóng lớp phủ hoặc về trang 0 (giống iOS). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val alreadyOnHome = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        val alreadyOnHome = !wasStopped
         when {
             overlays.dismissTop() -> Unit
             currentState.isEditMode -> viewModel.exitEditMode()
