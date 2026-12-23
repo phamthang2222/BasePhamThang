@@ -43,6 +43,8 @@ class PageTransitionPhonePreviewView @JvmOverloads constructor(
         setBackgroundResource(R.drawable.bg_transition_preview_frame)
         clipChildren = true
         clipToOutline = true
+        // placePage() always puts the next page on the right, even in RTL languages.
+        layoutDirection = LAYOUT_DIRECTION_LTR
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         addView(firstPage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(secondPage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

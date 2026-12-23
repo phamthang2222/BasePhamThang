@@ -36,13 +36,19 @@ object PageTransitions {
         page.pivotY = page.height / 2f
     }
 
-    /** Lật trang 3D quanh trục dọc ở giữa; ẩn khi vượt quá 90° để không thấy mặt sau bị lật ngược. */
+    /**
+     * Flip: hai trang là hai mặt kề nhau của khối lập phương, xoay quanh cạnh chung giữa chúng.
+     * Khoảng cách camera tính theo bề rộng trang để ô xem trước nhỏ có cùng phối cảnh với màn Home thật.
+     */
     private fun flip(page: View, position: Float) {
-        page.cameraDistance = FLIP_CAMERA_DISTANCE * page.resources.displayMetrics.density
-        page.pivotX = page.width / 2f
-        page.translationX = -page.width * position
-        page.rotationY = FLIP_MAX_ROTATION * position
-        page.alpha = if (abs(position) > FLIP_HIDE_THRESHOLD) 0f else 1f
+        if (page.width == 0) return
+        // Ở ngôn ngữ viết từ phải sang trái, ViewPager2 đặt trang sau (position > 0) ở bên trái.
+        val isRtl = page.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val side = if (isRtl) -position else position
+        page.cameraDistance = page.width * FLIP_CAMERA_WIDTHS *
+            page.resources.displayMetrics.densityDpi / CAMERA_UNITS_PER_INCH
+        page.pivotX = if (side < 0f) page.width.toFloat() else 0f
+        page.rotationY = FLIP_FACE_ANGLE * side
     }
 
     /** Trang thu nhỏ (0.85 → 1) và mờ dần (0.5 → 1) khi rời khỏi giữa màn hình. */
@@ -60,9 +66,15 @@ object PageTransitions {
         page.alpha = 1f - abs(position)
     }
 
-    private const val FLIP_CAMERA_DISTANCE = 8000f
-    private const val FLIP_MAX_ROTATION = -180f
-    private const val FLIP_HIDE_THRESHOLD = 0.5f
+    /** Góc giữa hai mặt kề nhau của khối lập phương. */
+    private const val FLIP_FACE_ANGLE = 90f
+
+    /** Camera cách màn hình bao nhiêu lần bề rộng trang; số càng nhỏ phối cảnh càng mạnh. */
+    private const val FLIP_CAMERA_WIDTHS = 2f
+
+    /** Android đổi cameraDistance sang pixel theo quy ước 72 đơn vị = 1 inch. */
+    private const val CAMERA_UNITS_PER_INCH = 72f
+
     private const val ZOOM_MIN_SCALE = 0.85f
     private const val ZOOM_MIN_ALPHA = 0.5f
 }

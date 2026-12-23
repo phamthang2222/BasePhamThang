@@ -31,6 +31,8 @@ class TransitionPreviewView(
 
     init {
         clipChildren = true
+        // placePage() luôn đặt trang sau ở bên phải, kể cả khi máy dùng ngôn ngữ viết từ phải sang trái.
+        layoutDirection = LAYOUT_DIRECTION_LTR
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         addView(first, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(second, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

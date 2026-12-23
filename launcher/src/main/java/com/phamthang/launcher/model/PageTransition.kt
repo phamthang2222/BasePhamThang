@@ -5,7 +5,7 @@ enum class PageTransition {
     /** Trượt ngang mặc định. */
     DEFAULT,
 
-    /** Lật trang 3D quanh trục dọc ở giữa màn hình. */
+    /** Tên hiển thị là Flip; các trang xoay như những mặt kề nhau của một khối lập phương. */
     FLIP,
 
     /** Trang thu nhỏ và mờ nhẹ khi rời khỏi giữa màn hình. */
@@ -17,7 +17,6 @@ enum class PageTransition {
     companion object {
         val INITIAL: PageTransition = DEFAULT
 
-        /** Đọc hiệu ứng đã lưu (tương thích ngược với các tên cũ); chuỗi lạ hoặc null thì trả về [DEFAULT]. */
         fun fromId(id: String?): PageTransition = when (id) {
             "DEFAULT", "SLIDE" -> DEFAULT
             "FLIP", "CUBE" -> FLIP
