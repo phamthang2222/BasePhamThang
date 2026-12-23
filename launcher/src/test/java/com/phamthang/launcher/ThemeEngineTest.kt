@@ -125,6 +125,8 @@ class ThemeEngineTest {
                 WidgetKind.WEATHER -> "weather"
                 WidgetKind.CALENDAR -> "calendar"
                 WidgetKind.BATTERY -> "battery"
+                WidgetKind.PHOTO -> "photo"
+                WidgetKind.APP_SUGGESTIONS -> "app_suggestions"
             }
             val sizeSuffix = widget.size.name.lowercase()
             assertEquals("theme/widgets/widget_${kindPrefix}_${sizeSuffix}.png", widget.previewAssetPath)

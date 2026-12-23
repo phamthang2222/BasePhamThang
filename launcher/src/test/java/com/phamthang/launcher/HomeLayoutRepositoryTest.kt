@@ -49,7 +49,8 @@ class HomeLayoutRepositoryTest {
 
         val created = repository.loadOrDefault((0 until 25).map { "app$it" }, listOf("app3"))
         assertEquals(GridSize(4, 5), created.grid)
-        assertEquals(20, created.pages[0].size)
+        // 2 default 2x2 widgets (8 cells) + 12 apps = 14 items on page 0.
+        assertEquals(14, created.pages[0].size)
         assertEquals(listOf("app3"), created.dock)
     }
 
@@ -69,7 +70,7 @@ class HomeLayoutRepositoryTest {
 
         val result = repository.load().getOrThrow()
         assertEquals(HomeLayoutReducer.changeGrid(full, GridSize(4, 5)), result)
-        assertEquals(listOf(20, 4), result?.pages?.map { it.size })
+        assertEquals(listOf(14, 12), result?.pages?.map { it.size })
     }
 
     @Test

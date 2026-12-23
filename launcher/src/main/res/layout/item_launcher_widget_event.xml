@@ -23,11 +23,13 @@
         <TextView
             android:id="@+id/tvEventTitle"
             style="@style/LauncherWidgetText.Title"
+            android:textColor="@color/launcher_widget_calendar_day"
             tools:text="Họp nhóm" />
 
         <TextView
             android:id="@+id/tvEventTime"
             style="@style/LauncherWidgetText.Caption"
+            android:textColor="@color/launcher_widget_calendar_muted"
             tools:text="10:00 – 11:00" />
     </LinearLayout>
 </LinearLayout>

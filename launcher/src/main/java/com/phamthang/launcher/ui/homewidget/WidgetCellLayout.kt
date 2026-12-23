@@ -26,6 +26,7 @@ class WidgetCellLayout @JvmOverloads constructor(
         }
 
     private val margin = resources.getDimensionPixelSize(R.dimen.launcher_widget_margin)
+    private val labelGap = (4 * resources.displayMetrics.density).toInt()
     private val badgeOffset = resources.getDimensionPixelSize(R.dimen.launcher_remove_badge_size) / 3
     private val checkboxOffsetX = resources.getDimensionPixelOffset(R.dimen.launcher_checkbox_widget_offset_x)
     private val checkboxOffsetY = resources.getDimensionPixelOffset(R.dimen.launcher_checkbox_widget_offset_y)
@@ -38,12 +39,21 @@ class WidgetCellLayout @JvmOverloads constructor(
     val card: View? get() = getChildAt(0)
     private val badge: View? get() = getChildAt(1)
     private val checkbox: View? get() = getChildAt(2)
+    private val label: View? get() = getChildAt(3)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         val availableWidth = (width - 2 * margin).coerceAtLeast(0)
-        val availableHeight = (height - 2 * margin).coerceAtLeast(0)
+        var availableHeight = (height - 2 * margin).coerceAtLeast(0)
+        val labelView = label?.takeIf { it.visibility != View.GONE }
+        if (labelView != null) {
+            labelView.measure(
+                MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            )
+            availableHeight = (availableHeight - labelView.measuredHeight - labelGap).coerceAtLeast(0)
+        }
         var cardWidth = availableWidth
         var cardHeight = (availableWidth * aspect).toInt()
         if (cardHeight > availableHeight) {
@@ -61,8 +71,10 @@ class WidgetCellLayout @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val cardView = card ?: return
+        val labelView = label?.takeIf { it.visibility != View.GONE }
+        val totalHeight = cardView.measuredHeight + if (labelView != null) labelGap + labelView.measuredHeight else 0
         val left = (width - cardView.measuredWidth) / 2
-        val top = (height - cardView.measuredHeight) / 2
+        val top = (height - totalHeight) / 2
         cardView.layout(left, top, left + cardView.measuredWidth, top + cardView.measuredHeight)
         badge?.let {
             val badgeLeft = left - badgeOffset
@@ -73,6 +85,11 @@ class WidgetCellLayout @JvmOverloads constructor(
             val checkboxLeft = left + checkboxOffsetX
             val checkboxTop = top + checkboxOffsetY
             it.layout(checkboxLeft, checkboxTop, checkboxLeft + it.measuredWidth, checkboxTop + it.measuredHeight)
+        }
+        labelView?.let {
+            val labelLeft = (width - it.measuredWidth) / 2
+            val labelTop = top + cardView.measuredHeight + labelGap
+            it.layout(labelLeft, labelTop, labelLeft + it.measuredWidth, labelTop + it.measuredHeight)
         }
     }
 

@@ -54,6 +54,10 @@ data class LauncherUiState(
     val weather: WeatherState = WeatherState(),
     val calendar: CalendarState = CalendarState(),
     val placeSearch: PlaceSearchState = PlaceSearchState(),
+    /** Tối đa 4 app gợi ý (mở gần đây + bổ sung từ app đã cài) cho widget Gợi ý ứng dụng. */
+    val suggestedApps: List<LauncherApp> = emptyList(),
+    /** Đường dẫn ảnh cục bộ cho từng widget Ảnh (widgetKey -> filePath). */
+    val widgetPhotoUris: Map<String, String> = emptyMap(),
 ) {
     /** App trên từng trang, theo bố cục (bỏ qua key của app đã gỡ và của widget). */
     val pages: List<List<PlacedApp>>

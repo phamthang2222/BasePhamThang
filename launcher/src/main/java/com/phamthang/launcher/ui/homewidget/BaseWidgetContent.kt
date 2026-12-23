@@ -12,7 +12,7 @@ import com.phamthang.launcher.model.WidgetSize
 /** Nội dung bên trong thẻ kính của một widget. */
 interface HomeWidgetContent {
     /** Vẽ lại theo dữ liệu [snapshot] ở cỡ [size]. */
-    fun render(snapshot: WidgetSnapshot, size: WidgetSize)
+    fun render(snapshot: WidgetSnapshot, size: WidgetSize, widgetKey: String? = null)
 }
 
 /**
@@ -27,9 +27,13 @@ abstract class BaseWidgetContent(context: Context) : FrameLayout(context), HomeW
     protected var currentSize: WidgetSize = WidgetSize.SMALL
         private set
 
-    final override fun render(snapshot: WidgetSnapshot, size: WidgetSize) {
+    protected var currentWidgetKey: String? = null
+        private set
+
+    final override fun render(snapshot: WidgetSnapshot, size: WidgetSize, widgetKey: String?) {
         val sizeChanged = size != currentSize
         currentSize = size
+        currentWidgetKey = widgetKey
         onRender(snapshot, size, sizeChanged)
         applyTextScale(this, appliedScale)
     }

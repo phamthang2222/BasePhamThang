@@ -1,55 +1,154 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget Pin: vòng phần trăm. Cỡ Vừa hiện thêm chữ bên phải -->
+<!-- Widget Pin theo Figma 30062:158034 / 30062:158060 / 30062:158082 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/batteryRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_battery"
     android:gravity="center"
     android:orientation="horizontal"
     android:padding="@dimen/launcher_widget_padding">
 
-    <FrameLayout
-        android:id="@+id/batteryRingContainer"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
-
-        <com.phamthang.launcher.ui.homewidget.BatteryRingView
-            android:id="@+id/batteryRing"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <TextView
-            android:id="@+id/tvBatteryPercent"
-            style="@style/LauncherWidgetText.Title"
-            android:layout_gravity="center"
-            tools:text="85%" />
-    </FrameLayout>
-
+    <!-- Header cho cỡ Lớn (4x4): tiêu đề Battery bên trái, pill trạng thái sạc bên phải -->
     <LinearLayout
-        android:id="@+id/batteryInfo"
-        android:layout_width="0dp"
+        android:id="@+id/batteryLargeHeader"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1.3"
-        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:visibility="gone"
         tools:visibility="visible">
 
         <TextView
-            android:id="@+id/tvBatteryDevice"
-            style="@style/LauncherWidgetText.Caption"
-            android:text="@string/launcher_battery_device" />
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:includeFontPadding="false"
+            android:text="@string/launcher_widget_battery"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvBatteryLevel"
-            style="@style/LauncherWidgetText.Hero"
-            tools:text="85%" />
+        <LinearLayout
+            android:id="@+id/batteryStatusPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_widget_battery_pill_charging"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp">
 
-        <TextView
-            android:id="@+id/tvBatteryStatus"
-            style="@style/LauncherWidgetText.Body"
-            tools:text="Đang sạc" />
+            <ImageView
+                android:id="@+id/ivBatteryPillBolt"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginEnd="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_battery_bolt" />
+
+            <TextView
+                android:id="@+id/tvBatteryPillStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="#89F59A"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Charging" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/batteryBody"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/batteryRingContainer"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <com.phamthang.launcher.ui.homewidget.BatteryRingView
+                android:id="@+id/batteryRing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Cỡ Nhỏ: tia sét phía trên, % ở dưới; cỡ Lớn: chỉ % ở giữa -->
+            <LinearLayout
+                android:id="@+id/batteryInnerStack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivBatteryBoltSmall"
+                    android:layout_width="16dp"
+                    android:layout_height="20dp"
+                    android:layout_marginBottom="2dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_battery_bolt"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvBatteryPercent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:textColor="@android:color/white"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    tools:text="82%" />
+            </LinearLayout>
+
+            <!-- Cỡ Vừa: tia sét lớn nằm giữa vòng tròn -->
+            <ImageView
+                android:id="@+id/ivBatteryBoltMedium"
+                android:layout_width="32dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_battery_bolt"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Cỡ Vừa: chữ Battery + % lớn bên phải -->
+        <LinearLayout
+            android:id="@+id/batteryInfo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1.25"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tvBatteryDevice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="@string/launcher_widget_battery"
+                android:textColor="#E0E9E6"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvBatteryLevel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:textColor="@android:color/white"
+                android:textSize="38sp"
+                android:textStyle="bold"
+                tools:text="82%" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -5,10 +5,13 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.launcher.badge.BadgeNotificationRepository
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
@@ -113,6 +116,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** State đang hiện trên màn hình. Lúc kéo icon có thể cũ hơn state của ViewModel (xem [bindViewModel]). */
     private var currentState = LauncherUiState()
     private var battery = BatteryInfo()
+    private var pendingPhotoWidgetKey: String? = null
+
+    private val photoPickerLauncher =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            val key = pendingPhotoWidgetKey
+            pendingPhotoWidgetKey = null
+            if (uri != null && key != null) {
+                viewModel.setWidgetPhoto(key, uri)
+            }
+        }
 
     // region Vòng đời
 
@@ -167,14 +180,15 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         super.onDestroy()
     }
 
-    /** Bấm nút Home khi đang ở launcher: đóng lớp phủ, thoát chế độ sửa hoặc chế độ chọn, hoặc về trang đầu (giống iOS). */
+    /** Bấm nút Home: giữ nguyên trang khi từ app khác quay về; nếu đang ở sẵn màn Home thì đóng lớp phủ hoặc về trang 0 (giống iOS). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        val alreadyOnHome = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         when {
             overlays.dismissTop() -> Unit
             currentState.isEditMode -> viewModel.exitEditMode()
             currentState.isSelectMode -> viewModel.exitSelectMode()
-            else -> pager.showPage(0)
+            alreadyOnHome && pager.currentPage != 0 -> pager.showPage(0)
         }
     }
 
@@ -228,7 +242,13 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Các phần xử lý hành động của người dùng: mở app, menu, bảng chọn, kéo thả, lời mời đặt mặc định. */
     private fun createActions() {
         externalApps = ExternalAppLauncher(this, onAppLaunched = viewModel::onAppLaunched)
-        widgetData = WidgetDataController(this, viewModel, externalApps, currentState = { currentState })
+        widgetData = WidgetDataController(
+            activity = this,
+            viewModel = viewModel,
+            externalApps = externalApps,
+            currentState = { currentState },
+            onPickPhoto = ::launchPhotoPicker,
+        )
         optionSheets = HomeOptionSheets(
             activity = this,
             binding = binding,
@@ -259,6 +279,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             viewModel = viewModel,
             iconProvider = iconProvider,
             currentState = { currentState },
+            currentPage = { pager.currentPage },
             onHideApp = ::hideApp,
             onSelectApp = ::startSelecting,
         )
@@ -384,9 +405,20 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         val styleChanged = force || modeChanged || gridChanged || labelsChanged
         val badgesChanged = previous.badgeCounts != state.badgeCounts
         if (styleChanged || hasPageContentChanged(previous, state)) {
+            val hadHomePages = pager.adapter.homePageCount > 0
             pager.adapter.submit(state.homePages, state.layout.grid)
+            if (!hadHomePages && state.homePages.isNotEmpty()) {
+                val target = viewModel.lastHomePage.coerceIn(0, pager.adapter.itemCount - 1)
+                pager.showPage(target, smooth = false)
+                binding.vpPages.post { pager.showPage(target, smooth = false) }
+            }
         } else {
-            if (previous.weather != state.weather || previous.calendar != state.calendar) {
+            if (
+                previous.weather != state.weather ||
+                previous.calendar != state.calendar ||
+                previous.suggestedApps != state.suggestedApps ||
+                previous.widgetPhotoUris != state.widgetPhotoUris
+            ) {
                 refreshWidgets()
             }
             if (badgesChanged) {
@@ -467,11 +499,15 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     // endregion
-
     // region Nghe sự kiện từ trang và hệ thống
 
     private val pagerListener = object : HomePagerController.Listener {
-        override fun onPageSelected() = searchPill.render()
+        override fun onPageSelected() {
+            if (pager.adapter.homePageCount > 0) {
+                viewModel.lastHomePage = pager.currentPage
+            }
+            searchPill.render()
+        }
 
         override fun onScrollStateChanged(idle: Boolean) {
             if (idle) drag.onPageSettled()
@@ -480,7 +516,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
         override fun onPageAreaResized() {
             if (iconMetrics.update(currentState.layout.grid, currentState.settings) && !drag.isDragging) {
-                // Đang giữa lượt layout nên phải chờ xong mới gắn lại trang.
                 binding.vpPages.post { render(currentState, force = true) }
             }
         }
@@ -502,7 +537,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     // endregion
-
     // region LauncherHost: phục vụ các adapter và ô trên lưới
 
     override val isEditMode: Boolean get() = currentState.isEditMode
@@ -520,7 +554,18 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override val showPageLabels: Boolean get() = !currentState.settings.hideAppName
 
     override val widgetSnapshot: WidgetSnapshot
-        get() = WidgetSnapshot(System.currentTimeMillis(), battery, currentState.weather, currentState.calendar)
+        get() = WidgetSnapshot(
+            nowMillis = System.currentTimeMillis(),
+            battery = battery,
+            weather = currentState.weather,
+            calendar = currentState.calendar,
+            suggestedApps = currentState.suggestedApps,
+            photoUris = currentState.widgetPhotoUris,
+            onLaunchApp = { app, anchor ->
+                viewModel.recordAppLaunch(app.key)
+                externalApps.launchApp(app, anchor)
+            },
+        )
 
     override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value
 
@@ -540,8 +585,16 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             menus.showAppMenu(app, anchor)
             return
         }
+        viewModel.recordAppLaunch(app.key)
         externalApps.launchApp(app, anchor)
         closeAppLists()
+    }
+
+    private fun launchPhotoPicker(widgetKey: String) {
+        pendingPhotoWidgetKey = widgetKey
+        photoPickerLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+        )
     }
 
     override fun onAppLongClick(app: LauncherApp, anchor: View) = menus.showAppMenu(app, anchor)

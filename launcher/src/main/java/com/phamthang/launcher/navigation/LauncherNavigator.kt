@@ -5,5 +5,5 @@ import android.content.Context
 /** Điều hướng từ module :launcher sang các màn hình thuộc module :app. */
 interface LauncherNavigator {
     fun openSettings(context: Context)
-    fun openAddWidget(context: Context)
+    fun openAddWidget(context: Context, page: Int = 0)
 }

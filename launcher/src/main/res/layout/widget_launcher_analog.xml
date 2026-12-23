@@ -1,45 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget Đồng hồ kim. Cỡ Vừa hiện thêm thứ và ngày bên phải -->
+<!-- Widget Đồng hồ kim theo Figma 30062:158602 / 30062:158628 / 30062:158650 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/analogRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_analog"
     android:gravity="center"
     android:orientation="horizontal"
     android:padding="@dimen/launcher_widget_padding_small">
 
-    <com.phamthang.launcher.ui.homewidget.AnalogClockFaceView
-        android:id="@+id/analogFace"
+    <FrameLayout
+        android:id="@+id/analogFaceContainer"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1" />
+        android:layout_weight="1">
 
+        <com.phamthang.launcher.ui.homewidget.AnalogClockFaceView
+            android:id="@+id/analogFace"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- Cỡ Vừa (4x2): giờ số lớn + ngày gọn bên phải -->
     <LinearLayout
-        android:id="@+id/analogDateColumn"
+        android:id="@+id/analogMediumInfo"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1.1"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:visibility="gone"
         tools:visibility="visible">
 
         <TextView
-            android:id="@+id/tvAnalogWeekday"
-            style="@style/LauncherWidgetText.Caption"
-            android:textColor="@color/launcher_widget_accent_red"
-            tools:text="THỨ HAI" />
+            android:id="@+id/tvAnalogTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textColor="@android:color/white"
+            android:textSize="34sp"
+            android:textStyle="bold"
+            tools:text="9:30" />
 
         <TextView
-            android:id="@+id/tvAnalogDay"
-            style="@style/LauncherWidgetText.Hero"
-            tools:text="21" />
-
-        <TextView
-            android:id="@+id/tvAnalogMonth"
-            style="@style/LauncherWidgetText.Body"
-            tools:text="Tháng 12, 2026" />
+            android:id="@+id/tvAnalogDateMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:includeFontPadding="false"
+            android:textColor="#B8BDC7"
+            android:textSize="13sp"
+            tools:text="Tue, Jun 16" />
     </LinearLayout>
+
+    <!-- Cỡ Lớn (4x4): ngày gọn căn giữa phía dưới -->
+    <TextView
+        android:id="@+id/tvAnalogDateLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="Tue, Jun 16"
+        tools:visibility="visible" />
 </LinearLayout>

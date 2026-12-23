@@ -72,7 +72,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             val binding = widgetBindingOf(view) ?: return@forEach
             val content = binding.widgetContent.getChildAt(0) as? HomeWidgetContent ?: return@forEach
             val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
-            content.render(snapshot, WidgetSize.ofSpan(params.spanX, params.spanY))
+            content.render(snapshot, WidgetSize.ofSpan(params.spanX, params.spanY), keyOf(view))
         }
     }
 
@@ -141,7 +141,7 @@ class HomeCellBinder(private val host: LauncherHost) {
                 if (view.parent == null) cellLayout.addView(view)
                 when (cell) {
                     is Cell.App -> bindApp(view, cell.app, style)
-                    is Cell.Widget -> bindWidget(view, cell)
+                    is Cell.Widget -> bindWidget(view, cell, style)
                 }
             }
         }
@@ -202,7 +202,7 @@ class HomeCellBinder(private val host: LauncherHost) {
     }
 
     /** Đổ dữ liệu vào ô widget; dấu trừ, hiệu ứng lắc và ô chọn giống ô app. */
-    private fun bindWidget(view: View, cell: Cell.Widget) {
+    private fun bindWidget(view: View, cell: Cell.Widget, style: CellStyle) {
         val binding = widgetBindingOf(view) ?: return
         val widget = cell.widget
         val size = WidgetSize.of(cell.item)
@@ -210,7 +210,13 @@ class HomeCellBinder(private val host: LauncherHost) {
         view.visibility = View.VISIBLE
         view.alpha = if (widget.key == host.hiddenKey) 0f else 1f
         (view as? WidgetCellLayout)?.aspect = HomeWidgetViews.aspectOf(size)
-        (binding.widgetContent.getChildAt(0) as? HomeWidgetContent)?.render(host.widgetSnapshot, size)
+        (binding.widgetContent.getChildAt(0) as? HomeWidgetContent)?.render(host.widgetSnapshot, size, widget.key)
+
+        binding.tvWidgetLabel.setText(HomeWidgetViews.nameRes(widget.kind))
+        binding.tvWidgetLabel.visibility = if (style.showLabel) View.VISIBLE else View.GONE
+        if (binding.tvWidgetLabel.textSize != style.labelSize) {
+            binding.tvWidgetLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, style.labelSize)
+        }
 
         val editing = host.isEditMode
         binding.ivWidgetRemove.visibility = if (editing) View.VISIBLE else View.GONE
@@ -262,10 +268,16 @@ class HomeCellBinder(private val host: LauncherHost) {
         /** Widget to hơn icon nhiều nên lắc nhẹ hơn để không bị chói. */
         private const val WIDGET_JIGGLE_FACTOR = 0.35f
 
+        /** Dừng hiệu ứng lắc cho toàn bộ ô đang có trong [cellLayout]. */
+        fun stopAllJiggle(cellLayout: CellLayout) {
+            cellLayout.children.forEach { it.stopJiggle() }
+        }
+
         /** Bắt đầu lắc (chế độ sửa). Mỗi ô lệch nhịp ngẫu nhiên một chút để trông tự nhiên như iOS. */
         private fun View.startJiggle() {
             val running = getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator
-            if (running?.isRunning == true) return
+            if (running?.isStarted == true) return
+            running?.cancel()
             val appContainer = bindingOf(this)?.iconContainer
             val target = appContainer ?: if (widgetBindingOf(this) != null) this else return
             val baseAngle = resources.getInteger(R.integer.launcher_jiggle_degrees).toFloat() / 10f
@@ -285,7 +297,7 @@ class HomeCellBinder(private val host: LauncherHost) {
             (getTag(R.id.launcher_jiggle_animator) as? ObjectAnimator)?.cancel()
             setTag(R.id.launcher_jiggle_animator, null)
             bindingOf(this)?.iconContainer?.rotation = 0f
-            if (widgetBindingOf(this) != null) rotation = 0f
+            rotation = 0f
         }
     }
 }

@@ -57,9 +57,14 @@
     <color name="launcher_widget_ring_track">#33FFFFFF</color>
     <color name="launcher_widget_ring_ok">#FF30D158</color>
     <color name="launcher_widget_ring_low">#FFFF453A</color>
-    <color name="launcher_widget_clock_face">#F2FFFFFF</color>
-    <color name="launcher_widget_clock_hand">#FF1C1C1E</color>
-    <color name="launcher_widget_clock_tick">#991C1C1E</color>
+    <color name="launcher_widget_clock_face">#FFFFFFFF</color>
+    <color name="launcher_widget_clock_hand">#FF141414</color>
+    <color name="launcher_widget_clock_tick">#99141414</color>
+    <color name="launcher_widget_clock_second">#FFFF9500</color>
+    <color name="launcher_widget_calendar_blue">#FF2547F3</color>
+    <color name="launcher_widget_calendar_muted">#FF647081</color>
+    <color name="launcher_widget_calendar_day">#FF141414</color>
+    <color name="launcher_widget_day_date">#FFE1CAFF</color>
     <!-- Menu nhấn giữ app và hộp thoại xoá nền trắng (Figma 30049:68291, 30049:69644) -->
     <color name="launcher_sheet_bg">#FFFFFFFF</color>
     <color name="launcher_sheet_text">#FF141414</color>

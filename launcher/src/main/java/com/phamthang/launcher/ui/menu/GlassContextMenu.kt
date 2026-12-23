@@ -14,9 +14,11 @@ import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherAppMenuRowBinding
 import com.phamthang.launcher.databinding.ItemLauncherMenuRowBinding
+import com.phamthang.launcher.databinding.LayoutLauncherWidgetMenuBinding
 import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.glass.OverlayStyle
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
@@ -76,16 +78,66 @@ class GlassContextMenu(
         dismiss(animate = false)
         if (items.isEmpty() || root.width == 0) return
 
-        val layer = createLayer()
-        val bounds = boundsOf(anchor)
-        val liftedView = lifted?.let { addLiftedIcon(layer, it, bounds) }
-
         val card = when (style) {
             Style.GLASS -> createGlassCard(items, onSelect)
             Style.APP -> createAppCard(items, onSelect)
         }
+        presentCard(anchor, lifted, card, measureWidth(card, style))
+    }
+
+    /**
+     * Mở menu nhấn giữ widget (Figma 30049:81051): hàng 3 nút cỡ ở trên,
+     * Edit Homescreen và Remove widget ở dưới.
+     */
+    fun showWidgetMenu(
+        anchor: View,
+        lifted: Drawable?,
+        currentSize: WidgetSize,
+        supportedSizes: List<WidgetSize>,
+        showEditHome: Boolean,
+        onResize: (WidgetSize) -> Unit,
+        onEditHome: () -> Unit,
+        onRemove: () -> Unit,
+    ) {
+        dismiss(animate = false)
+        if (root.width == 0) return
+
+        val binding = LayoutLauncherWidgetMenuBinding.inflate(LayoutInflater.from(root.context), root, false)
+        val card = binding.root.apply {
+            elevation = resources.getDimension(R.dimen.launcher_menu_elevation)
+            isClickable = true
+        }
+        listOf(
+            WidgetSize.SMALL to binding.btnSizeSmall,
+            WidgetSize.MEDIUM to binding.btnSizeMedium,
+            WidgetSize.LARGE to binding.btnSizeLarge,
+        ).forEach { (size, button) ->
+            val supported = size in supportedSizes
+            if (size == currentSize) {
+                button.setBackgroundResource(R.drawable.bg_launcher_widget_size_selected)
+            }
+            button.isEnabled = supported
+            button.alpha = if (supported) 1f else DISABLED_SIZE_ALPHA
+            if (supported) {
+                button.setOnClickListener { onCardAction(card) { onResize(size) } }
+            }
+        }
+        binding.rowEditHome.visibility = if (showEditHome) View.VISIBLE else View.GONE
+        binding.rowEditHome.setOnClickListener { onCardAction(card, onEditHome) }
+        binding.rowRemoveWidget.setOnClickListener { onCardAction(card, onRemove) }
+
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        card.measure(unspecified, unspecified)
+        presentCard(anchor, lifted, card, card.measuredWidth)
+    }
+
+    private fun presentCard(anchor: View, lifted: Drawable?, card: View, preferredWidth: Int) {
+        val layer = createLayer()
+        val bounds = boundsOf(anchor)
+        val liftedView = lifted?.let { addLiftedIcon(layer, it, bounds) }
+
         val margin = resources.getDimensionPixelSize(R.dimen.launcher_menu_margin)
-        val menuWidth = measureWidth(card, style).coerceAtMost(root.width - 2 * margin)
+        val menuWidth = preferredWidth.coerceAtMost(root.width - 2 * margin)
         card.measure(
             View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
@@ -264,11 +316,15 @@ class GlassContextMenu(
     }
 
     private fun onRowClick(card: View, item: Item, onSelect: (Item) -> Unit) {
+        onCardAction(card) { onSelect(item) }
+    }
+
+    private fun onCardAction(card: View, action: () -> Unit) {
         // Menu đang mờ dần sau lần bấm trước: không chạy lệnh lần nữa.
         val current = overlay ?: return
         if (card.parent !== current) return
         dismiss()
-        onSelect(item)
+        action()
     }
 
     private companion object {
@@ -276,5 +332,6 @@ class GlassContextMenu(
         const val OPEN_MS = 300L
         const val START_SCALE = 0.6f
         const val LIFT_SCALE = 1.08f
+        const val DISABLED_SIZE_ALPHA = 0.30f
     }
 }

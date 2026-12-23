@@ -22,10 +22,11 @@ class ClockWidgetView(context: Context) : BaseWidgetContent(context) {
         val now = snapshot.nowMillis
         binding.tvClockPlace.text = WidgetFormat.zoneCity()
         binding.tvClockTime.text = WidgetFormat.time(context, now)
-        binding.tvClockDate.text = WidgetFormat.longDate(now)
+        binding.tvClockDate.text = WidgetFormat.shortUpperDate(now)
 
         val expanded = size != WidgetSize.SMALL
         val large = size == WidgetSize.LARGE
+        binding.tvClockPlace.visibility = if (expanded) View.VISIBLE else View.GONE
         if (sizeChanged || binding.clockRoot.orientation != orientationFor(large)) {
             applyArrangement(large)
         }

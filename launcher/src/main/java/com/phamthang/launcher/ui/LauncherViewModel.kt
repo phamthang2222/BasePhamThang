@@ -26,12 +26,14 @@ import com.phamthang.launcher.repository.HiddenAppsRepository
 import com.phamthang.launcher.repository.HomeLayoutRepository
 import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.WeatherRepository
+import com.phamthang.launcher.repository.WidgetPrefsStore
 import com.phamthang.launcher.repository.preferredDockKeys
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import com.phamthang.launcher.utils.LibraryGrouper
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.WallpaperPreset
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -66,6 +68,7 @@ class LauncherViewModel @Inject constructor(
     private val calendarRepository: CalendarRepository,
     private val appLibraryRepository: AppLibraryRepository,
     private val badgeRepository: BadgeNotificationRepository,
+    private val widgetPrefsStore: WidgetPrefsStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -75,12 +78,25 @@ class LauncherViewModel @Inject constructor(
     val events: SharedFlow<LauncherEvent> = _events.asSharedFlow()
 
     private var hasLoadedLayout = false
+    var lastHomePage: Int = 0
     private var saveJob: Job? = null
     private var usage = AppUsage()
     private var libraryConfig = AppLibraryConfig()
     private var placeSearchJob: Job? = null
+    private var recentAppKeys: List<String> = emptyList()
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val photos = widgetPrefsStore.getPhotoUris()
+            val recent = widgetPrefsStore.getRecentAppKeys()
+            recentAppKeys = recent
+            _uiState.update { state ->
+                state.copy(
+                    widgetPhotoUris = photos,
+                    suggestedApps = computeSuggestedApps(state.sortedApps, recent),
+                )
+            }
+        }
         viewModelScope.launch {
             settingsRepository.settings.collect(::onSettingsChanged)
         }
@@ -150,6 +166,7 @@ class LauncherViewModel @Inject constructor(
                 sortedApps = apps,
                 layout = layout,
                 newAppKeys = usage.newAppKeys(apps),
+                suggestedApps = computeSuggestedApps(apps, recentAppKeys),
             ).withLibrary()
         }
         persist(layout)
@@ -220,7 +237,16 @@ class LauncherViewModel @Inject constructor(
         )
 
     /** Gỡ các mục [keys] khỏi màn hình chính; app vẫn còn trong Thư viện, widget thì mất hẳn. */
-    fun removeFromHome(keys: Set<String>) = applyLayoutChange { HomeLayoutReducer.removeFromHome(it, keys) }
+    fun removeFromHome(keys: Set<String>) {
+        applyLayoutChange { HomeLayoutReducer.removeFromHome(it, keys) }
+        val removedPhotoKeys = keys.filter { HomeWidget.parse(it)?.kind == WidgetKind.PHOTO }
+        if (removedPhotoKeys.isNotEmpty()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                removedPhotoKeys.forEach { widgetPrefsStore.removePhoto(it) }
+                _uiState.update { it.copy(widgetPhotoUris = it.widgetPhotoUris - removedPhotoKeys.toSet()) }
+            }
+        }
+    }
 
     /**
      * Ẩn app khỏi màn Home, Dock, Thư viện và tìm kiếm. Hiện lại ở màn "Hidden apps" trong cài đặt;
@@ -285,8 +311,30 @@ class LauncherViewModel @Inject constructor(
         }
     }
 
-    /** Xoá widget khỏi màn Home. */
-    fun removeWidget(key: String) = applyLayoutChange { HomeLayoutReducer.removeWidget(it, key) }
+    /** Đổi cỡ widget [key] sang [size] trên trang hiện tại. */
+    fun resizeWidget(key: String, size: WidgetSize) =
+        applyLayoutChange { HomeLayoutReducer.resizeWidget(it, key, size) }
+
+    /** Lưu ảnh đã chọn cho widget Ảnh [widgetKey] trên luồng nền và cập nhật state. */
+    fun setWidgetPhoto(widgetKey: String, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val savedPath = widgetPrefsStore.saveWidgetPhoto(widgetKey, uri) ?: return@launch
+            _uiState.update { state ->
+                state.copy(widgetPhotoUris = state.widgetPhotoUris + (widgetKey to savedPath))
+            }
+        }
+    }
+
+    /** Xoá widget khỏi màn Home và dọn ảnh nếu là widget Ảnh. */
+    fun removeWidget(key: String) {
+        applyLayoutChange { HomeLayoutReducer.removeWidget(it, key) }
+        if (HomeWidget.parse(key)?.kind == WidgetKind.PHOTO) {
+            viewModelScope.launch(Dispatchers.IO) {
+                widgetPrefsStore.removePhoto(key)
+                _uiState.update { it.copy(widgetPhotoUris = it.widgetPhotoUris - key) }
+            }
+        }
+    }
 
     /** Gọi khi về màn Home hoặc sang giờ mới: tải lại thời tiết (nếu đã cũ) và lịch cho các widget đang có. */
     fun refreshWidgetData() {
@@ -396,6 +444,39 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { usageRepository.markLaunched(key) }
     }
 
+    /** Ghi nhận lần mở app để cập nhật danh sách gợi ý cho widget Gợi ý ứng dụng. */
+    fun recordAppLaunch(appKey: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            widgetPrefsStore.recordAppLaunch(appKey)
+            val recent = widgetPrefsStore.getRecentAppKeys()
+            recentAppKeys = recent
+            _uiState.update { state ->
+                state.copy(suggestedApps = computeSuggestedApps(state.sortedApps, recent))
+            }
+        }
+    }
+
+    private fun computeSuggestedApps(sortedApps: List<LauncherApp>, recentKeys: List<String>): List<LauncherApp> {
+        if (sortedApps.isEmpty()) return emptyList()
+        val appsByKey = sortedApps.associateBy { it.key }
+        val result = ArrayList<LauncherApp>(SUGGESTED_APP_LIMIT)
+        val seen = HashSet<String>(SUGGESTED_APP_LIMIT)
+        for (key in recentKeys) {
+            val app = appsByKey[key] ?: continue
+            if (seen.add(key)) {
+                result.add(app)
+                if (result.size >= SUGGESTED_APP_LIMIT) return result
+            }
+        }
+        for (app in sortedApps) {
+            if (seen.add(app.key)) {
+                result.add(app)
+                if (result.size >= SUGGESTED_APP_LIMIT) return result
+            }
+        }
+        return result
+    }
+
     /** App có tên chứa [query], không phân biệt hoa thường; [query] trống thì không trả về app nào. */
     fun searchApps(query: String): List<LauncherApp> {
         val text = query.trim()
@@ -423,6 +504,7 @@ class LauncherViewModel @Inject constructor(
 
     private companion object {
         const val WIDGET_ID_LENGTH = 8
+        const val SUGGESTED_APP_LIMIT = 4
         const val CALENDAR_EVENT_LIMIT = 3
         const val CALENDAR_WINDOW_MS = 2 * 24 * 60 * 60 * 1000L
         const val MIN_PLACE_QUERY = 2

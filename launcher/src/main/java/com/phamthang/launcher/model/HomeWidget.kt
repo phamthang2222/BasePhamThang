@@ -6,7 +6,16 @@ enum class WidgetKind(val id: String) {
     ANALOG_CLOCK("analog"),
     WEATHER("weather"),
     CALENDAR("calendar"),
-    BATTERY("battery");
+    BATTERY("battery"),
+    PHOTO("photo"),
+    APP_SUGGESTIONS("app_suggestions");
+
+    /** Các cỡ widget được hỗ trợ cho loại widget này. */
+    val supportedSizes: List<WidgetSize>
+        get() = when (this) {
+            APP_SUGGESTIONS -> listOf(WidgetSize.SMALL, WidgetSize.MEDIUM)
+            else -> listOf(WidgetSize.SMALL, WidgetSize.MEDIUM, WidgetSize.LARGE)
+        }
 
     companion object {
         /** Loại widget theo [id] đã lưu; null nếu là loại không còn hỗ trợ. */

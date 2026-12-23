@@ -1,52 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget Lịch. Cỡ Nhỏ xếp dọc (ngày rồi sự kiện), cỡ Vừa xếp ngang (đổi orientation trong code) -->
+<!-- Widget Lịch: nền trắng 24dp, tháng xanh dương viết hoa, lưới 7 cột, và sự kiện ở cỡ Vừa/Lớn -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/calendarRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_calendar"
     android:orientation="vertical"
     android:padding="@dimen/launcher_widget_padding">
 
     <LinearLayout
-        android:id="@+id/calendarDate"
-        android:layout_width="wrap_content"
+        android:id="@+id/calendarMonthPanel"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvCalendarWeekday"
-            style="@style/LauncherWidgetText.Caption"
-            android:textColor="@color/launcher_widget_accent_red"
-            tools:text="THỨ HAI" />
-
-        <TextView
-            android:id="@+id/tvCalendarDay"
-            style="@style/LauncherWidgetText.Hero"
-            tools:text="21" />
-
-        <TextView
             android:id="@+id/tvCalendarMonth"
-            style="@style/LauncherWidgetText.Caption"
-            android:visibility="gone"
-            tools:text="December 2026"
-            tools:visibility="visible" />
-    </LinearLayout>
+            style="@style/LauncherWidgetText.Title"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/launcher_widget_calendar_blue"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="JUNE" />
 
-    <LinearLayout
-        android:id="@+id/calendarMonthGrid"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:visibility="gone"
-        tools:visibility="visible" />
+        <LinearLayout
+            android:id="@+id/calendarMonthGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/calendarEvents"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="bottom"
-        android:orientation="vertical" />
+        android:gravity="top"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible" />
 </LinearLayout>

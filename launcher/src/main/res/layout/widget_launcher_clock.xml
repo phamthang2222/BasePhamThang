@@ -5,6 +5,7 @@
     android:id="@+id/clockRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_day"
     android:orientation="horizontal"
     android:padding="@dimen/launcher_widget_padding">
 
@@ -19,17 +20,23 @@
         <TextView
             android:id="@+id/tvClockPlace"
             style="@style/LauncherWidgetText.Caption"
-            tools:text="Ho Chi Minh" />
+            android:textColor="@color/launcher_widget_day_date"
+            android:visibility="gone"
+            tools:text="Ho Chi Minh"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvClockDate"
+            style="@style/LauncherWidgetText.Caption"
+            android:textColor="@color/launcher_widget_day_date"
+            tools:text="TUE, JUN 16" />
 
         <TextView
             android:id="@+id/tvClockTime"
             style="@style/LauncherWidgetText.Hero"
-            tools:text="09:41" />
-
-        <TextView
-            android:id="@+id/tvClockDate"
-            style="@style/LauncherWidgetText.Body"
-            tools:text="Thứ Hai, 21 tháng 12" />
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            tools:text="9:30" />
     </LinearLayout>
 
     <LinearLayout

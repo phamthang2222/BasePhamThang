@@ -271,4 +271,99 @@ class GridWidgetReducerTest {
         assertEquals(GridItem(weather, 0, 0, 4, 4), compact.findItem(weather))
         assertValid(compact)
     }
+
+    @Test
+    fun resizeWidget_smallToMedium_mediumToLarge_andLargeToSmall() {
+        val initial = HomeLayout(
+            grid = GridSize(4, 6),
+            pages = listOf(listOf(GridItem(clock, 0, 0, 2, 2))),
+        )
+        val medium = HomeLayoutReducer.resizeWidget(initial, clock, WidgetSize.MEDIUM)
+        assertEquals(GridItem(clock, 0, 0, 4, 2), medium.findItem(clock))
+        assertValid(medium)
+
+        val large = HomeLayoutReducer.resizeWidget(medium, clock, WidgetSize.LARGE)
+        assertEquals(GridItem(clock, 0, 0, 4, 4), large.findItem(clock))
+        assertValid(large)
+
+        val small = HomeLayoutReducer.resizeWidget(large, clock, WidgetSize.SMALL)
+        assertEquals(GridItem(clock, 0, 0, 2, 2), small.findItem(clock))
+        assertValid(small)
+    }
+
+    @Test
+    fun resizeWidget_clampsPositionWhenAtRightOrBottomEdge() {
+        val initial = HomeLayout(
+            grid = GridSize(4, 6),
+            pages = listOf(listOf(GridItem(clock, 2, 4, 2, 2))),
+        )
+        val medium = HomeLayoutReducer.resizeWidget(initial, clock, WidgetSize.MEDIUM)
+        assertEquals(GridItem(clock, 0, 4, 4, 2), medium.findItem(clock))
+        assertValid(medium)
+
+        val large = HomeLayoutReducer.resizeWidget(medium, clock, WidgetSize.LARGE)
+        assertEquals(GridItem(clock, 0, 2, 4, 4), large.findItem(clock))
+        assertValid(large)
+    }
+
+    @Test
+    fun resizeWidget_pushesOverlappingAppsWithoutLosingAny() {
+        val layout = HomeLayoutReducer.addWidget(
+            HomeLayoutReducer.createDefault(keys(20), emptyList(), GridSize(4, 6)),
+            clock,
+            spanX = 2,
+            spanY = 2,
+            page = 0,
+        )
+        val resized = HomeLayoutReducer.resizeWidget(layout, clock, WidgetSize.LARGE)
+        assertEquals(4, resized.findItem(clock)?.spanX)
+        assertEquals(4, resized.findItem(clock)?.spanY)
+        assertEquals(keys(20).toSet(), resized.homeKeys().toSet() - clock)
+        assertValid(resized)
+    }
+
+    @Test
+    fun resizeWidget_ignoresMissingOrAppKey() {
+        val layout = HomeLayoutReducer.createDefault(keys(4), emptyList())
+        assertTrue(layout === HomeLayoutReducer.resizeWidget(layout, "app0", WidgetSize.LARGE))
+        assertTrue(layout === HomeLayoutReducer.resizeWidget(layout, clock, WidgetSize.MEDIUM))
+    }
+
+    @Test
+    fun createDefault_withDefaultWidgets_placesWidgetsAtTopAndFillsRemainingCells() {
+        val defaultWidgets = listOf(WidgetKind.WEATHER to WidgetSize.SMALL, WidgetKind.CALENDAR to WidgetSize.SMALL)
+        val layout = HomeLayoutReducer.createDefault(
+            sortedKeys = keys(20),
+            preferredDock = emptyList(),
+            grid = GridSize(4, 6),
+            defaultWidgets = defaultWidgets,
+        )
+
+        assertEquals(2, layout.pages.size)
+        val weatherKey = HomeWidget.createKey(WidgetKind.WEATHER, "default_0")
+        val calendarKey = HomeWidget.createKey(WidgetKind.CALENDAR, "default_1")
+        assertEquals(GridItem(weatherKey, 0, 0, 2, 2), layout.findItem(weatherKey))
+        assertEquals(GridItem(calendarKey, 2, 0, 2, 2), layout.findItem(calendarKey))
+        // 16 apps fill rows 2..5 on page 0; remaining 4 apps go to page 1.
+        assertEquals(18, layout.pages[0].size)
+        assertEquals(0 to 2, layout.findItem("app0")?.let { it.x to it.y })
+        assertEquals(3 to 5, layout.findItem("app15")?.let { it.x to it.y })
+        assertEquals(listOf("app16", "app17", "app18", "app19"), layout.pages[1].map { it.key })
+        assertValid(layout)
+    }
+
+    @Test
+    fun createDefault_withDefaultWidgetsAndNoApps_keepsPage0WithWidgets() {
+        val defaultWidgets = listOf(WidgetKind.WEATHER to WidgetSize.SMALL, WidgetKind.CALENDAR to WidgetSize.SMALL)
+        val layout = HomeLayoutReducer.createDefault(
+            sortedKeys = emptyList(),
+            preferredDock = emptyList(),
+            grid = GridSize(4, 6),
+            defaultWidgets = defaultWidgets,
+        )
+
+        assertEquals(1, layout.pages.size)
+        assertEquals(2, layout.pages[0].size)
+        assertValid(layout)
+    }
 }

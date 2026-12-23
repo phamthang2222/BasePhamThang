@@ -17,9 +17,11 @@ import android.text.BidiFormatter
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import androidx.core.content.res.ResourcesCompat
 import com.phamthang.base.R
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
@@ -52,8 +54,14 @@ class HelloStrokeView @JvmOverloads constructor(
         OUTLINE,
     }
 
-    /** Một nét đã đặt vào toạ độ view, kèm độ dài để chia tiến độ. */
-    private class Contour(val path: Path, val measure: PathMeasure, val length: Float)
+    /** Một nét đã đặt vào toạ độ view, kèm các điểm lấy mẫu sẵn để tránh lỗi `PathMeasure.getSegment` trên một số GPU/Skia. */
+    private class Contour(
+        val path: Path,
+        val length: Float,
+        val distances: FloatArray,
+        val xs: FloatArray,
+        val ys: FloatArray,
+    )
 
     var text: CharSequence = ""
         set(value) {
@@ -104,6 +112,7 @@ class HelloStrokeView @JvmOverloads constructor(
     private var animator: ValueAnimator? = null
     private var playRequested = false
     private var playDelayMs = 0L
+    private var playLoop = true
 
     init {
         val defaultSize = TypedValue.applyDimension(
@@ -125,10 +134,11 @@ class HelloStrokeView @JvmOverloads constructor(
         if (xmlText != null) text = xmlText
     }
 
-    /** Bắt đầu viết sau [startDelayMs]. Gọi trước khi view có kích thước cũng được. */
-    fun play(startDelayMs: Long = 0L) {
+    /** Bắt đầu viết sau [startDelayMs]. Nếu [loop] = true sẽ giữ một nhịp, mờ dần rồi viết lại liên tục. */
+    fun play(startDelayMs: Long = 0L, loop: Boolean = true) {
         playRequested = true
         playDelayMs = startDelayMs
+        playLoop = loop
         startIfReady()
     }
 
@@ -137,6 +147,7 @@ class HelloStrokeView @JvmOverloads constructor(
         playRequested = false
         animator?.cancel()
         animator = null
+        alpha = 1f
         strokeProgress = 1f
         fillProgress = 1f
         invalidate()
@@ -153,6 +164,15 @@ class HelloStrokeView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         rebuildContours()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) {
+            animator?.takeIf { it.isPaused }?.resume()
+        } else {
+            animator?.takeIf { it.isStarted && !it.isPaused }?.pause()
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -179,32 +199,37 @@ class HelloStrokeView @JvmOverloads constructor(
             completed++
         }
         if (completed < writtenCount) {
-            writtenPath.rewind()
+            writtenPath.reset()
             writtenCount = 0
         }
         while (writtenCount < completed) {
             writtenPath.addPath(contours[writtenCount].path)
             writtenCount++
         }
-        framePath.rewind()
+        framePath.reset()
         framePath.addPath(writtenPath)
         contours.getOrNull(completed)?.let { contour ->
-            if (remaining > 0f) {
+            val half = (remaining / 2f).coerceIn(0f, contour.length / 2f)
+            if (half >= MIN_SEGMENT_PX) {
                 // Hai cạnh của ống tính từ đầu nét, mỗi cạnh dài bằng nửa phần đã viết, rồi khép lại.
-                val half = remaining / 2f
-                partialPath.rewind()
-                contour.measure.getSegment(contour.length - half, contour.length, partialPath, true)
-                contour.measure.getSegment(0f, half, partialPath, false)
-                partialPath.close()
-                framePath.addPath(partialPath)
+                partialPath.reset()
+                val startSeg = (contour.length - half).coerceAtLeast(0f)
+                val firstOk = appendSampledSegment(contour, startSeg, contour.length, partialPath, startWithMoveTo = true)
+                val secondOk = appendSampledSegment(contour, 0f, half, partialPath, startWithMoveTo = !firstOk)
+                if (firstOk || secondOk) {
+                    partialPath.close()
+                    framePath.addPath(partialPath)
+                }
             }
         }
-        fillPaint.alpha = 255
-        canvas.drawPath(framePath, fillPaint)
+        if (!framePath.isEmpty) {
+            fillPaint.alpha = 255
+            canvas.drawPath(framePath, fillPaint)
+        }
     }
 
     private fun drawOutline(canvas: Canvas) {
-        if (fillProgress > 0f) {
+        if (fillProgress > 0f && !outlineFillPath.isEmpty) {
             fillPaint.alpha = (fillProgress * 255).toInt()
             canvas.drawPath(outlineFillPath, fillPaint)
         }
@@ -212,13 +237,14 @@ class HelloStrokeView @JvmOverloads constructor(
         strokePaint.alpha = ((1f - fillProgress * OUTLINE_FADE) * 255).toInt()
         var remaining = strokeProgress * totalLength
         for (contour in contours) {
-            if (remaining <= 0f) break
+            if (remaining < MIN_SEGMENT_PX) break
             if (remaining >= contour.length) {
                 canvas.drawPath(contour.path, strokePaint)
             } else {
-                partialPath.rewind()
-                contour.measure.getSegment(0f, remaining, partialPath, true)
-                canvas.drawPath(partialPath, strokePaint)
+                partialPath.reset()
+                if (appendSampledSegment(contour, 0f, remaining, partialPath, startWithMoveTo = true)) {
+                    canvas.drawPath(partialPath, strokePaint)
+                }
             }
             remaining -= contour.length
         }
@@ -232,21 +258,54 @@ class HelloStrokeView @JvmOverloads constructor(
             showComplete()
             return
         }
+        writtenPath.reset()
+        writtenCount = 0
         strokeProgress = 0f
         fillProgress = 0f
+        alpha = 1f
         invalidate()
         val strokeMs = if (mode == Mode.HANDWRITING) HANDWRITING_MS else OUTLINE_WRITE_MS
         val fillMs = if (mode == Mode.OUTLINE) OUTLINE_FILL_MS else 0L
-        val totalMs = strokeMs + fillMs
-        val strokeShare = strokeMs.toFloat() / totalMs
+        val writeMs = strokeMs + fillMs
+        val cycleMs = if (playLoop) writeMs + HOLD_MS + FADE_OUT_MS + BLANK_PAUSE_MS else writeMs
         val writing = PathInterpolator(0.35f, 0.1f, 0.35f, 1f)
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = totalMs
+        animator = ValueAnimator.ofFloat(0f, cycleMs.toFloat()).apply {
+            duration = cycleMs
             startDelay = playDelayMs
+            interpolator = LinearInterpolator()
+            if (playLoop) {
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.RESTART
+            }
             addUpdateListener { anim ->
-                val t = anim.animatedValue as Float
-                strokeProgress = writing.getInterpolation(min(1f, t / strokeShare))
-                fillProgress = if (fillMs == 0L) 0f else max(0f, (t - strokeShare) / (1f - strokeShare))
+                val elapsedMs = anim.animatedValue as Float
+                when {
+                    elapsedMs <= strokeMs -> {
+                        alpha = 1f
+                        strokeProgress = writing.getInterpolation((elapsedMs / strokeMs).coerceIn(0f, 1f))
+                        fillProgress = 0f
+                    }
+                    elapsedMs <= writeMs -> {
+                        alpha = 1f
+                        strokeProgress = 1f
+                        fillProgress = if (fillMs == 0L) 0f else ((elapsedMs - strokeMs) / fillMs).coerceIn(0f, 1f)
+                    }
+                    elapsedMs <= writeMs + HOLD_MS -> {
+                        alpha = 1f
+                        strokeProgress = 1f
+                        fillProgress = 1f
+                    }
+                    elapsedMs <= writeMs + HOLD_MS + FADE_OUT_MS -> {
+                        strokeProgress = 1f
+                        fillProgress = 1f
+                        alpha = 1f - ((elapsedMs - writeMs - HOLD_MS) / FADE_OUT_MS).coerceIn(0f, 1f)
+                    }
+                    else -> {
+                        alpha = 0f
+                        strokeProgress = 0f
+                        fillProgress = 0f
+                    }
+                }
                 invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
@@ -264,8 +323,8 @@ class HelloStrokeView @JvmOverloads constructor(
     /** Dựng lại các nét theo chữ và kích thước view hiện tại. */
     private fun rebuildContours() {
         contours.clear()
-        outlineFillPath.rewind()
-        writtenPath.rewind()
+        outlineFillPath.reset()
+        writtenPath.reset()
         writtenCount = 0
         totalLength = 0f
         val availableWidth = (width - paddingLeft - paddingRight).toFloat()
@@ -328,9 +387,82 @@ class HelloStrokeView @JvmOverloads constructor(
         pieces.forEach { piece ->
             val pieceMeasure = PathMeasure(piece, false)
             val length = pieceMeasure.length
-            contours.add(Contour(piece, pieceMeasure, length))
-            totalLength += length
+            val sampleCount = max(2, ceil(length / SAMPLE_STEP_PX).toInt() + 1)
+            val distances = FloatArray(sampleCount)
+            val xs = FloatArray(sampleCount)
+            val ys = FloatArray(sampleCount)
+            val pos = FloatArray(2)
+            var validCount = 0
+            for (i in 0 until sampleCount) {
+                val d = if (i == sampleCount - 1) length else (length * i / (sampleCount - 1))
+                if (pieceMeasure.getPosTan(d, pos, null) && pos[0].isFinite() && pos[1].isFinite()) {
+                    distances[validCount] = d
+                    xs[validCount] = pos[0]
+                    ys[validCount] = pos[1]
+                    validCount++
+                }
+            }
+            if (validCount >= 2) {
+                contours.add(
+                    Contour(
+                        path = piece,
+                        length = length,
+                        distances = distances.copyOf(validCount),
+                        xs = xs.copyOf(validCount),
+                        ys = ys.copyOf(validCount),
+                    ),
+                )
+                totalLength += length
+            }
         }
+    }
+
+    /** Nối đoạn [startD]..[stopD] từ các điểm đã lấy mẫu trên [contour] vào [dst]. */
+    private fun appendSampledSegment(
+        contour: Contour,
+        startD: Float,
+        stopD: Float,
+        dst: Path,
+        startWithMoveTo: Boolean,
+    ): Boolean {
+        val d0 = startD.coerceIn(0f, contour.length)
+        val d1 = stopD.coerceIn(0f, contour.length)
+        if (d1 - d0 < MIN_APPEND_SEGMENT_PX || contour.distances.isEmpty()) return false
+
+        val (xStart, yStart) = interpolatePoint(contour, d0)
+        if (startWithMoveTo) dst.moveTo(xStart, yStart) else dst.lineTo(xStart, yStart)
+
+        val dists = contour.distances
+        for (i in dists.indices) {
+            val d = dists[i]
+            if (d > d0 && d < d1) {
+                dst.lineTo(contour.xs[i], contour.ys[i])
+            }
+        }
+
+        val (xStop, yStop) = interpolatePoint(contour, d1)
+        dst.lineTo(xStop, yStop)
+        return true
+    }
+
+    /** Nội suy tuyến tính toạ độ (x, y) tại khoảng cách [targetD] trên [contour]. */
+    private fun interpolatePoint(contour: Contour, targetD: Float): Pair<Float, Float> {
+        val dists = contour.distances
+        val last = dists.lastIndex
+        if (targetD <= dists[0]) return contour.xs[0] to contour.ys[0]
+        if (targetD >= dists[last]) return contour.xs[last] to contour.ys[last]
+
+        var lo = 0
+        var hi = last
+        while (lo + 1 < hi) {
+            val mid = (lo + hi) ushr 1
+            if (dists[mid] <= targetD) lo = mid else hi = mid
+        }
+        val span = dists[hi] - dists[lo]
+        val t = if (span <= 0f) 0f else ((targetD - dists[lo]) / span).coerceIn(0f, 1f)
+        val x = contour.xs[lo] + (contour.xs[hi] - contour.xs[lo]) * t
+        val y = contour.ys[lo] + (contour.ys[hi] - contour.ys[lo]) * t
+        return x to y
     }
 
     private companion object {
@@ -340,10 +472,16 @@ class HelloStrokeView @JvmOverloads constructor(
         const val HEIGHT_FACTOR = 1.6f
         const val OUTLINE_STROKE_DP = 1.5f
         const val MIN_SCALE = 0.01f
+        const val MIN_SEGMENT_PX = 0.5f
+        const val MIN_APPEND_SEGMENT_PX = 0.01f
+        const val SAMPLE_STEP_PX = 2f
 
         const val HANDWRITING_MS = 2_400L
         const val OUTLINE_WRITE_MS = 1_800L
         const val OUTLINE_FILL_MS = 400L
+        const val HOLD_MS = 1_200L
+        const val FADE_OUT_MS = 350L
+        const val BLANK_PAUSE_MS = 150L
         const val OUTLINE_FADE = 0.6f
 
         const val SHADOW_RADIUS_DP = 8f

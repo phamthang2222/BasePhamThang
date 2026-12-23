@@ -1,5 +1,6 @@
 package com.phamthang.base.navigation
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import com.phamthang.base.ui.default_ui.setting.SettingActivity
@@ -13,7 +14,13 @@ class LauncherNavigatorImpl @Inject constructor() : LauncherNavigator {
         context.startActivity(Intent(context, SettingActivity::class.java))
     }
 
-    override fun openAddWidget(context: Context) {
-        context.startActivity(Intent(context, AddWidgetActivity::class.java))
+    override fun openAddWidget(context: Context, page: Int) {
+        val intent = Intent(context, AddWidgetActivity::class.java).apply {
+            putExtra(AddWidgetActivity.EXTRA_TARGET_PAGE, page)
+            if (context !is Activity) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+        context.startActivity(intent)
     }
 }

@@ -2,8 +2,10 @@ package com.phamthang.launcher.ui.drag
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -346,37 +348,58 @@ class DragController(
         source.cellView.animate().cancel()
         source.cellView.scaleX = 1f
         source.cellView.scaleY = 1f
+
+        // Snapshot trước khi gọi host.onDragStarted(source) vì enterEditMode/renderLatest có thể rebind view.
+        val iconLocation = IntArray(2).also { source.iconView.getLocationOnScreen(it) }
+        val fallbackSize = resources.getDimensionPixelSize(R.dimen.launcher_icon_size)
+        val width = source.iconView.width.takeIf { it > 0 } ?: fallbackSize
+        val height = source.iconView.height.takeIf { it > 0 } ?: fallbackSize
+        val bitmap = source.loadBitmap()
+        val fallbackDrawable = if (bitmap == null) (source.iconView as? ImageView)?.drawable else null
+
         host.onDragStarted(source)
         dragSource = source
-        createDragView(source)
+        createDragView(iconLocation, width, height, bitmap, fallbackDrawable)
         state = State.DRAGGING
         moveDrag(event.rawX, event.rawY)
     }
 
     /** Tạo bản icon nổi đúng chỗ icon thật rồi phóng to nhẹ. */
-    private fun createDragView(source: DragSource) {
+    private fun createDragView(
+        iconLocation: IntArray,
+        width: Int,
+        height: Int,
+        bitmap: Bitmap?,
+        fallbackDrawable: Drawable?,
+    ) {
+        dragView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        dragView = null
+
         val layerLocation = IntArray(2).also { dragLayer.getLocationOnScreen(it) }
-        val iconLocation = IntArray(2).also { source.iconView.getLocationOnScreen(it) }
-        val width = source.iconView.width
-        val height = source.iconView.height
+        val dragElevation = resources.getDimension(R.dimen.launcher_drag_elevation)
         val view = ImageView(dragLayer.context).apply {
-            val bitmap = source.loadBitmap()
             if (bitmap != null) {
                 setImageBitmap(bitmap)
             } else {
-                setImageDrawable((source.iconView as? ImageView)?.drawable)
+                setImageDrawable(fallbackDrawable)
             }
             scaleType = ImageView.ScaleType.FIT_CENTER
-            elevation = resources.getDimension(R.dimen.launcher_drag_elevation)
+            alpha = 1f
+            visibility = View.VISIBLE
+            elevation = dragElevation
+            translationZ = dragElevation
+            pivotX = width / 2f
+            pivotY = height / 2f
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        dragLayer.addView(view, FrameLayout.LayoutParams(width, height))
+        dragLayer.addView(view, FrameLayout.LayoutParams(width, height, Gravity.TOP or Gravity.START))
+        view.bringToFront()
         val left = (iconLocation[0] - layerLocation[0]).toFloat()
         val top = (iconLocation[1] - layerLocation[1]).toFloat()
         view.translationX = left
         view.translationY = top
-        touchOffsetX = downX - iconLocation[0]
-        touchOffsetY = downY - iconLocation[1]
+        touchOffsetX = (downX - iconLocation[0]).coerceIn(0f, width.toFloat())
+        touchOffsetY = (downY - iconLocation[1]).coerceIn(0f, height.toFloat())
         view.animate().scaleX(DRAG_SCALE).scaleY(DRAG_SCALE).setDuration(PRESS_ANIM_MS).start()
         dragView = view
     }
@@ -453,11 +476,11 @@ class DragController(
 
     /** Dọn icon nổi và sẵn sàng nhận cử chỉ mới. */
     private fun finishDrag(source: DragSource) {
+        host.onDragFinished(source.key)
         dragView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         dragView = null
         dragSource = null
         state = State.IDLE
-        host.onDragFinished(source.key)
     }
 
     /** Bỏ cử chỉ đang chờ; không đụng tới icon đang kéo hoặc đang bay về chỗ. */

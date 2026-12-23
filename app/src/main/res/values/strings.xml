@@ -263,4 +263,16 @@
     <string name="badge_notif_bucket_silent">Silent</string>
     <string name="badge_notif_bucket_silent_desc">Notifications that never make sound or vibrations</string>
     <string name="badge_notif_empty">No apps found</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Add Widget</string>
+    <string name="add_widget_category_weather">Weather</string>
+    <string name="add_widget_category_calendar">Calendar</string>
+    <string name="add_widget_category_clock">Clock</string>
+    <string name="add_widget_category_battery">Battery</string>
+    <string name="add_widget_category_photo">Photo</string>
+    <string name="add_widget_category_day">Day</string>
+    <string name="add_widget_category_app_suggestions">App suggestions</string>
+    <string name="add_widget_button">Add widget</string>
+    <string name="add_widget_failed">Couldn\'t add widget. Please try again.</string>
 </resources>

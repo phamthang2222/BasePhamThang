@@ -1,7 +1,7 @@
 package com.phamthang.launcher.ui.homewidget
 
 import android.content.Context
-import android.view.Gravity
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
@@ -9,58 +9,89 @@ import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.WidgetLauncherAnalogBinding
 import com.phamthang.launcher.model.WidgetSize
 
-/** Đồng hồ kim; cỡ Vừa thêm thứ, ngày và tháng bên phải; cỡ Lớn xếp mặt đồng hồ phía trên. */
+/**
+ * Đồng hồ kim theo Figma:
+ * - Nhỏ (2x2): mặt đồng hồ kim đầy khung.
+ * - Vừa (4x2): mặt đồng hồ trong khung bo bên trái, giờ số lớn + ngày gọn bên phải.
+ * - Lớn (4x4): mặt đồng hồ trong khung bo ở trên, ngày gọn căn giữa phía dưới.
+ */
 class AnalogClockWidgetView(context: Context) : BaseWidgetContent(context) {
 
     private val binding = WidgetLauncherAnalogBinding.inflate(LayoutInflater.from(context), this, true)
 
     override fun onRender(snapshot: WidgetSnapshot, size: WidgetSize, sizeChanged: Boolean) {
-        val now = snapshot.nowMillis
+        val now = System.currentTimeMillis()
         binding.analogFace.timeMillis = now
         binding.analogFace.contentDescription = WidgetFormat.time(context, now)
-        val expanded = size != WidgetSize.SMALL
-        val large = size == WidgetSize.LARGE
-        if (sizeChanged || binding.analogRoot.orientation != orientationFor(large)) {
-            applyArrangement(large)
+
+        if (sizeChanged || binding.analogRoot.tag != size) {
+            binding.analogRoot.tag = size
+            applyArrangement(size)
         }
-        binding.analogDateColumn.visibility = if (expanded) View.VISIBLE else View.GONE
-        if (expanded) {
-            binding.tvAnalogWeekday.text = WidgetFormat.weekday(now)
-            binding.tvAnalogDay.text = WidgetFormat.dayOfMonth(now)
-            binding.tvAnalogMonth.text = WidgetFormat.monthYear(now)
+
+        val shortDate = WidgetFormat.shortDate(now)
+        when (size) {
+            WidgetSize.SMALL -> Unit
+            WidgetSize.MEDIUM -> {
+                binding.tvAnalogTime.text = WidgetFormat.time(context, now)
+                binding.tvAnalogDateMedium.text = shortDate
+            }
+
+            WidgetSize.LARGE -> {
+                binding.tvAnalogDateLarge.text = shortDate
+            }
         }
     }
 
-    private fun orientationFor(large: Boolean): Int =
-        if (large) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+    private fun applyArrangement(size: WidgetSize) {
+        val isLarge = size == WidgetSize.LARGE
+        val isMedium = size == WidgetSize.MEDIUM
+        binding.analogRoot.orientation = if (isLarge) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
 
-    private fun applyArrangement(large: Boolean) {
-        binding.analogRoot.orientation = orientationFor(large)
-        val faceParams = binding.analogFace.layoutParams as LinearLayout.LayoutParams
-        val dateParams = binding.analogDateColumn.layoutParams as LinearLayout.LayoutParams
-        val gap = resources.getDimensionPixelSize(R.dimen.launcher_widget_padding_small)
-        if (large) {
-            faceParams.width = LinearLayout.LayoutParams.MATCH_PARENT
-            faceParams.height = 0
-            faceParams.weight = 1.6f
-            dateParams.width = LinearLayout.LayoutParams.MATCH_PARENT
-            dateParams.height = LinearLayout.LayoutParams.WRAP_CONTENT
-            dateParams.weight = 0f
-            dateParams.marginStart = 0
-            dateParams.topMargin = gap
-            binding.analogDateColumn.gravity = Gravity.CENTER_HORIZONTAL
-        } else {
-            faceParams.width = 0
-            faceParams.height = LinearLayout.LayoutParams.MATCH_PARENT
-            faceParams.weight = 1f
-            dateParams.width = 0
-            dateParams.height = LinearLayout.LayoutParams.MATCH_PARENT
-            dateParams.weight = 1f
-            dateParams.marginStart = gap
-            dateParams.topMargin = 0
-            binding.analogDateColumn.gravity = Gravity.CENTER_VERTICAL
+        val rootPad = dp(if (size == WidgetSize.SMALL) SMALL_ROOT_PAD_DP else EXPANDED_ROOT_PAD_DP)
+        binding.analogRoot.setPadding(rootPad, rootPad, rootPad, rootPad)
+
+        val faceParams = binding.analogFaceContainer.layoutParams as LinearLayout.LayoutParams
+        when (size) {
+            WidgetSize.SMALL -> {
+                faceParams.width = LinearLayout.LayoutParams.MATCH_PARENT
+                faceParams.height = LinearLayout.LayoutParams.MATCH_PARENT
+                faceParams.weight = 1f
+                binding.analogFaceContainer.background = null
+                binding.analogFaceContainer.setPadding(0, 0, 0, 0)
+            }
+
+            WidgetSize.MEDIUM -> {
+                faceParams.width = 0
+                faceParams.height = LinearLayout.LayoutParams.MATCH_PARENT
+                faceParams.weight = 1f
+                binding.analogFaceContainer.setBackgroundResource(R.drawable.bg_widget_analog_inner_frame)
+                val innerPad = dp(INNER_FRAME_PAD_DP)
+                binding.analogFaceContainer.setPadding(innerPad, innerPad, innerPad, innerPad)
+            }
+
+            WidgetSize.LARGE -> {
+                faceParams.width = LinearLayout.LayoutParams.MATCH_PARENT
+                faceParams.height = 0
+                faceParams.weight = 1f
+                binding.analogFaceContainer.setBackgroundResource(R.drawable.bg_widget_analog_inner_frame)
+                val innerPad = dp(LARGE_INNER_FRAME_PAD_DP)
+                binding.analogFaceContainer.setPadding(innerPad, innerPad, innerPad, innerPad)
+            }
         }
-        binding.analogFace.layoutParams = faceParams
-        binding.analogDateColumn.layoutParams = dateParams
+        binding.analogFaceContainer.layoutParams = faceParams
+
+        binding.analogMediumInfo.visibility = if (isMedium) View.VISIBLE else View.GONE
+        binding.tvAnalogDateLarge.visibility = if (isLarge) View.VISIBLE else View.GONE
+    }
+
+    private fun dp(value: Float): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
+
+    private companion object {
+        const val SMALL_ROOT_PAD_DP = 6f
+        const val EXPANDED_ROOT_PAD_DP = 12f
+        const val INNER_FRAME_PAD_DP = 5f
+        const val LARGE_INNER_FRAME_PAD_DP = 10f
     }
 }

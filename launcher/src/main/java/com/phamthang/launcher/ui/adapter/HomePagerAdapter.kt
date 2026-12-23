@@ -1,6 +1,5 @@
 package com.phamthang.launcher.ui.adapter
 
-import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -49,20 +48,28 @@ class HomePagerAdapter(
         return true
     }
 
-    /** Nhận nội dung mới cho mọi trang. Số trang không đổi thì gắn lại trên view cũ, đổi thì dựng lại hết. */
-    @SuppressLint("NotifyDataSetChanged")
+    /** Nhận nội dung mới cho mọi trang. Chỉ thêm/bớt trang thay đổi và gắn lại trực tiếp trên view cũ để không nháy icon. */
     fun submit(newPages: List<HomePage>, newGrid: GridSize, trailingEmptyPage: Boolean = false) {
-        val sameCount = newPages.size == pages.size && trailingEmptyPage == hasTrailingEmptyPage
+        val oldHomeCount = homePageCount
         pages = newPages
         grid = newGrid
         hasTrailingEmptyPage = trailingEmptyPage
-        if (sameCount) {
-            // Gắn lại ngay trên view đang có để icon không bị tạo lại (giữ được icon đang kéo).
-            notifyItemRangeChanged(0, homePageCount, PAYLOAD_REBIND)
-            notifyItemChanged(homePageCount, PAYLOAD_REBIND)
-        } else {
-            notifyDataSetChanged()
+        val newHomeCount = homePageCount
+        when {
+            oldHomeCount == 0 && newHomeCount > 0 -> {
+                notifyDataSetChanged()
+                return
+            }
+            newHomeCount > oldHomeCount -> notifyItemRangeInserted(oldHomeCount, newHomeCount - oldHomeCount)
+            newHomeCount < oldHomeCount -> notifyItemRangeRemoved(newHomeCount, oldHomeCount - newHomeCount)
         }
+        attachedPages.toList().forEach { holder ->
+            val pos = holder.bindingAdapterPosition
+            if (pos in 0 until newHomeCount) {
+                holder.bind(pages.getOrNull(pos) ?: EMPTY_PAGE)
+            }
+        }
+        libraryHolder?.bind()
     }
 
     /** Chừa đáy trang bằng chiều cao Dock ([inset], px). */
@@ -122,12 +129,26 @@ class HomePagerAdapter(
         if (holder is PageHolder) {
             attachedPages.add(holder)
             holder.applyBottomInset()
+            val pos = holder.bindingAdapterPosition
+            if (pos in 0 until homePageCount) {
+                holder.bind(pages.getOrNull(pos) ?: EMPTY_PAGE)
+            }
         }
     }
 
     override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
         super.onViewDetachedFromWindow(holder)
-        if (holder is PageHolder) attachedPages.remove(holder)
+        if (holder is PageHolder) {
+            attachedPages.remove(holder)
+            HomeCellBinder.stopAllJiggle(holder.cellLayout)
+        }
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        if (holder is PageHolder) {
+            HomeCellBinder.stopAllJiggle(holder.cellLayout)
+        }
     }
 
     /** Một trang Home: chỉ gồm một [CellLayout], icon và widget do [HomeCellBinder] đặt vào. */
@@ -155,7 +176,6 @@ class HomePagerAdapter(
     private companion object {
         const val TYPE_PAGE = 0
         const val TYPE_LIBRARY = 1
-        const val PAYLOAD_REBIND = "rebind"
         val EMPTY_PAGE = HomePage(emptyList(), emptyList())
     }
 }

@@ -117,7 +117,7 @@ class CellLayout @JvmOverloads constructor(
                     .setDuration(LauncherMotion.REORDER_MS)
                     .setInterpolator(LauncherMotion.STANDARD)
                     .start()
-            } else if (!animate) {
+            } else if (!animate && (!wasLaidOut || oldLeft != left || oldTop != top)) {
                 child.animate().cancel()
                 child.translationX = 0f
                 child.translationY = 0f

@@ -1,10 +1,13 @@
 package com.phamthang.launcher.ui.homewidget
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -14,10 +17,11 @@ import com.phamthang.launcher.databinding.WidgetLauncherCalendarBinding
 import com.phamthang.launcher.model.CalendarEvent
 import com.phamthang.launcher.model.WidgetSize
 import java.util.Calendar
+import java.util.Locale
 
 /**
- * Lịch: thứ (đỏ) và ngày lớn, kèm sự kiện sắp tới (Nhỏ: 1, Vừa: tới 3 sự kiện bên phải,
- * Lớn: lịch tháng + tới 5 sự kiện). Chưa có quyền đọc lịch thì mời chạm để cho phép.
+ * Lịch: nền trắng, tháng viết hoa màu xanh dương, lưới 7 cột theo tuần (S M T W T F S),
+ * ngày hôm nay nổi bật trong vòng tròn xanh. Cỡ Vừa/Lớn hiện thêm danh sách sự kiện.
  */
 class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
 
@@ -27,66 +31,66 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
         val now = snapshot.nowMillis
         val medium = size == WidgetSize.MEDIUM
         val large = size == WidgetSize.LARGE
-        binding.tvCalendarWeekday.text = WidgetFormat.weekday(now)
-        binding.tvCalendarDay.text = WidgetFormat.dayOfMonth(now)
-        binding.tvCalendarMonth.visibility = if (large) View.VISIBLE else View.GONE
-        binding.calendarMonthGrid.visibility = if (large) View.VISIBLE else View.GONE
-        if (large) {
-            binding.tvCalendarMonth.text = WidgetFormat.monthYear(now)
-            bindMonthGrid(now)
-        }
+
+        binding.tvCalendarMonth.text = WidgetFormat.monthUpper(now)
+        bindMonthGrid(now)
+
         if (sizeChanged || binding.calendarRoot.orientation != orientationFor(medium)) {
             applyArrangement(medium, large)
         }
 
-        val calendar = snapshot.calendar
-        val limit = when (size) {
-            WidgetSize.SMALL -> SMALL_EVENTS
-            WidgetSize.MEDIUM -> MEDIUM_EVENTS
-            WidgetSize.LARGE -> LARGE_EVENTS
+        val showEvents = medium || large
+        binding.calendarEvents.visibility = if (showEvents) View.VISIBLE else View.GONE
+        if (showEvents) {
+            val calendar = snapshot.calendar
+            val limit = if (large) LARGE_EVENTS else MEDIUM_EVENTS
+            val events = calendar.events.take(limit)
+            binding.calendarEvents.removeAllViews()
+            when {
+                !calendar.hasPermission -> addMessage(R.string.launcher_calendar_permission)
+                events.isEmpty() -> addMessage(R.string.launcher_calendar_no_events)
+                else -> events.forEach { addEvent(it, now) }
+            }
         }
-        val events = calendar.events.take(limit)
-        binding.calendarEvents.removeAllViews()
-        when {
-            !calendar.hasPermission -> addMessage(R.string.launcher_calendar_permission)
-            events.isEmpty() -> addMessage(R.string.launcher_calendar_no_events)
-            else -> events.forEach { addEvent(it, now) }
-        }
-        contentDescription = "${binding.tvCalendarWeekday.text} ${binding.tvCalendarDay.text}"
+        contentDescription = "${binding.tvCalendarMonth.text} ${WidgetFormat.dayOfMonth(now)}"
     }
 
     private fun orientationFor(medium: Boolean) = if (medium) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
 
-    /** Nhỏ: ngày trên, sự kiện dưới. Vừa: ngày trái, sự kiện phải. Lớn: ngày + lịch tháng trên, sự kiện dưới. */
     private fun applyArrangement(medium: Boolean, large: Boolean) {
         binding.calendarRoot.orientation = orientationFor(medium)
-        val dateParams = binding.calendarDate.layoutParams as LinearLayout.LayoutParams
+        val panelParams = binding.calendarMonthPanel.layoutParams as LinearLayout.LayoutParams
         val eventsParams = binding.calendarEvents.layoutParams as LinearLayout.LayoutParams
         if (medium) {
-            dateParams.width = LinearLayout.LayoutParams.WRAP_CONTENT
-            dateParams.marginEnd = resources.getDimensionPixelSize(R.dimen.launcher_widget_padding)
+            panelParams.width = 0
+            panelParams.height = LinearLayout.LayoutParams.MATCH_PARENT
+            panelParams.weight = 1.15f
+            panelParams.marginEnd = resources.getDimensionPixelSize(R.dimen.launcher_widget_padding_small)
             eventsParams.width = 0
             eventsParams.height = LinearLayout.LayoutParams.MATCH_PARENT
+            eventsParams.weight = 1f
             eventsParams.topMargin = 0
             binding.calendarEvents.gravity = Gravity.CENTER_VERTICAL
         } else {
-            dateParams.width = LinearLayout.LayoutParams.MATCH_PARENT
-            dateParams.marginEnd = 0
+            panelParams.width = LinearLayout.LayoutParams.MATCH_PARENT
+            panelParams.height = LinearLayout.LayoutParams.WRAP_CONTENT
+            panelParams.weight = 0f
+            panelParams.marginEnd = 0
             eventsParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             eventsParams.height = 0
+            eventsParams.weight = 1f
             eventsParams.topMargin = if (large) {
                 resources.getDimensionPixelSize(R.dimen.launcher_widget_padding_small)
             } else {
                 0
             }
-            binding.calendarEvents.gravity = if (large) Gravity.TOP else Gravity.BOTTOM
+            binding.calendarEvents.gravity = Gravity.TOP
         }
-        eventsParams.weight = 1f
-        binding.calendarDate.layoutParams = dateParams
+        binding.calendarMonthPanel.layoutParams = panelParams
         binding.calendarEvents.layoutParams = eventsParams
     }
 
-    /** Vẽ lưới lịch tháng gọn 7 cột cho cỡ Lớn, làm nổi bật ngày hôm nay. */
+    /** Vẽ lưới lịch tháng 7 cột: S M T W T F S, cuối tuần màu xám, hôm nay vòng tròn xanh. */
     private fun bindMonthGrid(nowMillis: Long) {
         binding.calendarMonthGrid.removeAllViews()
         val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
@@ -95,14 +99,13 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
         cal.set(Calendar.DAY_OF_MONTH, 1)
         val startOffset = (cal.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY).coerceIn(0, 6)
 
-        val primaryColor = ContextCompat.getColor(context, R.color.launcher_text)
-        val mutedColor = ContextCompat.getColor(context, R.color.launcher_text_secondary)
-        val accentColor = ContextCompat.getColor(context, R.color.launcher_widget_accent_red)
+        val dayColor = ContextCompat.getColor(context, R.color.launcher_widget_calendar_day)
+        val mutedColor = ContextCompat.getColor(context, R.color.launcher_widget_calendar_muted)
         val weekdays = resources.getStringArray(R.array.launcher_weekdays_short)
 
         val headerRow = createWeekRow()
         weekdays.forEach { label ->
-            headerRow.addView(createDayCell(label.take(1), mutedColor, bold = true))
+            headerRow.addView(createDayCell(label.take(1).uppercase(Locale.getDefault()), mutedColor, bold = true, isToday = false))
         }
         binding.calendarMonthGrid.addView(headerRow)
 
@@ -113,14 +116,21 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
             for (col in 0 until 7) {
                 val cellIndex = weekStart + col
                 if (cellIndex < startOffset || day > maxDay) {
-                    row.addView(createDayCell("", mutedColor, bold = false))
+                    row.addView(createDayCell("", mutedColor, bold = false, isToday = false))
                 } else {
                     val isToday = day == today
+                    val isWeekend = col == 0 || col == 6
+                    val textColor = when {
+                        isToday -> Color.WHITE
+                        isWeekend -> mutedColor
+                        else -> dayColor
+                    }
                     row.addView(
                         createDayCell(
                             text = day.toString(),
-                            color = if (isToday) accentColor else primaryColor,
+                            color = textColor,
                             bold = isToday,
+                            isToday = isToday,
                         )
                     )
                     day++
@@ -132,21 +142,35 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
 
     private fun createWeekRow(): LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         )
     }
 
-    private fun createDayCell(text: String, color: Int, bold: Boolean): TextView = TextView(context).apply {
-        this.text = text
-        setTextColor(color)
-        textSize = 10f
-        gravity = Gravity.CENTER
-        typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        val padV = resources.getDimensionPixelSize(R.dimen.launcher_new_dot_padding)
-        setPadding(0, padV, 0, padV)
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    private fun createDayCell(text: String, color: Int, bold: Boolean, isToday: Boolean): View {
+        val dotSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            TODAY_DOT_DP,
+            resources.displayMetrics,
+        ).toInt()
+        val label = TextView(context).apply {
+            this.text = text
+            setTextColor(color)
+            textSize = 9.5f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            if (isToday) {
+                setBackgroundResource(R.drawable.bg_widget_calendar_today)
+            }
+            layoutParams = FrameLayout.LayoutParams(dotSize, dotSize, Gravity.CENTER)
+        }
+        return FrameLayout(context).apply {
+            addView(label)
+            layoutParams = LinearLayout.LayoutParams(0, dotSize, 1f)
+        }
     }
 
     /** Thêm một dòng sự kiện: vạch màu của lịch, tên và giờ. */
@@ -180,9 +204,9 @@ class CalendarWidgetView(context: Context) : BaseWidgetContent(context) {
     }
 
     private companion object {
-        const val SMALL_EVENTS = 1
         const val MEDIUM_EVENTS = 3
         const val LARGE_EVENTS = 5
+        const val TODAY_DOT_DP = 17f
         const val OPAQUE = 0xFF000000.toInt()
     }
 }

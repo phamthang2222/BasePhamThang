@@ -11,20 +11,18 @@
       Kính mờ "đứng yên": lấy phần hình nền đã làm mờ sẵn theo vị trí widget khi trang đứng yên,
       nên không phải vẽ lại khi vuốt trang hay khi widget lắc (chỉ là một lần vẽ ảnh nhỏ).
     -->
-    <com.phamthang.launcher.glass.GlassView
+    <FrameLayout
         android:id="@+id/widgetCard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:glassCornerRadius="@dimen/launcher_widget_radius"
-        app:glassFallbackTint="@color/launcher_widget_fill_fallback"
-        app:glassRestingBackdrop="true"
-        app:glassTint="@color/launcher_widget_fill">
+        android:background="@drawable/bg_launcher_widget_card"
+        android:clipToOutline="true">
 
         <FrameLayout
             android:id="@+id/widgetContent"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-    </com.phamthang.launcher.glass.GlassView>
+    </FrameLayout>
 
     <ImageView
         android:id="@+id/ivWidgetRemove"
@@ -45,4 +43,20 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_launcher_checkbox_off"
         android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvWidgetLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="2dp"
+        android:shadowColor="@color/launcher_text_shadow"
+        android:shadowDy="1"
+        android:shadowRadius="3"
+        android:singleLine="true"
+        android:textColor="@color/launcher_text"
+        android:textSize="@dimen/launcher_label_size" />
 </com.phamthang.launcher.ui.homewidget.WidgetCellLayout>

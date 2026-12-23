@@ -1,6 +1,7 @@
 package com.phamthang.launcher.ui.controller
 
 import android.graphics.Rect
+import android.graphics.drawable.BitmapDrawable
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.core.view.children
@@ -104,7 +105,11 @@ class HomeDragCoordinator(
     private fun createDragSource(cell: View): DragSource? {
         val key = HomeCellBinder.keyOf(cell) ?: return null
         HomeCellBinder.bindingOf(cell)?.let { app ->
-            return DragSource(key, cell, app.ivIcon) { iconProvider.getCached(key) }
+            return DragSource(key, cell, app.ivIcon) {
+                iconProvider.getCached(key)
+                    ?: (app.ivIcon.drawable as? BitmapDrawable)?.bitmap
+                    ?: runCatching { app.ivIcon.drawToBitmap() }.getOrNull()
+            }
         }
         HomeCellBinder.widgetBindingOf(cell)?.let { widget ->
             val card = widget.widgetCard
@@ -140,18 +145,19 @@ class HomeDragCoordinator(
     // region Kéo và thả
 
     override fun onDragStarted(source: DragSource) {
+        isDragging = true
+        dragKey = source.key
+        hiddenKey = source.key
+        lastDropTarget = null
+        widgetDragOffset = null
         overlays.contextMenu.dismiss(animate = false)
         if (!isEditMode) {
             viewModel.enterEditMode()
             renderLatest(false)
         }
         vibrate()
-        isDragging = true
-        dragKey = source.key
-        hiddenKey = source.key
-        lastDropTarget = null
-        widgetDragOffset = null
         source.cellView.alpha = 0f
+        findCellView(source.key)?.alpha = 0f
         pager.setSwipeEnabled(false)
         searchPill.renderMode()
         // Thêm trang trống ở cuối để có thể kéo icon sang trang mới (trừ khi trang cuối chỉ có chính icon này).

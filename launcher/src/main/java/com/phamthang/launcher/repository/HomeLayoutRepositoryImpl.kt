@@ -44,7 +44,12 @@ class HomeLayoutRepositoryImpl @Inject constructor(
     }
 
     override suspend fun loadOrDefault(sortedKeys: List<String>, preferredDock: List<String>): HomeLayout =
-        load().getOrNull() ?: HomeLayoutReducer.createDefault(sortedKeys, preferredDock, savedGrid())
+        load().getOrNull() ?: HomeLayoutReducer.createDefault(
+            sortedKeys = sortedKeys,
+            preferredDock = preferredDock,
+            grid = savedGrid(),
+            defaultWidgets = listOf(WidgetKind.WEATHER to WidgetSize.SMALL, WidgetKind.CALENDAR to WidgetSize.SMALL),
+        )
 
     override suspend fun save(layout: HomeLayout): Result<Unit> {
         // Báo lưới mới trước khi chuyển sang luồng nền: cài đặt và bố cục trên màn Home không bao giờ lệch nhau.

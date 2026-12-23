@@ -10,7 +10,7 @@ import androidx.core.view.drawToBitmap
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.navigation.LauncherNavigator
 import com.phamthang.launcher.ui.LauncherUiState
 import com.phamthang.launcher.ui.LauncherViewModel
@@ -34,6 +34,7 @@ class HomeMenus(
     private val viewModel: LauncherViewModel,
     private val iconProvider: IconProvider,
     private val currentState: () -> LauncherUiState,
+    private val currentPage: () -> Int = { 0 },
     private val onHideApp: (LauncherApp) -> Unit,
     private val onSelectApp: (LauncherApp) -> Unit,
 ) {
@@ -50,10 +51,9 @@ class HomeMenus(
                 WALLPAPER -> sheets.showWallpaperPicker()
                 GRID -> sheets.showGridPicker()
                 TRANSITION -> sheets.showTransitionPicker()
-                ADD_WIDGET ->{
-//                    sheets.showWidgetGallery()
+                ADD_WIDGET -> {
                     viewModel.exitEditMode()
-                    navigator.openAddWidget(context)
+                    navigator.openAddWidget(context, currentPage())
                 }
                 SETTING -> {
                     viewModel.exitEditMode()
@@ -77,25 +77,21 @@ class HomeMenus(
         }
     }
 
-    /** Menu khi nhấn giữ widget: Sửa màn hình chính, Đổi vị trí (chỉ Thời tiết), Xoá widget. */
+    /** Menu khi nhấn giữ widget (Figma 30049:81051): chọn 3 cỡ, Edit Homescreen, Remove widget. */
     fun showWidgetMenu(widget: HomeWidget, anchor: View) {
-        val items = buildList {
-            /* if (!currentState().isEditMode) {
-                 add(GlassContextMenu.Item(EDIT, R.string.launcher_edit_home, R.drawable.ic_launcher_menu_edit))
-             }
-             if (widget.kind == WidgetKind.WEATHER) {
-                 add(GlassContextMenu.Item(WEATHER_PLACE, R.string.launcher_weather_choose_place, R.drawable.ic_launcher_menu_location))
-             }*/
-            add(GlassContextMenu.Item(REMOVE_WIDGET, R.string.launcher_widget_remove, R.drawable.ic_launcher_menu_remove, destructive = true))
-        }
+        val state = currentState()
+        val currentSize = state.layout.findItem(widget.key)?.let { WidgetSize.of(it) } ?: WidgetSize.SMALL
         val lifted = runCatching { BitmapDrawable(resources, anchor.drawToBitmap()) }.getOrNull()
-        contextMenu.show(anchor, items, lifted, onSelect = { item ->
-            when (item.id) {
-                EDIT -> viewModel.enterEditMode()
-                WEATHER_PLACE -> widgetData.showWeatherPlaceDialog()
-                REMOVE_WIDGET -> viewModel.removeWidget(widget.key)
-            }
-        })
+        contextMenu.showWidgetMenu(
+            anchor = anchor,
+            lifted = lifted,
+            currentSize = currentSize,
+            supportedSizes = widget.kind.supportedSizes,
+            showEditHome = !state.isEditMode,
+            onResize = { size -> viewModel.resizeWidget(widget.key, size) },
+            onEditHome = { viewModel.enterEditMode() },
+            onRemove = { viewModel.removeWidget(widget.key) },
+        )
     }
 
     /**

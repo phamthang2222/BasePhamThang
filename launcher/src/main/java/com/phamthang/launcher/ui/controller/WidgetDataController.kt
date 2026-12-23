@@ -24,6 +24,7 @@ class WidgetDataController(
     private val viewModel: LauncherViewModel,
     private val externalApps: ExternalAppLauncher,
     private val currentState: () -> LauncherUiState,
+    private val onPickPhoto: (String) -> Unit = {},
 ) {
     private var weatherPlaceDialog: WeatherPlaceDialog? = null
 
@@ -49,6 +50,8 @@ class WidgetDataController(
             WidgetKind.CALENDAR ->
                 if (currentState().calendar.hasPermission) externalApps.openCalendarToday() else requestCalendar()
             WidgetKind.BATTERY -> externalApps.openBatterySettings()
+            WidgetKind.PHOTO -> onPickPhoto(widget.key)
+            WidgetKind.APP_SUGGESTIONS -> Unit
         }
     }
 

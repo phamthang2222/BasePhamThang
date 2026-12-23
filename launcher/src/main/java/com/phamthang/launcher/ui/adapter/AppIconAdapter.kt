@@ -108,7 +108,8 @@ class AppIconAdapter(
         }
 
         private fun startJiggle() {
-            if (jiggle?.isRunning == true) return
+            if (jiggle?.isStarted == true) return
+            jiggle?.cancel()
             val angle = binding.root.resources.getInteger(R.integer.launcher_jiggle_degrees).toFloat() / 10f
             jiggle = ObjectAnimator.ofFloat(binding.iconContainer, "rotation", -angle, angle).apply {
                 duration = JIGGLE_DURATION + Random.nextLong(JIGGLE_VARIATION)

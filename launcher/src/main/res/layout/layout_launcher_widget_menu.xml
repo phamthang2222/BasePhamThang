@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menu nhấn giữ widget: hàng chọn 3 cỡ ở trên, Edit Homescreen và Remove widget ở dưới (Figma 30049:81051) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_launcher_app_menu"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/btnSizeSmall"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/launcher_widget_size_small"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_launcher_widget_size_small" />
+
+        <ImageView
+            android:id="@+id/btnSizeMedium"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/launcher_widget_size_medium"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_launcher_widget_size_medium" />
+
+        <ImageView
+            android:id="@+id/btnSizeLarge"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/launcher_widget_size_large"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_launcher_widget_size_large" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/launcher_sheet_button_plain" />
+
+    <LinearLayout
+        android:id="@+id/rowEditHome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_launcher_app_menu_row"
+        android:gravity="center_vertical"
+        android:minHeight="32dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_launcher_widget_edit_home" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/launcher_app_menu_edit"
+            android:textColor="@color/launcher_sheet_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rowRemoveWidget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_launcher_app_menu_row"
+        android:gravity="center_vertical"
+        android:minHeight="32dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_launcher_widget_trash" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/launcher_widget_remove"
+            android:textColor="@color/launcher_sheet_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

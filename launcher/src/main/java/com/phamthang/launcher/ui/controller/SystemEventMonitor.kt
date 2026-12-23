@@ -77,6 +77,7 @@ class SystemEventMonitor(
         return BatteryInfo(
             level = if (level >= 0 && scale > 0) level * PERCENT / scale else -1,
             charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
+            isFull = status == BatteryManager.BATTERY_STATUS_FULL,
         )
     }
 

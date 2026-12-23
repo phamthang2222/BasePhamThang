@@ -91,6 +91,16 @@
     <string name="launcher_widget_weather">Weather</string>
     <string name="launcher_widget_calendar">Calendar</string>
     <string name="launcher_widget_battery">Battery</string>
+    <string name="launcher_widget_photo">Photo</string>
+    <string name="launcher_widget_day">Day</string>
+    <string name="launcher_widget_app_suggestions">App suggestions</string>
+    <string name="launcher_widget_weather_desc">Check the current weather and forecast at a glance.</string>
+    <string name="launcher_widget_calendar_desc">View the current month and upcoming calendar events.</string>
+    <string name="launcher_widget_clock_desc">Display a classic analog clock on your Home screen.</string>
+    <string name="launcher_widget_battery_desc">Monitor your device battery level and charging status.</string>
+    <string name="launcher_widget_photo_desc">Showcase a favorite photo on your Home screen.</string>
+    <string name="launcher_widget_day_desc">See the current day, date, and time in a vibrant card.</string>
+    <string name="launcher_widget_app_suggestions_desc">Quickly open your most relevant and suggested apps.</string>
     <string name="launcher_clock_same_time">Same time</string>
     <string name="launcher_clock_ahead">+%1$d hr</string>
     <string name="launcher_clock_behind">−%1$d hr</string>
@@ -101,7 +111,8 @@
     <string name="launcher_battery_device">Phone</string>
     <string name="launcher_battery_percent">%1$d%%</string>
     <string name="launcher_battery_charging">Charging</string>
-    <string name="launcher_battery_not_charging">On battery</string>
+    <string name="launcher_battery_full">Full</string>
+    <string name="launcher_battery_not_charging">Not charging</string>
     <string name="launcher_weather_loading">Loading weather…</string>
     <string name="launcher_weather_needs_location">Tap to choose a location</string>
     <string name="launcher_weather_failed">Could not load the weather.</string>

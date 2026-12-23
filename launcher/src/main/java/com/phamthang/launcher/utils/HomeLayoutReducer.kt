@@ -6,6 +6,7 @@ import com.phamthang.launcher.model.GridSize
 import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.HomeLayout.Companion.DOCK_SIZE
 import com.phamthang.launcher.model.HomeWidget
+import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
 
 /**
@@ -25,11 +26,34 @@ object HomeLayoutReducer {
         sortedKeys: List<String>,
         preferredDock: List<String>,
         grid: GridSize = GridSize.DEFAULT,
+        defaultWidgets: List<Pair<WidgetKind, WidgetSize>> = emptyList(),
     ): HomeLayout {
         val installed = sortedKeys.toSet()
         val dock = preferredDock.filter { it in installed }.distinct().take(DOCK_SIZE)
         val rest = sortedKeys.filterNot { it in dock }
-        return HomeLayout(grid = grid, pages = paginate(rest, grid), dock = dock)
+        if (defaultWidgets.isEmpty()) {
+            return HomeLayout(grid = grid, pages = paginate(rest, grid), dock = dock)
+        }
+        val page0 = mutableListOf<GridItem>()
+        defaultWidgets.forEachIndexed { index, (kind, size) ->
+            val spanX = size.spanX(grid).coerceIn(1, grid.columns)
+            val spanY = size.spanY().coerceIn(1, grid.rows)
+            val cell = findFreeCell(page0, spanX, spanY, grid) ?: return@forEachIndexed
+            page0.add(GridItem(HomeWidget.createKey(kind, "default_$index"), cell.first, cell.second, spanX, spanY))
+        }
+        var appIndex = 0
+        readingOrderCells(grid).forEach { (x, y) ->
+            if (appIndex >= rest.size) return@forEach
+            if (page0.none { it.covers(x, y) }) {
+                page0.add(GridItem(rest[appIndex++], x, y))
+            }
+        }
+        val remaining = rest.drop(appIndex)
+        val pages = buildList {
+            add(sortReading(page0))
+            if (remaining.isNotEmpty()) addAll(paginate(remaining, grid))
+        }
+        return HomeLayout(grid = grid, pages = pages, dock = dock)
     }
 
     /**
@@ -106,6 +130,29 @@ object HomeLayoutReducer {
         )
         pages[index] = placed
         return layout.copy(pages = cascade(pages, index + 1, overflow, grid))
+    }
+
+    /** Đổi cỡ widget [key] sang [size] trên trang hiện tại, đẩy các ô chồng lên sang chỗ trống hoặc trang sau. */
+    fun resizeWidget(layout: HomeLayout, key: String, size: WidgetSize): HomeLayout {
+        if (!HomeWidget.isWidgetKey(key)) return layout
+        val pageIndex = layout.pageIndexOf(key)
+        if (pageIndex < 0) return layout
+        val item = layout.pages[pageIndex].firstOrNull { it.key == key } ?: return layout
+        val grid = layout.grid
+        val spanX = size.spanX(grid).coerceIn(1, grid.columns)
+        val spanY = size.spanY().coerceIn(1, grid.rows)
+        if (item.spanX == spanX && item.spanY == spanY) return layout
+        val pages = layout.pages.toMutableList()
+        val withoutOld = pages[pageIndex].filterNot { it.key == key }
+        val clampedX = item.x.coerceIn(0, (grid.columns - spanX).coerceAtLeast(0))
+        val clampedY = item.y.coerceIn(0, (grid.rows - spanY).coerceAtLeast(0))
+        val (placed, overflow) = placeWithPush(
+            withoutOld,
+            GridItem(key, clampedX, clampedY, spanX, spanY),
+            grid,
+        )
+        pages[pageIndex] = placed
+        return layout.copy(pages = cascade(pages, pageIndex + 1, overflow, grid))
     }
 
     /** Xoá widget khỏi trang Home (widget không có trong Thư viện nên bị bỏ hẳn). */
