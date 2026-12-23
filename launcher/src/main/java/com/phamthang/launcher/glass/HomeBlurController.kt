@@ -27,7 +27,9 @@ import kotlinx.coroutines.withContext
  * 2. Ghép lên ảnh nền mờ của [GlassBackdrop] (cửa sổ trong suốt nên ảnh chụp không có hình nền) và
  *    làm mờ ảnh nhỏ đó ở luồng nền.
  * 3. Hiện ảnh mờ trong [layer] bằng hiệu ứng alpha: gần như không tốn gì.
- * Khi lớp mờ đã phủ kín, màn Home thật được ẩn để không phải vẽ lại phía dưới (icon lắc, đồng hồ...).
+ * Khi lớp mờ đã hiện hẳn, màn Home thật được ẩn để không phải vẽ lại phía dưới (icon lắc, đồng hồ...).
+ * Không có ảnh nền mờ thì lớp mờ trong suốt ở chỗ hình nền: màn Home thật phải mờ dần đi cùng lúc,
+ * nếu không icon nét sẽ lộ ra qua lớp mờ.
  *
  * Nhiều lớp phủ có thể cùng yêu cầu (ví dụ menu mở trên màn tìm kiếm): chỉ bỏ mờ khi
  * không còn lớp nào cần.
@@ -50,7 +52,7 @@ class HomeBlurController(
     /** Tăng mỗi lần đổi trạng thái để bỏ kết quả chụp cũ trả về muộn. */
     private var generation = 0
 
-    /** true khi ảnh trong [layer] phủ kín (có hình nền mờ phía dưới), có thể ẩn màn Home thật. */
+    /** true khi ảnh trong [layer] phủ kín (có hình nền mờ phía dưới), che được màn Home thật. */
     private var layerOpaque = false
 
     private val blurRadius: Int =
@@ -99,15 +101,23 @@ class HomeBlurController(
         }
     }
 
-    /** Hiện dần lớp mờ; phủ kín rồi thì ẩn màn Home thật. */
+    /** Hiện dần lớp mờ thay cho màn Home thật; hiện hẳn rồi thì ẩn màn Home thật. */
     private fun fadeIn(token: Int) {
+        content.animate().cancel()
+        if (!layerOpaque) {
+            content.animate()
+                .alpha(0f)
+                .setDuration(LauncherMotion.OVERLAY_IN_MS)
+                .setInterpolator(LauncherMotion.EMPHASIZED)
+                .start()
+        }
         layer.visibility = View.VISIBLE
         layer.animate()
             .alpha(1f)
             .setDuration(LauncherMotion.OVERLAY_IN_MS)
             .setInterpolator(LauncherMotion.EMPHASIZED)
             .withEndAction {
-                if (token == generation && layerOpaque) content.visibility = View.INVISIBLE
+                if (token == generation) content.visibility = View.INVISIBLE
             }
             .start()
     }
@@ -117,10 +127,19 @@ class HomeBlurController(
         val token = ++generation
         captureJob?.cancel()
         content.visibility = View.VISIBLE
+        content.animate().cancel()
         layer.animate().cancel()
         if (layer.visibility != View.VISIBLE || layer.alpha <= 0f) {
+            content.alpha = 1f
             layer.visibility = View.GONE
             return
+        }
+        if (content.alpha < 1f) {
+            content.animate()
+                .alpha(1f)
+                .setDuration(LauncherMotion.OVERLAY_OUT_MS)
+                .setInterpolator(LauncherMotion.EXIT)
+                .start()
         }
         layer.animate()
             .alpha(0f)

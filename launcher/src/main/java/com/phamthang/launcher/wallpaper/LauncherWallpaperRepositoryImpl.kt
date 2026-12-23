@@ -21,10 +21,11 @@ import javax.inject.Inject
 
 /**
  * Lưu ảnh hình nền trong bộ nhớ riêng của app, kèm mã hình nền hệ thống lúc đặt
- * để biết sau đó người dùng có đổi hình nền ở nơi khác không.
+ * và màu chủ đạo của nó để biết sau đó người dùng có đổi hình nền ở nơi khác không.
  */
 class LauncherWallpaperRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val systemWallpaper: SystemWallpaperInfo,
 ) : LauncherWallpaperRepository {
 
     private val file: File get() = File(context.filesDir, FILE_NAME)
@@ -60,18 +61,48 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
     override suspend fun loadCurrent(maxSize: Int): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
             if (!file.exists()) return@runCatching null
-            val savedId = prefs.getInt(KEY_SYSTEM_ID, NO_ID)
-            val currentId = WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+            val bitmap = decodeSaved(maxSize) ?: return@runCatching null
             // Người dùng đã đổi hình nền ngoài launcher: ảnh đã lưu không còn đúng.
-            if (savedId == NO_ID || savedId != currentId) return@runCatching null
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = CropMath.sampleSize(bounds.outWidth, bounds.outHeight, maxSize / 2, maxSize / 2)
-            }
-            BitmapFactory.decodeFile(file.path, options)
+            bitmap.takeIf { isStillCurrent(it) }
         }.getOrNull()
     }
+
+    /** Đọc ảnh đã lưu, giảm mẫu cho cạnh dài khoảng [maxSize]. */
+    private fun decodeSaved(maxSize: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = CropMath.sampleSize(bounds.outWidth, bounds.outHeight, maxSize / 2, maxSize / 2)
+        }
+        return BitmapFactory.decodeFile(file.path, options)
+    }
+
+    /**
+     * Ảnh đã lưu ([bitmap]) có còn là hình nền đang hiện không.
+     *
+     * Trùng mã thì chắc chắn còn. Khác mã thì chưa chắc đã đổi hình nền, vì hệ thống có thể cấp mã mới
+     * cho cùng một ảnh: so thêm màu chủ đạo. Khi đó giữ nguyên mã đã lưu, để lần nào cũng kiểm tra lại màu.
+     */
+    private fun isStillCurrent(bitmap: Bitmap): Boolean {
+        val savedId = prefs.getInt(KEY_SYSTEM_ID, SystemWallpaperInfo.NO_ID)
+        if (savedId == SystemWallpaperInfo.NO_ID) return false
+        val currentColors = systemWallpaper.colors()
+        if (WallpaperMatcher.isSameId(savedId, systemWallpaper.id())) {
+            if (currentColors.isNotEmpty()) saveColors(currentColors)
+            return true
+        }
+        if (systemWallpaper.isLive()) return false
+        return WallpaperMatcher.isSameColors(savedColors(), currentColors) ||
+            WallpaperMatcher.isSameColors(systemWallpaper.colorsOf(bitmap), currentColors)
+    }
+
+    /** Ghi nhớ màu chủ đạo mà hệ thống báo cho ảnh đã lưu. */
+    private fun saveColors(colors: List<Int>) = prefs.edit(commit = true) {
+        putString(KEY_SYSTEM_COLORS, colors.joinToString(COLOR_SEPARATOR))
+    }
+
+    private fun savedColors(): List<Int> =
+        prefs.getString(KEY_SYSTEM_COLORS, null).orEmpty().split(COLOR_SEPARATOR).mapNotNull { it.toIntOrNull() }
 
     /** Ghi file rồi đặt làm hình nền hệ thống. Ghi ra file tạm trước để không bao giờ có ảnh dở dang. */
     private suspend fun save(bitmap: Bitmap, alsoLockScreen: Boolean) = withContext(Dispatchers.IO) {
@@ -87,9 +118,14 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         } else {
             WallpaperManager.FLAG_SYSTEM
         }
-        val id = manager.setBitmap(bitmap, null, true, flags)
-        val savedId = if (id > 0) id else manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
-        prefs.edit(commit = true) { putInt(KEY_SYSTEM_ID, savedId) }
+        val returnedId = manager.setBitmap(bitmap, null, true, flags)
+        // Hỏi lại mã của màn hình chính: khi đặt cả màn khoá, mã trả về không chắc là của màn hình chính.
+        val homeId = systemWallpaper.id()
+        prefs.edit(commit = true) {
+            putInt(KEY_SYSTEM_ID, if (homeId > 0) homeId else returnedId)
+            // Màu của hình nền trước; màu mới được ghi ở lần đọc sau, khi hệ thống đã tính xong.
+            remove(KEY_SYSTEM_COLORS)
+        }
     }
 
     /** Vẽ dải màu chéo và quầng sáng ở góc trên trái. */
@@ -155,7 +191,8 @@ class LauncherWallpaperRepositoryImpl @Inject constructor(
         const val FILE_NAME = "launcher_wallpaper.jpg"
         const val PREFS_NAME = "launcher_wallpaper"
         const val KEY_SYSTEM_ID = "system_wallpaper_id"
-        const val NO_ID = -1
+        const val KEY_SYSTEM_COLORS = "system_wallpaper_colors"
+        const val COLOR_SEPARATOR = ","
         const val JPEG_QUALITY = 92
         const val GLOW_RADIUS_RATIO = 0.9f
         const val GLOW_X_RATIO = 0.2f

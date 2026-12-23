@@ -1,9 +1,7 @@
 package com.phamthang.launcher.glass
 
-import android.app.WallpaperManager
-import android.content.Context
 import android.graphics.Bitmap
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.phamthang.launcher.wallpaper.SystemWallpaperInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,8 +36,8 @@ interface GlassBackdropHost {
  */
 @Singleton
 class GlassBackdrop @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val source: WallpaperSource,
+    private val systemWallpaper: SystemWallpaperInfo,
 ) {
     private val _wallpaper = MutableStateFlow<BlurredWallpaper?>(null)
     val wallpaper: StateFlow<BlurredWallpaper?> = _wallpaper.asStateFlow()
@@ -47,15 +45,19 @@ class GlassBackdrop @Inject constructor(
     private val mutex = Mutex()
     private var loadedKey: String? = null
 
-    /** Đọc lại hình nền nếu đã đổi (gọi ở onResume). Không làm gì nếu hình nền và màn hình như cũ. */
+    /**
+     * Đọc lại hình nền nếu đã đổi (gọi ở onResume). Không làm gì nếu hình nền và màn hình như cũ.
+     * Lần trước không đọc được thì luôn thử lại: có thể khi đó hình nền còn đang được đặt dở.
+     */
     suspend fun refresh(screenWidth: Int, screenHeight: Int) = mutex.withLock {
         if (screenWidth <= 0 || screenHeight <= 0) return@withLock
-        // Hỏi mã hình nền là gọi sang tiến trình hệ thống: không làm ở luồng chính.
-        val id = withContext(Dispatchers.IO) { wallpaperId() }
-        val key = "$id:$screenWidth:$screenHeight"
+        // Hỏi mã và màu hình nền là gọi sang tiến trình hệ thống: không làm ở luồng chính.
+        val key = withContext(Dispatchers.IO) {
+            "${systemWallpaper.id()}:${systemWallpaper.colors()}:$screenWidth:$screenHeight"
+        }
         if (key == loadedKey) return@withLock
         val result = withContext(Dispatchers.Default) { build(screenWidth, screenHeight) }
-        loadedKey = key
+        loadedKey = key.takeIf { result != null }
         _wallpaper.value = result
     }
 
@@ -78,11 +80,6 @@ class GlassBackdrop @Inject constructor(
             BlurredWallpaper(bitmap, strongBitmap, screenWidth, screenHeight)
         }.getOrNull()
     }
-
-    /** Mã của hình nền hệ thống, đổi mỗi khi người dùng đổi hình nền; -1 nếu không đọc được. */
-    private fun wallpaperId(): Int =
-        runCatching { WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM) }
-            .getOrDefault(-1)
 
     private companion object {
         /** Cạnh dài tối đa (px) của ảnh đọc vào. */
