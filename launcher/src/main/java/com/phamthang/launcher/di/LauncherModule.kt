@@ -7,6 +7,8 @@ import com.phamthang.launcher.badge.BadgeNotificationRepositoryImpl
 import com.phamthang.launcher.data.HiddenAppDao
 import com.phamthang.launcher.data.HomeItemDao
 import com.phamthang.launcher.data.LauncherDatabase
+import com.phamthang.launcher.data.theme.ThemeApi
+import com.phamthang.launcher.data.theme.ThemeJsonCache
 import com.phamthang.launcher.data.weather.OpenMeteoApi
 import com.phamthang.launcher.glass.WallpaperSource
 import com.phamthang.launcher.library.AppLibraryRepository
@@ -35,6 +37,8 @@ import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.LauncherThemeRepositoryImpl
 import com.phamthang.launcher.theme.ThemeCatalogRepository
 import com.phamthang.launcher.theme.ThemeCatalogRepositoryImpl
+import com.phamthang.launcher.theme.server.ServerThemeRepository
+import com.phamthang.launcher.theme.server.ServerThemeRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperSource
@@ -46,6 +50,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -99,6 +104,11 @@ abstract class LauncherModule {
     @Singleton
     abstract fun bindThemeCatalogRepository(impl: ThemeCatalogRepositoryImpl): ThemeCatalogRepository
 
+    /** Danh mục theme từ server; màn Theme sẽ chuyển sang dùng thay cho danh mục mẫu ở trên. */
+    @Binds
+    @Singleton
+    abstract fun bindServerThemeRepository(impl: ServerThemeRepositoryImpl): ServerThemeRepository
+
     @Binds
     @Singleton
     abstract fun bindLauncherThemeRepository(impl: LauncherThemeRepositoryImpl): LauncherThemeRepository
@@ -136,6 +146,22 @@ abstract class LauncherModule {
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
                 .create(OpenMeteoApi::class.java)
+
+        /** API theme của app, cũng dùng Retrofit riêng như [provideOpenMeteoApi]. */
+        @Provides
+        @Singleton
+        fun provideThemeApi(): ThemeApi =
+            Retrofit.Builder()
+                .baseUrl(ThemeApi.BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(ThemeApi::class.java)
+
+        /** Bản JSON theme gần nhất, lưu trong bộ nhớ riêng của app. */
+        @Provides
+        @Singleton
+        fun provideThemeJsonCache(@ApplicationContext context: Context): ThemeJsonCache =
+            ThemeJsonCache(File(context.filesDir, "theme/catalog.json"))
 
         @Provides
         @Singleton

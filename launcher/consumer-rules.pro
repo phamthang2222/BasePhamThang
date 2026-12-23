@@ -7,3 +7,6 @@
 -keep class com.phamthang.launcher.model.WeatherReport { *; }
 -keep class com.phamthang.launcher.model.HourlyWeather { *; }
 -keep enum com.phamthang.launcher.model.WeatherCondition { *; }
+
+# Theme từ server: Gson đọc JSON của API và bản lưu trên máy vào các lớp này bằng reflection.
+-keep class com.phamthang.launcher.data.theme.** { *; }
