@@ -13,7 +13,6 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeVM @Inject constructor(
     @ApplicationContext context: Context,
-    private val wallpaperRepository: WallpaperRepository
 ) : ViewModel() {
     private val _selectedNav = MutableLiveData(R.id.homeFragment)
     val selectedNav: LiveData<Int> = _selectedNav

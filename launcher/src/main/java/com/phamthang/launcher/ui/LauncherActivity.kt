@@ -1,5 +1,6 @@
 package com.phamthang.launcher.ui
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +23,9 @@ import com.phamthang.launcher.glass.GlassView
 import com.phamthang.launcher.glass.HomeBlurController
 import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.library.customFolderRef
+import com.phamthang.launcher.locale.AppLanguage
+import com.phamthang.launcher.locale.localeOf
+import com.phamthang.launcher.locale.withLanguage
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LauncherSettings
@@ -54,7 +59,9 @@ import com.phamthang.launcher.ui.options.GlassOptionSheet
 import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
 import com.phamthang.launcher.utils.IconProvider
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -88,6 +95,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     @Inject
     lateinit var badgeRepository: BadgeNotificationRepository
 
+    @Inject
+    lateinit var appLanguage: AppLanguage
+
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels()
 
@@ -117,6 +127,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private var pendingPhotoWidgetKey: String? = null
     private var wasStopped = false
 
+    /** Ngôn ngữ mà các chữ trên màn hình này đang dùng. */
+    private var shownLanguage = ""
+
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             val key = pendingPhotoWidgetKey
@@ -127,6 +140,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         }
 
     // region Vòng đời
+
+    /** Hiện chữ theo ngôn ngữ chọn trong app, giống BaseActivity của :app. */
+    override fun attachBaseContext(newBase: Context) {
+        shownLanguage = AppLanguage.from(newBase).code.value
+        super.attachBaseContext(newBase.withLanguage(shownLanguage))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,10 +160,13 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         setupSelectBar()
         setupBackHandling()
         bindViewModel()
+        recreateOnLanguageChange()
     }
 
     override fun onStart() {
         super.onStart()
+        // Widget định dạng ngày giờ theo Locale mặc định, mà hệ thống có thể đặt lại về ngôn ngữ máy.
+        localeOf(shownLanguage)?.let(Locale::setDefault)
         systemEvents.start()
     }
 
@@ -363,6 +385,17 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
                 }
             }
         })
+    }
+
+    /**
+     * Tạo lại màn Home khi người dùng đổi ngôn ngữ. Launcher vẫn nằm bên dưới màn Setting nên phải nghe cả lúc
+     * đang bị che, để khi quay về đã là ngôn ngữ mới.
+     */
+    private fun recreateOnLanguageChange() {
+        lifecycleScope.launch {
+            appLanguage.code.first { it != shownLanguage }
+            ActivityCompat.recreate(this@LauncherActivity)
+        }
     }
 
     /** Vẽ lại khi state đổi, và xử lý các sự kiện một lần (thông báo, đổi hình nền). */

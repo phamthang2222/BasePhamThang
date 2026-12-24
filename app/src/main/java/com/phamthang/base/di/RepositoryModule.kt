@@ -1,10 +1,12 @@
 package com.phamthang.base.di
 
+import com.phamthang.base.locale.AppLanguageImpl
 import com.phamthang.base.navigation.LauncherNavigatorImpl
 import com.phamthang.base.repository.WallpaperRepository
 import com.phamthang.base.repository.WallpaperRepositoryImpl
 import com.phamthang.base.repository.WeatherThumbnailRepository
 import com.phamthang.base.repository.WeatherThumbnailRepositoryImpl
+import com.phamthang.launcher.locale.AppLanguage
 import com.phamthang.launcher.navigation.LauncherNavigator
 import dagger.Binds
 import dagger.Module
@@ -27,6 +29,12 @@ abstract class RepositoryModule {
     abstract fun bindLauncherNavigator(
         launcherNavigatorImpl: LauncherNavigatorImpl
     ): LauncherNavigator
+
+    @Binds
+    @Singleton
+    abstract fun bindAppLanguage(
+        appLanguageImpl: AppLanguageImpl
+    ): AppLanguage
 
     @Binds
     @Singleton

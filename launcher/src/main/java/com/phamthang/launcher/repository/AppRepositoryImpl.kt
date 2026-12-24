@@ -13,30 +13,56 @@ import android.os.Process
 import android.os.UserHandle
 import android.provider.MediaStore
 import com.phamthang.launcher.R
+import com.phamthang.launcher.locale.AppLanguage
+import com.phamthang.launcher.locale.withLanguage
 import com.phamthang.launcher.model.LauncherApp
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** Đọc app bằng LauncherApps và tự đọc lại mỗi khi có app được cài, gỡ, cập nhật hoặc đổi tên tuỳ chỉnh. */
+/**
+ * Đọc app bằng LauncherApps và tự đọc lại mỗi khi có app được cài, gỡ, cập nhật hoặc đổi tên tuỳ chỉnh.
+ * Mọi màn hình dùng chung một danh sách, nên bản đọc sẵn ở màn "Hello" được Launcher dùng lại ngay.
+ */
 class AppRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val customAppNameRepository: CustomAppNameRepository,
+    private val appLanguage: AppLanguage,
 ) : AppRepository {
 
     private val launcherApps: LauncherApps? = context.getSystemService(LauncherApps::class.java)
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Không còn màn nào dùng thì vẫn theo dõi thêm [KEEP_ALIVE_MS] rồi mới bỏ, nên danh sách giữ lại không bị cũ. */
+    private val installedApps: Flow<List<LauncherApp>> = observeInstalledApps().shareIn(
+        scope = scope,
+        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = KEEP_ALIVE_MS, replayExpirationMillis = 0),
+        replay = 1,
+    )
+
     override fun observeApps(): Flow<List<LauncherApp>> =
-        combine(observeInstalledApps(), customAppNameRepository.customNames) { apps, customNames ->
-            apps.map { app ->
+        combine(installedApps, customAppNameRepository.customNames, appLanguage.code) { apps, customNames, language ->
+            val settingsLabel = settingsLabel(language)
+            apps.map { installed ->
+                // Danh sách dùng chung có thể được đọc trước khi đổi ngôn ngữ, nên đặt lại tên mục Setting ở đây.
+                val app = if (installed.isLauncherSettings) {
+                    installed.copy(label = settingsLabel, originalLabel = settingsLabel)
+                } else {
+                    installed
+                }
                 val resolvedLabel = CustomAppNameRepository.resolveLabel(
                     appKey = app.key,
                     originalLabel = app.originalLabel,
@@ -93,16 +119,20 @@ class AppRepositoryImpl @Inject constructor(
 
     /** Mục "Setting + tên app": dùng tên và icon của chính app, nên đổi app_name hay logo thì tự đổi theo. */
     private fun settingsEntry(user: UserHandle): LauncherApp {
-        val appName = context.applicationInfo.loadLabel(context.packageManager)
-        val label = context.getString(R.string.launcher_settings_app_label, appName)
         return LauncherApp(
             key = LauncherApp.settingsKey(context.packageName),
             packageName = context.packageName,
             activityName = LauncherApp.SETTINGS_ACTIVITY_NAME,
-            label = label,
+            label = settingsLabel(appLanguage.code.value),
             category = ApplicationInfo.CATEGORY_UNDEFINED,
             user = user,
         )
+    }
+
+    /** Tên mục Setting theo ngôn ngữ [languageCode] chọn trong app. */
+    private fun settingsLabel(languageCode: String): String {
+        val appName = context.applicationInfo.loadLabel(context.packageManager)
+        return context.withLanguage(languageCode).getString(R.string.launcher_settings_app_label, appName)
     }
 
     override suspend fun preferredDockPackages(): List<String> = withContext(Dispatchers.IO) {
@@ -120,6 +150,9 @@ class AppRepositoryImpl @Inject constructor(
     }
 
     private companion object {
+        /** Đủ để người dùng đọc màn "Hello" rồi mới bấm vào Launcher. */
+        const val KEEP_ALIVE_MS = 60_000L
+
         /** Mục Setting của launcher đứng đầu, các app còn lại theo tên. */
         val APP_ORDER: Comparator<LauncherApp> =
             compareByDescending<LauncherApp> { it.isLauncherSettings }.thenBy { it.label.lowercase() }

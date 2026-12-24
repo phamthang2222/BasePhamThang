@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 /**
  * Màn Setup "Hello": nền là hình nền vừa đặt, chữ "Hello" theo ngôn ngữ đã chọn, tự viết theo nét như iOS.
  * Trong lúc chữ chạy, Launcher được chuẩn bị ở nền; xong thì hiện nút "Trải nghiệm ngay".
+ * Hiện ở lần cài đặt đầu tiên, và mỗi lần mở app khi app chưa là launcher mặc định.
  */
 @AndroidEntryPoint
 class SetupActivity : BaseActivity<SetupViewModel, ActivitySetupBinding>() {

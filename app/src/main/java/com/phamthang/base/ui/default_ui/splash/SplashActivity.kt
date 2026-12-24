@@ -57,7 +57,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     private val openCallback = object : AppOpenCallback() {
         override fun onNextAction() {
             super.onNextAction()
-            startNextAct()
+//            startNextAct()
         }
 
         override fun onAdShowedFullScreenContent() {
@@ -84,7 +84,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     private val interCallback = object : InterCallback() {
         override fun onNextAction() {
             super.onNextAction()
-            startNextAct()
+//            startNextAct()
         }
 
         override fun onAdShowedFullScreenContent() {
@@ -275,9 +275,9 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
                 binding.progressIndicator.progress = i
                 binding.tvPercent.text = getString(R.string.loading, i)
                 this@SplashActivity.timeStart = i
-                delay(60.milliseconds)
+                delay(30.milliseconds)
             }
-//            onComplete()
+            onComplete()
         }
     }
 }

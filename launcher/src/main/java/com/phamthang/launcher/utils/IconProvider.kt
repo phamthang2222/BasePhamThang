@@ -19,6 +19,8 @@ import android.os.Build
 import android.util.LruCache
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
+import com.phamthang.launcher.locale.AppLanguage
+import com.phamthang.launcher.locale.withLanguage
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.repository.CustomAppIconRepository
 import com.phamthang.launcher.theme.AppliedThemeState
@@ -50,6 +52,7 @@ class IconProvider @Inject constructor(
     private val iconPackAppMatcher: IconPackAppMatcher,
     private val themeFiles: ThemeFileStore,
     private val customIcons: CustomAppIconRepository,
+    private val appLanguage: AppLanguage,
 ) {
     /**
      * Vẽ icon đúng kích thước hiển thị (cộng chút dư cho lúc phóng to khi kéo) thay vì 192dp:
@@ -68,6 +71,10 @@ class IconProvider @Inject constructor(
     @Volatile
     private var calendarDayStamp: Int = todayStamp()
 
+    /** Ngôn ngữ của tên thứ đang vẽ trên icon Lịch. */
+    @Volatile
+    private var calendarLanguage: String = appLanguage.code.value
+
     /** Kiểu icon đang dùng: bộ icon của theme và các icon tự chọn. */
     val currentStyle: IconStyle
         get() = IconStyle(themeRepository.state.value.iconPackRef(), customIcons.customIcons.value)
@@ -82,12 +89,14 @@ class IconProvider @Inject constructor(
 
     /**
      * Gọi khi đổi ngày/giờ/múi giờ hoặc quay lại màn Home. Trả về true nếu đã sang ngày mới
-     * và icon Lịch cần vẽ lại.
+     * hoặc vừa đổi ngôn ngữ, và icon Lịch cần vẽ lại.
      */
     fun refreshDynamicIcons(): Boolean {
         val today = todayStamp()
-        if (today == calendarDayStamp) return false
+        val language = appLanguage.code.value
+        if (today == calendarDayStamp && language == calendarLanguage) return false
         calendarDayStamp = today
+        calendarLanguage = language
         val pkg = calendarPackage ?: return false
         cache.snapshot().keys.filter { it.startsWith("$pkg/") }.forEach { cache.remove(it) }
         return true
@@ -237,7 +246,7 @@ class IconProvider @Inject constructor(
     /** Vẽ icon Lịch với thứ và ngày hôm nay. */
     private fun renderCalendarIcon(size: Int): Bitmap {
         val calendar = Calendar.getInstance()
-        val weekdays = context.resources.getStringArray(R.array.launcher_weekdays_short)
+        val weekdays = context.withLanguage(appLanguage.code.value).resources.getStringArray(R.array.launcher_weekdays_short)
         val weekday = weekdays.getOrElse(calendar.get(Calendar.DAY_OF_WEEK) - 1) { "" }
         val day = calendar.get(Calendar.DAY_OF_MONTH).toString()
 

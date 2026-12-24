@@ -32,7 +32,9 @@ import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.permission.PermissionActivity
+import com.phamthang.base.ui.default_ui.setup.SetupActivity
 import com.phamthang.launcher.ui.LauncherActivity
+import com.phamthang.launcher.utils.DefaultLauncherHelper
 import com.phamthang.base.ui.default_ui.wellcome.WelcomeActivity
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.organic.TechManager
@@ -260,13 +262,18 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         }
     }
 
-    /** Đã setup Launcher: vào thẳng Launcher. Lần đầu: Permission → Hình nền → Setup "Hello". */
+    /**
+     * Lần đầu: Permission → Hình nền → Setup "Hello".
+     * Các lần sau: đang là launcher mặc định thì vào thẳng Launcher, chưa thì qua "Hello" để tải sẵn dữ liệu
+     * cho Launcher, tránh màn Home bị khựng lúc vừa mở.
+     */
     private fun startNextAct() {
-        if (sharePrefApp.isLauncherSetupDone) {
-            showActivity(LauncherActivity::class.java, null)
-        } else {
-            showActivity(PermissionActivity::class.java, null)
+        val next = when {
+            !sharePrefApp.isLauncherSetupDone -> PermissionActivity::class.java
+            DefaultLauncherHelper.isDefaultLauncher(this) -> LauncherActivity::class.java
+            else -> SetupActivity::class.java
         }
+        showActivity(next, null)
         finishAffinity()
     }
 

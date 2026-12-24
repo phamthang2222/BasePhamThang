@@ -42,7 +42,7 @@ class SharePrefApp @Inject constructor(
             putInt(RATING_APPEAR, value + 1)
         }
     }
-    // Đã qua màn chọn hình nền + Setup "Hello": lần sau Intro đi thẳng vào Launcher.
+    // Đã qua màn chọn hình nền + Setup "Hello": lần sau Intro bỏ qua Permission và chọn hình nền.
     var isLauncherSetupDone : Boolean
         get() = sharePref.getBoolean(LAUNCHER_SETUP_DONE, false)
         set(value) = sharePref.edit { putBoolean(LAUNCHER_SETUP_DONE, value) }

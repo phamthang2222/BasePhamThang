@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">BasePhamThang</string>
+    <string name="app_name" translatable="false">IOS Launcher</string>
     <string name="empty" translatable="false" />
 
     <string name="Go_to_setting">Go to setting</string>
