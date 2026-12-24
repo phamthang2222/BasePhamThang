@@ -80,44 +80,51 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:id="@+id/tvName"
+    <!-- Tên và "In use" cùng một dòng: tên dài thì cắt bằng "...", "In use" luôn hiện đủ -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/inter_24pt_semibold"
-        android:includeFontPadding="false"
-        android:maxLines="1"
-        android:textColor="@color/theme_text_primary"
-        android:textSize="14sp"
-        tools:text="Original" />
-
-    <LinearLayout
-        android:id="@+id/layoutInUse"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        tools:visibility="visible">
+        android:orientation="horizontal">
 
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_theme_in_use_check" />
+        <com.phamthang.base.custome_view.EllipsizeTextView
+            android:id="@+id/tvName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/inter_24pt_semibold"
+            android:includeFontPadding="false"
+            android:textColor="@color/theme_text_primary"
+            android:textSize="14sp"
+            tools:text="Original" />
 
-        <TextView
+        <LinearLayout
+            android:id="@+id/layoutInUse"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:fontFamily="@font/inter_24pt_medium"
-            android:includeFontPadding="false"
-            android:text="@string/theme_in_use"
-            android:textColor="@color/theme_primary"
-            android:textSize="12sp" />
+            android:layout_marginStart="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_theme_in_use_check" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:fontFamily="@font/inter_24pt_medium"
+                android:includeFontPadding="false"
+                android:text="@string/theme_in_use"
+                android:textColor="@color/theme_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

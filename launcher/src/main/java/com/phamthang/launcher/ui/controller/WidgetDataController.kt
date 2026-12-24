@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.navigation.LauncherNavigator
 import com.phamthang.launcher.ui.LauncherUiState
 import com.phamthang.launcher.ui.LauncherViewModel
 import com.phamthang.launcher.ui.PlaceSearchState
@@ -15,7 +16,7 @@ import com.phamthang.launcher.ui.homewidget.WeatherPlaceDialog
 
 /**
  * Lo phần "widget lấy dữ liệu từ đâu": xin quyền Lịch, chọn thành phố hoặc xin quyền vị trí cho Thời tiết,
- * và mở đúng app khi chạm vào widget.
+ * và mở đúng app hoặc màn hình khi chạm vào widget.
  *
  * Phải tạo trong onCreate vì có đăng ký xin quyền (Android bắt buộc đăng ký trước khi Activity STARTED).
  */
@@ -23,6 +24,7 @@ class WidgetDataController(
     private val activity: ComponentActivity,
     private val viewModel: LauncherViewModel,
     private val externalApps: ExternalAppLauncher,
+    private val navigator: LauncherNavigator,
     private val currentState: () -> LauncherUiState,
     private val onPickPhoto: (String) -> Unit = {},
 ) {
@@ -46,7 +48,7 @@ class WidgetDataController(
     fun open(widget: HomeWidget) {
         when (widget.kind) {
             WidgetKind.CLOCK, WidgetKind.ANALOG_CLOCK -> externalApps.openAlarms()
-            WidgetKind.WEATHER -> showWeatherPlaceDialog()
+            WidgetKind.WEATHER -> navigator.openWeather(activity)
             WidgetKind.CALENDAR ->
                 if (currentState().calendar.hasPermission) externalApps.openCalendarToday() else requestCalendar()
             WidgetKind.BATTERY -> externalApps.openBatterySettings()

@@ -6,4 +6,7 @@ import android.content.Context
 interface LauncherNavigator {
     fun openSettings(context: Context)
     fun openAddWidget(context: Context, page: Int = 0)
+
+    /** Màn thời tiết chi tiết. */
+    fun openWeather(context: Context)
 }

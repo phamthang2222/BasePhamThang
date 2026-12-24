@@ -248,6 +248,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             activity = this,
             viewModel = viewModel,
             externalApps = externalApps,
+            navigator = navigator,
             currentState = { currentState },
             onPickPhoto = ::launchPhotoPicker,
         )

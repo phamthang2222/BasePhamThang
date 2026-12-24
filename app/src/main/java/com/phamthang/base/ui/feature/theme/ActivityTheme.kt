@@ -31,7 +31,6 @@ import com.phamthang.base.ui.feature.theme.dialog.ResetIconDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-/** Main Theme Settings screen hosting Theme, Icons, Wallpaper, and Widgets tabs. */
 @AndroidEntryPoint
 class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
 
