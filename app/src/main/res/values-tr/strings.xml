@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Uygulama önerileri</string>
     <string name="add_widget_button">Araç ekle</string>
     <string name="add_widget_failed">Araç eklenemedi. Lütfen tekrar deneyin.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Ana ekran düzeni kaydedilemedi.</string>
+    <string name="app_is_default">Bu uygulama varsayılan Ana ekranınızdır.</string>
+    <string name="app_is_not_default">Bu uygulama henüz varsayılan Ana ekranınız değil.</string>
+    <string name="app_settings_failed">Bu cihazda ayarlar açılamadı.</string>
+    <string name="app_open_failed">Bu uygulama açılamadı.</string>
+    <string name="app_launcher_setup_title">Ana Ekran Başlatıcısı</string>
+    <string name="app_launcher_setup_description">Yuvarlatılmış simgeler, cam Dock, Uygulama Arşivi ve hızlı arama içeren temiz bir Ana ekran.</string>
+    <string name="app_launcher_set_default_title">Ana ekran olarak kullan</string>
+    <string name="app_launcher_open_preview">Ana ekranı aç</string>
+    <string name="app_library_category_suggestions">Öneriler</string>
+    <string name="app_library_category_recent">Son Eklenenler</string>
+    <string name="app_library_category_social">Sosyal</string>
+    <string name="app_library_category_productivity">Verimlilik</string>
+    <string name="app_library_category_image">Fotoğraf ve Video</string>
+    <string name="app_library_category_video">Eğlence</string>
+    <string name="app_library_category_audio">Müzik ve Ses</string>
+    <string name="app_library_category_games">Oyunlar</string>
+    <string name="app_library_category_news">Haberler ve Okuma</string>
+    <string name="app_library_category_maps">Seyahat ve Haritalar</string>
+    <string name="app_library_category_accessibility">Erişilebilirlik</string>
+    <string name="app_library_category_other">Diğer</string>
 </resources>

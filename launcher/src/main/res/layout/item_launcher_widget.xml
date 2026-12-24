@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Một widget trên trang Home: thẻ kính mờ chứa nội dung widget, nút xoá ở góc khi chỉnh sửa -->
-<com.phamthang.launcher.ui.homewidget.WidgetCellLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.phamthang.launcher.presentation.home.homewidget.WidgetCellLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -59,4 +59,4 @@
         android:singleLine="true"
         android:textColor="@color/launcher_text"
         android:textSize="@dimen/launcher_label_size" />
-</com.phamthang.launcher.ui.homewidget.WidgetCellLayout>
+</com.phamthang.launcher.presentation.home.homewidget.WidgetCellLayout>

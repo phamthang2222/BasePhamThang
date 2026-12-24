@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Selesai</string>
-    <string name="launcher_settings_app_label">Pengaturan %1$s</string>
     <string name="launcher_edit">Edit</string>
     <string name="launcher_wallpaper">Wallpaper</string>
     <string name="launcher_search">Cari</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Bunga</string>
     <string name="launcher_wallpaper_graphite">Grafit</string>
     <string name="launcher_wallpaper_failed">Tidak dapat memasang wallpaper.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>MIN</item>
-        <item>SEN</item>
-        <item>SEL</item>
-        <item>RAB</item>
-        <item>KAM</item>
-        <item>JUM</item>
-        <item>SAB</item>
-    </string-array>
     <string name="launcher_grid">Kisi Layar Utama</string>
     <string name="launcher_grid_hint">Aplikasi diatur ulang agar sesuai dengan kisi baru. Tidak ada aplikasi yang dihapus.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

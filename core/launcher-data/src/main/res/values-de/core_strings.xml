@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_settings_app_label">Einstellungen %1$s</string>
+    <string-array name="launcher_weekdays_short">
+        <item>SO</item>
+        <item>MO</item>
+        <item>DI</item>
+        <item>MI</item>
+        <item>DO</item>
+        <item>FR</item>
+        <item>SA</item>
+    </string-array>
+</resources>

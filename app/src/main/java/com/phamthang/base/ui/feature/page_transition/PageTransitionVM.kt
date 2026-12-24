@@ -2,8 +2,8 @@ package com.phamthang.base.ui.feature.page_transition
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.model.PageTransition
-import com.phamthang.launcher.repository.LauncherSettingsRepository
+import com.phamthang.launcher.domain.model.home.PageTransition
+import com.phamthang.launcher.domain.repository.LauncherSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

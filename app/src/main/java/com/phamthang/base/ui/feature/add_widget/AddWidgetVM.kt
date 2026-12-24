@@ -7,14 +7,14 @@ import android.os.BatteryManager
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.model.CalendarState
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.repository.CalendarRepository
-import com.phamthang.launcher.repository.WeatherRepository
-import com.phamthang.launcher.repository.WidgetPrefsStore
-import com.phamthang.launcher.ui.homewidget.BatteryInfo
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.model.calendar.CalendarState
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.domain.repository.CalendarRepository
+import com.phamthang.launcher.domain.repository.WeatherRepository
+import com.phamthang.launcher.domain.repository.WidgetPrefsRepository
+import com.phamthang.launcher.presentation.home.homewidget.BatteryInfo
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.usecase.ComputeSuggestedAppsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +36,8 @@ class AddWidgetVM @Inject constructor(
     private val appRepository: AppRepository,
     private val weatherRepository: WeatherRepository,
     private val calendarRepository: CalendarRepository,
-    private val widgetPrefsStore: WidgetPrefsStore,
+    private val widgetPrefsRepository: WidgetPrefsRepository,
+    private val computeSuggestedApps: ComputeSuggestedAppsUseCase,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -61,8 +62,8 @@ class AddWidgetVM @Inject constructor(
 
     private fun loadSnapshotData() {
         viewModelScope.launch(Dispatchers.IO) {
-            val photos = widgetPrefsStore.getPhotoUris()
-            val recent = widgetPrefsStore.getRecentAppKeys()
+            val photos = widgetPrefsRepository.getPhotoUris()
+            val recent = widgetPrefsRepository.getRecentAppKeys()
             recentAppKeys = recent
             val calendarState = loadCalendarState(calendarRepository)
             _uiState.update { state ->
@@ -87,7 +88,12 @@ class AddWidgetVM @Inject constructor(
             appRepository.observeApps()
                 .distinctUntilChanged()
                 .collect { apps ->
-                    val suggested = computeSuggestedApps(apps, recentAppKeys)
+                    val suggested = computeSuggestedApps(
+                        sortedApps = apps,
+                        recentKeys = recentAppKeys,
+                        limit = SUGGESTED_APP_LIMIT,
+                        excludeSettings = false,
+                    )
                     _uiState.update { state ->
                         state.copy(snapshot = state.snapshot.copy(suggestedApps = suggested))
                     }
@@ -98,7 +104,7 @@ class AddWidgetVM @Inject constructor(
 
 private const val CALENDAR_WINDOW_MILLIS = 7L * 24L * 60L * 60L * 1000L
 private const val CALENDAR_EVENT_LIMIT = 8
-private const val SUGGESTED_APP_LIMIT = 8
+internal const val SUGGESTED_APP_LIMIT = 8
 
 internal fun readBatteryInfo(context: Context): BatteryInfo {
     val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -118,28 +124,4 @@ internal suspend fun loadCalendarState(calendarRepository: CalendarRepository): 
         windowMillis = CALENDAR_WINDOW_MILLIS,
     ).getOrDefault(emptyList())
     return CalendarState(hasPermission = true, events = events)
-}
-
-internal fun computeSuggestedApps(
-    apps: List<LauncherApp>,
-    recentKeys: List<String>,
-): List<LauncherApp> {
-    if (apps.isEmpty()) return emptyList()
-    val appsByKey = apps.associateBy { it.key }
-    val result = ArrayList<LauncherApp>(SUGGESTED_APP_LIMIT)
-    val seen = HashSet<String>(SUGGESTED_APP_LIMIT)
-    for (key in recentKeys) {
-        val app = appsByKey[key] ?: continue
-        if (seen.add(key)) {
-            result.add(app)
-            if (result.size >= SUGGESTED_APP_LIMIT) return result
-        }
-    }
-    for (app in apps) {
-        if (seen.add(app.key)) {
-            result.add(app)
-            if (result.size >= SUGGESTED_APP_LIMIT) return result
-        }
-    }
-    return result
 }

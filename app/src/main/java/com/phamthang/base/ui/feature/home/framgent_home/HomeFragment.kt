@@ -6,13 +6,13 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import com.phamthang.launcher.R as LauncherR
+import com.phamthang.base.R
 import com.phamthang.base.base.BaseFragment
 import com.phamthang.base.base.CommonVM
 import com.phamthang.base.databinding.FragmentHomeBinding
 import com.phamthang.base.extention.tap
 import com.phamthang.launcher.ui.LauncherActivity
-import com.phamthang.launcher.utils.DefaultLauncherHelper
+import com.phamthang.launcher.platform.system.DefaultLauncherHelper
 
 /** Màn hướng dẫn: đặt app làm màn hình chính mặc định hoặc mở thử launcher. */
 class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
@@ -45,7 +45,7 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
         if (!isBindingInitializer) return
         val isDefault = DefaultLauncherHelper.isDefaultLauncher(requireContext())
         binding.tvDefaultStatus.setText(
-            if (isDefault) LauncherR.string.launcher_is_default else LauncherR.string.launcher_is_not_default
+            if (isDefault) R.string.app_is_default else R.string.app_is_not_default
         )
         binding.btnSetDefault.alpha = if (isDefault) DISABLED_ALPHA else 1f
     }
@@ -58,7 +58,7 @@ class HomeFragment : BaseFragment<CommonVM, FragmentHomeBinding>() {
             try {
                 startActivity(DefaultLauncherHelper.fallbackIntent())
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, LauncherR.string.launcher_settings_failed, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.app_settings_failed, Toast.LENGTH_SHORT).show()
             }
         }
     }

@@ -6,16 +6,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.base.R
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.repository.CustomAppIconRepository
-import com.phamthang.launcher.theme.BundledTheme
-import com.phamthang.launcher.theme.IconChoice
-import com.phamthang.launcher.theme.IconChoices
-import com.phamthang.launcher.theme.IconPackAppMatcher
-import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.apply.ThemeDownloadException
-import com.phamthang.launcher.utils.IconProvider
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.domain.repository.CustomAppIconRepository
+import com.phamthang.launcher.domain.model.theme.BundledTheme
+import com.phamthang.launcher.domain.model.theme.IconChoice
+import com.phamthang.launcher.domain.logic.IconChoices
+import com.phamthang.launcher.platform.icon.IconPackAppMatcher
+import com.phamthang.launcher.domain.repository.ThemeCatalogRepository
+import com.phamthang.launcher.domain.model.theme.ThemeDownloadException
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,6 +112,7 @@ class ChooseAppIconVM @Inject constructor(
             val slot = iconPackAppMatcher.match(app)
             IconChoices.of(catalog?.themes ?: listOf(BundledTheme.item), slot).map(IconOption::Themed)
         }
+        customAppIconRepository.awaitLoaded()
         val default = if (app.key in customAppIconRepository.customIcons.value) {
             listOf(IconOption.Default(iconProvider.loadDefault(app)))
         } else {

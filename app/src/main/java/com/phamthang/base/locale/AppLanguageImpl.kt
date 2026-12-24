@@ -3,7 +3,7 @@ package com.phamthang.base.locale
 import android.content.Context
 import android.content.SharedPreferences
 import com.phamthang.base.utils.SystemUtil
-import com.phamthang.launcher.locale.AppLanguage
+import com.phamthang.launcher.domain.repository.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

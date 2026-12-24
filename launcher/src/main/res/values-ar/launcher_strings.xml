@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">تم</string>
-    <string name="launcher_settings_app_label">إعدادات %1$s</string>
     <string name="launcher_edit">تعديل</string>
     <string name="launcher_wallpaper">الخلفية</string>
     <string name="launcher_search">بحث</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">الزهر</string>
     <string name="launcher_wallpaper_graphite">الغرافيت</string>
     <string name="launcher_wallpaper_failed">تعذر تعيين الخلفية.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>الأحد</item>
-        <item>الإثنين</item>
-        <item>الثلاثاء</item>
-        <item>الأربعاء</item>
-        <item>الخميس</item>
-        <item>الجمعة</item>
-        <item>السبت</item>
-    </string-array>
     <string name="launcher_grid">شبكة الشاشة الرئيسية</string>
     <string name="launcher_grid_hint">يتم إعادة ترتيب التطبيقات لتناسب الشبكة الجديدة. لن يتم حذف أي تطبيق.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

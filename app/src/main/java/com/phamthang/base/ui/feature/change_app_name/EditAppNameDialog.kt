@@ -16,8 +16,8 @@ import androidx.core.widget.doAfterTextChanged
 import com.phamthang.base.R
 import com.phamthang.base.databinding.DialogEditAppNameBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.CustomAppNameRepository
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.CustomAppNameRepository
 
 class EditAppNameDialog(
     private val context: Context,

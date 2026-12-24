@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Sugerencias de apps</string>
     <string name="add_widget_button">Añadir widget</string>
     <string name="add_widget_failed">No se pudo añadir el widget. Inténtalo de nuevo.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">No se pudo guardar el diseño de Inicio.</string>
+    <string name="app_is_default">Esta app es tu pantalla de inicio predeterminada.</string>
+    <string name="app_is_not_default">Esta app aún no es tu pantalla de inicio predeterminada.</string>
+    <string name="app_settings_failed">No se pudieron abrir los ajustes en este dispositivo.</string>
+    <string name="app_open_failed">No se pudo abrir esta app.</string>
+    <string name="app_launcher_setup_title">Launcher de pantalla de inicio</string>
+    <string name="app_launcher_setup_description">Una pantalla de inicio limpia con páginas de iconos redondeados, Dock de cristal, Biblioteca de apps y búsqueda rápida.</string>
+    <string name="app_launcher_set_default_title">Usar como pantalla de inicio</string>
+    <string name="app_launcher_open_preview">Abrir pantalla de inicio</string>
+    <string name="app_library_category_suggestions">Sugerencias</string>
+    <string name="app_library_category_recent">Añadidos recientemente</string>
+    <string name="app_library_category_social">Social</string>
+    <string name="app_library_category_productivity">Productividad</string>
+    <string name="app_library_category_image">Foto y Video</string>
+    <string name="app_library_category_video">Entretenimiento</string>
+    <string name="app_library_category_audio">Música y Audio</string>
+    <string name="app_library_category_games">Juegos</string>
+    <string name="app_library_category_news">Noticias y Lectura</string>
+    <string name="app_library_category_maps">Viajes y Mapas</string>
+    <string name="app_library_category_accessibility">Accesibilidad</string>
+    <string name="app_library_category_other">Otros</string>
 </resources>

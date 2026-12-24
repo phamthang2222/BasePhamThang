@@ -6,12 +6,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityHiddenAppsBinding
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.R as LauncherR
+import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -38,7 +38,7 @@ class HiddenAppsActivity : BaseActivity<HiddenAppsVM, ActivityHiddenAppsBinding>
             binding.rvHiddenApps.isVisible = apps.isNotEmpty()
             binding.tvEmpty.isVisible = apps.isEmpty()
         }
-        collectLifecycleFlow(viewModel.saveFailed) { toast(getString(LauncherR.string.launcher_save_failed)) }
+        collectLifecycleFlow(viewModel.saveFailed) { toast(getString(R.string.app_save_failed)) }
     }
 
     private fun applySystemBarInsets() {

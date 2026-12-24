@@ -16,7 +16,7 @@
         android:layout_height="match_parent"
         android:layout_weight="1">
 
-        <com.phamthang.launcher.ui.homewidget.AnalogClockFaceView
+        <com.phamthang.launcher.presentation.home.homewidget.AnalogClockFaceView
             android:id="@+id/analogFace"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

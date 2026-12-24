@@ -16,8 +16,7 @@ import com.phamthang.base.databinding.ActivityPageTransitionBinding
 import com.phamthang.base.databinding.IncludePageTransitionRowBinding
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.R as LauncherR
-import com.phamthang.launcher.model.PageTransition
+import com.phamthang.launcher.domain.model.home.PageTransition
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -50,7 +49,7 @@ class PageTransitionActivity : BaseActivity<PageTransitionVM, ActivityPageTransi
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.saveFailed.collect {
-                    toast(getString(LauncherR.string.launcher_save_failed))
+                    toast(getString(R.string.app_save_failed))
                 }
             }
         }

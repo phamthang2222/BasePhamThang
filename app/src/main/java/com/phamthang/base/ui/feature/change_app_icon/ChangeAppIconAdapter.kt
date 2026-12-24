@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemChangeAppIconBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.domain.model.app.LauncherApp
 
 data class ChangeAppIconRow(val app: LauncherApp, val showDivider: Boolean)
 

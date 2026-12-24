@@ -2,7 +2,7 @@ package com.phamthang.base.ui.default_ui.wallpaper
 
 import androidx.annotation.StringRes
 import com.phamthang.base.R
-import com.phamthang.launcher.theme.BundledTheme
+import com.phamthang.launcher.domain.model.theme.BundledTheme
 
 /** Một hình nền trong màn "Select wallpaper": ảnh ở [assetPath] trong assets, tên đọc cho TalkBack là [nameRes]. */
 data class SetupWallpaper(

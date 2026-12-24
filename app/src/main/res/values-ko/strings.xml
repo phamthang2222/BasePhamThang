@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">앱 추천</string>
     <string name="add_widget_button">위젯 추가</string>
     <string name="add_widget_failed">위젯을 추가할 수 없습니다. 다시 시도해 주세요.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">홈 화면 레이아웃을 저장할 수 없습니다.</string>
+    <string name="app_is_default">이 앱은 기본 홈 화면입니다.</string>
+    <string name="app_is_not_default">이 앱은 아직 기본 홈 화면이 아닙니다.</string>
+    <string name="app_settings_failed">이 기기에서 설정을 열 수 없습니다.</string>
+    <string name="app_open_failed">이 앱을 열 수 없습니다.</string>
+    <string name="app_launcher_setup_title">홈 화면 런처</string>
+    <string name="app_launcher_setup_description">둥근 아이콘, 글래스 Dock, 앱 보관함 및 빠른 검색이 있는 깔끔한 홈 화면.</string>
+    <string name="app_launcher_set_default_title">홈 화면으로 사용</string>
+    <string name="app_launcher_open_preview">홈 화면 열기</string>
+    <string name="app_library_category_suggestions">추천</string>
+    <string name="app_library_category_recent">최근에 추가됨</string>
+    <string name="app_library_category_social">소셜</string>
+    <string name="app_library_category_productivity">생산성</string>
+    <string name="app_library_category_image">사진 및 비디오</string>
+    <string name="app_library_category_video">엔터테인먼트</string>
+    <string name="app_library_category_audio">음악 및 오디오</string>
+    <string name="app_library_category_games">게임</string>
+    <string name="app_library_category_news">뉴스 및 독서</string>
+    <string name="app_library_category_maps">여행 및 지도</string>
+    <string name="app_library_category_accessibility">접근성</string>
+    <string name="app_library_category_other">기타</string>
 </resources>

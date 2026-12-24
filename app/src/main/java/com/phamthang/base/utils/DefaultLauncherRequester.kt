@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import com.phamthang.base.R
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.utils.DefaultLauncherHelper
+import com.phamthang.launcher.platform.system.DefaultLauncherHelper
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
-import com.phamthang.launcher.R as LauncherR
 
 /**
  * Mở hộp thoại của hệ thống để đặt app làm launcher mặc định; đang là mặc định rồi thì mở trang chọn launcher.
@@ -46,7 +46,7 @@ class DefaultLauncherRequester(private val activity: ComponentActivity) {
             launcher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             runCatching { activity.startActivity(DefaultLauncherHelper.fallbackIntent()) }
-                .onFailure { activity.toast(activity.getString(LauncherR.string.launcher_settings_failed)) }
+                .onFailure { activity.toast(activity.getString(R.string.app_settings_failed)) }
         }
     }
 

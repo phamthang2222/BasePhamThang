@@ -7,7 +7,7 @@ import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.logError
 import com.phamthang.base.model.WeatherThumbnail
 import com.phamthang.base.repository.WeatherThumbnailRepository
-import com.phamthang.launcher.repository.WeatherDetailRepository
+import com.phamthang.launcher.domain.repository.WeatherDetailRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

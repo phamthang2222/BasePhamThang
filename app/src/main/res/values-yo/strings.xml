@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Awon igbimọ app</string>
     <string name="add_widget_button">Fi widget kun</string>
     <string name="add_widget_failed">Ko le fi widget kun. Jọwọ gbiyanju lẹẹkansi.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Ko le pamọ aaye Skirin Ile.</string>
+    <string name="app_is_default">App yi ni Skirin Ile atilẹba rẹ.</string>
+    <string name="app_is_not_default">App yi ko tii ṣe Skirin Ile atilẹba rẹ.</string>
+    <string name="app_settings_failed">Ko le ṣi awọn eto lori ẹrọ yi.</string>
+    <string name="app_open_failed">Ko le ṣi app yi.</string>
+    <string name="app_launcher_setup_title">Koko Ibẹrẹ Skirin Ile</string>
+    <string name="app_launcher_setup_description">Skirin Ile ti o mọ gaara pẹlu awọn aami ti o n yi, Dock ti gilasi, Ile-kika App ati awari yarayara.</string>
+    <string name="app_launcher_set_default_title">Lo gẹgẹ bi Skirin Ile</string>
+    <string name="app_launcher_open_preview">Ṣi Skirin Ile</string>
+    <string name="app_library_category_suggestions">Awon igbimọ</string>
+    <string name="app_library_category_recent">Ti a fi kun laipẹ</string>
+    <string name="app_library_category_social">Ibarapọ</string>
+    <string name="app_library_category_productivity">Iṣẹ-ṣiṣe</string>
+    <string name="app_library_category_image">Aworan &amp; Fidio</string>
+    <string name="app_library_category_video">Idanilaraya</string>
+    <string name="app_library_category_audio">Orin &amp; Sún</string>
+    <string name="app_library_category_games">Awon Ere</string>
+    <string name="app_library_category_news">Iroyin &amp; Kika</string>
+    <string name="app_library_category_maps">Irin-ajo &amp; Aworan-ile</string>
+    <string name="app_library_category_accessibility">Irọrun Lilo</string>
+    <string name="app_library_category_other">Awon Miiran</string>
 </resources>

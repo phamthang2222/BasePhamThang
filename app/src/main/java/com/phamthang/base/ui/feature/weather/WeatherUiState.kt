@@ -1,6 +1,6 @@
 package com.phamthang.base.ui.feature.weather
 
-import com.phamthang.launcher.model.WeatherDetailReport
+import com.phamthang.launcher.domain.model.weather.WeatherDetailReport
 
 data class WeatherUiState(
     val hasLocationPermission: Boolean = false,

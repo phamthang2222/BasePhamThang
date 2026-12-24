@@ -12,10 +12,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityAddWidgetBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.presentation.home.homewidget.HomeWidgetViews
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 

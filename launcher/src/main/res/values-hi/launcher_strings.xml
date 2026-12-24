@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">संपन्न</string>
-    <string name="launcher_settings_app_label">सेटिंग्स %1$s</string>
     <string name="launcher_edit">संपादित करें</string>
     <string name="launcher_wallpaper">वॉलपेपर</string>
     <string name="launcher_search">खोजें</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">पुष्प</string>
     <string name="launcher_wallpaper_graphite">ग्रेफाइट</string>
     <string name="launcher_wallpaper_failed">वॉलपेपर सेट नहीं किया जा सका।</string>
-    <string-array name="launcher_weekdays_short">
-        <item>रवि</item>
-        <item>सोम</item>
-        <item>मंगल</item>
-        <item>बुध</item>
-        <item>गुरु</item>
-        <item>शुक्र</item>
-        <item>शनि</item>
-    </string-array>
     <string name="launcher_grid">होम स्क्रीन ग्रिड</string>
     <string name="launcher_grid_hint">नए ग्रिड में फिट होने के लिए ऐप्स को पुनर्व्यवस्थित किया गया है। कोई ऐप हटाया नहीं गया है।</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

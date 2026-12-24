@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemHiddenAppBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.domain.model.app.LauncherApp
 
 /** Danh sách app đang ẩn: icon, tên và nút hiện lại. */
 class HiddenAppsAdapter(

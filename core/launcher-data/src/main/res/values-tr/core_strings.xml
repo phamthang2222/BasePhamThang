@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_settings_app_label">Ayar %1$s</string>
+    <string-array name="launcher_weekdays_short">
+        <item>PAZ</item>
+        <item>PZT</item>
+        <item>SAL</item>
+        <item>ÇAR</item>
+        <item>PER</item>
+        <item>CUM</item>
+        <item>CTS</item>
+    </string-array>
+</resources>

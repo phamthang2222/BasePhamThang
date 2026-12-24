@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Fertig</string>
-    <string name="launcher_settings_app_label">Einstellungen %1$s</string>
     <string name="launcher_edit">Bearbeiten</string>
     <string name="launcher_wallpaper">Hintergrundbild</string>
     <string name="launcher_search">Suchen</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Blüte</string>
     <string name="launcher_wallpaper_graphite">Graphit</string>
     <string name="launcher_wallpaper_failed">Hintergrundbild konnte nicht festgelegt werden.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>SO</item>
-        <item>MO</item>
-        <item>DI</item>
-        <item>MI</item>
-        <item>DO</item>
-        <item>FR</item>
-        <item>SA</item>
-    </string-array>
     <string name="launcher_grid">Startbildschirmraster</string>
     <string name="launcher_grid_hint">Apps werden neu angeordnet, um in das neue Raster zu passen. Keine App wird gelöscht.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

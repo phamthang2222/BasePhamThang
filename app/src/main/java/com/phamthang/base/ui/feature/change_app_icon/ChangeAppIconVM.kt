@@ -3,11 +3,11 @@ package com.phamthang.base.ui.feature.change_app_icon
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.repository.CustomAppIconRepository
-import com.phamthang.launcher.theme.LauncherThemeRepository
-import com.phamthang.launcher.utils.IconProvider
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.domain.repository.CustomAppIconRepository
+import com.phamthang.launcher.domain.repository.LauncherThemeRepository
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

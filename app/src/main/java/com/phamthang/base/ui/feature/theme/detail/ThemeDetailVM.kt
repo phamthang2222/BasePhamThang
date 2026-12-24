@@ -11,11 +11,11 @@ import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewItem
 import com.phamthang.base.ui.feature.theme.detail.adapter.WidgetPreviewItem
 import com.phamthang.base.ui.feature.theme.detail.adapter.toIconPreviews
 import com.phamthang.base.ui.feature.theme.detail.adapter.toWidgetPreviews
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.theme.LauncherThemeRepository
-import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.apply.ThemeApplyRepository
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.repository.LauncherThemeRepository
+import com.phamthang.launcher.domain.repository.ThemeCatalogRepository
+import com.phamthang.launcher.domain.repository.ThemeApplyRepository
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow

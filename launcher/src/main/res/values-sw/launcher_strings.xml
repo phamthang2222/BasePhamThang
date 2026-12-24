@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Imekamilika</string>
-    <string name="launcher_settings_app_label">Mipangilio %1$s</string>
     <string name="launcher_edit">Hariri</string>
     <string name="launcher_wallpaper">Picha ya skrini</string>
     <string name="launcher_search">Tafuta</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Kipupwe</string>
     <string name="launcher_wallpaper_graphite">Grafiti</string>
     <string name="launcher_wallpaper_failed">Imeshindwa kuweka picha ya skrini.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>JUM</item>
-        <item>JUM</item>
-        <item>JMN</item>
-        <item>JTN</item>
-        <item>ALH</item>
-        <item>IJN</item>
-        <item>JMO</item>
-    </string-array>
     <string name="launcher_grid">Grids za Skrini Kuu</string>
     <string name="launcher_grid_hint">Programu zimepangwa upya ili kutoshea gridi mpya. Hakuna programu iliyofutwa.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

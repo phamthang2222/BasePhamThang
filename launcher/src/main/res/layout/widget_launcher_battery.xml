@@ -73,7 +73,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1">
 
-            <com.phamthang.launcher.ui.homewidget.BatteryRingView
+            <com.phamthang.launcher.presentation.home.homewidget.BatteryRingView
                 android:id="@+id/batteryRing"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />

@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Toepassingsvoorstelle</string>
     <string name="add_widget_button">Voeg legstuk by</string>
     <string name="add_widget_failed">Kon nie legstuk byvoeg nie. Probeer asseblief weer.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Kon nie tuisskerm-uitleg stoor nie.</string>
+    <string name="app_is_default">Hierdie toepassing is jou verstek-tuisskerm.</string>
+    <string name="app_is_not_default">Hierdie toepassing is nog nie jou verstek-tuisskerm nie.</string>
+    <string name="app_settings_failed">Kon nie instellings op hierdie toestel oopmaak nie.</string>
+    <string name="app_open_failed">Kon nie hierdie toepassing oopmaak nie.</string>
+    <string name="app_launcher_setup_title">Tuisskerm-lanseerder</string>
+    <string name="app_launcher_setup_description">\'n Netjiese tuisskerm met geronde ikone, glaskant-Dock, Toepassingsbiblioteek en vinnige soektog.</string>
+    <string name="app_launcher_set_default_title">Gebruik as Tuisskerm</string>
+    <string name="app_launcher_open_preview">Maak tuisskerm oop</string>
+    <string name="app_library_category_suggestions">Voorstelle</string>
+    <string name="app_library_category_recent">Onlangs Bygevoeg</string>
+    <string name="app_library_category_social">Sosiaal</string>
+    <string name="app_library_category_productivity">Produktiwiteit</string>
+    <string name="app_library_category_image">Foto en Video</string>
+    <string name="app_library_category_video">Vermaak</string>
+    <string name="app_library_category_audio">Musiek en Oudio</string>
+    <string name="app_library_category_games">Speletjies</string>
+    <string name="app_library_category_news">Nuus en Lees</string>
+    <string name="app_library_category_maps">Reis en Kaarte</string>
+    <string name="app_library_category_accessibility">Toeganklikheid</string>
+    <string name="app_library_category_other">Ander</string>
 </resources>

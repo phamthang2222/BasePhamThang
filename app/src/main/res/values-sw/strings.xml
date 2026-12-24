@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Mapendekezo ya programu</string>
     <string name="add_widget_button">Ongeza wijeti</string>
     <string name="add_widget_failed">Imeshindwa kuongeza wijeti. Tafadhali jaribu tena.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Imeshindwa kuhifadhi mpangilio wa Skrini Kuu.</string>
+    <string name="app_is_default">Programu hii ni Skrini yako Kuu ya msingi.</string>
+    <string name="app_is_not_default">Programu hii bado si Skrini yako Kuu ya msingi.</string>
+    <string name="app_settings_failed">Imeshindwa kufungua mipangilio kwenye kifaa hiki.</string>
+    <string name="app_open_failed">Imeshindwa kufungua programu hii.</string>
+    <string name="app_launcher_setup_title">Kizindua cha Skrini Kuu</string>
+    <string name="app_launcher_setup_description">Skrini kuu iliyotulia yenye ikoni za duara, Dock ya kioo, Maktaba ya Programu na utafutaji wa haraka.</string>
+    <string name="app_launcher_set_default_title">Tumia kama Skrini Kuu</string>
+    <string name="app_launcher_open_preview">Fungua Skrini Kuu</string>
+    <string name="app_library_category_suggestions">Mapendekezo</string>
+    <string name="app_library_category_recent">Zilizoongezwa Hivi Karibuni</string>
+    <string name="app_library_category_social">Kijamii</string>
+    <string name="app_library_category_productivity">Uzalishaji</string>
+    <string name="app_library_category_image">Picha na Video</string>
+    <string name="app_library_category_video">Burudani</string>
+    <string name="app_library_category_audio">Muziki na Sauti</string>
+    <string name="app_library_category_games">Michezo</string>
+    <string name="app_library_category_news">Habari na Masomo</string>
+    <string name="app_library_category_maps">Safari na Ramani</string>
+    <string name="app_library_category_accessibility">Ufikiaji</string>
+    <string name="app_library_category_other">Nyingine</string>
 </resources>

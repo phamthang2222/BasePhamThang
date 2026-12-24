@@ -17,11 +17,10 @@ import com.phamthang.base.R
 import com.phamthang.base.databinding.BtsChooseCategoryBinding
 import com.phamthang.base.databinding.ItemChooseCategoryBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.library.BUILT_IN_FOLDER_CATEGORIES
-import com.phamthang.launcher.library.CustomLibraryFolder
-import com.phamthang.launcher.library.customFolderRef
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.ui.titleRes
+import com.phamthang.launcher.domain.model.library.BUILT_IN_FOLDER_CATEGORIES
+import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
+import com.phamthang.launcher.domain.model.library.customFolderRef
+import com.phamthang.launcher.domain.model.app.LauncherApp
 
 class ChooseCategoryBottomSheet(
     private val context: Context,
@@ -79,7 +78,7 @@ class ChooseCategoryBottomSheet(
             folderRef = null,
             customTitle = null,
             titleRes = R.string.app_library_default_category,
-            subtitleRes = row.defaultCategory.titleRes,
+            subtitleRes = row.defaultCategory.appTitleRes,
             isSelected = row.activeFolderRef == null,
             showDivider = true,
         )
@@ -98,7 +97,7 @@ class ChooseCategoryBottomSheet(
             raw += CategoryOption(
                 folderRef = category.name,
                 customTitle = null,
-                titleRes = category.titleRes,
+                titleRes = category.appTitleRes,
                 subtitleRes = null,
                 isSelected = row.activeFolderRef == category.name,
                 showDivider = true,

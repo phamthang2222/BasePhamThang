@@ -16,9 +16,9 @@ import com.phamthang.base.databinding.ItemThemeWidgetPreviewBinding
 import com.phamthang.base.extention.tap
 import com.phamthang.base.ui.feature.theme.showThemeWidget
 import com.phamthang.base.ui.feature.theme.widgetKinds
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 
 /**
  * Một ô trong bước Widget theo Figma: một hoặc hai widget trên nền màu, dùng chung một nút Apply.

@@ -6,14 +6,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.base.R
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.repository.CalendarRepository
-import com.phamthang.launcher.repository.HomeLayoutRepository
-import com.phamthang.launcher.repository.WeatherRepository
-import com.phamthang.launcher.repository.WidgetPrefsStore
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.domain.repository.CalendarRepository
+import com.phamthang.launcher.domain.repository.HomeLayoutRepository
+import com.phamthang.launcher.domain.repository.WeatherRepository
+import com.phamthang.launcher.domain.repository.WidgetPrefsRepository
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.usecase.ComputeSuggestedAppsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,8 @@ class AddWidgetDetailVM @Inject constructor(
     private val appRepository: AppRepository,
     private val weatherRepository: WeatherRepository,
     private val calendarRepository: CalendarRepository,
-    private val widgetPrefsStore: WidgetPrefsStore,
+    private val widgetPrefsRepository: WidgetPrefsRepository,
+    private val computeSuggestedApps: ComputeSuggestedAppsUseCase,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -87,8 +89,8 @@ class AddWidgetDetailVM @Inject constructor(
 
     private fun loadSnapshotData() {
         viewModelScope.launch(Dispatchers.IO) {
-            val photos = widgetPrefsStore.getPhotoUris()
-            val recent = widgetPrefsStore.getRecentAppKeys()
+            val photos = widgetPrefsRepository.getPhotoUris()
+            val recent = widgetPrefsRepository.getRecentAppKeys()
             recentAppKeys = recent
             val calendarState = loadCalendarState(calendarRepository)
             updateContentSnapshot { snapshot ->
@@ -109,7 +111,12 @@ class AddWidgetDetailVM @Inject constructor(
             appRepository.observeApps()
                 .distinctUntilChanged()
                 .collect { apps ->
-                    val suggested = computeSuggestedApps(apps, recentAppKeys)
+                    val suggested = computeSuggestedApps(
+                        sortedApps = apps,
+                        recentKeys = recentAppKeys,
+                        limit = SUGGESTED_APP_LIMIT,
+                        excludeSettings = false,
+                    )
                     updateContentSnapshot { it.copy(suggestedApps = suggested) }
                 }
         }

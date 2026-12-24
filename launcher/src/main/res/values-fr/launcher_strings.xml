@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Terminé</string>
-    <string name="launcher_settings_app_label">Paramètres %1$s</string>
     <string name="launcher_edit">Modifier</string>
     <string name="launcher_wallpaper">Fond d\'écran</string>
     <string name="launcher_search">Rechercher</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Fleur</string>
     <string name="launcher_wallpaper_graphite">Graphite</string>
     <string name="launcher_wallpaper_failed">Impossible de définir le fond d\'écran.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>DIM</item>
-        <item>LUN</item>
-        <item>MAR</item>
-        <item>MER</item>
-        <item>JEU</item>
-        <item>VEN</item>
-        <item>SAM</item>
-    </string-array>
     <string name="launcher_grid">Grille d\'écran d\'accueil</string>
     <string name="launcher_grid_hint">Les applications sont réorganisées pour s\'adapter à la nouvelle grille. Aucune application n\'est supprimée.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

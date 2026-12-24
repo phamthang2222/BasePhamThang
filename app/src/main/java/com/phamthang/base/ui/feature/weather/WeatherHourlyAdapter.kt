@@ -7,8 +7,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemWeatherHourlyBinding
-import com.phamthang.launcher.model.HourlyDetailPoint
-import com.phamthang.launcher.model.WeatherCondition
+import com.phamthang.launcher.domain.model.weather.HourlyDetailPoint
+import com.phamthang.launcher.domain.model.weather.WeatherCondition
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

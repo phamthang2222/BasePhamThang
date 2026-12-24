@@ -14,55 +14,63 @@ import androidx.core.app.ActivityCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.lifecycleScope
-import com.phamthang.launcher.badge.BadgeNotificationRepository
 import com.phamthang.launcher.databinding.ActivityLauncherBinding
-import com.phamthang.launcher.glass.BlurredWallpaper
-import com.phamthang.launcher.glass.GlassBackdrop
-import com.phamthang.launcher.glass.GlassBackdropHost
-import com.phamthang.launcher.glass.GlassView
-import com.phamthang.launcher.glass.HomeBlurController
-import com.phamthang.launcher.glass.OverlayStyle
-import com.phamthang.launcher.library.customFolderRef
-import com.phamthang.launcher.locale.AppLanguage
-import com.phamthang.launcher.locale.localeOf
-import com.phamthang.launcher.locale.withLanguage
-import com.phamthang.launcher.model.HomeWidget
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.model.LauncherSettings
-import com.phamthang.launcher.navigation.LauncherNavigator
-import com.phamthang.launcher.ui.adapter.HomeCellBinder
-import com.phamthang.launcher.ui.adapter.HomePagerAdapter
-import com.phamthang.launcher.ui.controller.AppDeleteController
-import com.phamthang.launcher.ui.controller.AppIconLoader
-import com.phamthang.launcher.ui.controller.AppUninstaller
-import com.phamthang.launcher.ui.controller.DefaultLauncherPrompt
-import com.phamthang.launcher.ui.controller.ExternalAppLauncher
-import com.phamthang.launcher.ui.controller.HomeDragCoordinator
-import com.phamthang.launcher.ui.controller.HomeMenus
-import com.phamthang.launcher.ui.controller.HomeOptionSheets
-import com.phamthang.launcher.ui.controller.HomePagerController
-import com.phamthang.launcher.ui.controller.IconMetrics
-import com.phamthang.launcher.ui.controller.LauncherOverlays
-import com.phamthang.launcher.ui.controller.SearchPillController
-import com.phamthang.launcher.ui.controller.SpotlightController
-import com.phamthang.launcher.ui.controller.SystemBarsController
-import com.phamthang.launcher.ui.controller.SystemEventMonitor
-import com.phamthang.launcher.ui.controller.WidgetDataController
-import com.phamthang.launcher.ui.dialog.DeleteDialog
-import com.phamthang.launcher.ui.dialog.ReadyToTryDialog
-import com.phamthang.launcher.ui.homewidget.BatteryInfo
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
-import com.phamthang.launcher.ui.library.LibraryBox
-import com.phamthang.launcher.ui.library.LibraryFolderOverlay
-import com.phamthang.launcher.ui.menu.GlassContextMenu
-import com.phamthang.launcher.ui.options.GlassOptionSheet
-import com.phamthang.launcher.ui.wallpaper.WallpaperPickerPanel
-import com.phamthang.launcher.utils.IconProvider
+import com.phamthang.launcher.domain.model.calendar.CalendarState
+import com.phamthang.launcher.domain.model.weather.WeatherState
+import com.phamthang.launcher.presentation.glass.BlurredWallpaper
+import com.phamthang.launcher.presentation.glass.GlassBackdrop
+import com.phamthang.launcher.presentation.glass.GlassBackdropHost
+import com.phamthang.launcher.presentation.glass.GlassView
+import com.phamthang.launcher.presentation.glass.HomeBlurController
+import com.phamthang.launcher.presentation.glass.OverlayStyle
+import com.phamthang.launcher.domain.model.library.customFolderRef
+import com.phamthang.launcher.domain.repository.AppLanguage
+import com.phamthang.launcher.platform.locale.localeOf
+import com.phamthang.launcher.platform.locale.withLanguage
+import com.phamthang.launcher.platform.locale.appLanguageFrom
+import com.phamthang.launcher.domain.model.home.HomeWidget
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.model.home.LauncherSettings
+import com.phamthang.launcher.presentation.navigation.LauncherNavigator
+import com.phamthang.launcher.presentation.home.adapter.HomeCellBinder
+import com.phamthang.launcher.presentation.home.adapter.HomePagerAdapter
+import com.phamthang.launcher.presentation.home.controller.AppDeleteController
+import com.phamthang.launcher.presentation.home.controller.AppIconLoader
+import com.phamthang.launcher.presentation.home.controller.AppUninstaller
+import com.phamthang.launcher.presentation.home.controller.DefaultLauncherPrompt
+import com.phamthang.launcher.presentation.home.controller.ExternalAppLauncher
+import com.phamthang.launcher.presentation.home.controller.HomeDragCoordinator
+import com.phamthang.launcher.presentation.home.controller.HomeMenus
+import com.phamthang.launcher.presentation.home.controller.HomeOptionSheets
+import com.phamthang.launcher.presentation.home.controller.HomePagerController
+import com.phamthang.launcher.presentation.home.controller.IconMetrics
+import com.phamthang.launcher.presentation.home.controller.LauncherOverlays
+import com.phamthang.launcher.presentation.home.controller.SearchPillController
+import com.phamthang.launcher.presentation.home.controller.SpotlightController
+import com.phamthang.launcher.presentation.home.controller.SystemBarsController
+import com.phamthang.launcher.presentation.home.controller.SystemEventMonitor
+import com.phamthang.launcher.presentation.home.controller.WidgetDataController
+import com.phamthang.launcher.presentation.home.dialog.DeleteDialog
+import com.phamthang.launcher.presentation.home.dialog.ReadyToTryDialog
+import com.phamthang.launcher.presentation.home.homewidget.BatteryInfo
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
+import com.phamthang.launcher.presentation.home.contract.LibraryBox
+import com.phamthang.launcher.presentation.home.library.LibraryFolderOverlay
+import com.phamthang.launcher.presentation.home.menu.GlassContextMenu
+import com.phamthang.launcher.presentation.home.options.GlassOptionSheet
+import com.phamthang.launcher.presentation.home.wallpaper.WallpaperPickerPanel
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
+import com.phamthang.launcher.presentation.common.collectLifecycleFlow
+import com.phamthang.launcher.presentation.common.titleRes
+import com.phamthang.launcher.presentation.home.LauncherViewModel
+import com.phamthang.launcher.presentation.home.contract.LauncherHost
+import com.phamthang.launcher.presentation.home.state.LauncherEvent
+import com.phamthang.launcher.presentation.home.state.LauncherUiState
 
 /**
  * Màn hình chính (HOME) kiểu iOS.
@@ -93,9 +101,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     lateinit var navigator: LauncherNavigator
 
     @Inject
-    lateinit var badgeRepository: BadgeNotificationRepository
-
-    @Inject
     lateinit var appLanguage: AppLanguage
 
     private lateinit var binding: ActivityLauncherBinding
@@ -118,8 +123,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private lateinit var drag: HomeDragCoordinator
     private lateinit var defaultPrompt: DefaultLauncherPrompt
 
-    /** State đang hiện trên màn hình. Lúc kéo icon có thể cũ hơn state của ViewModel (xem [bindViewModel]). */
-    private var currentState = LauncherUiState()
+    /** State đang hiện trên màn hình; null khi còn [LauncherUiState.Loading]. Lúc kéo icon có thể cũ hơn ViewModel. */
+    private var currentState: LauncherUiState.Ready? = null
     private var battery = BatteryInfo()
 
     /** Kiểu icon đang hiện trên màn hình, để biết khi nào phải gắn lại icon. */
@@ -143,7 +148,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     /** Hiện chữ theo ngôn ngữ chọn trong app, giống BaseActivity của :app. */
     override fun attachBaseContext(newBase: Context) {
-        shownLanguage = AppLanguage.from(newBase).code.value
+        shownLanguage = appLanguageFrom(newBase).code.value
         super.attachBaseContext(newBase.withLanguage(shownLanguage))
     }
 
@@ -176,7 +181,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         defaultPrompt.schedule()
         refreshIconStyle(iconProvider.currentStyle)
         refreshDynamicIcons()
-        badgeRepository.refreshAccessStatus()
+        viewModel.refreshBadgeAccessStatus()
         viewModel.refreshWidgetData()
         refreshWidgets()
         // Hình nền có thể vừa đổi trong lúc rời launcher: làm lại ảnh nền mờ nếu cần.
@@ -209,8 +214,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         val alreadyOnHome = !wasStopped
         when {
             overlays.dismissTop() -> Unit
-            currentState.isEditMode -> viewModel.exitEditMode()
-            currentState.isSelectMode -> viewModel.exitSelectMode()
+            currentState?.isEditMode == true -> viewModel.exitEditMode()
+            currentState?.isSelectMode == true -> viewModel.exitSelectMode()
             alreadyOnHome && pager.currentPage != 0 -> pager.showPage(0)
         }
     }
@@ -244,7 +249,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         searchPill = SearchPillController(
             binding = binding,
             pager = pager,
-            keepDots = { currentState.isEditMode || currentState.isSelectMode || drag.isDragging },
+            keepDots = { currentState?.isEditMode == true || currentState?.isSelectMode == true || drag.isDragging },
             onSearchClick = { overlays.spotlight.show() },
         )
         systemEvents = SystemEventMonitor(this, systemEventListener)
@@ -321,7 +326,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             viewModel = viewModel,
             iconProvider = iconProvider,
             currentState = { currentState },
-            renderLatest = { force -> render(viewModel.uiState.value, force) },
+            renderLatest = { force -> (viewModel.uiState.value as? LauncherUiState.Ready)?.let { render(it, force) } },
         )
         defaultPrompt = DefaultLauncherPrompt(
             activity = this,
@@ -329,7 +334,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             dialog = overlays.readyDialog,
             externalApps = externalApps,
             canShow = {
-                !overlays.isAnyShowing && !drag.isDragging && !currentState.isEditMode && !currentState.isSelectMode
+                !overlays.isAnyShowing && !drag.isDragging &&
+                    currentState?.isEditMode != true && currentState?.isSelectMode != true
             },
         )
     }
@@ -354,9 +360,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     /** Vào chế độ chọn và chuyển tới trang chứa [app], vì "Select" cũng có thể được chọn từ Thư viện hoặc tìm kiếm. */
     private fun startSelecting(app: LauncherApp) {
+        val state = currentState ?: return
         closeAppLists()
         pager.adapter.exitLibrarySearch()
-        val page = currentState.layout.pageIndexOf(app.key)
+        val page = state.layout.pageIndexOf(app.key)
         when {
             page >= 0 -> pager.showPage(page)
             // App trên Dock không thuộc trang nào: chỉ cần rời Thư viện.
@@ -378,8 +385,8 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
                 when {
                     overlays.dismissTop() -> Unit
                     pager.adapter.exitLibrarySearch() -> Unit
-                    currentState.isEditMode -> viewModel.exitEditMode()
-                    currentState.isSelectMode -> viewModel.exitSelectMode()
+                    currentState?.isEditMode == true -> viewModel.exitEditMode()
+                    currentState?.isSelectMode == true -> viewModel.exitSelectMode()
                     pager.currentPage != 0 -> pager.showPage(0)
                     // Launcher là màn gốc: nút Back không thoát app.
                 }
@@ -424,26 +431,36 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
      * @param force true để gắn lại trang và Dock dù state không đổi (ví dụ vừa đổi cỡ icon hoặc vừa thả icon).
      */
     private fun render(state: LauncherUiState, force: Boolean = false) {
+        when (state) {
+            LauncherUiState.Loading -> return
+            is LauncherUiState.Ready -> renderReady(state, force)
+        }
+    }
+
+    private fun renderReady(state: LauncherUiState.Ready, force: Boolean = false) {
         val previous = currentState
         currentState = state
 
         systemBars.applyTopBar(topBarFor(state))
         systemBars.setNavigationHidden(state.settings.hideNavigation)
 
-        val modeChanged = previous.isEditMode != state.isEditMode || previous.isSelectMode != state.isSelectMode
-        val gridChanged = previous.layout.grid != state.layout.grid
-        val labelsChanged = hasLabelStyleChanged(previous.settings, state.settings)
+        val modeChanged = previous == null ||
+            previous.isEditMode != state.isEditMode ||
+            previous.isSelectMode != state.isSelectMode
+        val gridChanged = previous == null || previous.layout.grid != state.layout.grid
+        val labelsChanged = previous == null || hasLabelStyleChanged(previous.settings, state.settings)
         if (gridChanged || labelsChanged) iconMetrics.update(state.layout.grid, state.settings)
         pager.setTransition(state.settings.transition)
-        if (previous.sortedApps != state.sortedApps) iconLoader.preload(state, pager.currentPage)
+        if (previous == null || previous.sortedApps != state.sortedApps) iconLoader.preload(state, pager.currentPage)
 
         val styleChanged = force || modeChanged || gridChanged || labelsChanged
-        val badgesChanged = previous.badgeCounts != state.badgeCounts
-        if (styleChanged || hasPageContentChanged(previous, state)) {
+        val badgesChanged = previous == null || previous.badgeCounts != state.badgeCounts
+        if (styleChanged || previous == null || hasPageContentChanged(previous, state)) {
             val hadHomePages = pager.adapter.homePageCount > 0
-            pager.adapter.submit(state.homePages, state.layout.grid)
-            if (!hadHomePages && state.homePages.isNotEmpty()) {
-                val target = viewModel.lastHomePage.coerceIn(0, pager.adapter.itemCount - 1)
+            val homePages = state.homePages
+            pager.adapter.submit(homePages, state.layout.grid)
+            if (!hadHomePages && homePages.isNotEmpty()) {
+                val target = state.lastHomePage.coerceIn(0, pager.adapter.itemCount - 1)
                 pager.showPage(target, smooth = false)
                 binding.vpPages.post { pager.showPage(target, smooth = false) }
             }
@@ -460,11 +477,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
                 refreshPageBadges()
             }
         }
-        if (modeChanged || previous.selectedKeys != state.selectedKeys || previous.layout != state.layout) {
+        if (modeChanged || previous == null || previous.selectedKeys != state.selectedKeys || previous.layout != state.layout) {
             renderSelection(state)
         }
-        if (previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
-        if (styleChanged || previous.dock != state.dock) {
+        if (previous == null || previous.placeSearch != state.placeSearch) widgetData.onPlaceSearchChanged(state.placeSearch)
+        if (styleChanged || previous == null || previous.dock != state.dock) {
             cellBinder.bindDock(binding.dockCells, state.dock)
         } else if (badgesChanged) {
             cellBinder.refreshBadges(binding.dockCells, selectable = false)
@@ -473,7 +490,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     /** Vẽ các ô chọn trên trang đang hiển thị; chưa chọn gì thì nút thùng rác mờ đi và không bấm được. */
-    private fun renderSelection(state: LauncherUiState) {
+    private fun renderSelection(state: LauncherUiState.Ready) {
         pager.adapter.forEachAttachedPage { _, cellLayout -> cellBinder.refreshSelection(cellLayout) }
         val canDelete = state.selectedOnHome.isNotEmpty()
         binding.btnSelectDelete.isEnabled = canDelete
@@ -481,9 +498,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     }
 
     /** Thanh ở mép trên ứng với chế độ hiện tại của màn Home. */
-    private fun topBarFor(state: LauncherUiState): SystemBarsController.TopBar = when {
-        state.isSelectMode -> SystemBarsController.TopBar.SELECT
-        state.isEditMode -> SystemBarsController.TopBar.EDIT
+    private fun topBarFor(state: LauncherUiState.Ready?): SystemBarsController.TopBar = when {
+        state?.isSelectMode == true -> SystemBarsController.TopBar.SELECT
+        state?.isEditMode == true -> SystemBarsController.TopBar.EDIT
         else -> SystemBarsController.TopBar.STATUS
     }
 
@@ -494,11 +511,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             previous.textSizePercent != settings.textSizePercent
 
     /** Nội dung các trang (kể cả Thư viện) có khác lần vẽ trước không. */
-    private fun hasPageContentChanged(previous: LauncherUiState, state: LauncherUiState): Boolean =
+    private fun hasPageContentChanged(previous: LauncherUiState.Ready, state: LauncherUiState.Ready): Boolean =
         previous.newAppKeys != state.newAppKeys ||
             previous.widgetThemes != state.widgetThemes ||
             previous.layout.pages != state.layout.pages ||
-            previous.pages != state.pages ||
+            (previous.apps != state.apps && previous.pages != state.pages) ||
             previous.sortedApps != state.sortedApps ||
             previous.libraryGroups != state.libraryGroups
 
@@ -511,21 +528,24 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Vẽ lại badge thông báo trên các trang Home đang hiển thị. */
     private fun refreshPageBadges() {
         pager.adapter.forEachAttachedPage { _, cellLayout ->
-            cellBinder.refreshBadges(cellLayout, selectable = currentState.isSelectMode)
+            cellBinder.refreshBadges(cellLayout, selectable = currentState?.isSelectMode == true)
         }
     }
 
     /** Icon Lịch đổi theo ngày: sang ngày mới thì vẽ lại. */
     private fun refreshDynamicIcons() {
-        if (iconProvider.refreshDynamicIcons() && !drag.isDragging) render(currentState, force = true)
+        if (iconProvider.refreshDynamicIcons() && !drag.isDragging) {
+            currentState?.let { renderReady(it, force = true) }
+        }
     }
 
     /** Vẽ lại icon khi vừa đổi bộ icon của theme hoặc icon riêng của một app. */
     private fun refreshIconStyle(style: IconProvider.IconStyle) {
         if (style == shownIconStyle) return
         shownIconStyle = style
-        iconLoader.preload(currentState, pager.currentPage)
-        if (!drag.isDragging) render(currentState, force = true)
+        val state = currentState ?: return
+        iconLoader.preload(state, pager.currentPage)
+        if (!drag.isDragging) renderReady(state, force = true)
     }
 
     /** Làm lại ảnh nền mờ cho các lớp kính theo hình nền hiện tại. */
@@ -539,7 +559,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private val pagerListener = object : HomePagerController.Listener {
         override fun onPageSelected() {
             if (pager.adapter.homePageCount > 0) {
-                viewModel.lastHomePage = pager.currentPage
+                viewModel.onHomePageSelected(pager.currentPage)
             }
             searchPill.render()
         }
@@ -550,8 +570,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         }
 
         override fun onPageAreaResized() {
-            if (iconMetrics.update(currentState.layout.grid, currentState.settings) && !drag.isDragging) {
-                binding.vpPages.post { render(currentState, force = true) }
+            val state = currentState ?: return
+            if (iconMetrics.update(state.layout.grid, state.settings) && !drag.isDragging) {
+                binding.vpPages.post { currentState?.let { renderReady(it, force = true) } }
             }
         }
     }
@@ -574,11 +595,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     // endregion
     // region LauncherHost: phục vụ các adapter và ô trên lưới
 
-    override val isEditMode: Boolean get() = currentState.isEditMode
+    override val isEditMode: Boolean get() = currentState?.isEditMode == true
 
-    override val isSelectMode: Boolean get() = currentState.isSelectMode
+    override val isSelectMode: Boolean get() = currentState?.isSelectMode == true
 
-    override fun isSelected(key: String): Boolean = key in currentState.selectedKeys
+    override fun isSelected(key: String): Boolean = currentState?.selectedKeys?.contains(key) == true
 
     override val hiddenKey: String? get() = drag.hiddenKey
 
@@ -586,40 +607,44 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override val pageLabelSize: Float get() = iconMetrics.labelSize
 
-    override val showPageLabels: Boolean get() = !currentState.settings.hideAppName
+    override val showPageLabels: Boolean get() = currentState?.settings?.hideAppName != true
 
     override val widgetSnapshot: WidgetSnapshot
-        get() = WidgetSnapshot(
-            nowMillis = System.currentTimeMillis(),
-            battery = battery,
-            weather = currentState.weather,
-            calendar = currentState.calendar,
-            suggestedApps = currentState.suggestedApps,
-            photoUris = currentState.widgetPhotoUris,
-            onLaunchApp = { app, anchor ->
-                viewModel.recordAppLaunch(app.key)
-                externalApps.launchApp(app, anchor)
-            },
-            widgetThemes = currentState.widgetThemes,
-            bindIcon = ::bindIcon,
-            hasIconPack = !iconProvider.currentStyle.isOriginal,
-        )
+        get() {
+            val state = currentState
+            return WidgetSnapshot(
+                nowMillis = System.currentTimeMillis(),
+                battery = battery,
+                weather = state?.weather ?: WeatherState(),
+                calendar = state?.calendar ?: CalendarState(),
+                suggestedApps = state?.suggestedApps.orEmpty(),
+                photoUris = state?.widgetPhotoUris.orEmpty(),
+                onLaunchApp = { app, anchor ->
+                    viewModel.recordAppLaunch(app.key)
+                    externalApps.launchApp(app, anchor)
+                },
+                widgetThemes = state?.widgetThemes.orEmpty(),
+                bindIcon = ::bindIcon,
+                hasIconPack = !iconProvider.currentStyle.isOriginal,
+            )
+        }
 
     override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value
 
     override fun bindIcon(imageView: ImageView, app: LauncherApp) = iconLoader.bind(imageView, app)
 
-    override fun isNewApp(key: String): Boolean = key in currentState.newAppKeys
+    override fun isNewApp(key: String): Boolean = currentState?.newAppKeys?.contains(key) == true
 
-    override fun badgeCount(packageName: String): Int = currentState.badgeCounts[packageName] ?: 0
+    override fun badgeCount(packageName: String): Int = currentState?.badgeCounts?.get(packageName) ?: 0
 
     override fun onAppClick(app: LauncherApp, anchor: View) {
+        val state = currentState ?: return
         // Ở chế độ chọn, trang Thư viện vẫn dùng như thường vì ở đó không có ô chọn; Dock thì bỏ qua.
-        if (currentState.isSelectMode && pager.isOnHomePage) {
+        if (state.isSelectMode && pager.isOnHomePage) {
             viewModel.toggleSelected(app.key)
             return
         }
-        if (currentState.isEditMode) {
+        if (state.isEditMode) {
             menus.showAppMenu(app, anchor)
             return
         }
@@ -640,9 +665,10 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override fun onRemoveBadgeClick(app: LauncherApp) = appDelete.askDelete(app)
 
     override fun onWidgetClick(widget: HomeWidget, anchor: View) {
+        val state = currentState ?: return
         when {
-            currentState.isSelectMode -> viewModel.toggleSelected(widget.key)
-            currentState.isEditMode -> menus.showWidgetMenu(widget, anchor)
+            state.isSelectMode -> viewModel.toggleSelected(widget.key)
+            state.isEditMode -> menus.showWidgetMenu(widget, anchor)
             else -> widgetData.open(widget)
         }
     }
@@ -650,9 +676,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     override fun onWidgetRemoveClick(widget: HomeWidget) = viewModel.removeWidget(widget.key)
 
     override fun searchLibraryApps(query: String): List<LauncherApp> =
-        if (query.isBlank()) currentState.sortedApps else viewModel.searchApps(query)
+        if (query.isBlank()) currentState?.sortedApps.orEmpty() else viewModel.searchApps(query)
 
-    override fun buildLibraryBoxes(): List<LibraryBox> = currentState.libraryGroups.map { group ->
+    override fun buildLibraryBoxes(): List<LibraryBox> = currentState?.libraryGroups.orEmpty().map { group ->
         LibraryBox(
             id = group.customFolderId?.let(::customFolderRef) ?: group.category.name,
             title = group.customTitle ?: getString(group.category.titleRes),

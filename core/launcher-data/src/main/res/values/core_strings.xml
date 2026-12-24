@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mục mở màn Setting trong danh sách app; %1$s là tên app. -->
+    <string name="launcher_settings_app_label">Setting %1$s</string>
+    <!-- Thứ trên icon Lịch, theo Calendar.DAY_OF_WEEK (Chủ nhật trước) -->
+    <string-array name="launcher_weekdays_short">
+        <item>SUN</item>
+        <item>MON</item>
+        <item>TUE</item>
+        <item>WED</item>
+        <item>THU</item>
+        <item>FRI</item>
+        <item>SAT</item>
+    </string-array>
+</resources>

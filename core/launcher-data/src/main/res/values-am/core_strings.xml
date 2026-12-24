@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_settings_app_label">ቅንብር %1$s</string>
+    <string-array name="launcher_weekdays_short">
+        <item>እሁድ</item>
+        <item>ሰኞ</item>
+        <item>ማክሰኞ</item>
+        <item>ረቡዕ</item>
+        <item>ሐሙስ</item>
+        <item>አርብ</item>
+        <item>ቅዳሜ</item>
+    </string-array>
+</resources>

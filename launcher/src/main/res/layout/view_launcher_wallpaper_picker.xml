@@ -7,14 +7,14 @@
     android:clickable="true"
     android:focusable="true">
 
-    <com.phamthang.launcher.glass.GlassView
+    <com.phamthang.launcher.presentation.glass.GlassView
         android:id="@+id/pickerBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:glassStroke="@android:color/transparent"
         app:glassTint="@color/launcher_overlay_scrim" />
 
-    <com.phamthang.launcher.glass.GlassView
+    <com.phamthang.launcher.presentation.glass.GlassView
         android:id="@+id/pickerCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -66,5 +66,5 @@
                     android:orientation="horizontal" />
             </HorizontalScrollView>
         </LinearLayout>
-    </com.phamthang.launcher.glass.GlassView>
+    </com.phamthang.launcher.presentation.glass.GlassView>
 </FrameLayout>

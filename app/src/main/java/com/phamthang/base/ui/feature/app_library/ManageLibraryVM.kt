@@ -3,18 +3,17 @@ package com.phamthang.base.ui.feature.app_library
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.library.AppLibraryConfig
-import com.phamthang.launcher.library.AppLibraryRepository
-import com.phamthang.launcher.library.BUILT_IN_FOLDER_CATEGORIES
-import com.phamthang.launcher.library.CustomLibraryFolder
-import com.phamthang.launcher.library.FolderNameValidation
-import com.phamthang.launcher.library.customFolderRef
-import com.phamthang.launcher.library.parseCustomFolderId
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.ui.titleRes
-import com.phamthang.launcher.utils.IconProvider
-import com.phamthang.launcher.utils.LibraryGrouper
+import com.phamthang.launcher.domain.model.library.AppLibraryConfig
+import com.phamthang.launcher.domain.repository.AppLibraryRepository
+import com.phamthang.launcher.domain.model.library.BUILT_IN_FOLDER_CATEGORIES
+import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
+import com.phamthang.launcher.domain.model.library.FolderNameValidation
+import com.phamthang.launcher.domain.model.library.customFolderRef
+import com.phamthang.launcher.domain.model.library.parseCustomFolderId
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.platform.icon.IconProvider
+import com.phamthang.launcher.domain.logic.LibraryGrouper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -73,7 +72,7 @@ class ManageLibraryVM @Inject constructor(
             folderRef = row.folderRef,
             customFolder = customFolder,
             builtInCategory = builtInCategory,
-            titleRes = builtInCategory?.titleRes,
+            titleRes = builtInCategory?.appTitleRes,
         )
     }
 
@@ -131,7 +130,7 @@ class ManageLibraryVM @Inject constructor(
                 folderRef = ref,
                 customFolderId = null,
                 customTitle = null,
-                titleRes = category.titleRes,
+                titleRes = category.appTitleRes,
                 appCount = countsByRef[ref] ?: 0,
                 showDivider = true,
             )

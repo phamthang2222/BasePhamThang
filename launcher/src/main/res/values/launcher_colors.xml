@@ -21,9 +21,6 @@
     <color name="launcher_menu_pressed">#26FFFFFF</color>
     <color name="launcher_destructive">#FFFF453A</color>
     <color name="launcher_new_dot">#FF0A84FF</color>
-    <color name="launcher_calendar_bg">#FFFFFFFF</color>
-    <color name="launcher_calendar_weekday">#FFFF3B30</color>
-    <color name="launcher_calendar_day">#FF1C1C1E</color>
     <!-- Thư viện ứng dụng dạng box -->
     <color name="launcher_library_scrim">#59000000</color>
     <color name="launcher_library_box_fill">#2EFFFFFF</color>

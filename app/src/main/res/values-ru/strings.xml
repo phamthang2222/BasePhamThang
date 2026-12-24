@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Предложения приложений</string>
     <string name="add_widget_button">Добавить виджет</string>
     <string name="add_widget_failed">Не удалось добавить виджет. Попробуйте снова.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Не удалось сохранить макет главного экрана.</string>
+    <string name="app_is_default">Это приложение является вашим главным экраном по умолчанию.</string>
+    <string name="app_is_not_default">Это приложение еще не установлено по умолчанию.</string>
+    <string name="app_settings_failed">Не удалось открыть настройки на этом устройстве.</string>
+    <string name="app_open_failed">Не удалось открыть это приложение.</string>
+    <string name="app_launcher_setup_title">Лаунчер главного экрана</string>
+    <string name="app_launcher_setup_description">Чистый главный экран со скругленными значками, стеклянным Dock, библиотекой приложений и быстрым поиском.</string>
+    <string name="app_launcher_set_default_title">Использовать как главный экран</string>
+    <string name="app_launcher_open_preview">Открыть главный экран</string>
+    <string name="app_library_category_suggestions">Рекомендации</string>
+    <string name="app_library_category_recent">Недавно добавленные</string>
+    <string name="app_library_category_social">Социальные сети</string>
+    <string name="app_library_category_productivity">Продуктивность</string>
+    <string name="app_library_category_image">Фото и видео</string>
+    <string name="app_library_category_video">Развлечения</string>
+    <string name="app_library_category_audio">Музыка и аудио</string>
+    <string name="app_library_category_games">Игры</string>
+    <string name="app_library_category_news">Новости и чтение</string>
+    <string name="app_library_category_maps">Путешествия и карты</string>
+    <string name="app_library_category_accessibility">Специальные возможности</string>
+    <string name="app_library_category_other">Другие</string>
 </resources>

@@ -12,7 +12,7 @@ import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityBadgeNotificationsBinding
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 

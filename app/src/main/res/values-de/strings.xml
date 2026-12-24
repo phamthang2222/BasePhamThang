@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">App-Vorschläge</string>
     <string name="add_widget_button">Widget hinzufügen</string>
     <string name="add_widget_failed">Widget konnte nicht hinzugefügt werden. Bitte erneut versuchen.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Startbildschirm-Layout konnte nicht gespeichert werden.</string>
+    <string name="app_is_default">Diese App ist Ihr Standard-Startbildschirm.</string>
+    <string name="app_is_not_default">Diese App ist noch nicht Ihr Standard-Startbildschirm.</string>
+    <string name="app_settings_failed">Einstellungen konnten auf diesem Gerät nicht geöffnet werden.</string>
+    <string name="app_open_failed">Diese App konnte nicht geöffnet werden.</string>
+    <string name="app_launcher_setup_title">Startbildschirm-Launcher</string>
+    <string name="app_launcher_setup_description">Ein aufgeräumter Startbildschirm mit abgerundeten Symbolen, Glas-Dock, App-Mediathek und Schnellsuche.</string>
+    <string name="app_launcher_set_default_title">Als Startbildschirm nutzen</string>
+    <string name="app_launcher_open_preview">Startbildschirm öffnen</string>
+    <string name="app_library_category_suggestions">Vorschläge</string>
+    <string name="app_library_category_recent">Zuletzt hinzugefügt</string>
+    <string name="app_library_category_social">Soziale Netzwerke</string>
+    <string name="app_library_category_productivity">Produktivität</string>
+    <string name="app_library_category_image">Foto &amp; Video</string>
+    <string name="app_library_category_video">Unterhaltung</string>
+    <string name="app_library_category_audio">Musik &amp; Audio</string>
+    <string name="app_library_category_games">Spiele</string>
+    <string name="app_library_category_news">Nachrichten &amp; Lesen</string>
+    <string name="app_library_category_maps">Reisen &amp; Karten</string>
+    <string name="app_library_category_accessibility">Barrierefreiheit</string>
+    <string name="app_library_category_other">Sonstige</string>
 </resources>

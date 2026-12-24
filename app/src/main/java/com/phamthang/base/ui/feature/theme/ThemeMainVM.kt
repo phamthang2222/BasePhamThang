@@ -2,13 +2,13 @@ package com.phamthang.base.ui.feature.theme
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.repository.CustomAppIconRepository
-import com.phamthang.launcher.theme.AppliedThemeState
-import com.phamthang.launcher.theme.BundledTheme
-import com.phamthang.launcher.theme.LauncherThemeRepository
-import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.server.ThemeCatalog
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.repository.CustomAppIconRepository
+import com.phamthang.launcher.domain.model.theme.AppliedThemeState
+import com.phamthang.launcher.domain.model.theme.BundledTheme
+import com.phamthang.launcher.domain.repository.LauncherThemeRepository
+import com.phamthang.launcher.domain.repository.ThemeCatalogRepository
+import com.phamthang.launcher.domain.model.theme.ThemeCatalog
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

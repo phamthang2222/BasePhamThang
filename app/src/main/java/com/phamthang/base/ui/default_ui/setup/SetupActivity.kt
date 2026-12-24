@@ -7,7 +7,7 @@ import com.phamthang.base.databinding.ActivitySetupBinding
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.tap
 import com.phamthang.launcher.ui.LauncherActivity
-import com.phamthang.launcher.ui.motion.LauncherMotion
+import com.phamthang.launcher.presentation.motion.LauncherMotion
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

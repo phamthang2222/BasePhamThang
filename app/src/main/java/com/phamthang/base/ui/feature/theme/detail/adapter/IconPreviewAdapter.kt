@@ -7,8 +7,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemIconPreviewBinding
 import com.phamthang.base.ui.feature.theme.loadThemeImage
-import com.phamthang.launcher.theme.IconSlot
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.model.theme.IconSlot
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 
 /** Một icon trong bộ, dùng cho lưới xem trước. */
 data class IconPreviewItem(

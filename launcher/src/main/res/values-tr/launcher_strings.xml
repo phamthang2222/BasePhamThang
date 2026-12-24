@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Bitti</string>
-    <string name="launcher_settings_app_label">Ayar %1$s</string>
     <string name="launcher_edit">Düzenle</string>
     <string name="launcher_wallpaper">Duvar kağıdı</string>
     <string name="launcher_search">Ara</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Çiçek</string>
     <string name="launcher_wallpaper_graphite">Grafit</string>
     <string name="launcher_wallpaper_failed">Duvar kağıdı ayarlanamadı.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>PAZ</item>
-        <item>PZT</item>
-        <item>SAL</item>
-        <item>ÇAR</item>
-        <item>PER</item>
-        <item>CUM</item>
-        <item>CTS</item>
-    </string-array>
     <string name="launcher_grid">Ana Ekran Izgarası</string>
     <string name="launcher_grid_hint">Uygulamalar yeni ızgaraya uyacak şekilde yeniden düzenlenir. Hiçbir uygulama silinmez.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

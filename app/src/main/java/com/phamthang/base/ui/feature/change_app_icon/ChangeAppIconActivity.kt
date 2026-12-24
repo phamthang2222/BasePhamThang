@@ -16,9 +16,8 @@ import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeToastHelper
 import com.phamthang.base.ui.feature.theme.dialog.ResetIconDialog
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.utils.IconProvider
-import com.phamthang.launcher.R as LauncherR
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -53,7 +52,7 @@ class ChangeAppIconActivity : BaseActivity<ChangeAppIconVM, ActivityChangeAppIco
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
         collectLifecycleFlow(viewModel.resetFailed) {
-            toast(getString(LauncherR.string.launcher_save_failed))
+            toast(getString(R.string.app_save_failed))
         }
     }
 

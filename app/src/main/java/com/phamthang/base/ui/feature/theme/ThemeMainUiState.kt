@@ -1,7 +1,7 @@
 package com.phamthang.base.ui.feature.theme
 
-import com.phamthang.launcher.theme.server.ThemeCategory
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.model.theme.ThemeCategory
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 
 enum class ThemeTab {
     THEME,

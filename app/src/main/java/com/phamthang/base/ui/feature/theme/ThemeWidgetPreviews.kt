@@ -1,21 +1,20 @@
 package com.phamthang.base.ui.feature.theme
 
-import android.os.Process
 import com.phamthang.base.R
-import com.phamthang.launcher.model.CalendarState
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.model.WeatherCondition
-import com.phamthang.launcher.model.WeatherReport
-import com.phamthang.launcher.model.WeatherState
-import com.phamthang.launcher.model.WeatherStatus
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.theme.IconSlot
-import com.phamthang.launcher.theme.server.ThemeItem
-import com.phamthang.launcher.theme.server.WidgetBackgroundKey
-import com.phamthang.launcher.ui.homewidget.BatteryInfo
-import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.model.calendar.CalendarState
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.model.weather.WeatherCondition
+import com.phamthang.launcher.domain.model.weather.WeatherReport
+import com.phamthang.launcher.domain.model.weather.WeatherState
+import com.phamthang.launcher.domain.model.weather.WeatherStatus
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.domain.model.theme.IconSlot
+import com.phamthang.launcher.domain.model.theme.ThemeItem
+import com.phamthang.launcher.domain.model.theme.WidgetBackgroundKey
+import com.phamthang.launcher.presentation.home.homewidget.BatteryInfo
+import com.phamthang.launcher.presentation.home.homewidget.HomeWidgetViews
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
 
 /** Các loại widget mà bộ widget của theme có. Bộ widget gốc (không có màu riêng) có mọi loại trừ widget Ảnh. */
 val ThemeItem.widgetKinds: Set<WidgetKind>
@@ -83,7 +82,6 @@ private fun IconSlot.toSampleApp() = LauncherApp(
     activityName = slotId,
     label = displayName,
     category = -1,
-    user = Process.myUserHandle(),
 )
 
 private const val SAMPLE_BATTERY = 82

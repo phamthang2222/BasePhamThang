@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Klaar</string>
-    <string name="launcher_settings_app_label">Instellings %1$s</string>
     <string name="launcher_edit">Wysig</string>
     <string name="launcher_wallpaper">Agtergrond</string>
     <string name="launcher_search">Soek</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Bloeisel</string>
     <string name="launcher_wallpaper_graphite">Grafiet</string>
     <string name="launcher_wallpaper_failed">Kon nie agtergrond instel nie.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>SON</item>
-        <item>MAA</item>
-        <item>DIN</item>
-        <item>WOE</item>
-        <item>DON</item>
-        <item>VRY</item>
-        <item>SAT</item>
-    </string-array>
     <string name="launcher_grid">Tuisskermrooster</string>
     <string name="launcher_grid_hint">Toepassings word herrangskik om in die nuwe rooster te pas. Geen toepassing word verwyder nie.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

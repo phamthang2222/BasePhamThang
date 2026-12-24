@@ -14,8 +14,7 @@ import com.phamthang.base.databinding.ActivityChangeAppNameBinding
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.R as LauncherR
+import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -62,7 +61,7 @@ class ChangeAppNameActivity : BaseActivity<ChangeAppNameVM, ActivityChangeAppNam
             }
         }
         collectLifecycleFlow(viewModel.saveFailed) {
-            toast(getString(LauncherR.string.launcher_save_failed))
+            toast(getString(R.string.app_save_failed))
         }
     }
 

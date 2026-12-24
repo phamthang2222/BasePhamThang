@@ -79,6 +79,7 @@ base {
 
 dependencies {
     // Module màn hình chính kiểu iOS
+    implementation(project(":core:launcher-data"))
     implementation(project(":launcher"))
 
     implementation(libs.kotlin.parcelize.runtime)

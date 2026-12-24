@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Готово</string>
-    <string name="launcher_settings_app_label">Настройка %1$s</string>
     <string name="launcher_edit">Изменить</string>
     <string name="launcher_wallpaper">Обои</string>
     <string name="launcher_search">Поиск</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Цветение</string>
     <string name="launcher_wallpaper_graphite">Графит</string>
     <string name="launcher_wallpaper_failed">Не удалось установить обои.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>ВС</item>
-        <item>ПН</item>
-        <item>ВТ</item>
-        <item>СР</item>
-        <item>ЧТ</item>
-        <item>ПТ</item>
-        <item>СБ</item>
-    </string-array>
     <string name="launcher_grid">Сетка главного экрана</string>
     <string name="launcher_grid_hint">Приложения упорядочиваются под новую сетку. Ни одно приложение не удаляется.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

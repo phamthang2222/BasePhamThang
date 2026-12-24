@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">应用建议</string>
     <string name="add_widget_button">添加小组件</string>
     <string name="add_widget_failed">无法添加小组件。请重试。</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">无法保存主屏幕布局。</string>
+    <string name="app_is_default">此应用是您的默认主屏幕。</string>
+    <string name="app_is_not_default">此应用尚未设为默认主屏幕。</string>
+    <string name="app_settings_failed">无法在此设备上打开设置。</string>
+    <string name="app_open_failed">无法打开此应用。</string>
+    <string name="app_launcher_setup_title">主屏幕桌面</string>
+    <string name="app_launcher_setup_description">整洁的主屏幕，包含圆角图标页面、玻璃 Dock 栏、应用资源库和快速搜索。</string>
+    <string name="app_launcher_set_default_title">用作主屏幕</string>
+    <string name="app_launcher_open_preview">打开主屏幕</string>
+    <string name="app_library_category_suggestions">建议</string>
+    <string name="app_library_category_recent">最近添加</string>
+    <string name="app_library_category_social">社交</string>
+    <string name="app_library_category_productivity">工作效率</string>
+    <string name="app_library_category_image">照片与视频</string>
+    <string name="app_library_category_video">娱乐</string>
+    <string name="app_library_category_audio">音乐与音频</string>
+    <string name="app_library_category_games">游戏</string>
+    <string name="app_library_category_news">新闻与阅读</string>
+    <string name="app_library_category_maps">旅游与地图</string>
+    <string name="app_library_category_accessibility">辅助功能</string>
+    <string name="app_library_category_other">其他</string>
 </resources>

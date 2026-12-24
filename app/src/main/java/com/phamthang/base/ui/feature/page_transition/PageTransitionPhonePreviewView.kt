@@ -7,9 +7,9 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.phamthang.base.R
-import com.phamthang.launcher.model.PageTransition
-import com.phamthang.launcher.ui.motion.LauncherMotion
-import com.phamthang.launcher.ui.motion.PageTransitions
+import com.phamthang.launcher.domain.model.home.PageTransition
+import com.phamthang.launcher.presentation.motion.LauncherMotion
+import com.phamthang.launcher.presentation.motion.PageTransitions
 
 /**
  * Miniature rounded phone preview that loops between two Home screenshots

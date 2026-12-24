@@ -6,10 +6,10 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemWidgetVariantBinding
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
-import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.presentation.home.homewidget.HomeWidgetViews
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
 import kotlin.math.roundToInt
 
 class WidgetVariantPagerAdapter : RecyclerView.Adapter<WidgetVariantPagerAdapter.VariantViewHolder>() {

@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">ऐप सुझाव</string>
     <string name="add_widget_button">विजेट जोड़ें</string>
     <string name="add_widget_failed">विजेट नहीं जोड़ा जा सका। कृपया पुनः प्रयास करें।</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">होम स्क्रीन लेआउट सहेजा नहीं जा सका।</string>
+    <string name="app_is_default">यह ऐप आपकी डिफ़ॉल्ट होम स्क्रीन है।</string>
+    <string name="app_is_not_default">यह ऐप अभी तक आपकी डिफ़ॉल्ट होम स्क्रीन नहीं है।</string>
+    <string name="app_settings_failed">इस डिवाइस पर सेटिंग्स नहीं खोली जा सकीं।</string>
+    <string name="app_open_failed">यह ऐप नहीं खोला जा सका।</string>
+    <string name="app_launcher_setup_title">होम स्क्रीन लॉन्चर</string>
+    <string name="app_launcher_setup_description">गोल आइकन, ग्लास डॉक, ऐप लाइब्रेरी और त्वरित खोज वाले पृष्ठों के साथ एक स्वच्छ होम स्क्रीन।</string>
+    <string name="app_launcher_set_default_title">होम स्क्रीन के रूप में उपयोग करें</string>
+    <string name="app_launcher_open_preview">होम स्क्रीन खोलें</string>
+    <string name="app_library_category_suggestions">सुझाव</string>
+    <string name="app_library_category_recent">हाल ही में जोड़े गए</string>
+    <string name="app_library_category_social">सोशल</string>
+    <string name="app_library_category_productivity">उत्पादकता</string>
+    <string name="app_library_category_image">फोटो और वीडियो</string>
+    <string name="app_library_category_video">मनोरंजन</string>
+    <string name="app_library_category_audio">संगीत और ऑडियो</string>
+    <string name="app_library_category_games">गेम्स</string>
+    <string name="app_library_category_news">समाचार और पठन</string>
+    <string name="app_library_category_maps">यात्रा और नक्शे</string>
+    <string name="app_library_category_accessibility">सुलभता</string>
+    <string name="app_library_category_other">अन्य</string>
 </resources>

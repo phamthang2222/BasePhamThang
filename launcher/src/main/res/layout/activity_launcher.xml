@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.phamthang.launcher.ui.widget.DragLayer xmlns:android="http://schemas.android.com/apk/res/android"
+<com.phamthang.launcher.presentation.home.widget.DragLayer xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootLauncher"
@@ -9,7 +9,7 @@
     android:focusableInTouchMode="true">
 
     <!-- Nền Thư viện ứng dụng: hình nền mờ đậm, hiện dần khi vuốt sang trang Thư viện -->
-    <com.phamthang.launcher.glass.GlassView
+    <com.phamthang.launcher.presentation.glass.GlassView
         android:id="@+id/libraryBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -45,7 +45,7 @@
         android:orientation="vertical">
 
         <!-- Viên thuốc "Tìm kiếm" trên Dock; đổi thành chấm trang khi vuốt trang hoặc đang sửa (giống iOS) -->
-        <com.phamthang.launcher.glass.GlassView
+        <com.phamthang.launcher.presentation.glass.GlassView
             android:id="@+id/searchPill"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/launcher_search_pill_height"
@@ -89,9 +89,9 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/launcher_page_indicator_padding"
                 android:visibility="gone" />
-        </com.phamthang.launcher.glass.GlassView>
+        </com.phamthang.launcher.presentation.glass.GlassView>
 
-        <com.phamthang.launcher.glass.GlassView
+        <com.phamthang.launcher.presentation.glass.GlassView
             android:id="@+id/dockContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -102,12 +102,12 @@
             app:glassCornerRadius="@dimen/launcher_dock_radius"
             app:glassRestingBackdrop="true">
 
-            <com.phamthang.launcher.ui.widget.CellLayout
+            <com.phamthang.launcher.presentation.home.widget.CellLayout
                 android:id="@+id/dockCells"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/launcher_dock_min_height" />
-        </com.phamthang.launcher.glass.GlassView>
+        </com.phamthang.launcher.presentation.glass.GlassView>
     </LinearLayout>
     </FrameLayout>
 
@@ -193,7 +193,7 @@
       Tìm kiếm khi vuốt xuống ở Home: cùng giao diện với tìm kiếm của Thư viện
       (Figma "App Library / Search", 30001:3116): ô nhập trắng + Cancel, khung kính chứa danh sách A–Z.
     -->
-    <com.phamthang.launcher.glass.GlassView
+    <com.phamthang.launcher.presentation.glass.GlassView
         android:id="@+id/spotlightOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -266,7 +266,7 @@
             </LinearLayout>
 
             <!-- Khung kính chứa danh sách app A–Z -->
-            <com.phamthang.launcher.glass.GlassView
+            <com.phamthang.launcher.presentation.glass.GlassView
                 android:id="@+id/spotlightPanel"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -301,12 +301,12 @@
                     android:textColor="@color/launcher_text_secondary"
                     android:textSize="16sp"
                     android:visibility="gone" />
-            </com.phamthang.launcher.glass.GlassView>
+            </com.phamthang.launcher.presentation.glass.GlassView>
         </LinearLayout>
-    </com.phamthang.launcher.glass.GlassView>
+    </com.phamthang.launcher.presentation.glass.GlassView>
 
     <!-- Folder của box trong Thư viện ứng dụng -->
     <include
         android:id="@+id/libraryFolder"
         layout="@layout/view_launcher_library_folder" />
-</com.phamthang.launcher.ui.widget.DragLayer>
+</com.phamthang.launcher.presentation.home.widget.DragLayer>

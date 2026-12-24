@@ -1,9 +1,9 @@
 package com.phamthang.base.ui.feature.app_library
 
 import androidx.annotation.StringRes
-import com.phamthang.launcher.library.CustomLibraryFolder
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.model.LibraryCategory
+import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.model.library.LibraryCategory
 
 data class AppLibraryAppRow(
     val app: LauncherApp,

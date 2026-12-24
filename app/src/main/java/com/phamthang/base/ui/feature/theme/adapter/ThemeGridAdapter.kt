@@ -17,9 +17,9 @@ import com.phamthang.base.ui.feature.theme.errorTitleRes
 import com.phamthang.base.ui.feature.theme.loadThemeImage
 import com.phamthang.base.ui.feature.theme.showThemeWidget
 import com.phamthang.base.ui.feature.theme.widgetKinds
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.model.WidgetSize
-import com.phamthang.launcher.theme.IconSlot
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.domain.model.home.WidgetSize
+import com.phamthang.launcher.domain.model.theme.IconSlot
 
 /** Lưới 2 cột của màn Theme, dùng chung cho cả 4 tab. */
 class ThemeGridAdapter(

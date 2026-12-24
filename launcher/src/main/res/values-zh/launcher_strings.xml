@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">完成</string>
-    <string name="launcher_settings_app_label">%1$s 设置</string>
     <string name="launcher_edit">编辑</string>
     <string name="launcher_wallpaper">壁纸</string>
     <string name="launcher_search">搜索</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">樱花</string>
     <string name="launcher_wallpaper_graphite">石墨</string>
     <string name="launcher_wallpaper_failed">无法设置壁纸。</string>
-    <string-array name="launcher_weekdays_short">
-        <item>周日</item>
-        <item>周一</item>
-        <item>周二</item>
-        <item>周三</item>
-        <item>周四</item>
-        <item>周五</item>
-        <item>周六</item>
-    </string-array>
     <string name="launcher_grid">主屏幕网格</string>
     <string name="launcher_grid_hint">应用已重新排列以适应新网格，未删除任何应用。</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

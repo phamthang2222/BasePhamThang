@@ -2,7 +2,7 @@ package com.phamthang.base.ui.default_ui.wallpaper
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
+import com.phamthang.launcher.domain.repository.LauncherWallpaperRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -2,9 +2,9 @@ package com.phamthang.base.ui.feature.home_layout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.model.LauncherSettings
-import com.phamthang.launcher.repository.HomeLayoutRepository
-import com.phamthang.launcher.repository.LauncherSettingsRepository
+import com.phamthang.launcher.domain.model.home.LauncherSettings
+import com.phamthang.launcher.domain.repository.HomeLayoutRepository
+import com.phamthang.launcher.domain.repository.LauncherSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

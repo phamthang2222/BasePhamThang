@@ -34,9 +34,9 @@ import com.phamthang.base.databinding.ActivityWeatherBinding
 import com.phamthang.base.databinding.IncludeWeatherAqiItemBinding
 import com.phamthang.base.databinding.IncludeWeatherMetricCardBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.AirQualityReport
-import com.phamthang.launcher.model.WeatherCondition
-import com.phamthang.launcher.model.WeatherDetailReport
+import com.phamthang.launcher.domain.model.weather.AirQualityReport
+import com.phamthang.launcher.domain.model.weather.WeatherCondition
+import com.phamthang.launcher.domain.model.weather.WeatherDetailReport
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat

@@ -3,16 +3,17 @@ package com.phamthang.base.ui.feature.badge_notifications
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.badge.AppBadgeConfig
-import com.phamthang.launcher.badge.BadgeNotificationRepository
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.utils.IconProvider
+import com.phamthang.launcher.domain.model.badge.AppBadgeConfig
+import com.phamthang.launcher.domain.repository.BadgeNotificationRepository
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface BadgeNotificationsUiState {
@@ -56,7 +57,9 @@ class BadgeNotificationsVM @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BadgeNotificationsUiState.Loading)
 
     fun refreshAccessStatus() {
-        badgeRepository.refreshAccessStatus()
+        viewModelScope.launch {
+            badgeRepository.refreshAccessStatus()
+        }
     }
 
     fun cachedIcon(app: LauncherApp): Bitmap? = iconProvider.getCached(app.key)

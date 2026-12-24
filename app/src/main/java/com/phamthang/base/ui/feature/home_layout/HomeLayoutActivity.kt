@@ -20,7 +20,6 @@ import com.phamthang.base.databinding.IncludeHomeLayoutGridItemBinding
 import com.phamthang.base.databinding.IncludeHomeLayoutToggleRowBinding
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.R as LauncherR
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -52,7 +51,7 @@ class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.saveFailed.collect { toast(getString(LauncherR.string.launcher_save_failed)) }
+                viewModel.saveFailed.collect { toast(getString(R.string.app_save_failed)) }
             }
         }
     }

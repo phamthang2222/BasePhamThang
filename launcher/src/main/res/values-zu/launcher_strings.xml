@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Kwenziwe</string>
-    <string name="launcher_settings_app_label">Izilungiselelo %1$s</string>
     <string name="launcher_edit">Hlela</string>
     <string name="launcher_wallpaper">Isithombe sangemuva</string>
     <string name="launcher_search">Cinga</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Ibali</string>
     <string name="launcher_wallpaper_graphite">I-Graphite</string>
     <string name="launcher_wallpaper_failed">Ayikwazanga ukumisa isithombe sangemuva.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>SON</item>
-        <item>MUV</item>
-        <item>SIBI</item>
-        <item>SITH</item>
-        <item>SINE</item>
-        <item>SIHL</item>
-        <item>MGQ</item>
-    </string-array>
     <string name="launcher_grid">Igridi yeSkrini saseKhaya</string>
     <string name="launcher_grid_hint">Izinhlelo zihlelwe kabusha ukuze zilingane negridi entsha. Ayikho i-app esusiwe.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

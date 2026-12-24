@@ -4,12 +4,12 @@ import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.badge.AppBadgeConfig
-import com.phamthang.launcher.badge.BadgeNotificationRepository
-import com.phamthang.launcher.badge.NotificationBucket
-import com.phamthang.launcher.model.LauncherApp
-import com.phamthang.launcher.repository.AppRepository
-import com.phamthang.launcher.utils.IconProvider
+import com.phamthang.launcher.domain.model.badge.AppBadgeConfig
+import com.phamthang.launcher.domain.repository.BadgeNotificationRepository
+import com.phamthang.launcher.domain.model.badge.NotificationBucket
+import com.phamthang.launcher.domain.model.app.LauncherApp
+import com.phamthang.launcher.domain.repository.AppRepository
+import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -84,20 +84,16 @@ class AppBadgeDetailVM @Inject constructor(
 
     fun toggleMaster() {
         if (packageName.isBlank()) return
-        val current = badgeRepository.configFor(packageName)
         viewModelScope.launch {
-            badgeRepository.setAppEnabled(packageName, !current.enabled)
+            badgeRepository.toggleAppEnabled(packageName)
                 .onFailure { _saveFailed.tryEmit(Unit) }
         }
     }
 
     fun toggleBucket(bucket: NotificationBucket) {
         if (packageName.isBlank()) return
-        val current = badgeRepository.configFor(packageName)
-        if (!current.enabled) return
-        val nextEnabled = bucket !in current.buckets
         viewModelScope.launch {
-            badgeRepository.setBucketEnabled(packageName, bucket, nextEnabled)
+            badgeRepository.toggleBucket(packageName, bucket)
                 .onFailure { _saveFailed.tryEmit(Unit) }
         }
     }

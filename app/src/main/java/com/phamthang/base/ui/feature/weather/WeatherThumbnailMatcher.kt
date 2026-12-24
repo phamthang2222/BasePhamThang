@@ -1,8 +1,8 @@
 package com.phamthang.base.ui.feature.weather
 
 import com.phamthang.base.model.WeatherThumbnail
-import com.phamthang.launcher.model.WeatherCondition
-import com.phamthang.launcher.model.WeatherDetailReport
+import com.phamthang.launcher.domain.model.weather.WeatherCondition
+import com.phamthang.launcher.domain.model.weather.WeatherDetailReport
 import java.util.Locale
 
 /** Maps current [WeatherDetailReport] to the best matching thumbnail URL from the API list. */

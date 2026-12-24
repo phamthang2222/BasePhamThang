@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Izincomo zezinhlelo</string>
     <string name="add_widget_button">Engeza i-widget</string>
     <string name="add_widget_failed">Akwazakanga ukwengeza i-widget. Sicela uzame futhi.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Akwazakanga ukugcina ukuhlelwa kwesikrini saseKhaya.</string>
+    <string name="app_is_default">Lolu hlelo luyisikrini sakho saseKhaya sokuzenzakalelayo.</string>
+    <string name="app_is_not_default">Lolu hlelo lusekungeyona isikrini sakho saseKhaya sokuzenzakalelayo.</string>
+    <string name="app_settings_failed">Akwazakanga ukuvula izilungiselelo kule divayisi.</string>
+    <string name="app_open_failed">Akwazakanga ukuvula lolu hlelo.</string>
+    <string name="app_launcher_setup_title">Isiqalisi seSkrini saseKhaya</string>
+    <string name="app_launcher_setup_description">Isikrini saseKhaya esicocekile esinamakhasi ezithonjana ezizungezayo, i-Dock yengilazi, ilabhulali nendawo yokucinga.</string>
+    <string name="app_launcher_set_default_title">Sebenzisa njengeSkrini saseKhaya</string>
+    <string name="app_launcher_open_preview">Vula isikrini saseKhaya</string>
+    <string name="app_library_category_suggestions">Izincomo</string>
+    <string name="app_library_category_recent">Kusanda Kwengezwa</string>
+    <string name="app_library_category_social">Ezokuxhumana</string>
+    <string name="app_library_category_productivity">Ukukhiqiza</string>
+    <string name="app_library_category_image">Isithombe Ne-Videyo</string>
+    <string name="app_library_category_video">Ezokuzijabulisa</string>
+    <string name="app_library_category_audio">Umculo Nomsindo</string>
+    <string name="app_library_category_games">Imidlalo</string>
+    <string name="app_library_category_news">Izindaba Nokufunda</string>
+    <string name="app_library_category_maps">Ezohambo Namamephu</string>
+    <string name="app_library_category_accessibility">Ukufinyeleleka</string>
+    <string name="app_library_category_other">Okunye</string>
 </resources>

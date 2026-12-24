@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">اقتراحات التطبيقات</string>
     <string name="add_widget_button">إضافة عنصر واجهة</string>
     <string name="add_widget_failed">تعذر إضافة عنصر الواجهة. يرجى المحاولة مرة أخرى.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">تعذر حفظ تخطيط الشاشة الرئيسية.</string>
+    <string name="app_is_default">هذا التطبيق هو الشاشة الرئيسية الافتراضية.</string>
+    <string name="app_is_not_default">هذا التطبيق ليس الشاشة الرئيسية الافتراضية بعد.</string>
+    <string name="app_settings_failed">تعذر فتح الإعدادات على هذا الجهاز.</string>
+    <string name="app_open_failed">تعذر فتح هذا التطبيق.</string>
+    <string name="app_launcher_setup_title">مشغل الشاشة الرئيسية</string>
+    <string name="app_launcher_setup_description">شاشة رئيسية أنيقة مع أيقونات دائرية وشريط Dock زجاجي ومكتبة تطبيقات وبحث سريع.</string>
+    <string name="app_launcher_set_default_title">استخدام كشاشة رئيسية</string>
+    <string name="app_launcher_open_preview">فتح الشاشة الرئيسية</string>
+    <string name="app_library_category_suggestions">اقتراحات</string>
+    <string name="app_library_category_recent">المضافة حديثاً</string>
+    <string name="app_library_category_social">وسائل التواصل</string>
+    <string name="app_library_category_productivity">الإنتاجية</string>
+    <string name="app_library_category_image">الصور والفيديو</string>
+    <string name="app_library_category_video">الترفيه</string>
+    <string name="app_library_category_audio">الموسيقى والصوتيات</string>
+    <string name="app_library_category_games">الألعاب</string>
+    <string name="app_library_category_news">الأخبار والقراءة</string>
+    <string name="app_library_category_maps">السفر والخرائط</string>
+    <string name="app_library_category_accessibility">إمكانية الوصول</string>
+    <string name="app_library_category_other">أخرى</string>
 </resources>

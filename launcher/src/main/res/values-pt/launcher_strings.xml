@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Concluído</string>
-    <string name="launcher_settings_app_label">Configuração %1$s</string>
     <string name="launcher_edit">Editar</string>
     <string name="launcher_wallpaper">Papel de parede</string>
     <string name="launcher_search">Pesquisar</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Flor</string>
     <string name="launcher_wallpaper_graphite">Grafite</string>
     <string name="launcher_wallpaper_failed">Não foi possível definir o papel de parede.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>DOM</item>
-        <item>SEG</item>
-        <item>TER</item>
-        <item>QUA</item>
-        <item>QUI</item>
-        <item>SEX</item>
-        <item>SÁB</item>
-    </string-array>
     <string name="launcher_grid">Grade da tela Inicial</string>
     <string name="launcher_grid_hint">Os apps são reorganizados para se ajustarem à nova grade. Nenhum app é removido.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

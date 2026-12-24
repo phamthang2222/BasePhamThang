@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemChangeAppNameBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.domain.model.app.LauncherApp
 
 data class ChangeAppNameRow(
     val app: LauncherApp,

@@ -1,7 +1,7 @@
 package com.phamthang.base.ui.feature.home_layout
 
-import com.phamthang.launcher.model.GridSize
-import com.phamthang.launcher.model.LauncherSettings
+import com.phamthang.launcher.domain.model.home.GridSize
+import com.phamthang.launcher.domain.model.home.LauncherSettings
 
 /** Các lưới chọn được ở màn này. Lưới 5 cột chỉ chọn được trong Chỉnh sửa của launcher. */
 enum class HomeGridOption(val rows: Int, val columns: Int = 4) {

@@ -2,7 +2,7 @@ package com.phamthang.base.ui.feature.theme
 
 import androidx.annotation.StringRes
 import com.phamthang.base.R
-import com.phamthang.launcher.theme.apply.ThemeDownloadException
+import com.phamthang.launcher.domain.model.theme.ThemeDownloadException
 
 /** Tiêu đề khi tab không có mục nào. */
 @get:StringRes

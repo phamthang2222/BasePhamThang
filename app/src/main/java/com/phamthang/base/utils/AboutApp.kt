@@ -7,7 +7,6 @@ import androidx.core.net.toUri
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.phamthang.base.R
 import com.phamthang.base.extention.toast
-import com.phamthang.launcher.R as LauncherR
 
 fun Activity.shareApp() {
     AppOpenManager.getInstance().disableAppResumeWithActivity(javaClass)
@@ -25,5 +24,5 @@ fun Activity.policy() {
     i.data = url.toUri()
     // Máy không có trình duyệt thì báo ngắn thay vì crash.
     runCatching { startActivity(i) }
-        .onFailure { toast(getString(LauncherR.string.launcher_open_failed)) }
+        .onFailure { toast(getString(R.string.app_open_failed)) }
 }

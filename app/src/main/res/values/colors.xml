@@ -150,4 +150,11 @@
     <!-- Badge Notifications -->
     <color name="badge_banner_bg">#F0F6FF</color>
 
+    <!-- App Launcher Resources -->
+    <color name="app_launcher_fallback_bg">#FF1C1C1E</color>
+    <color name="app_launcher_text_secondary">#B3FFFFFF</color>
+    <color name="app_launcher_glass_dark">#99202024</color>
+    <color name="app_launcher_glass_stroke">#4DFFFFFF</color>
+    <color name="app_launcher_accent">#FF0A84FF</color>
+
 </resources>

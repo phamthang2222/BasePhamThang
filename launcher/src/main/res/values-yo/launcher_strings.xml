@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Ti ṣe</string>
-    <string name="launcher_settings_app_label">Eto %1$s</string>
     <string name="launcher_edit">Atunṣe</string>
     <string name="launcher_wallpaper">Awo-orin</string>
     <string name="launcher_search">Wá</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">Ewe</string>
     <string name="launcher_wallpaper_graphite">Grafiti</string>
     <string name="launcher_wallpaper_failed">Ko le fi awo-orin lọ.</string>
-    <string-array name="launcher_weekdays_short">
-        <item>AIK</item>
-        <item>AJE</item>
-        <item>ISE</item>
-        <item>ORO</item>
-        <item>OBO</item>
-        <item>ETI</item>
-        <item>ABA</item>
-    </string-array>
     <string name="launcher_grid">Grid Skirin Ile</string>
     <string name="launcher_grid_hint">Awọn app ti a tun to si aaye tuntun. Ko si app ti a pa rẹ.</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

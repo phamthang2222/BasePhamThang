@@ -17,9 +17,9 @@ import androidx.core.widget.doAfterTextChanged
 import com.phamthang.base.R
 import com.phamthang.base.databinding.DialogAddFolderBinding
 import com.phamthang.base.extention.tap
-import com.phamthang.launcher.library.CustomLibraryFolder
-import com.phamthang.launcher.library.FolderNameValidation
-import com.phamthang.launcher.library.MAX_FOLDER_NAME_LENGTH
+import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
+import com.phamthang.launcher.domain.model.library.FolderNameValidation
+import com.phamthang.launcher.domain.model.library.MAX_FOLDER_NAME_LENGTH
 
 class AddEditFolderDialog(
     private val context: Context,

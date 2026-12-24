@@ -6,7 +6,7 @@ import android.content.Intent
 import com.phamthang.base.ui.default_ui.setting.SettingActivity
 import com.phamthang.base.ui.feature.add_widget.AddWidgetActivity
 import com.phamthang.base.ui.feature.weather.WeatherActivity
-import com.phamthang.launcher.navigation.LauncherNavigator
+import com.phamthang.launcher.presentation.navigation.LauncherNavigator
 import javax.inject.Inject
 
 class LauncherNavigatorImpl @Inject constructor() : LauncherNavigator {

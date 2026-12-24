@@ -3,8 +3,8 @@ package com.phamthang.base.ui.default_ui.setup
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.launcher.setup.LauncherPreloader
-import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
+import com.phamthang.launcher.platform.preload.LauncherPreloader
+import com.phamthang.launcher.domain.repository.LauncherWallpaperRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay

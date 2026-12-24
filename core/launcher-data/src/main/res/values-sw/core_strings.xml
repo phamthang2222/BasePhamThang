@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_settings_app_label">Mipangilio %1$s</string>
+    <string-array name="launcher_weekdays_short">
+        <item>JUM</item>
+        <item>JUM</item>
+        <item>JMN</item>
+        <item>JTN</item>
+        <item>ALH</item>
+        <item>IJN</item>
+        <item>JMO</item>
+    </string-array>
+</resources>

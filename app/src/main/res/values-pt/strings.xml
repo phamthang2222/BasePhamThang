@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Sugestões de apps</string>
     <string name="add_widget_button">Adicionar widget</string>
     <string name="add_widget_failed">Não foi possível adicionar o widget. Tente novamente.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Não foi possível salvar o layout da tela Inicial.</string>
+    <string name="app_is_default">Este app é sua tela Inicial padrão.</string>
+    <string name="app_is_not_default">Este app ainda não é sua tela Inicial padrão.</string>
+    <string name="app_settings_failed">Não foi possível abrir as configurações neste dispositivo.</string>
+    <string name="app_open_failed">Não foi possível abrir este app.</string>
+    <string name="app_launcher_setup_title">Launcher de Tela Inicial</string>
+    <string name="app_launcher_setup_description">Uma tela Inicial limpa com páginas de ícones arredondados, Dock de vidro, Biblioteca de apps e busca rápida.</string>
+    <string name="app_launcher_set_default_title">Usar como tela Inicial</string>
+    <string name="app_launcher_open_preview">Abrir tela Inicial</string>
+    <string name="app_library_category_suggestions">Sugestões</string>
+    <string name="app_library_category_recent">Adicionados recentemente</string>
+    <string name="app_library_category_social">Social</string>
+    <string name="app_library_category_productivity">Produtividade</string>
+    <string name="app_library_category_image">Foto e Vídeo</string>
+    <string name="app_library_category_video">Entretenimento</string>
+    <string name="app_library_category_audio">Música e Áudio</string>
+    <string name="app_library_category_games">Jogos</string>
+    <string name="app_library_category_news">Notícias e Leitura</string>
+    <string name="app_library_category_maps">Viagem e Mapas</string>
+    <string name="app_library_category_accessibility">Acessibilidade</string>
+    <string name="app_library_category_other">Outros</string>
 </resources>

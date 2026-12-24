@@ -285,4 +285,27 @@
     <string name="add_widget_category_app_suggestions">Suggestions d\'apps</string>
     <string name="add_widget_button">Ajouter le widget</string>
     <string name="add_widget_failed">Impossible d\'ajouter le widget. Veuillez réessayer.</string>
+
+    <!-- App Launcher & Library Category Strings -->
+    <string name="app_save_failed">Impossible d\'enregistrer la disposition de l\'écran d\'accueil.</string>
+    <string name="app_is_default">Cette application est votre écran d\'accueil par défaut.</string>
+    <string name="app_is_not_default">Cette application n\'est pas encore votre écran d\'accueil par défaut.</string>
+    <string name="app_settings_failed">Impossible d\'ouvrir les paramètres sur cet appareil.</string>
+    <string name="app_open_failed">Impossible d\'ouvrir cette application.</string>
+    <string name="app_launcher_setup_title">Lanceur d\'écran d\'accueil</string>
+    <string name="app_launcher_setup_description">Un écran d\'accueil épuré avec des pages d\'icônes arrondies, un Dock en verre, une Bibliothèque d\'apps et une recherche rapide.</string>
+    <string name="app_launcher_set_default_title">Utiliser comme écran d\'accueil</string>
+    <string name="app_launcher_open_preview">Ouvrir l\'écran d\'accueil</string>
+    <string name="app_library_category_suggestions">Suggestions</string>
+    <string name="app_library_category_recent">Ajouts récents</string>
+    <string name="app_library_category_social">Réseaux sociaux</string>
+    <string name="app_library_category_productivity">Productivité</string>
+    <string name="app_library_category_image">Photo et vidéo</string>
+    <string name="app_library_category_video">Divertissement</string>
+    <string name="app_library_category_audio">Musique et audio</string>
+    <string name="app_library_category_games">Jeux</string>
+    <string name="app_library_category_news">Actualités et lecture</string>
+    <string name="app_library_category_maps">Voyages et cartes</string>
+    <string name="app_library_category_accessibility">Accessibilité</string>
+    <string name="app_library_category_other">Autres</string>
 </resources>

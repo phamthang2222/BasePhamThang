@@ -26,7 +26,7 @@ import com.phamthang.base.ui.feature.page_transition.PageTransitionActivity
 import com.phamthang.base.ui.feature.theme.ActivityTheme
 import com.phamthang.base.ui.feature.weather.WeatherActivity
 import com.phamthang.base.utils.DefaultLauncherRequester
-import com.phamthang.launcher.utils.DefaultLauncherHelper
+import com.phamthang.launcher.platform.system.DefaultLauncherHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

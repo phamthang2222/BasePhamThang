@@ -1,11 +1,11 @@
 package com.phamthang.launcher
 
-import com.phamthang.launcher.model.GridItem
-import com.phamthang.launcher.model.HomeLayout
-import com.phamthang.launcher.model.HomeWidget
-import com.phamthang.launcher.model.WidgetKind
-import com.phamthang.launcher.ui.LauncherUiState
-import com.phamthang.launcher.utils.HomeLayoutReducer
+import com.phamthang.launcher.domain.model.home.GridItem
+import com.phamthang.launcher.domain.model.home.HomeLayout
+import com.phamthang.launcher.domain.model.home.HomeWidget
+import com.phamthang.launcher.domain.model.home.WidgetKind
+import com.phamthang.launcher.presentation.home.state.LauncherUiState
+import com.phamthang.launcher.domain.logic.HomeLayoutReducer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +54,7 @@ class RemoveManyTest {
 
     @Test
     fun selectedOnHome_ignoresAppsNoLongerOnAPage() {
-        val state = LauncherUiState(layout = layout, isSelectMode = true, selectedKeys = setOf("a", widget, "d", "gone"))
+        val state = LauncherUiState.Ready(layout = layout, isSelectMode = true, selectedKeys = setOf("a", widget, "d", "gone"))
         assertEquals(setOf("a", widget), state.selectedOnHome)
     }
 }

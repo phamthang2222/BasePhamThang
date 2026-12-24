@@ -34,7 +34,7 @@ import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.permission.PermissionActivity
 import com.phamthang.base.ui.default_ui.setup.SetupActivity
 import com.phamthang.launcher.ui.LauncherActivity
-import com.phamthang.launcher.utils.DefaultLauncherHelper
+import com.phamthang.launcher.platform.system.DefaultLauncherHelper
 import com.phamthang.base.ui.default_ui.wellcome.WelcomeActivity
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.organic.TechManager

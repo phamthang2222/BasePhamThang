@@ -9,9 +9,9 @@ import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.applyErrorRes
 import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewItem
 import com.phamthang.base.ui.feature.theme.detail.adapter.toIconPreviews
-import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.apply.ThemeApplyRepository
-import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.domain.repository.ThemeCatalogRepository
+import com.phamthang.launcher.domain.repository.ThemeApplyRepository
+import com.phamthang.launcher.domain.model.theme.ThemeItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow

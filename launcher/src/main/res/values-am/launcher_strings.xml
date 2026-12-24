@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">ተጠናቋል</string>
-    <string name="launcher_settings_app_label">ቅንብር %1$s</string>
     <string name="launcher_edit">አርትዕ</string>
     <string name="launcher_wallpaper">የግድግዳ ወረቀት</string>
     <string name="launcher_search">ፈልግ</string>
@@ -58,15 +57,6 @@
     <string name="launcher_wallpaper_blossom">አበባ</string>
     <string name="launcher_wallpaper_graphite">ግራፋይት</string>
     <string name="launcher_wallpaper_failed">የግድግዳ ወረቀቱን ማዘጋጀት አልተቻለም።</string>
-    <string-array name="launcher_weekdays_short">
-        <item>እሁድ</item>
-        <item>ሰኞ</item>
-        <item>ማክሰኞ</item>
-        <item>ረቡዕ</item>
-        <item>ሐሙስ</item>
-        <item>አርብ</item>
-        <item>ቅዳሜ</item>
-    </string-array>
     <string name="launcher_grid">የመነሻ ማያ ገጽ ግሪድ</string>
     <string name="launcher_grid_hint">መተግበሪያዎች ከአዲሱ ግሪድ ጋር እንዲስማሙ እንደገና ይደራጃሉ። ምንም መተግበሪያ አይሰረዝም።</string>
     <string name="launcher_grid_option">%1$d × %2$d</string>

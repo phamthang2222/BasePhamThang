@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Done</string>
-    <!-- Mục mở màn Setting trong danh sách app; %1$s là tên app. -->
-    <string name="launcher_settings_app_label">Setting %1$s</string>
     <string name="launcher_edit">Edit</string>
     <string name="launcher_wallpaper">Wallpaper</string>
     <string name="launcher_search">Search</string>
@@ -60,16 +58,6 @@
     <string name="launcher_wallpaper_blossom">Blossom</string>
     <string name="launcher_wallpaper_graphite">Graphite</string>
     <string name="launcher_wallpaper_failed">Could not set the wallpaper.</string>
-    <!-- Thứ trên icon Lịch, theo Calendar.DAY_OF_WEEK (Chủ nhật trước) -->
-    <string-array name="launcher_weekdays_short">
-        <item>SUN</item>
-        <item>MON</item>
-        <item>TUE</item>
-        <item>WED</item>
-        <item>THU</item>
-        <item>FRI</item>
-        <item>SAT</item>
-    </string-array>
     <!-- Lưới và hiệu ứng chuyển trang -->
     <string name="launcher_grid">Home Screen Grid</string>
     <string name="launcher_grid_hint">Apps are rearranged in order to fit the new grid. No app is removed.</string>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_settings_app_label">Eto %1$s</string>
+    <string-array name="launcher_weekdays_short">
+        <item>AIK</item>
+        <item>AJE</item>
+        <item>ISE</item>
+        <item>ORO</item>
+        <item>OBO</item>
+        <item>ETI</item>
+        <item>ABA</item>
+    </string-array>
+</resources>

@@ -6,8 +6,8 @@ import com.phamthang.base.repository.WallpaperRepository
 import com.phamthang.base.repository.WallpaperRepositoryImpl
 import com.phamthang.base.repository.WeatherThumbnailRepository
 import com.phamthang.base.repository.WeatherThumbnailRepositoryImpl
-import com.phamthang.launcher.locale.AppLanguage
-import com.phamthang.launcher.navigation.LauncherNavigator
+import com.phamthang.launcher.domain.repository.AppLanguage
+import com.phamthang.launcher.presentation.navigation.LauncherNavigator
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

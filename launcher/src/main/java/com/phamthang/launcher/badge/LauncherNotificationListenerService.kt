@@ -9,10 +9,13 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import com.phamthang.launcher.domain.model.badge.ActiveNotificationInfo
+import com.phamthang.launcher.domain.model.badge.NotificationBucket
+import com.phamthang.launcher.domain.repository.BadgeNotificationRepository
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface BadgeListenerEntryPoint {
+internal interface BadgeListenerEntryPoint {
     fun badgeRepository(): BadgeNotificationRepository
 }
 
