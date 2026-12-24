@@ -3,29 +3,27 @@ package com.phamthang.launcher.ui.dialog
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import com.phamthang.launcher.databinding.ViewLauncherReadyDialogBinding
-import com.phamthang.launcher.glass.HomeBlurController
-import com.phamthang.launcher.glass.OverlayStyle
 import com.phamthang.launcher.ui.motion.LauncherMotion
 
 /**
- * Hộp thoại kính "Ready to try it out?" thay cho banner cũ: hiện khi app chưa là
- * Màn hình chính mặc định. "Đặt làm mặc định" mở hộp thoại hệ thống, "Để sau" chỉ đóng lần này.
+ * Hộp thoại "Ready to try it out?" (Figma 30014:33070): hiện khi app chưa là Màn hình chính mặc định.
+ * Thẻ trắng trên lớp tối, màn Home phía sau vẫn rõ nét.
+ * "Set as Default" mở hộp thoại hệ thống, "Later" chỉ đóng lần này.
  */
 class ReadyToTryDialog(
     private val root: FrameLayout,
-    private val blurController: HomeBlurController,
+//    private val blurController: HomeBlurController,
 ) {
     private var binding: ViewLauncherReadyDialogBinding? = null
 
     val isShowing: Boolean get() = binding != null
 
-    /** Hiện hộp thoại; [onSetDefault] chạy khi bấm "Đặt làm mặc định". */
+    /** Hiện hộp thoại; [onSetDefault] chạy khi bấm "Set as Default". */
     fun show(onSetDefault: () -> Unit) {
         if (isShowing) return
         val context = root.context
         val view = ViewLauncherReadyDialogBinding.inflate(LayoutInflater.from(context), root, false)
-        OverlayStyle.applyScrim(view.readyBackdrop, blurController)
-        OverlayStyle.applyCard(view.readyCard, blurController)
+        view.ivReadyIcon.setImageDrawable(context.applicationInfo.loadIcon(context.packageManager))
         view.btnReadySetDefault.setOnClickListener {
             dismiss()
             onSetDefault()
@@ -35,7 +33,6 @@ class ReadyToTryDialog(
 
         root.addView(view.root)
         binding = view
-        blurController.setBlurred(this, true)
 
         view.root.alpha = 0f
         view.root.animate().alpha(1f).setDuration(FADE_MS).start()
@@ -45,11 +42,10 @@ class ReadyToTryDialog(
             .setInterpolator(LauncherMotion.EMPHASIZED).start()
     }
 
-    /** Đóng hộp thoại và trả lại màn Home rõ nét. */
+    /** Đóng hộp thoại. */
     fun dismiss() {
         val view = binding ?: return
         binding = null
-        blurController.setBlurred(this, false)
         view.root.isClickable = false
         view.root.animate().alpha(0f).setDuration(FADE_MS).withEndAction { root.removeView(view.root) }.start()
     }

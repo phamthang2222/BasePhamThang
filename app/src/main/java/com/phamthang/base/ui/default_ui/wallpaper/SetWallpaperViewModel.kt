@@ -3,8 +3,6 @@ package com.phamthang.base.ui.default_ui.wallpaper
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
-import com.phamthang.launcher.wallpaper.WallpaperPreset
-import com.phamthang.launcher.wallpaper.WallpaperPresets
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SetWallpaperUiState(
-    val presets: List<WallpaperPreset> = WallpaperPresets.ALL,
+    val wallpapers: List<SetupWallpaper> = SetupWallpapers.ALL,
     val selectedIndex: Int = 0,
     val isApplying: Boolean = false,
 )
@@ -40,18 +38,20 @@ class SetWallpaperViewModel @Inject constructor(
 
     fun select(index: Int) {
         _uiState.update { state ->
-            if (index !in state.presets.indices) state else state.copy(selectedIndex = index)
+            if (index !in state.wallpapers.indices) state else state.copy(selectedIndex = index)
         }
     }
 
     /** Đặt hình nền đang chọn cho cả Màn hình chính và màn khóa. */
     fun apply(screenWidth: Int, screenHeight: Int) {
         val state = _uiState.value
-        val preset = state.presets.getOrNull(state.selectedIndex) ?: return
+        val wallpaper = state.wallpapers.getOrNull(state.selectedIndex) ?: return
         if (state.isApplying || screenWidth <= 0 || screenHeight <= 0) return
         _uiState.update { it.copy(isApplying = true) }
         viewModelScope.launch {
-            val result = wallpaperRepository.applyPreset(preset, screenWidth, screenHeight, alsoLockScreen = true)
+            val result = wallpaperRepository.applyAsset(
+                wallpaper.assetPath, screenWidth, screenHeight, alsoLockScreen = true,
+            )
             _uiState.update { it.copy(isApplying = false) }
             _events.emit(if (result.isSuccess) SetWallpaperEvent.Applied else SetWallpaperEvent.Failed)
         }

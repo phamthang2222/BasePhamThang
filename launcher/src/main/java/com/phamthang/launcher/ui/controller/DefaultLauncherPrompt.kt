@@ -35,7 +35,7 @@ class DefaultLauncherPrompt(
     private val roleRequest =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { skipNext = true }
 
-    /** Gọi ở onResume. Chờ Home vẽ xong mới hiện, để lớp kính của hộp thoại chụp được màn hình. */
+    /** Gọi ở onResume. Chờ Home vẽ xong mới hiện hộp thoại. */
     fun schedule() {
         cancel()
         if (skipNext) {

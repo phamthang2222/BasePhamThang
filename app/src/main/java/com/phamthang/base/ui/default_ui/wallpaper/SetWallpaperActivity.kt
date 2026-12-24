@@ -1,6 +1,5 @@
 package com.phamthang.base.ui.default_ui.wallpaper
 
-import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,7 +14,7 @@ import com.phamthang.base.databinding.ItemSetupWallpaperBinding
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.tap
 import com.phamthang.base.ui.default_ui.setup.SetupActivity
-import com.phamthang.launcher.wallpaper.WallpaperPreset
+import com.phamthang.base.ui.feature.theme.loadThemeImage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.abs
 import kotlin.math.min
@@ -23,6 +22,7 @@ import kotlin.math.min
 /**
  * Màn "Select wallpaper" trong luồng cài đặt lần đầu (sau Permission, trước Setup "Hello"),
  * theo Figma APP92: carousel thẻ hình nền, thẻ giữa có viền xanh, chấm chỉ trang, nút "Set Wallpaper".
+ * Danh sách gồm các ảnh trong assets/theme/wallpapers, xem [SetupWallpapers].
  * Không có nút bỏ qua; hình nền được đặt cho cả Màn hình chính và màn khóa.
  */
 @AndroidEntryPoint
@@ -36,9 +36,9 @@ class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWall
         ActivitySetWallpaperBinding.inflate(layoutInflater)
 
     override fun initView() {
-        val presets = viewModel.uiState.value.presets
-        setupCarousel(presets)
-        setupDots(presets.size)
+        val wallpapers = viewModel.uiState.value.wallpapers
+        setupCarousel(wallpapers)
+        setupDots(wallpapers.size)
         binding.btnSetWallpaper.tap {
             viewModel.apply(binding.root.width, binding.root.height)
         }
@@ -58,7 +58,7 @@ class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWall
         }
     }
 
-    private fun setupCarousel(presets: List<WallpaperPreset>) {
+    private fun setupCarousel(wallpapers: List<SetupWallpaper>) {
         val res = resources
         val cardWidth = res.getDimension(R.dimen.setup_card_width)
         val inset = res.getDimension(R.dimen.setup_card_inset)
@@ -71,7 +71,7 @@ class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWall
         val pull = cardWidth - centerDistance
 
         binding.vpWallpapers.apply {
-            adapter = WallpaperCardAdapter(presets) { position -> currentItem = position }
+            adapter = WallpaperCardAdapter(wallpapers) { position -> currentItem = position }
             offscreenPageLimit = 2
             (getChildAt(0) as? RecyclerView)?.apply {
                 clipToPadding = false
@@ -137,7 +137,7 @@ class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWall
 
     /** Thẻ hình nền trong carousel; bấm vào thẻ bên cạnh thì cuộn tới thẻ đó. */
     private class WallpaperCardAdapter(
-        private val presets: List<WallpaperPreset>,
+        private val wallpapers: List<SetupWallpaper>,
         private val onClick: (Int) -> Unit,
     ) : RecyclerView.Adapter<WallpaperCardAdapter.Holder>() {
 
@@ -150,18 +150,16 @@ class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWall
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val preset = presets[position]
-            holder.binding.cardImage.setImageDrawable(
-                GradientDrawable(GradientDrawable.Orientation.TL_BR, preset.colors.toIntArray())
-            )
-            holder.binding.root.contentDescription = holder.itemView.context.getString(preset.nameRes)
+            val wallpaper = wallpapers[position]
+            holder.binding.cardImage.loadThemeImage(wallpaper.imageUrl, SetupWallpapers.IMAGE_VERSION)
+            holder.binding.root.contentDescription = holder.itemView.context.getString(wallpaper.nameRes)
             holder.binding.root.setOnClickListener {
                 val index = holder.bindingAdapterPosition
                 if (index != RecyclerView.NO_POSITION) onClick(index)
             }
         }
 
-        override fun getItemCount(): Int = presets.size
+        override fun getItemCount(): Int = wallpapers.size
     }
 
     private companion object {

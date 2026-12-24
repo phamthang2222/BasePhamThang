@@ -19,7 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Làm mờ cả màn Home khi mở lớp phủ (menu nhấn giữ, tìm kiếm, bảng chọn, folder Thư viện).
+ * Làm mờ cả màn Home khi mở lớp phủ (tìm kiếm, bảng chọn, folder Thư viện).
+ * Menu và hộp thoại không làm mờ, chỉ phủ lớp tối.
  *
  * Trước đây màn Home được làm mờ trực tiếp bằng RenderEffect (và blur cửa sổ của hệ thống), với bán kính
  * đổi ở từng khung hình: GPU phải blur toàn màn hình liên tục nên rất lag. Giờ làm như các launcher lớn:
@@ -31,7 +32,7 @@ import kotlinx.coroutines.withContext
  * Không có ảnh nền mờ thì lớp mờ trong suốt ở chỗ hình nền: màn Home thật phải mờ dần đi cùng lúc,
  * nếu không icon nét sẽ lộ ra qua lớp mờ.
  *
- * Nhiều lớp phủ có thể cùng yêu cầu (ví dụ menu mở trên màn tìm kiếm): chỉ bỏ mờ khi
+ * Nhiều lớp phủ có thể cùng yêu cầu (ví dụ mở bảng chọn khi màn tìm kiếm chưa đóng hẳn): chỉ bỏ mờ khi
  * không còn lớp nào cần.
  */
 class HomeBlurController(

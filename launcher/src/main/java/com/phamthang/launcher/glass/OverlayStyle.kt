@@ -4,7 +4,8 @@ import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 
 /**
- * Cách tô nền chung cho mọi lớp phủ (menu, bảng chọn, hộp thoại, tìm kiếm, folder).
+ * Cách tô nền chung cho các lớp phủ có làm mờ màn Home (bảng chọn, tìm kiếm, folder).
+ * Menu và hộp thoại không dùng: chúng chỉ phủ màu launcher_dialog_scrim.
  *
  * Có hai trường hợp, tuỳ [HomeBlurController.blursWallpaper]:
  * - Đọc được hình nền: phía sau đã có ảnh màn hình làm mờ, lớp phủ chỉ thêm một lớp tối trong suốt.
@@ -30,7 +31,7 @@ object OverlayStyle {
         scrim.backdropAlpha = scrimBackdropAlpha(blurController)
     }
 
-    /** Tô thẻ kính chứa nội dung (menu, bảng, hộp thoại): chỉ tự vẽ ảnh nền khi phía sau chưa mờ. */
+    /** Tô thẻ kính chứa nội dung (bảng chọn): chỉ tự vẽ ảnh nền khi phía sau chưa mờ. */
     fun applyCard(card: GlassView, blurController: HomeBlurController) {
         card.backdropAlpha = if (blurController.blursWallpaper) 0f else 1f
     }

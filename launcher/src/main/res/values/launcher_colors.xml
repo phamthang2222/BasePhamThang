@@ -73,7 +73,8 @@
     <color name="launcher_sheet_button_danger_bg">#FFFAFAFA</color>
     <color name="launcher_sheet_button_plain">#FFE8E8E8</color>
     <color name="launcher_app_menu_divider">#40E8E8E8</color>
-    <color name="launcher_delete_scrim">#80141414</color>
+    <!-- Lớp tối phủ màn Home khi mở menu hoặc hộp thoại (Figma "Background A": #141414, 50%) -->
+    <color name="launcher_dialog_scrim">#80141414</color>
     <color name="launcher_primary_gradient_start">#FF2547F3</color>
     <color name="launcher_primary_gradient_end">#FF0D33F2</color>
     <!-- Ô chọn ở chế độ chọn nhiều app -->

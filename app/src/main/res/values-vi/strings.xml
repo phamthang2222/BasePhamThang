@@ -4,6 +4,10 @@
     <string name="setup_wallpaper_apply">Đặt hình nền</string>
     <string name="setup_wallpaper_applying">Đang đặt hình nền…</string>
     <string name="setup_wallpaper_failed">Không đặt được hình nền. Vui lòng thử lại.</string>
+    <string name="setup_wallpaper_waves">Sóng</string>
+    <string name="setup_wallpaper_jade_peaks">Núi ngọc</string>
+    <string name="setup_wallpaper_solar_dunes">Đồi cát nắng</string>
+    <string name="setup_wallpaper_violet_orbit">Quỹ đạo tím</string>
     <string name="setup_hello">Xin chào</string>
     <string name="setup_preparing">Đang chuẩn bị Màn hình chính…</string>
     <string name="setup_try_now">Trải nghiệm ngay</string>

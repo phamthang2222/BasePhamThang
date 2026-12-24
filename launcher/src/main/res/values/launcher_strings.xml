@@ -13,9 +13,9 @@
     <string name="launcher_set_default_message">Set this app as your default Home app to replace the current launcher.</string>
     <string name="launcher_set_default_action">Set</string>
     <string name="launcher_ready_title">Ready to try it out?</string>
-    <string name="launcher_ready_message">Set this app as your default Home app to see this Home screen every time you press Home.</string>
-    <string name="launcher_ready_action">Set as default</string>
-    <string name="launcher_ready_later">Not now</string>
+    <string name="launcher_ready_message">Set us as your default launcher to explore beautiful icons, widgets, and more.</string>
+    <string name="launcher_ready_action">Set as Default</string>
+    <string name="launcher_ready_later">Later</string>
     <string name="launcher_is_default">This app is your default Home screen.</string>
     <string name="launcher_is_not_default">This app is not your default Home screen yet.</string>
     <string name="launcher_open_preview">Open Home screen</string>

@@ -91,8 +91,9 @@
     <!-- Chiều cao tối thiểu thanh chỉnh sửa (thay chỗ thanh trạng thái khi sửa màn Home) -->
     <dimen name="launcher_edit_bar_min_height">40dp</dimen>
     <dimen name="launcher_edit_bar_side_padding">16dp</dimen>
-    <!-- Hộp thoại "Ready to try it out?" -->
-    <dimen name="launcher_ready_dialog_width">300dp</dimen>
+    <!-- Hộp thoại "Ready to try it out?" (Figma 30014:33070) -->
+    <dimen name="launcher_ready_dialog_width">328dp</dimen>
+    <dimen name="launcher_ready_icon_size">64dp</dimen>
     <!-- Menu nhấn giữ app (Figma 30049:68291) -->
     <dimen name="launcher_app_menu_min_width">158dp</dimen>
     <dimen name="launcher_app_menu_radius">16dp</dimen>

@@ -1,78 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hộp thoại kính "Ready to try it out?": mời người dùng đặt app làm Màn hình chính mặc định -->
+<!-- Hộp thoại "Ready to try it out?": mời đặt app làm Màn hình chính mặc định (Figma 30014:33070) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/launcher_dialog_scrim"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:paddingHorizontal="16dp">
 
-    <com.phamthang.launcher.glass.GlassView
-        android:id="@+id/readyBackdrop"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:glassStroke="@android:color/transparent"
-        app:glassTint="@color/launcher_overlay_scrim" />
-
-    <com.phamthang.launcher.glass.GlassView
+    <LinearLayout
         android:id="@+id/readyCard"
         android:layout_width="@dimen/launcher_ready_dialog_width"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:background="@drawable/bg_launcher_delete_card"
         android:clickable="true"
+        android:elevation="@dimen/launcher_menu_elevation"
         android:focusable="true"
-        app:glassCornerRadius="28dp"
-        app:glassTint="@color/launcher_glass_menu">
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-        <LinearLayout
+        <!-- Icon của chính app, gán trong code để luôn khớp logo hiện tại -->
+        <ImageView
+            android:id="@+id/ivReadyIcon"
+            android:layout_width="@dimen/launcher_ready_icon_size"
+            android:layout_height="@dimen/launcher_ready_icon_size"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            tools:src="@tools:sample/avatars" />
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="16dp">
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/launcher_inter_semibold"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/launcher_ready_title"
+            android:textColor="@color/launcher_sheet_text"
+            android:textSize="20sp"
+            app:lineHeight="28sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:text="@string/launcher_ready_title"
-                android:textColor="@color/launcher_text"
-                android:textSize="20sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:breakStrategy="balanced"
+            android:fontFamily="@font/launcher_inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/launcher_ready_message"
+            android:textColor="@color/launcher_sheet_text_secondary"
+            android:textSize="16sp"
+            app:lineHeight="24sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="sans-serif"
-                android:gravity="center"
-                android:lineSpacingExtra="2dp"
-                android:text="@string/launcher_ready_message"
-                android:textColor="@color/launcher_text_secondary"
-                android:textSize="14sp" />
+        <TextView
+            android:id="@+id/btnReadySetDefault"
+            style="@style/LauncherDialogButton"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_launcher_button_primary"
+            android:text="@string/launcher_ready_action"
+            android:textColor="@color/launcher_text" />
 
-            <TextView
-                android:id="@+id/btnReadySetDefault"
-                style="@style/LauncherPillButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_launcher_pill_accent"
-                android:text="@string/launcher_ready_action"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/btnReadyLater"
-                style="@style/LauncherPillButton"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="6dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:text="@string/launcher_ready_later"
-                android:textColor="@color/launcher_text_secondary"
-                android:textSize="15sp" />
-        </LinearLayout>
-    </com.phamthang.launcher.glass.GlassView>
+        <TextView
+            android:id="@+id/btnReadyLater"
+            style="@style/LauncherDialogButton"
+            android:layout_marginTop="8dp"
+            android:text="@string/launcher_ready_later"
+            android:textColor="@color/launcher_primary_gradient_start" />
+    </LinearLayout>
 </FrameLayout>

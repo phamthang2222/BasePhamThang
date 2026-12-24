@@ -231,9 +231,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Các lớp phủ mở đè lên Home. */
     private fun createOverlays() {
         overlays = LauncherOverlays(
-            readyDialog = ReadyToTryDialog(binding.rootLauncher, blurController),
+            readyDialog = ReadyToTryDialog(binding.rootLauncher),
             deleteDialog = DeleteDialog(binding.rootLauncher),
-            contextMenu = GlassContextMenu(binding.rootLauncher, blurController),
+            contextMenu = GlassContextMenu(binding.rootLauncher),
             wallpaperPicker = WallpaperPickerPanel(binding.rootLauncher, blurController),
             optionSheet = GlassOptionSheet(binding.rootLauncher, blurController),
             libraryFolder = LibraryFolderOverlay(binding.libraryFolder, blurController, this),

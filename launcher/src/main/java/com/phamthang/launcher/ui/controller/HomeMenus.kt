@@ -40,7 +40,7 @@ class HomeMenus(
 ) {
     private val resources = context.resources
 
-    /** Menu của nút Sửa trên thanh chỉnh sửa. */
+    /** Menu của nút Sửa trên thanh chỉnh sửa (Figma 30037:44399). */
     fun showEditMenu(anchor: View) {
         val items = listOf(
             GlassContextMenu.Item(ADD_WIDGET, R.string.launcher_widget_add, R.drawable.ic_launcher_menu_widget),
@@ -63,9 +63,10 @@ class HomeMenus(
         })
     }
 
-    /** Menu khi nhấn giữ icon (Figma 30049:68291): icon được nhấc lên trên nền mờ, bảng trắng bên cạnh. */
+    /** Menu khi nhấn giữ icon (Figma 30049:68291): icon được nhấc lên trên lớp tối, bảng trắng bên cạnh. */
     fun showAppMenu(app: LauncherApp, anchor: View) {
-        contextMenu.show(anchor, appMenuItems(app), liftedIcon(app, anchor), GlassContextMenu.Style.APP) { item ->
+        val minWidth = resources.getDimensionPixelSize(R.dimen.launcher_app_menu_min_width)
+        contextMenu.show(anchor, appMenuItems(app), liftedIcon(app, anchor), minWidth) { item ->
             when (item.id) {
                 REMOVE_APP -> appDelete.askDelete(app)
                 EDIT -> viewModel.enterEditMode()
