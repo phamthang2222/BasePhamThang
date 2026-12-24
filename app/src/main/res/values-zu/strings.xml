@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Iya kuzilungiselelo</string>
+    <string name="Your_opinion_matter_to_us">Umbono wakho ubalulekile kithina!</string>
+    <string name="If_you_enjoy_our">Uma ujabulela i-%s yethu, ungathanda uk usilinganisa ku-Google Play?</string>
+    <string name="not_now">Hhayi manje</string>
+    <string name="Rate_Us">Silinganise</string>
+    <string name="Please_feedback">Sicela usiphe umbono</string>
+    <string name="start">Qala</string>
+    <string name="_continue">Qhubeka</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Lolu hlelo lokusebenza ludinga izimvume ezingezansi ukuze lusebenze kahle</string>
+    <string name="language">Ulimi</string>
+    <string name="this_action_may_contain_advertising">Lesi senzo singase sibandakanye izikhangiso</string>
+    <string name="no_internet">Ayikho inthanethi</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Alukho uxhumano lwe-inthanethi!\nSicela uhlole uxhumano lwakho lwe-inthanethi!</string>
+    <string name="try_again">Zama futhi</string>
+    <string name="welcome">Siyakwamukela futhi</string>
+    <string name="thank_you_for_choosing_us">Siyabonga ngokusikhetha</string>
+    <string name="get_start_now">Qala manje</string>
+    <string name="new_update_available">🚀 Isibuyekezo esisha siyatholakala!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Buyekeza manje ukuze uthole ulwazi olushelelayo nokusebenza okungcono. ⚡</string>
+    <string name="update_now">Buyekeza Manje</string>
+    <string name="no">Cha</string>
+    <string name="update_application_fail">Ukubuyekeza uhlelo kuhlulekile!</string>
+    <string name="update_application_success">Uhlelo lubuyekezwe ngempumelelo!</string>
+    <string name="request_update_application_fail">Isicelo sokubuyekeza sibuyele emuva!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Imiphumela ayikwazi ukubuyekezwa – hlola inthanethi yakho!</string>
+    <string name="updated_and_ready_welcome_back">Kubuyekeziwe futhi sekukulungele – siyakwamukela kabusha!</string>
+    <string name="loading">Ilayisha (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Sicela ukhethe ulimi ukuze uqhubeke</string>
+    <string name="title_intro_1">Hlobisa Isikrini Sakho</string>
+    <string name="title_intro_2">Ama-Widget Alula</string>
+    <string name="title_intro_3">Yenza Izinhlelo Zibe Ezakho</string>
+    <string name="title_intro_4">Izihloko Zazo Zonke Izitayela</string>
+    <string name="content_intro_1">Khetha izihloko, izithonjana nezithombe zangemuva ezihambisana nesitayela sakho</string>
+    <string name="content_intro_2">Hlola isimo sezulu, usuku, isikhathi nebhethri kusukela esikrinini sakho sasekhaya</string>
+    <string name="content_intro_3">Shintsha amagama nezithonjana zezinhlelo esikrinini sakho sasekhaya</string>
+    <string name="content_intro_4">Shintsha phakathi kwezihloko ezahlukene ukuze uvuselele isikrini sakho sasekhaya</string>
+    <string name="permission">Imvume</string>
+    <string name="grant_per">Sicela unikeze izimvume ezigcwele ukuze uthole ulwazi olungcono lwaseluhlelweni.</string>
+    <string name="home">Ikhaya</string>
+    <string name="statistic">Izibalo</string>
+    <string name="settings">Izilungiselelo</string>
+    <string name="version">Inguqulo: %s</string>
+
+    <string name="content_permission">Lolu hlelo lokusebenza ludinga izimvume ezingezansi ukuze lusebenze kahle</string>
+    <string name="label_permission">Imvume</string>
+    <string name="permission_location_row">Indawo ye-Widget YezeZulu</string>
+    <string name="permission_calendar_row">Imicimbi ye-Widget Yekhalenda</string>
+    <string name="intro_next">Okulandelayo</string>
+    <string name="apply_lfo">Simisa izintandokazi zakho zolimi.</string>
+    <string name="title_apply_lfo">Kusetshenziswa izilungiselelo zakho zolimi</string>
+    <string name="unlock_function">Vula izinto ezilandiwe</string>
+    <string name="main_reword">Buka isikhangiso manje ukuze uvule\nizinsiza zezithombe zangemuva eziwedwana!</string>
+    <string name="watch_video">Buka Ividiyo</string>
+    <string name="content_2_reward_1">Buka izikhangiso zamavidiyo angu-2\nukuze uvule zonke izinto</string>
+    <string name="content_2_reward_2">Buka izikhangiso zamavidiyo angu-2 ukuze uvule zonke izinto kulesi sigaba</string>
+    <string name="label_rate">Linganisa</string>
+    <string name="label_share">Yabelana</string>
+    <string name="label_private_policy">Inqubomgomo Yobumfihlo</string>
+    <string name="setting">Izilungiselelo</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Khetha isithombe sangemuva</string>
+    <string name="setup_wallpaper_apply">Misa Isithombe Sangemuva</string>
+    <string name="setup_wallpaper_applying">Kumiswa isithombe sangemuva…</string>
+    <string name="setup_wallpaper_failed">Ayikwazanga ukumisa isithombe sangemuva. Sicela uzame futhi.</string>
+    <string name="setup_wallpaper_waves">Amagagasi</string>
+    <string name="setup_wallpaper_jade_peaks">Izintaba ze-Jade</string>
+    <string name="setup_wallpaper_solar_dunes">Izinqaba zeLanga</string>
+    <string name="setup_wallpaper_violet_orbit">I-Orbit ye-Violet</string>
     <string name="setup_hello">Sawubona</string>
+    <string name="setup_preparing">Kulungiswa Isikrini Sakho Sasekhaya…</string>
+    <string name="setup_try_now">Hlola Ifoni Yakho</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Isihloko</string>
+    <string name="setting_weather">Isimo sezulu</string>
+    <string name="setting_customize">Yenza ngokwezifiso</string>
+    <string name="setting_default_other">Ukuhlelwa kwaseKhaya</string>
+    <string name="setting_change_app_name">Shintsha igama le-app</string>
+    <string name="setting_change_app_icon">Shintsha isithonjana se-app</string>
+    <string name="setting_display">Isibonisi</string>
+    <string name="setting_general">Jikelele</string>
+    <string name="setting_page_transition">Isiphumo sokushintsha ikhasi</string>
+    <string name="setting_app_library">Ilabhulali Yezinhlelo</string>
+    <string name="setting_hidden_apps">Izinhlelo ezifihliwe</string>
+    <string name="setting_badge_notifications">Izaziso ze-Badge</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Hlola isibonisi sohlelo lakho</string>
+    <string name="setting_banner_action">Hlola Manje</string>
+    <string name="general_default_launcher">Isiqalisi sokuzenzakalelayo</string>
+    <string name="general_privacy_policy">Inqubomgomo Yobumfihlo</string>
+    <string name="setting_version">Inguqulo %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Azikho izinhlelo ezifihliwe. Cindezela ubambe i-app esikrinini saseKhaya, bese uthinta Fihla I-app.</string>
+    <string name="hidden_apps_unhide">Bona futhi</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Ukuhlelwa kwaseKhaya</string>
+    <string name="home_layout_screen_grid">Igridi yesikrini</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Fihla ukuzulazula</string>
+    <string name="home_layout_hide_navigation_desc">Fihla ibha yesistimu eKhaya</string>
+    <string name="home_layout_auto_arrange">Hlela ngokuzenzakalelayo</string>
+    <string name="home_layout_auto_arrange_desc">Gwalisa izikhala ezingenalutho eKhaya</string>
+    <string name="home_layout_hide_app_name">Fihla igama le-app</string>
+    <string name="home_layout_hide_app_name_desc">Bonisa izithonjana ngaphandle kwamalebula</string>
+    <string name="home_layout_flexible_text_size">Usayizi wombhalo oguquguqukayo</string>
+    <string name="home_layout_flexible_text_size_desc">Yenza usayizi wamalebula we-app uzilungise ngokuzenzakalelayo</string>
+    <string name="home_layout_text_size">Usayizi wombhalo</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Isimo sezulu</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Indawo ayitholakali</string>
+    <string name="weather_tap_enable_location">Thinta ukuze uvule indawo</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">P:%1$s  P:%2$s</string>
+    <string name="weather_hourly_forecast">Isibikezelo Sawo Wonke Amahora</string>
+    <string name="weather_hourly_summary_empty">Vula indawo ukuze ubuke isibikezelo samahora</string>
+    <string name="weather_daily_forecast">Isibikezelo Sansuku Zonke</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_pressure">Ukucindezela</string>
+    <string name="weather_humidity">Ukuswakama</string>
+    <string name="weather_rain_rate">Izinga Lemvula</string>
+    <string name="weather_visibility">Ukubonakala</string>
+    <string name="weather_precipitation">Imvula</string>
+    <string name="weather_wind">Umoya</string>
+    <string name="weather_wind_speed">Isivinini Somoya</string>
+    <string name="weather_wind_gusts">Izingqungqulu Zomoya</string>
+    <string name="weather_wind_direction">Indlela Umoya Owหน้า Ngayo</string>
+    <string name="weather_real_feel">Umuzwa Weqiniso</string>
+    <string name="weather_sunset">Ukushona KweLanga</string>
+    <string name="weather_sunrise_at">Ilanga liphuma ngo-%1$s</string>
+    <string name="weather_cloud_cover">Isivikelo Samafu</string>
+    <string name="weather_dew_point">Indawo Yamazolo</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Kuhle</string>
+    <string name="weather_condition_partly_cloudy">Kunamalungwana Amafu</string>
+    <string name="weather_condition_cloudy">Kunamafu</string>
+    <string name="weather_condition_fog">Inkungu</string>
+    <string name="weather_condition_rain">Imvula</string>
+    <string name="weather_condition_snow">Iqhwa</string>
+    <string name="weather_condition_thunderstorm">Isiphepho Sombane</string>
+    <string name="weather_uv_low">Phansi</string>
+    <string name="weather_uv_moderate">Phakathi</string>
+    <string name="weather_uv_high">Phezulu</string>
+    <string name="weather_uv_very_high">Phezulu Kakhulu</string>
+    <string name="weather_uv_extreme">Kakhulu Phezulu</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Isihloko</string>
+    <string name="theme_tab_theme">Isihloko</string>
+    <string name="theme_tab_icons">Izithonjana</string>
+    <string name="theme_tab_wallpaper">Isithombe Sangemuva</string>
+    <string name="theme_tab_widgets">Ama-Widget</string>
+    <string name="theme_reset_default_icon">Phinda umise isithonjana esizenzakalelayo</string>
+    <string name="theme_in_use">Kuyasetshenziswa</string>
+    <string name="theme_applied">Kusetshenzisiwe</string>
+    <string name="theme_continue">Qhubeka</string>
+    <string name="theme_skip">Eqa</string>
+    <string name="theme_apply">Sebenzisa</string>
+    <string name="theme_apply_icons">Sebenzisa Izithonjana</string>
+    <string name="theme_apply_wallpaper">Sebenzisa isithombe sangemuva</string>
+    <string name="theme_try_again">Zama Futhi</string>
+    <string name="theme_step_icons">Izithonjana</string>
+    <string name="theme_step_widget">I-Widget</string>
+    <string name="theme_step_wallpaper">Isithombe Sangemuva</string>
+    <string name="theme_unmatched_fallback_note">Izinhlelo ezingafani zizogcina izithonjana zazo zokuqala.</string>
+    <string name="theme_reset_dialog_title">Phinda umise izithonjana zonke ze-app?</string>
+    <string name="theme_reset_dialog_message">Izithonjana zakho ezenziwe ngezifiso zizoshintshwa zibe ezokuqala.</string>
+    <string name="theme_cancel">Khansela</string>
+    <string name="theme_reset">Phinda Umise</string>
+    <string name="theme_empty_themes_title">Azikho izihloko lapha</string>
+    <string name="theme_empty_icons_title">Azikho izithonjana lapha</string>
+    <string name="theme_empty_wallpapers_title">Azikho izithombe zangemuva lapha</string>
+    <string name="theme_empty_widgets_title">Azikho ama-widget lapha</string>
+    <string name="theme_empty_subtitle">Khetha esinye isigaba ukuze ubone okuningi.</string>
+    <string name="theme_error_themes_title">Akwazakanga ukulayisha izihloko</string>
+    <string name="theme_error_icons_title">Akwazakanga ukulayisha izithonjana</string>
+    <string name="theme_error_wallpapers_title">Akwazakanga ukulayisha izithombe zangemuva</string>
+    <string name="theme_error_widgets_title">Akwazakanga ukulayisha ama-widget</string>
+    <string name="theme_error_subtitle">Hlola uxhumano lwakho bese uzama futhi.</string>
+    <string name="theme_apply_failed">Kuhlulekile ukusebenzisa. Sicela uzame futhi.</string>
+    <string name="theme_cat_all">Konke</string>
+    <string name="theme_applying_title">Kusebenzisa</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Kuhlulekile ukulanda isihloko. Hlola uxhumano lwakho uzame futhi.</string>
+    <string name="theme_no_widget_on_home">Kugciniwe. Ama-widget ozowangeza kamuva azosebenzisa lokhu kubukeka.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Isiphumo sokushintsha ikhasi</string>
+    <string name="page_transition_default">Okuzenzakalelayo</string>
+    <string name="page_transition_flip">Phendula</string>
+    <string name="page_transition_zoom_in">Khulisa</string>
+    <string name="page_transition_fade">Fiphasa</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Shintsha igama le-app</string>
+    <string name="change_app_name_reset">Phinda Umise</string>
+    <string name="change_app_name_label">Igama le-app</string>
+    <string name="change_app_name_error_too_long">Igama lide kakhulu. Zama igama elifushane.</string>
+    <string name="change_app_name_save">Gcina</string>
+    <string name="change_app_name_cancel">Khansela</string>
+    <string name="change_app_name_clear_desc">Sula igama le-app</string>
+    <string name="change_app_name_empty">Azikho izinhlelo ezitholakele</string>
+    <string name="change_app_name_reset_dialog_title">Phinda umise amagama azinhlelo zonke?</string>
+    <string name="change_app_name_reset_dialog_message">Izinhlelo zonke zizobuyela emagameni azo okuqala.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Isithonjana samanje</string>
+    <string name="change_app_icon_new">Isithonjana esisha</string>
+    <string name="change_app_icon_choose">Khetha isithonjana</string>
+    <string name="change_app_icon_default">Isithonjana esizenzakalelayo</string>
+    <string name="change_app_icon_download_failed">Akwazakanga ukulanda lesi sithonjana. Hlola uxhumano uzame futhi.</string>
+    <string name="change_app_icon_retry">Akwazakanga ukulayisha izithonjana zonke. Thinta ukuze uzame futhi.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Ilabhulali Yezinhlelo</string>
+    <string name="app_library_reset">Phinda Umise</string>
+    <string name="app_library_manage_library">Phatha Ilabhulali</string>
+    <string name="app_library_choose_category">Khetha isigaba</string>
+    <string name="app_library_default_category">Okuzenzakalelayo</string>
+    <string name="app_library_add_folder">Engeza Ifolda</string>
+    <string name="app_library_edit_folder">Qamba kabusha ifolda</string>
+    <string name="app_library_folder_name">Igama lefolda</string>
+    <string name="app_library_folder_clear_desc">Sula igama lefolda</string>
+    <string name="app_library_error_duplicate">Leli gama lefolda selivele liyasetshenziswa.</string>
+    <string name="app_library_error_too_long">Igama lide kakhulu. Zama igama elifushane.</string>
+    <string name="app_library_empty_title">Ayikho ilabhulali lapha</string>
+    <string name="app_library_save">Gcina</string>
+    <string name="app_library_cancel">Khansela</string>
+    <string name="app_library_rename">Qamba Kabusha</string>
+    <string name="app_library_delete">Sula</string>
+    <string name="app_library_delete_folder_title">Sula ifolda?</string>
+    <string name="app_library_delete_folder_message">Izinhlelo ezingaphakathi zizobuyela ezigabeni zazo ezizenzakalelayo.</string>
+    <string name="app_library_reset_dialog_title">Phinda umise ilabhulali yezinhlelo?</string>
+    <string name="app_library_reset_dialog_message">Amafolda enziwe ngezifiso wonke azosuswa.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Izaziso ze-Badge</string>
+    <string name="badge_notif_detail_title">Izaziso</string>
+    <string name="badge_notif_banner_title">Ukufinyelela izizaziso kuyadingeka</string>
+    <string name="badge_notif_banner_message">Nika i-Launcher iOS 27 ukufinyelela izaziso ukuze ushintshe inani eKhaya.</string>
+    <string name="badge_notif_open_setting">Vula izilungiselelo</string>
+    <string name="badge_notif_allowed">Kuvunyelwe</string>
+    <string name="badge_notif_not_allowed">Akuvunyelwe</string>
+    <string name="badge_notif_allow_access">Vumela ukufinyelela izaziso</string>
+    <string name="badge_notif_bucket_realtime">Isikhathi sangempela</string>
+    <string name="badge_notif_bucket_realtime_desc">Ukuxhumana okuqhubekayo okuvela ezinhlelweni ezisetshenziswayo, ukuzulazula, izingcingo nokunye</string>
+    <string name="badge_notif_bucket_conversations">Izingxoxo</string>
+    <string name="badge_notif_bucket_conversations_desc">I-SMS, imilayezo yombhalo nokunye ukuxhumana</string>
+    <string name="badge_notif_bucket_notifications">Izaziso</string>
+    <string name="badge_notif_bucket_notifications_desc">Ingahle ikhale noma inyakaze ngokwezilungiselelo</string>
+    <string name="badge_notif_bucket_silent">Ithule</string>
+    <string name="badge_notif_bucket_silent_desc">Izaziso ezingakhiphi umsindo noma ukunyakaza nanini</string>
+    <string name="badge_notif_empty">Azikho izinhlelo ezitholakele</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Engeza I-Widget</string>
+    <string name="add_widget_category_weather">Isimo sezulu</string>
+    <string name="add_widget_category_calendar">Ikhalenda</string>
+    <string name="add_widget_category_clock">Iwashi</string>
+    <string name="add_widget_category_battery">Ibhethri</string>
+    <string name="add_widget_category_photo">Isithombe</string>
+    <string name="add_widget_category_day">Usuku</string>
+    <string name="add_widget_category_app_suggestions">Izincomo zezinhlelo</string>
+    <string name="add_widget_button">Engeza i-widget</string>
+    <string name="add_widget_failed">Akwazakanga ukwengeza i-widget. Sicela uzame futhi.</string>
 </resources>

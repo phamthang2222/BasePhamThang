@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="launcher_done">Done</string>
+    <!-- Mục mở màn Setting trong danh sách app; %1$s là tên app. -->
+    <string name="launcher_settings_app_label">Setting %1$s</string>
     <string name="launcher_edit">Edit</string>
     <string name="launcher_wallpaper">Wallpaper</string>
     <string name="launcher_search">Search</string>

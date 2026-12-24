@@ -21,12 +21,15 @@ interface ThemeApplyRepository {
 
     /**
      * Đổi giao diện các widget thuộc [kinds] đang có trên Home, giữ nguyên vị trí và cỡ.
-     * Loại nào chưa có trên Home thì bỏ qua, không thêm widget mới.
-     * Trả về số widget đã đổi; 0 nghĩa là Home không có widget nào thuộc [kinds].
+     * Không tự thêm widget vào Home, nhưng widget người dùng thêm sau này sẽ theo theme này.
+     * Trả về số widget đã đổi; 0 nghĩa là Home chưa có widget nào thuộc [kinds].
      */
     suspend fun applyWidgets(
         theme: ThemeItem,
         kinds: Set<WidgetKind>,
         onProgress: (Int) -> Unit = {},
     ): Result<Int>
+
+    /** Tải bộ widget của [theme] để widget thêm sau này dùng; widget đang có trên Home giữ nguyên. */
+    suspend fun useForNewWidgets(theme: ThemeItem, onProgress: (Int) -> Unit = {}): Result<Unit>
 }

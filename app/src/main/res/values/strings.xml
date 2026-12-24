@@ -88,6 +88,11 @@
     <string name="setting_app_library">App library</string>
     <string name="setting_hidden_apps">Hidden apps</string>
     <string name="setting_badge_notifications">Badge notifications</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Explore your OS interface</string>
+    <string name="setting_banner_action">Explore Now</string>
+    <string name="general_default_launcher">Default launcher</string>
+    <string name="general_privacy_policy">Privacy Policy</string>
     <string name="setting_version">Version %1$s</string>
 
     <!-- Hidden Apps Screen -->
@@ -201,7 +206,7 @@
     <string name="theme_applying_title">Applying</string>
     <string name="theme_applying_percent">%1$d%%</string>
     <string name="theme_download_failed">Couldn\'t download the theme. Check your connection and try again.</string>
-    <string name="theme_no_widget_on_home">You don\'t have this widget on your Home screen yet.</string>
+    <string name="theme_no_widget_on_home">Saved. Widgets you add later will use this look.</string>
     <string name="theme_sample_city" translatable="false">Hanoi</string>
 
     <!-- Page Transition Screen -->

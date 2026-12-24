@@ -10,6 +10,8 @@ import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.repository.HomeLayoutRepositoryImpl
 import com.phamthang.launcher.repository.LauncherSettingsRepository
+import com.phamthang.launcher.theme.WidgetThemeRef
+import com.phamthang.launcher.theme.server.WidgetColors
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -27,7 +29,8 @@ class HomeLayoutRepositoryTest {
 
     private val dao = FakeDao()
     private val settings = FakeSettings()
-    private val repository = HomeLayoutRepositoryImpl(dao, settings)
+    private val themes = FakeThemeRepository()
+    private val repository = HomeLayoutRepositoryImpl(dao, settings, themes)
 
     private val layout = HomeLayout(
         grid = GridSize(5, 7),
@@ -103,6 +106,17 @@ class HomeLayoutRepositoryTest {
         yield()
         assertEquals(1, revisions)
         job.cancel()
+    }
+
+    @Test
+    fun addWidget_usesAppliedTheme() = runBlocking {
+        val theme = WidgetThemeRef("cat", 1, WidgetColors(1, 2, 3, 4, 5))
+        themes.setNewWidgetTheme(theme)
+
+        assertTrue(repository.addWidget(WidgetKind.CLOCK, WidgetSize.SMALL, page = 0).isSuccess)
+
+        val key = repository.load().getOrThrow()?.pages?.first()?.first()?.key
+        assertEquals(theme, themes.state.value.widgetThemes[key])
     }
 
     private class FakeDao : HomeItemDao() {

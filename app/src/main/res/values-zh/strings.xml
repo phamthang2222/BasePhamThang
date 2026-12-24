@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">前往设置</string>
+    <string name="Your_opinion_matter_to_us">您的意见对我们非常重要！</string>
+    <string name="If_you_enjoy_our">如果您喜欢我们的 %s，是否愿意在 Google Play 上为我们评分？</string>
+    <string name="not_now">暂不</string>
+    <string name="Rate_Us">为我们评分</string>
+    <string name="Please_feedback">请提供反馈</string>
+    <string name="start">开始</string>
+    <string name="_continue">继续</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">此应用需要以下权限才能正常工作</string>
+    <string name="language">语言</string>
+    <string name="this_action_may_contain_advertising">此操作可能包含广告</string>
+    <string name="no_internet">无网络连接</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">没有网络连接！\n请检查您的网络连接！</string>
+    <string name="try_again">重试</string>
+    <string name="welcome">欢迎回来</string>
+    <string name="thank_you_for_choosing_us">感谢选择我们</string>
+    <string name="get_start_now">立即开始</string>
+    <string name="new_update_available">🚀 发现新版本！</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">立即升级以获得更流畅的体验和更好的性能。 ⚡</string>
+    <string name="update_now">立即更新</string>
+    <string name="no">否</string>
+    <string name="update_application_fail">应用更新失败！</string>
+    <string name="update_application_success">应用更新成功！</string>
+    <string name="request_update_application_fail">请求应用更新失败！</string>
+    <string name="can_t_update_scores_check_your_internet_connection">无法更新分数 – 请检查您的网络连接！</string>
+    <string name="updated_and_ready_welcome_back">已更新完毕 – 欢迎回来！</string>
+    <string name="loading">正在加载 (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">请选择语言以继续</string>
+    <string name="title_intro_1">打造个性屏幕</string>
+    <string name="title_intro_2">便捷小组件</string>
+    <string name="title_intro_3">随心定制应用</string>
+    <string name="title_intro_4">丰富主题风格</string>
+    <string name="content_intro_1">选择符合您风格的主题、图标和壁纸</string>
+    <string name="content_intro_2">在主屏幕上轻松查看天气、日期、时间和电量</string>
+    <string name="content_intro_3">更改主屏幕上的应用名称和图标</string>
+    <string name="content_intro_4">在多种主题之间自由切换，让主屏幕焕然一新</string>
+    <string name="permission">权限</string>
+    <string name="grant_per">请授予完整权限以获得最佳应用体验。</string>
+    <string name="home">首页</string>
+    <string name="statistic">统计</string>
+    <string name="settings">设置</string>
+    <string name="version">版本：%s</string>
+
+    <string name="content_permission">此应用需要以下权限才能正常工作</string>
+    <string name="label_permission">权限</string>
+    <string name="permission_location_row">天气小组件的位置权限</string>
+    <string name="permission_calendar_row">日历小组件的日历权限</string>
+    <string name="intro_next">下一步</string>
+    <string name="apply_lfo">正在设置您的语言偏好。</string>
+    <string name="title_apply_lfo">正在应用您的语言设置</string>
+    <string name="unlock_function">解锁下载项目</string>
+    <string name="main_reword">立即观看广告解锁\n独家壁纸资源！</string>
+    <string name="watch_video">观看视频</string>
+    <string name="content_2_reward_1">观看 2 个视频广告\n解锁所有项目</string>
+    <string name="content_2_reward_2">观看 2 个视频广告解锁该分类下的所有项目</string>
+    <string name="label_rate">评分</string>
+    <string name="label_share">分享</string>
+    <string name="label_private_policy">隐私政策</string>
+    <string name="setting">设置</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">选择壁纸</string>
+    <string name="setup_wallpaper_apply">设置壁纸</string>
+    <string name="setup_wallpaper_applying">正在设置壁纸…</string>
+    <string name="setup_wallpaper_failed">无法设置壁纸。请重试。</string>
+    <string name="setup_wallpaper_waves">海浪</string>
+    <string name="setup_wallpaper_jade_peaks">翡翠峰</string>
+    <string name="setup_wallpaper_solar_dunes">日光沙丘</string>
+    <string name="setup_wallpaper_violet_orbit">紫罗兰轨道</string>
     <string name="setup_hello">你好</string>
+    <string name="setup_preparing">正在准备您的主屏幕…</string>
+    <string name="setup_try_now">探索您的手机</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">主题</string>
+    <string name="setting_weather">天气</string>
+    <string name="setting_customize">个性化</string>
+    <string name="setting_default_other">主屏幕布局</string>
+    <string name="setting_change_app_name">修改应用名称</string>
+    <string name="setting_change_app_icon">修改应用图标</string>
+    <string name="setting_display">显示</string>
+    <string name="setting_general">通用</string>
+    <string name="setting_page_transition">翻页切屏效果</string>
+    <string name="setting_app_library">应用资源库</string>
+    <string name="setting_hidden_apps">已隐藏应用</string>
+    <string name="setting_badge_notifications">应用标记通知</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">探索您的操作系统界面</string>
+    <string name="setting_banner_action">立即探索</string>
+    <string name="general_default_launcher">默认桌面</string>
+    <string name="general_privacy_policy">隐私政策</string>
+    <string name="setting_version">版本 %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">无隐藏应用。按住主屏幕上的应用，然后轻点“隐藏应用”。</string>
+    <string name="hidden_apps_unhide">取消隐藏</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">主屏幕布局</string>
+    <string name="home_layout_screen_grid">屏幕网格</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">隐藏导航</string>
+    <string name="home_layout_hide_navigation_desc">在主屏幕上隐藏系统栏</string>
+    <string name="home_layout_auto_arrange">自动排列</string>
+    <string name="home_layout_auto_arrange_desc">自动填满主屏幕空白区域</string>
+    <string name="home_layout_hide_app_name">隐藏应用名称</string>
+    <string name="home_layout_hide_app_name_desc">显示无标签图标</string>
+    <string name="home_layout_flexible_text_size">弹性字体大小</string>
+    <string name="home_layout_flexible_text_size_desc">自动调节应用标签大小</string>
+    <string name="home_layout_text_size">字体大小</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">天气</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">位置不可用</string>
+    <string name="weather_tap_enable_location">点击开启定位权限</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">最高:%1$s  最低:%2$s</string>
+    <string name="weather_hourly_forecast">逐小时预报</string>
+    <string name="weather_hourly_summary_empty">开启定位以查看逐小时预报</string>
+    <string name="weather_daily_forecast">逐日预报</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">紫外线</string>
+    <string name="weather_pressure">气压</string>
+    <string name="weather_humidity">湿度</string>
+    <string name="weather_rain_rate">降雨率</string>
+    <string name="weather_visibility">能见度</string>
+    <string name="weather_precipitation">降水量</string>
+    <string name="weather_wind">风向风速</string>
+    <string name="weather_wind_speed">风速</string>
+    <string name="weather_wind_gusts">阵风</string>
+    <string name="weather_wind_direction">风向</string>
+    <string name="weather_real_feel">体感温度</string>
+    <string name="weather_sunset">日落</string>
+    <string name="weather_sunrise_at">日出时间 %1$s</string>
+    <string name="weather_cloud_cover">云量</string>
+    <string name="weather_dew_point">露点</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">晴朗</string>
+    <string name="weather_condition_partly_cloudy">多云</string>
+    <string name="weather_condition_cloudy">阴天</string>
+    <string name="weather_condition_fog">有雾</string>
+    <string name="weather_condition_rain">雨</string>
+    <string name="weather_condition_snow">雪</string>
+    <string name="weather_condition_thunderstorm">雷暴</string>
+    <string name="weather_uv_low">低</string>
+    <string name="weather_uv_moderate">中等</string>
+    <string name="weather_uv_high">高</string>
+    <string name="weather_uv_very_high">很高</string>
+    <string name="weather_uv_extreme">极高</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">主题</string>
+    <string name="theme_tab_theme">主题</string>
+    <string name="theme_tab_icons">图标</string>
+    <string name="theme_tab_wallpaper">壁纸</string>
+    <string name="theme_tab_widgets">小组件</string>
+    <string name="theme_reset_default_icon">恢复默认图标</string>
+    <string name="theme_in_use">使用中</string>
+    <string name="theme_applied">已应用</string>
+    <string name="theme_continue">继续</string>
+    <string name="theme_skip">跳过</string>
+    <string name="theme_apply">应用</string>
+    <string name="theme_apply_icons">应用图标</string>
+    <string name="theme_apply_wallpaper">应用壁纸</string>
+    <string name="theme_try_again">重试</string>
+    <string name="theme_step_icons">图标</string>
+    <string name="theme_step_widget">小组件</string>
+    <string name="theme_step_wallpaper">壁纸</string>
+    <string name="theme_unmatched_fallback_note">未匹配的应用将保留其原始图标。</string>
+    <string name="theme_reset_dialog_title">重置所有应用图标？</string>
+    <string name="theme_reset_dialog_message">您的自定义图标将被替换为原始图标。</string>
+    <string name="theme_cancel">取消</string>
+    <string name="theme_reset">重置</string>
+    <string name="theme_empty_themes_title">暂无主题</string>
+    <string name="theme_empty_icons_title">暂无图标</string>
+    <string name="theme_empty_wallpapers_title">暂无壁纸</string>
+    <string name="theme_empty_widgets_title">暂无小组件</string>
+    <string name="theme_empty_subtitle">选择其他分类查看更多。</string>
+    <string name="theme_error_themes_title">无法加载主题</string>
+    <string name="theme_error_icons_title">无法加载图标</string>
+    <string name="theme_error_wallpapers_title">无法加载壁纸</string>
+    <string name="theme_error_widgets_title">无法加载小组件</string>
+    <string name="theme_error_subtitle">请检查网络连接后重试。</string>
+    <string name="theme_apply_failed">应用失败。请重试。</string>
+    <string name="theme_cat_all">全部</string>
+    <string name="theme_applying_title">正在应用</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">无法下载主题。请检查网络后重试。</string>
+    <string name="theme_no_widget_on_home">已保存。您稍后添加的小组件将使用此外观。</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">翻页切屏效果</string>
+    <string name="page_transition_default">默认</string>
+    <string name="page_transition_flip">翻转</string>
+    <string name="page_transition_zoom_in">缩放</string>
+    <string name="page_transition_fade">淡入淡出</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">修改应用名称</string>
+    <string name="change_app_name_reset">重置</string>
+    <string name="change_app_name_label">应用名称</string>
+    <string name="change_app_name_error_too_long">名称过长。请尝试较短的名称。</string>
+    <string name="change_app_name_save">保存</string>
+    <string name="change_app_name_cancel">取消</string>
+    <string name="change_app_name_clear_desc">清空应用名称</string>
+    <string name="change_app_name_empty">未找到应用</string>
+    <string name="change_app_name_reset_dialog_title">重置所有应用名称？</string>
+    <string name="change_app_name_reset_dialog_message">主屏幕和应用资源库中的所有应用将恢复其原始名称。</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">当前图标</string>
+    <string name="change_app_icon_new">新图标</string>
+    <string name="change_app_icon_choose">选择图标</string>
+    <string name="change_app_icon_default">默认图标</string>
+    <string name="change_app_icon_download_failed">无法下载此图标。请检查网络后重试。</string>
+    <string name="change_app_icon_retry">无法加载所有图标。轻点重试。</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">应用资源库</string>
+    <string name="app_library_reset">重置</string>
+    <string name="app_library_manage_library">管理资源库</string>
+    <string name="app_library_choose_category">选择分类</string>
+    <string name="app_library_default_category">默认</string>
+    <string name="app_library_add_folder">新建文件夹</string>
+    <string name="app_library_edit_folder">重命名文件夹</string>
+    <string name="app_library_folder_name">文件夹名称</string>
+    <string name="app_library_folder_clear_desc">清空文件夹名称</string>
+    <string name="app_library_error_duplicate">此文件夹名称已被使用。</string>
+    <string name="app_library_error_too_long">名称过长。请尝试较短的名称。</string>
+    <string name="app_library_empty_title">暂无资源库内容</string>
+    <string name="app_library_save">保存</string>
+    <string name="app_library_cancel">取消</string>
+    <string name="app_library_rename">重命名</string>
+    <string name="app_library_delete">删除</string>
+    <string name="app_library_delete_folder_title">删除文件夹？</string>
+    <string name="app_library_delete_folder_message">内部的应用将返回其默认分类。</string>
+    <string name="app_library_reset_dialog_title">重置应用资源库？</string>
+    <string name="app_library_reset_dialog_message">所有自定义文件夹都将被移除。</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">应用标记通知</string>
+    <string name="badge_notif_detail_title">通知</string>
+    <string name="badge_notif_banner_title">需要通知权限</string>
+    <string name="badge_notif_banner_message">授予 Launcher iOS 27 通知访问权限以在主屏幕上显示角标计数。</string>
+    <string name="badge_notif_open_setting">打开设置</string>
+    <string name="badge_notif_allowed">已允许</string>
+    <string name="badge_notif_not_allowed">未允许</string>
+    <string name="badge_notif_allow_access">允许通知权限</string>
+    <string name="badge_notif_bucket_realtime">实时</string>
+    <string name="badge_notif_bucket_realtime_desc">正在使用的应用、导航、通话等的实时通信</string>
+    <string name="badge_notif_bucket_conversations">对话</string>
+    <string name="badge_notif_bucket_conversations_desc">短信、文本消息和其他通信</string>
+    <string name="badge_notif_bucket_notifications">通知</string>
+    <string name="badge_notif_bucket_notifications_desc">根据设置可能会响铃或震动</string>
+    <string name="badge_notif_bucket_silent">静音</string>
+    <string name="badge_notif_bucket_silent_desc">从不发出声音或震动的通知</string>
+    <string name="badge_notif_empty">未找到应用</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">添加小组件</string>
+    <string name="add_widget_category_weather">天气</string>
+    <string name="add_widget_category_calendar">日历</string>
+    <string name="add_widget_category_clock">时钟</string>
+    <string name="add_widget_category_battery">电池</string>
+    <string name="add_widget_category_photo">照片</string>
+    <string name="add_widget_category_day">日期</string>
+    <string name="add_widget_category_app_suggestions">应用建议</string>
+    <string name="add_widget_button">添加小组件</string>
+    <string name="add_widget_failed">无法添加小组件。请重试。</string>
 </resources>

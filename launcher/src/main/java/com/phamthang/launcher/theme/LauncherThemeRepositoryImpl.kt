@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.phamthang.launcher.data.theme.WidgetThemeJson
+import com.phamthang.launcher.model.HomeWidget
+import com.phamthang.launcher.model.WidgetKind
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -69,17 +71,40 @@ class LauncherThemeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun setWidgetTheme(widgetKeys: Set<String>, theme: WidgetThemeRef?): Result<Unit> =
-        mutate { current ->
+    override suspend fun setWidgetTheme(
+        widgetKeys: Set<String>,
+        kinds: Set<WidgetKind>,
+        theme: WidgetThemeRef?,
+    ): Result<Unit> = mutate { current ->
+        val byKind = current.newWidgetThemes.byKind
+        current.copy(
+            widgetThemes = if (theme == null) {
+                current.widgetThemes - widgetKeys
+            } else {
+                current.widgetThemes + widgetKeys.associateWith { theme }
+            },
+            newWidgetThemes = NewWidgetThemes(
+                byKind = if (theme == null) byKind - kinds else byKind + kinds.associateWith { theme },
+                fallback = theme,
+            ),
+            revision = current.revision + 1L,
+        )
+    }
+
+    override suspend fun setNewWidgetTheme(theme: WidgetThemeRef?): Result<Unit> = mutate { current ->
+        current.copy(newWidgetThemes = NewWidgetThemes(fallback = theme), revision = current.revision + 1L)
+    }
+
+    override suspend fun assignThemeToNewWidget(widgetKey: String): Result<Unit> {
+        if (_state.value.newWidgetThemes.themeFor(widgetKey) == null) return Result.success(Unit)
+        return mutate { current ->
+            val theme = current.newWidgetThemes.themeFor(widgetKey) ?: return@mutate current
             current.copy(
-                widgetThemes = if (theme == null) {
-                    current.widgetThemes - widgetKeys
-                } else {
-                    current.widgetThemes + widgetKeys.associateWith { theme }
-                },
+                widgetThemes = current.widgetThemes + (widgetKey to theme),
                 revision = current.revision + 1L,
             )
         }
+    }
 
     private suspend fun mutate(
         transform: (AppliedThemeState) -> AppliedThemeState,
@@ -93,6 +118,7 @@ class LauncherThemeRepositoryImpl @Inject constructor(
                     putNullableString(KEY_ACTIVE_WALLPAPER_ID, next.activeWallpaperId)
                     putInt(KEY_ACTIVE_ICON_PACK_VERSION, next.activeIconPackVersion)
                     putString(KEY_WIDGET_THEMES, WidgetThemeJson.encode(next.widgetThemes))
+                    putString(KEY_NEW_WIDGET_THEMES, encodeNewWidgetThemes(next.newWidgetThemes))
                     putLong(KEY_REVISION, next.revision)
                 }
                 _state.value = next
@@ -107,9 +133,27 @@ class LauncherThemeRepositoryImpl @Inject constructor(
             activeWallpaperId = prefs.getString(KEY_ACTIVE_WALLPAPER_ID, null),
             activeIconPackVersion = prefs.getInt(KEY_ACTIVE_ICON_PACK_VERSION, 0),
             widgetThemes = WidgetThemeJson.decode(prefs.getString(KEY_WIDGET_THEMES, null)),
+            newWidgetThemes = readNewWidgetThemes(),
             revision = prefs.getLong(KEY_REVISION, 0L),
         )
     }.getOrDefault(AppliedThemeState())
+
+    private fun encodeNewWidgetThemes(themes: NewWidgetThemes): String = WidgetThemeJson.encode(
+        themes.byKind.mapKeys { it.key.id } + listOfNotNull(themes.fallback?.let { FALLBACK_KIND to it }),
+    )
+
+    /** Bản cài cũ chưa lưu mục này: suy ra từ theme của các widget đang có trên Home. */
+    private fun readNewWidgetThemes(): NewWidgetThemes {
+        if (!prefs.contains(KEY_NEW_WIDGET_THEMES)) {
+            val onHome = WidgetThemeJson.decode(prefs.getString(KEY_WIDGET_THEMES, null))
+            return NewWidgetThemes(byKind = onHome.mapKeysNotNull { HomeWidget.parse(it)?.kind })
+        }
+        val saved = WidgetThemeJson.decode(prefs.getString(KEY_NEW_WIDGET_THEMES, null))
+        return NewWidgetThemes(byKind = saved.mapKeysNotNull(WidgetKind::fromId), fallback = saved[FALLBACK_KIND])
+    }
+
+    private fun Map<String, WidgetThemeRef>.mapKeysNotNull(kindOf: (String) -> WidgetKind?) =
+        mapNotNull { (key, theme) -> kindOf(key)?.let { it to theme } }.toMap()
 
     private fun SharedPreferences.Editor.putNullableString(key: String, value: String?) {
         if (value == null) remove(key) else putString(key, value)
@@ -122,6 +166,8 @@ class LauncherThemeRepositoryImpl @Inject constructor(
         const val KEY_ACTIVE_WALLPAPER_ID = "active_wallpaper_id"
         const val KEY_ACTIVE_ICON_PACK_VERSION = "active_icon_pack_version"
         const val KEY_WIDGET_THEMES = "widget_themes"
+        const val KEY_NEW_WIDGET_THEMES = "new_widget_themes"
+        const val FALLBACK_KIND = "*"
         const val KEY_REVISION = "revision"
     }
 }

@@ -15,7 +15,7 @@ package com.phamthang.launcher.model
 data class LauncherSettings(
     val grid: GridSize = GridSize.DEFAULT,
     val transition: PageTransition = PageTransition.DEFAULT,
-    val hideNavigation: Boolean = false,
+    val hideNavigation: Boolean = true,
     val autoArrange: Boolean = false,
     val hideAppName: Boolean = false,
     val flexibleTextSize: Boolean = true,

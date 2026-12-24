@@ -17,4 +17,15 @@ data class LauncherApp(
     val firstInstallTime: Long = 0L,
     /** Tên gốc của app do hệ thống cung cấp, dùng để so sánh và đặt lại tên tuỳ chỉnh. */
     val originalLabel: String = label,
-)
+) {
+    /** True nếu đây là icon mở màn Setting của chính launcher, không phải một app cài trên máy. */
+    val isLauncherSettings: Boolean get() = activityName == SETTINGS_ACTIVITY_NAME
+
+    companion object {
+        /** Tên quy ước của mục Setting. Không phải activity thật, để đổi tên màn Setting thì bố cục đã lưu vẫn đúng. */
+        const val SETTINGS_ACTIVITY_NAME = "launcher.settings"
+
+        /** Key của mục Setting trong bố cục. */
+        fun settingsKey(packageName: String): String = "$packageName/$SETTINGS_ACTIVITY_NAME"
+    }
+}

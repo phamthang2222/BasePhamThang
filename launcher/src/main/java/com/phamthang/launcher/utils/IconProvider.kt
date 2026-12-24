@@ -120,6 +120,9 @@ class IconProvider @Inject constructor(
         if (app.packageName == calendarPackage) return renderCalendarIcon(size)
         val drawable = runCatching {
             context.packageManager.getActivityIcon(ComponentName(app.packageName, app.activityName))
+        }.recoverCatching {
+            // Mục Setting của launcher không ứng với activity nào: lấy icon của cả app.
+            context.packageManager.getApplicationIcon(app.packageName)
         }.getOrNull() ?: context.packageManager.defaultActivityIcon
         return renderRoundedIcon(drawable.mutate(), size)
     }

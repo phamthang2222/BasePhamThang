@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Danh sách app đã cài trên máy. */
 interface AppRepository {
-    /** Danh sách app mở được, sắp theo tên; phát lại mỗi khi cài/gỡ/cập nhật app. */
+    /** Danh sách app mở được: mục Setting của launcher luôn đứng đầu, còn lại sắp theo tên; phát lại mỗi khi cài/gỡ/cập nhật app. */
     fun observeApps(): Flow<List<LauncherApp>>
 
     /** Package của app mặc định cho gọi điện, tin nhắn, trình duyệt, camera (để xếp Dock lần đầu). */

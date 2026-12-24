@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_hello">Habari</string>
+    <string name="Go_to_setting">Nenda kwenye mipangilio</string>
+    <string name="Your_opinion_matter_to_us">Maoni yako ni muhimu kwetu!</string>
+    <string name="If_you_enjoy_our">Kama unafurahia %s wetu, je ungependa kututathmini kwenye Google Play?</string>
+    <string name="not_now">Sio sasa</string>
+    <string name="Rate_Us">Tutathmini</string>
+    <string name="Please_feedback">Tafadhali toa maoni</string>
+    <string name="start">Anza</string>
+    <string name="_continue">Endelea</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Programu hii inahitaji ruhusa hapa chini ili kufanya kazi vizuri</string>
+    <string name="language">Lugha</string>
+    <string name="this_action_may_contain_advertising">Hatua hii inaweza kuwa na matangazo</string>
+    <string name="no_internet">Hakuna intaneti</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Hakuna muunganisho wa intaneti!\nTafadhali angalia muunganisho wako wa intaneti!</string>
+    <string name="try_again">Jaribu tena</string>
+    <string name="welcome">Karibu tena</string>
+    <string name="thank_you_for_choosing_us">Asante kwa kutuchagua</string>
+    <string name="get_start_now">Anza sasa</string>
+    <string name="new_update_available">🚀 Sasisho Jipya Linalopatikana!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Sasisha sasa kwa matumizi laini na utendaji bora. ⚡</string>
+    <string name="update_now">Sasisha Sasa</string>
+    <string name="no">Hapana</string>
+    <string name="update_application_fail">Kusasisha programu kumeshindikana!</string>
+    <string name="update_application_success">Programu imesasishwa kwa mafanikio!</string>
+    <string name="request_update_application_fail">Ombi la kusasisha programu limeshindikana!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Huwezi kusasisha alama – angalia muunganisho wako wa intaneti!</string>
+    <string name="updated_and_ready_welcome_back">Imesasishwa na iko tayari – karibu tena!</string>
+    <string name="loading">Inapakia (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Tafadhali chagua lugha ili kuendelea</string>
+    <string name="title_intro_1">Pamba Skrini Yako</string>
+    <string name="title_intro_2">Wijeti Rahisi</string>
+    <string name="title_intro_3">Fanya Programu Ziwe Zako</string>
+    <string name="title_intro_4">Mandhari kwa Kila Mtindo</string>
+    <string name="content_intro_1">Chagua mandhari, ikoni na picha za skrini zinazolingana na mtindo wako</string>
+    <string name="content_intro_2">Angalia hali ya hewa, tarehe, muda na betri kutoka skrini yako kuu</string>
+    <string name="content_intro_3">Badilisha majina ya programu na ikoni kwenye skrini yako kuu</string>
+    <string name="content_intro_4">Badilisha kati ya mandhari mbalimbali ili kuboresha skrini yako kuu</string>
+    <string name="permission">Ruhusa</string>
+    <string name="grant_per">Tafadhali toa ruhusa kamili kwa matumizi bora ya programu.</string>
+    <string name="home">Nyumbani</string>
+    <string name="statistic">Takwimu</string>
+    <string name="settings">Mipangilio</string>
+    <string name="version">Toleo: %s</string>
+
+    <string name="content_permission">Programu hii inahitaji ruhusa hapa chini ili kufanya kazi vizuri</string>
+    <string name="label_permission">Ruhusa</string>
+    <string name="permission_location_row">Eneo la Wijeti ya Hali ya Hewa</string>
+    <string name="permission_calendar_row">Matukio ya Wijeti ya Kalenda</string>
+    <string name="intro_next">Inayofuata</string>
+    <string name="apply_lfo">Tunaweka mapendeleo yako ya lugha.</string>
+    <string name="title_apply_lfo">Inatumia mipangilio yako ya lugha</string>
+    <string name="unlock_function">Fungua vitu vilivyopakuliwa</string>
+    <string name="main_reword">Tazama tangazo sasa ili kufungua\nraslimali za picha za skrini za pekee!</string>
+    <string name="watch_video">Tazama Video</string>
+    <string name="content_2_reward_1">Tazama matangazo 2 ya video\nili kufungua vitu vyote</string>
+    <string name="content_2_reward_2">Tazama matangazo 2 ya video ili kufungua vitu vyote katika kitengo hiki</string>
+    <string name="label_rate">Tathmini</string>
+    <string name="label_share">Shiriki</string>
+    <string name="label_private_policy">Sera ya Faragha</string>
+    <string name="setting">Mipangilio</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Chagua picha ya skrini</string>
+    <string name="setup_wallpaper_apply">Weka Picha ya Skrini</string>
+    <string name="setup_wallpaper_applying">Inaweka picha ya skrini…</string>
+    <string name="setup_wallpaper_failed">Imeshindwa kuweka picha ya skrini. Tafadhali jaribu tena.</string>
+    <string name="setup_wallpaper_waves">Mawimbi</string>
+    <string name="setup_wallpaper_jade_peaks">Milima ya Jade</string>
+    <string name="setup_wallpaper_solar_dunes">Mchanga wa Jua</string>
+    <string name="setup_wallpaper_violet_orbit">Mzingo wa Violet</string>
+    <string name="setup_hello">Jambo</string>
+    <string name="setup_preparing">Inaandaa Skrini yako Kuu…</string>
+    <string name="setup_try_now">Chunguza Simu Yako</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Mandhari</string>
+    <string name="setting_weather">Hali ya hewa</string>
+    <string name="setting_customize">Binafsisha</string>
+    <string name="setting_default_other">Mpangilio wa Nyumbani</string>
+    <string name="setting_change_app_name">Badilisha jina la programu</string>
+    <string name="setting_change_app_icon">Badilisha ikoni ya programu</string>
+    <string name="setting_display">Onyesho</string>
+    <string name="setting_general">Jumla</string>
+    <string name="setting_page_transition">Athari ya kubadilisha ukurasa</string>
+    <string name="setting_app_library">Maktaba ya Programu</string>
+    <string name="setting_hidden_apps">Programu zilizofichwa</string>
+    <string name="setting_badge_notifications">Arifa za beji</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Chunguza muonekano wa mfumo wako</string>
+    <string name="setting_banner_action">Chunguza Sasa</string>
+    <string name="general_default_launcher">Kizindua msingi</string>
+    <string name="general_privacy_policy">Sera ya Faragha</string>
+    <string name="setting_version">Toleo %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Hakuna programu zilizofichwa. Bonyeza na ushikilie programu kwenye Skrini Kuu, kisha uguse Ficha Programu.</string>
+    <string name="hidden_apps_unhide">Onyesha</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Mpangilio wa Nyumbani</string>
+    <string name="home_layout_screen_grid">Grids za skrini</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Ficha urubani</string>
+    <string name="home_layout_hide_navigation_desc">Ficha mwamba wa mfumo kwenye Nyumbani</string>
+    <string name="home_layout_auto_arrange">Panga kiotomatiki</string>
+    <string name="home_layout_auto_arrange_desc">Jaza nafasi tupu kwenye Nyumbani</string>
+    <string name="home_layout_hide_app_name">Ficha jina la programu</string>
+    <string name="home_layout_hide_app_name_desc">Onyesha ikoni bila lebo</string>
+    <string name="home_layout_flexible_text_size">Ukubwa wa maandishi unaobadilika</string>
+    <string name="home_layout_flexible_text_size_desc">Rekebisha ukubwa wa lebo kiotomatiki</string>
+    <string name="home_layout_text_size">Ukubwa wa maandishi</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Hali ya hewa</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Eneo halipatikani</string>
+    <string name="weather_tap_enable_location">Gusa ili uwashe eneo</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">J:%1$s  C:%2$s</string>
+    <string name="weather_hourly_forecast">Utabiri wa Kila Saa</string>
+    <string name="weather_hourly_summary_empty">Washa eneo ili uone utabiri wa kila saa</string>
+    <string name="weather_daily_forecast">Utabiri wa Kila Siku</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">Kiwango cha UV</string>
+    <string name="weather_pressure">Mshinikizo</string>
+    <string name="weather_humidity">Unyevu</string>
+    <string name="weather_rain_rate">Kasi ya Mvua</string>
+    <string name="weather_visibility">Uwezo wa Kuona</string>
+    <string name="weather_precipitation">Mvua</string>
+    <string name="weather_wind">Upepo</string>
+    <string name="weather_wind_speed">Kasi ya Upepo</string>
+    <string name="weather_wind_gusts">Upepo Mkubwa</string>
+    <string name="weather_wind_direction">Mwelekeo wa Upepo</string>
+    <string name="weather_real_feel">Hali Halisi</string>
+    <string name="weather_sunset">Kushuka kwa Jua</string>
+    <string name="weather_sunrise_at">Jua linachomoza saa %1$s</string>
+    <string name="weather_cloud_cover">Mawingu</string>
+    <string name="weather_dew_point">Kiwango cha Umande</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Kuwazi</string>
+    <string name="weather_condition_partly_cloudy">Mawingu Kiasi</string>
+    <string name="weather_condition_cloudy">Mawingu</string>
+    <string name="weather_condition_fog">Ukungu</string>
+    <string name="weather_condition_rain">Mvua</string>
+    <string name="weather_condition_snow">Barafu</string>
+    <string name="weather_condition_thunderstorm">Tukio la Mvua na Radhi</string>
+    <string name="weather_uv_low">Chini</string>
+    <string name="weather_uv_moderate">Wastani</string>
+    <string name="weather_uv_high">Juu</string>
+    <string name="weather_uv_very_high">Juu Sana</string>
+    <string name="weather_uv_extreme">Kithiri</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Mandhari</string>
+    <string name="theme_tab_theme">Mandhari</string>
+    <string name="theme_tab_icons">Ikoni</string>
+    <string name="theme_tab_wallpaper">Picha ya Skrini</string>
+    <string name="theme_tab_widgets">Wijeti</string>
+    <string name="theme_reset_default_icon">Weka upya ikoni ya msingi</string>
+    <string name="theme_in_use">Inatumiwa</string>
+    <string name="theme_applied">Imetumika</string>
+    <string name="theme_continue">Endelea</string>
+    <string name="theme_skip">Ruka</string>
+    <string name="theme_apply">Tumia</string>
+    <string name="theme_apply_icons">Tumia Ikoni</string>
+    <string name="theme_apply_wallpaper">Tumia picha ya skrini</string>
+    <string name="theme_try_again">Jaribu Tena</string>
+    <string name="theme_step_icons">Ikoni</string>
+    <string name="theme_step_widget">Wijeti</string>
+    <string name="theme_step_wallpaper">Picha ya Skrini</string>
+    <string name="theme_unmatched_fallback_note">Programu zisizolingana zitahifadhi ikoni zao za asili.</string>
+    <string name="theme_reset_dialog_title">Weka upya ikoni zote za programu?</string>
+    <string name="theme_reset_dialog_message">Ikoni zako za kibinafsi zitabadilishwa na zile za asili.</string>
+    <string name="theme_cancel">Ghairi</string>
+    <string name="theme_reset">Weka Upya</string>
+    <string name="theme_empty_themes_title">Hakuna mandhari hapa</string>
+    <string name="theme_empty_icons_title">Hakuna ikoni hapa</string>
+    <string name="theme_empty_wallpapers_title">Hakuna picha za skrini hapa</string>
+    <string name="theme_empty_widgets_title">Hakuna wijeti hapa</string>
+    <string name="theme_empty_subtitle">Chagua kitengo kingine ili kuona zaidi.</string>
+    <string name="theme_error_themes_title">Imeshindwa kupakia mandhari</string>
+    <string name="theme_error_icons_title">Imeshindwa kupakia ikoni</string>
+    <string name="theme_error_wallpapers_title">Imeshindwa kupakia picha za skrini</string>
+    <string name="theme_error_widgets_title">Imeshindwa kupakia wijeti</string>
+    <string name="theme_error_subtitle">Angalia muunganisho wako kisha ujaribu tena.</string>
+    <string name="theme_apply_failed">Imeshindwa kutumia. Tafadhali jaribu tena.</string>
+    <string name="theme_cat_all">Zote</string>
+    <string name="theme_applying_title">Inatumia</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Imeshindwa kupakua mandhari. Angalia muunganisho kisha ujaribu tena.</string>
+    <string name="theme_no_widget_on_home">Imehifadhiwa. Wijeti utakazoongeza baadaye zitatumia muonekano huu.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Athari ya kubadilisha ukurasa</string>
+    <string name="page_transition_default">Msingi</string>
+    <string name="page_transition_flip">Geuza</string>
+    <string name="page_transition_zoom_in">Kua</string>
+    <string name="page_transition_fade">Fifia</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Badilisha jina la programu</string>
+    <string name="change_app_name_reset">Weka Upya</string>
+    <string name="change_app_name_label">Jina la programu</string>
+    <string name="change_app_name_error_too_long">Jina ni refu sana. Jaribu jina fupi.</string>
+    <string name="change_app_name_save">Hifadhi</string>
+    <string name="change_app_name_cancel">Ghairi</string>
+    <string name="change_app_name_clear_desc">Futa jina la programu</string>
+    <string name="change_app_name_empty">Hakuna programu zilizopatikana</string>
+    <string name="change_app_name_reset_dialog_title">Weka upya majina yote ya programu?</string>
+    <string name="change_app_name_reset_dialog_message">Programu zote zitarudi kwenye majina yao ya asili.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Ikoni ya sasa</string>
+    <string name="change_app_icon_new">Ikoni mpya</string>
+    <string name="change_app_icon_choose">Chagua ikoni</string>
+    <string name="change_app_icon_default">Ikoni ya msingi</string>
+    <string name="change_app_icon_download_failed">Imeshindwa kupakua ikoni hii. Angalia muunganisho kisha ujaribu tena.</string>
+    <string name="change_app_icon_retry">Imeshindwa kupakia ikoni zote. Gusa ili ujaribu tena.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Maktaba ya Programu</string>
+    <string name="app_library_reset">Weka Upya</string>
+    <string name="app_library_manage_library">Simamia Maktaba</string>
+    <string name="app_library_choose_category">Chagua kitengo</string>
+    <string name="app_library_default_category">Msingi</string>
+    <string name="app_library_add_folder">Ongeza Kabati</string>
+    <string name="app_library_edit_folder">Badili jina la kabati</string>
+    <string name="app_library_folder_name">Jina la kabati</string>
+    <string name="app_library_folder_clear_desc">Futa jina la kabati</string>
+    <string name="app_library_error_duplicate">Jina hili la kabati linatumiwa tayari.</string>
+    <string name="app_library_error_too_long">Jina ni refu sana. Jaribu jina fupi.</string>
+    <string name="app_library_empty_title">Hakuna maktaba hapa</string>
+    <string name="app_library_save">Hifadhi</string>
+    <string name="app_library_cancel">Ghairi</string>
+    <string name="app_library_rename">Badili Jina</string>
+    <string name="app_library_delete">Futa</string>
+    <string name="app_library_delete_folder_title">Futa kabati?</string>
+    <string name="app_library_delete_folder_message">Programu zilizomo zitarudi kwenye vitengo vyao vya msingi.</string>
+    <string name="app_library_reset_dialog_title">Weka upya maktaba ya programu?</string>
+    <string name="app_library_reset_dialog_message">Makabati yote ya kibinafsi yataondolewa.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Arifa za beji</string>
+    <string name="badge_notif_detail_title">Arifa</string>
+    <string name="badge_notif_banner_title">Ruhusa ya arifa inahitajika</string>
+    <string name="badge_notif_banner_message">Ruhusu Launcher iOS 27 kufikia arifa ili kuonyesha hesabu kwenye Nyumbani.</string>
+    <string name="badge_notif_open_setting">Fungua mipangilio</string>
+    <string name="badge_notif_allowed">Imeruhusiwa</string>
+    <string name="badge_notif_not_allowed">Haitoruhusiwa</string>
+    <string name="badge_notif_allow_access">Ruhusu ufikiaji wa arifa</string>
+    <string name="badge_notif_bucket_realtime">Muda halisi</string>
+    <string name="badge_notif_bucket_realtime_desc">Mawasiliano yanayoendelea kutoka kwa programu zinazotumiwa, urubani, simu na zaidi</string>
+    <string name="badge_notif_bucket_conversations">Mazungumzo</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, ujumbe wa maandishi na mawasiliano mengine</string>
+    <string name="badge_notif_bucket_notifications">Arifa</string>
+    <string name="badge_notif_bucket_notifications_desc">Inaweza kulia au kutikisika kulingana na mipangilio</string>
+    <string name="badge_notif_bucket_silent">Kimya</string>
+    <string name="badge_notif_bucket_silent_desc">Arifa ambazo hazitoi sauti wala mtikisiko</string>
+    <string name="badge_notif_empty">Hakuna programu zilizopatikana</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Ongeza Wijeti</string>
+    <string name="add_widget_category_weather">Hali ya hewa</string>
+    <string name="add_widget_category_calendar">Kalenda</string>
+    <string name="add_widget_category_clock">Saa</string>
+    <string name="add_widget_category_battery">Betri</string>
+    <string name="add_widget_category_photo">Picha</string>
+    <string name="add_widget_category_day">Siku</string>
+    <string name="add_widget_category_app_suggestions">Mapendekezo ya programu</string>
+    <string name="add_widget_button">Ongeza wijeti</string>
+    <string name="add_widget_failed">Imeshindwa kuongeza wijeti. Tafadhali jaribu tena.</string>
 </resources>

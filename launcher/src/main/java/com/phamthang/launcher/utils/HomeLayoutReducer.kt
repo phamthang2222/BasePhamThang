@@ -90,6 +90,16 @@ object HomeLayoutReducer {
     }
 
     /**
+     * Đưa [key] vào ô đầu tiên của trang đầu (sau widget nếu widget nằm ở góc trên), các app khác dịch lên một ô.
+     * Chỉ làm khi bố cục chưa có [key], nên người dùng chuyển hoặc gỡ đi thì vị trí đó được giữ nguyên.
+     */
+    fun addFirstIfMissing(layout: HomeLayout, key: String): HomeLayout {
+        if (key in layout.libraryOnly || layout.isOnHome(key)) return layout
+        val pages = layout.pages.ifEmpty { listOf(emptyList()) }
+        return layout.copy(pages = cascade(pages, 0, listOf(GridItem(key, 0, 0)), layout.grid))
+    }
+
+    /**
      * Đổi kích thước lưới. Mỗi trang được xếp lại theo thứ tự đọc: widget giữ chỗ cũ nếu còn vừa,
      * app lấp vào các ô trống từ trên xuống; phần không vừa dồn sang đầu trang sau (không mất app nào).
      * Widget cỡ Vừa đổi chiều rộng theo số cột mới để luôn rộng hết trang.

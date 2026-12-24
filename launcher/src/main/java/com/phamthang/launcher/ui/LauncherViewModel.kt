@@ -161,8 +161,7 @@ class LauncherViewModel @Inject constructor(
     private suspend fun reloadLayoutFromExternalChange() {
         if (!hasLoadedLayout) return
         val saved = layoutRepository.load().getOrNull() ?: return
-        val keys = _uiState.value.sortedApps.map { it.key }
-        val next = arranged(HomeLayoutReducer.reconcile(saved, keys))
+        val next = arranged(synced(saved, _uiState.value.sortedApps))
         _uiState.update { it.copy(layout = next).withLibrary() }
         refreshWidgetData()
     }
@@ -184,7 +183,7 @@ class LauncherViewModel @Inject constructor(
             // Lưới có thể vừa được đổi ở màn "Home layout" trong lúc đang đọc bố cục.
             HomeLayoutReducer.changeGrid(saved, _uiState.value.settings.grid)
         }
-        val layout = arranged(HomeLayoutReducer.reconcile(baseLayout, keys))
+        val layout = arranged(synced(baseLayout, apps))
         _uiState.update {
             it.copy(
                 isLoading = false,
@@ -197,6 +196,16 @@ class LauncherViewModel @Inject constructor(
         }
         persist(layout)
         if (!wasLoaded) refreshWidgetData()
+    }
+
+    /**
+     * [layout] sau khi khớp với danh sách [apps] đang có. Bố cục lưu từ bản cũ chưa có mục Setting của launcher
+     * thì mục này được đặt ở ô đầu tiên, thay vì cuối màn Home như app mới cài.
+     */
+    private fun synced(layout: HomeLayout, apps: List<LauncherApp>): HomeLayout {
+        val settingsKey = apps.firstOrNull { it.isLauncherSettings }?.key
+        val base = if (settingsKey == null) layout else HomeLayoutReducer.addFirstIfMissing(layout, settingsKey)
+        return HomeLayoutReducer.reconcile(base, apps.map { it.key })
     }
 
     /**
@@ -328,12 +337,16 @@ class LauncherViewModel @Inject constructor(
     /** Thêm widget vào trang [page] (trang đang xem). */
     fun addWidget(kind: WidgetKind, size: WidgetSize, page: Int) {
         val key = HomeWidget.createKey(kind, UUID.randomUUID().toString().take(WIDGET_ID_LENGTH))
-        val grid = _uiState.value.layout.grid
-        applyLayoutChange { HomeLayoutReducer.addWidget(it, key, size.spanX(grid), size.spanY(), page) }
-        when (kind) {
-            WidgetKind.WEATHER -> refreshWeather(force = false)
-            WidgetKind.CALENDAR -> refreshCalendar()
-            else -> Unit
+        viewModelScope.launch {
+            // Gán theme trước để widget hiện ra là đúng giao diện ngay.
+            themeRepository.assignThemeToNewWidget(key)
+            val grid = _uiState.value.layout.grid
+            applyLayoutChange { HomeLayoutReducer.addWidget(it, key, size.spanX(grid), size.spanY(), page) }
+            when (kind) {
+                WidgetKind.WEATHER -> refreshWeather(force = false)
+                WidgetKind.CALENDAR -> refreshCalendar()
+                else -> Unit
+            }
         }
     }
 
@@ -495,7 +508,8 @@ class LauncherViewModel @Inject constructor(
             }
         }
         for (app in sortedApps) {
-            if (seen.add(app.key)) {
+            // Mục Setting luôn đứng đầu danh sách: chỉ gợi ý khi người dùng thật sự hay mở nó.
+            if (!app.isLauncherSettings && seen.add(app.key)) {
                 result.add(app)
                 if (result.size >= SUGGESTED_APP_LIMIT) return result
             }

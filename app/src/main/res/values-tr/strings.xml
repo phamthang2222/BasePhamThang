@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Ayarlara git</string>
+    <string name="Your_opinion_matter_to_us">Fikriniz bizim için önemlidir!</string>
+    <string name="If_you_enjoy_our">%s uygulamamızdan memnunsanız, bizi Google Play\'de değerlendirir misiniz?</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="Rate_Us">Bizi Değerlendirin</string>
+    <string name="Please_feedback">Lütfen geri bildirimde bulunun</string>
+    <string name="start">Başla</string>
+    <string name="_continue">Devam Et</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Bu uygulamanın düzgün çalışabilmesi için aşağıdaki izinlere ihtiyacı var</string>
+    <string name="language">Dil</string>
+    <string name="this_action_may_contain_advertising">Bu işlem reklam içerebilir</string>
+    <string name="no_internet">İnternet yok</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">İnternet bağlantısı yok!\nLütfen internet bağlantınızı kontrol edin!</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="welcome">Tekrar hoş geldiniz</string>
+    <string name="thank_you_for_choosing_us">Bizi seçtiğiniz için teşekkür ederiz</string>
+    <string name="get_start_now">Hemen başla</string>
+    <string name="new_update_available">🚀 Yeni Güncelleme Mevcut!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Daha sorunsuz bir deneyim ve performans için hemen güncelleyin. ⚡</string>
+    <string name="update_now">Şimdi Güncelle</string>
+    <string name="no">Hayır</string>
+    <string name="update_application_fail">Uygulama güncellemesi başarısız!</string>
+    <string name="update_application_success">Uygulama güncellemesi başarılı!</string>
+    <string name="request_update_application_fail">Uygulama güncelleme isteği başarısız!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Puanlar güncellenemiyor – internet bağlantınızı kontrol edin!</string>
+    <string name="updated_and_ready_welcome_back">Güncellendi ve hazır – tekrar hoş geldiniz!</string>
+    <string name="loading">Yükleniyor (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Devam etmek için lütfen bir dil seçin</string>
+    <string name="title_intro_1">Ekranınızı Tarzlandırın</string>
+    <string name="title_intro_2">Kullanışlı Araçlar</string>
+    <string name="title_intro_3">Uygulamaları Kişiselleştirin</string>
+    <string name="title_intro_4">Her Tarza Uygun Temalar</string>
+    <string name="content_intro_1">Tarzınıza uygun tema, simge ve duvar kağıtlarını seçin</string>
+    <string name="content_intro_2">Ana ekranınızdan hava durumunu, tarihi, saati ve pili kontrol edin</string>
+    <string name="content_intro_3">Ana ekranınızdaki uygulama adlarını ve simgelerini değiştirin</string>
+    <string name="content_intro_4">Ana ekranınızı yenilemek için çeşitli temalar arasında geçiş yapın</string>
+    <string name="permission">İzin</string>
+    <string name="grant_per">En iyi uygulama deneyimi için lütfen tüm izinleri verin.</string>
+    <string name="home">Ana Sayfa</string>
+    <string name="statistic">İstatistik</string>
+    <string name="settings">Ayarlar</string>
+    <string name="version">Sürüm: %s</string>
+
+    <string name="content_permission">Bu uygulamanın düzgün çalışabilmesi için aşağıdaki izinlere ihtiyacı var</string>
+    <string name="label_permission">İzin</string>
+    <string name="permission_location_row">Hava Durumu aracı için konum</string>
+    <string name="permission_calendar_row">Takvim aracı için etkinlikler</string>
+    <string name="intro_next">İleri</string>
+    <string name="apply_lfo">Dil tercihlerinizi ayarlıyoruz.</string>
+    <string name="title_apply_lfo">Dil ayarlarınız uygulanıyor</string>
+    <string name="unlock_function">İndirme ögelerinin kilidini aç</string>
+    <string name="main_reword">Özel duvar kağıdı kaynaklarının kilidini açmak için\nşimdi bir reklam izleyin!</string>
+    <string name="watch_video">Videoyu İzle</string>
+    <string name="content_2_reward_1">Tüm ögelerin kilidini açmak için\n2 video reklamı izleyin</string>
+    <string name="content_2_reward_2">Bu kategorideki tüm ögelerin kilidini açmak için 2 video reklamı izleyin</string>
+    <string name="label_rate">Değerlendir</string>
+    <string name="label_share">Paylaş</string>
+    <string name="label_private_policy">Gizlilik Politikası</string>
+    <string name="setting">Ayar</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Duvar kağıdı seçin</string>
+    <string name="setup_wallpaper_apply">Duvar Kağıdı Yap</string>
+    <string name="setup_wallpaper_applying">Duvar kağıdı ayarlanıyor…</string>
+    <string name="setup_wallpaper_failed">Duvar kağıdı ayarlanamadı. Lütfen tekrar deneyin.</string>
+    <string name="setup_wallpaper_waves">Dalgalar</string>
+    <string name="setup_wallpaper_jade_peaks">Zümrüt Zirveler</string>
+    <string name="setup_wallpaper_solar_dunes">Güneş Kumulları</string>
+    <string name="setup_wallpaper_violet_orbit">Menekşe Yörünge</string>
     <string name="setup_hello">Merhaba</string>
+    <string name="setup_preparing">Ana ekranınız hazırlanıyor…</string>
+    <string name="setup_try_now">Telefonunuzu Keşfedin</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Tema</string>
+    <string name="setting_weather">Hava Durumu</string>
+    <string name="setting_customize">Kişiselleştir</string>
+    <string name="setting_default_other">Ana Ekran Düzeni</string>
+    <string name="setting_change_app_name">Uygulama adını değiştir</string>
+    <string name="setting_change_app_icon">Uygulama simgesini değiştir</string>
+    <string name="setting_display">Ekran</string>
+    <string name="setting_general">Genel</string>
+    <string name="setting_page_transition">Sayfa geçiş efekti</string>
+    <string name="setting_app_library">Uygulama Arşivi</string>
+    <string name="setting_hidden_apps">Gizli uygulamalar</string>
+    <string name="setting_badge_notifications">Bildirim rozetleri</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">İşletim sistemi arayüzünüzü keşfedin</string>
+    <string name="setting_banner_action">Şimdi Keşfet</string>
+    <string name="general_default_launcher">Varsayılan başlatıcı</string>
+    <string name="general_privacy_policy">Gizlilik Politikası</string>
+    <string name="setting_version">Sürüm %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Gizli uygulama yok. Ana ekrandaki bir uygulamaya basılı tutun ve Uygulamayı Gizle\'ye dokunun.</string>
+    <string name="hidden_apps_unhide">Göster</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Ana ekran düzeni</string>
+    <string name="home_layout_screen_grid">Ekran ızgarası</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Gezinmeyi gizle</string>
+    <string name="home_layout_hide_navigation_desc">Ana ekranda sistem çubuğunu gizle</string>
+    <string name="home_layout_auto_arrange">Otomatik düzenle</string>
+    <string name="home_layout_auto_arrange_desc">Ana ekrandaki boş alanları doldur</string>
+    <string name="home_layout_hide_app_name">Uygulama adını gizle</string>
+    <string name="home_layout_hide_app_name_desc">Simgeleri etiketsiz göster</string>
+    <string name="home_layout_flexible_text_size">Esnek metin boyutu</string>
+    <string name="home_layout_flexible_text_size_desc">Uygulama etiketlerini otomatik boyutlandır</string>
+    <string name="home_layout_text_size">Metin boyutu</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Hava Durumu</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Konum bulunamadı</string>
+    <string name="weather_tap_enable_location">Konumu etkinleştirmek için dokunun</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">Y:%1$s  D:%2$s</string>
+    <string name="weather_hourly_forecast">Saatlik Tahmin</string>
+    <string name="weather_hourly_summary_empty">Saatlik tahmini görmek için konumu etkinleştirin</string>
+    <string name="weather_daily_forecast">Günlük Tahmin</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">HKS: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV İndeksi</string>
+    <string name="weather_pressure">Basınç</string>
+    <string name="weather_humidity">Nem</string>
+    <string name="weather_rain_rate">Yağış Oranı</string>
+    <string name="weather_visibility">Görüş Mesafesi</string>
+    <string name="weather_precipitation">Yağış Miktarı</string>
+    <string name="weather_wind">Rüzgar</string>
+    <string name="weather_wind_speed">Rüzgar Hızı</string>
+    <string name="weather_wind_gusts">Rüzgar Hamlesi</string>
+    <string name="weather_wind_direction">Rüzgar Yönü</string>
+    <string name="weather_real_feel">Hissedilen</string>
+    <string name="weather_sunset">Gün Batımı</string>
+    <string name="weather_sunrise_at">Güneş %1$s saatinde doğuyor</string>
+    <string name="weather_cloud_cover">Bulut Oranı</string>
+    <string name="weather_dew_point">Çiy Noktası</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Açık</string>
+    <string name="weather_condition_partly_cloudy">Parçalı Bulutlu</string>
+    <string name="weather_condition_cloudy">Bulutlu</string>
+    <string name="weather_condition_fog">Sisli</string>
+    <string name="weather_condition_rain">Yağmurlu</string>
+    <string name="weather_condition_snow">Karlı</string>
+    <string name="weather_condition_thunderstorm">Fırtınalı</string>
+    <string name="weather_uv_low">Düşük</string>
+    <string name="weather_uv_moderate">Orta</string>
+    <string name="weather_uv_high">Yüksek</string>
+    <string name="weather_uv_very_high">Çok Yüksek</string>
+    <string name="weather_uv_extreme">Aşırı</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Tema</string>
+    <string name="theme_tab_theme">Tema</string>
+    <string name="theme_tab_icons">Simgeler</string>
+    <string name="theme_tab_wallpaper">Duvar Kağıdı</string>
+    <string name="theme_tab_widgets">Araçlar</string>
+    <string name="theme_reset_default_icon">Varsayılan simgeyi sıfırla</string>
+    <string name="theme_in_use">Kullanımda</string>
+    <string name="theme_applied">Uygulandı</string>
+    <string name="theme_continue">Devam Et</string>
+    <string name="theme_skip">Atla</string>
+    <string name="theme_apply">Uygula</string>
+    <string name="theme_apply_icons">Simgeleri Uygula</string>
+    <string name="theme_apply_wallpaper">Duvar kağıdını uygula</string>
+    <string name="theme_try_again">Tekrar Dene</string>
+    <string name="theme_step_icons">Simgeler</string>
+    <string name="theme_step_widget">Araç</string>
+    <string name="theme_step_wallpaper">Duvar Kağıdı</string>
+    <string name="theme_unmatched_fallback_note">Eşleşmeyen uygulamalar orijinal simgelerini korur.</string>
+    <string name="theme_reset_dialog_title">Tüm uygulama simgeleri sıfırlansın mı?</string>
+    <string name="theme_reset_dialog_message">Özel simgeleriniz orijinal simgelerle değiştirilecektir.</string>
+    <string name="theme_cancel">İptal</string>
+    <string name="theme_reset">Sıfırla</string>
+    <string name="theme_empty_themes_title">Burada tema yok</string>
+    <string name="theme_empty_icons_title">Burada simge yok</string>
+    <string name="theme_empty_wallpapers_title">Burada duvar kağıdı yok</string>
+    <string name="theme_empty_widgets_title">Burada araç yok</string>
+    <string name="theme_empty_subtitle">Daha fazlasını görmek için başka bir kategori seçin.</string>
+    <string name="theme_error_themes_title">Temalar yüklenemedi</string>
+    <string name="theme_error_icons_title">Simgeler yüklenemedi</string>
+    <string name="theme_error_wallpapers_title">Duvar kağıtları yüklenemedi</string>
+    <string name="theme_error_widgets_title">Araçlar yüklenemedi</string>
+    <string name="theme_error_subtitle">Bağlantınızı kontrol edin ve tekrar deneyin.</string>
+    <string name="theme_apply_failed">Uygulama başarısız oldu. Lütfen tekrar deneyin.</string>
+    <string name="theme_cat_all">Tümü</string>
+    <string name="theme_applying_title">Uygulanıyor</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Tema indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="theme_no_widget_on_home">Kaydedildi. Daha sonra ekleyeceğiniz araçlar bu görünümü kullanacaktır.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Sayfa geçiş efekti</string>
+    <string name="page_transition_default">Varsayılan</string>
+    <string name="page_transition_flip">Döndür</string>
+    <string name="page_transition_zoom_in">Yakınlaştır</string>
+    <string name="page_transition_fade">Solma</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Uygulama adını değiştir</string>
+    <string name="change_app_name_reset">Sıfırla</string>
+    <string name="change_app_name_label">Uygulama adı</string>
+    <string name="change_app_name_error_too_long">Ad çok uzun. Daha kısa bir ad deneyin.</string>
+    <string name="change_app_name_save">Kaydet</string>
+    <string name="change_app_name_cancel">İptal</string>
+    <string name="change_app_name_clear_desc">Uygulama adını temizle</string>
+    <string name="change_app_name_empty">Uygulama bulunamadı</string>
+    <string name="change_app_name_reset_dialog_title">Tüm uygulama adları sıfırlansın mı?</string>
+    <string name="change_app_name_reset_dialog_message">Tüm uygulamalar orijinal adlarına geri dönecektir.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Mevcut simge</string>
+    <string name="change_app_icon_new">Yeni simge</string>
+    <string name="change_app_icon_choose">Bir simge seçin</string>
+    <string name="change_app_icon_default">Varsayılan simge</string>
+    <string name="change_app_icon_download_failed">Bu simge indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="change_app_icon_retry">Tüm simgeler yüklenemedi. Tekrar denemek için dokunun.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Uygulama Arşivi</string>
+    <string name="app_library_reset">Sıfırla</string>
+    <string name="app_library_manage_library">Arşivi Yönet</string>
+    <string name="app_library_choose_category">Bir kategori seçin</string>
+    <string name="app_library_default_category">Varsayılan</string>
+    <string name="app_library_add_folder">Klasör Ekle</string>
+    <string name="app_library_edit_folder">Klasörü yeniden adlandır</string>
+    <string name="app_library_folder_name">Klasör adı</string>
+    <string name="app_library_folder_clear_desc">Klasör adını temizle</string>
+    <string name="app_library_error_duplicate">Bu klasör adı zaten kullanılıyor.</string>
+    <string name="app_library_error_too_long">Ad çok uzun. Daha kısa bir ad deneyin.</string>
+    <string name="app_library_empty_title">Burada arşiv yok</string>
+    <string name="app_library_save">Kaydet</string>
+    <string name="app_library_cancel">İptal</string>
+    <string name="app_library_rename">Yeniden adlandır</string>
+    <string name="app_library_delete">Sil</string>
+    <string name="app_library_delete_folder_title">Klasör silinsin mi?</string>
+    <string name="app_library_delete_folder_message">İçindeki uygulamalar varsayılan kategorilerine dönecektir.</string>
+    <string name="app_library_reset_dialog_title">Uygulama arşivi sıfırlansın mı?</string>
+    <string name="app_library_reset_dialog_message">Tüm özel klasörler kaldırılacaktır.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Bildirim rozetleri</string>
+    <string name="badge_notif_detail_title">Bildirimler</string>
+    <string name="badge_notif_banner_title">Bildirim erişimi gerekiyor</string>
+    <string name="badge_notif_banner_message">Ana ekranda sayaçları göstermek için Launcher iOS 27 uygulamasına bildirim erişimi verin.</string>
+    <string name="badge_notif_open_setting">Ayarları aç</string>
+    <string name="badge_notif_allowed">Izin verildi</string>
+    <string name="badge_notif_not_allowed">Izin verilmedi</string>
+    <string name="badge_notif_allow_access">Bildirim erişimine izin ver</string>
+    <string name="badge_notif_bucket_realtime">Gerçek zamanlı</string>
+    <string name="badge_notif_bucket_realtime_desc">Kullanılan uygulamalardan devam eden iletişim, gezinme, telefon görüşmeleri vb.</string>
+    <string name="badge_notif_bucket_conversations">Sohbetler</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, kısa mesajlar ve diğer iletişimler</string>
+    <string name="badge_notif_bucket_notifications">Bildirimler</string>
+    <string name="badge_notif_bucket_notifications_desc">Ayarlara bağlı olarak çalabilir veya titreyebilir</string>
+    <string name="badge_notif_bucket_silent">Sessiz</string>
+    <string name="badge_notif_bucket_silent_desc">Hiçbir zaman ses veya titreşim çıkarmayan bildirimler</string>
+    <string name="badge_notif_empty">Uygulama bulunamadı</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Araç Ekle</string>
+    <string name="add_widget_category_weather">Hava Durumu</string>
+    <string name="add_widget_category_calendar">Takvim</string>
+    <string name="add_widget_category_clock">Saat</string>
+    <string name="add_widget_category_battery">Pil</string>
+    <string name="add_widget_category_photo">Fotoğraf</string>
+    <string name="add_widget_category_day">Gün</string>
+    <string name="add_widget_category_app_suggestions">Uygulama önerileri</string>
+    <string name="add_widget_button">Araç ekle</string>
+    <string name="add_widget_failed">Araç eklenemedi. Lütfen tekrar deneyin.</string>
 </resources>

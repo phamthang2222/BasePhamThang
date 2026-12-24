@@ -243,7 +243,11 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     /** Các phần xử lý hành động của người dùng: mở app, menu, bảng chọn, kéo thả, lời mời đặt mặc định. */
     private fun createActions() {
-        externalApps = ExternalAppLauncher(this, onAppLaunched = viewModel::onAppLaunched)
+        externalApps = ExternalAppLauncher(
+            context = this,
+            openLauncherSettings = { navigator.openSettings(this) },
+            onAppLaunched = viewModel::onAppLaunched,
+        )
         widgetData = WidgetDataController(
             activity = this,
             viewModel = viewModel,

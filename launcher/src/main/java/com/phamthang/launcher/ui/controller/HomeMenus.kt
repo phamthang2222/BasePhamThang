@@ -98,19 +98,24 @@ class HomeMenus(
     /**
      * Năm mục theo Figma. Edit chỉ hiện khi chưa ở chế độ sửa. App chỉ còn trong Thư viện thì không sửa
      * hay chọn được trên màn hình chính, thay vào đó có mục đưa app trở lại màn hình chính.
+     * Mục Setting của launcher không ẩn được (vì hiện lại app ẩn phải vào chính màn Setting) và không gỡ cài đặt được.
      */
     private fun appMenuItems(app: LauncherApp): List<GlassContextMenu.Item> {
         val state = currentState()
         val onHome = state.layout.isOnHome(app.key)
         return buildList {
-            add(GlassContextMenu.Item(REMOVE_APP, R.string.launcher_app_menu_remove, R.drawable.ic_launcher_app_menu_remove))
+            if (onHome || !app.isLauncherSettings) {
+                add(GlassContextMenu.Item(REMOVE_APP, R.string.launcher_app_menu_remove, R.drawable.ic_launcher_app_menu_remove))
+            }
             if (onHome && !state.isEditMode) {
                 add(GlassContextMenu.Item(EDIT, R.string.launcher_app_menu_edit, R.drawable.ic_launcher_app_menu_edit))
             }
             if (!onHome) {
                 add(GlassContextMenu.Item(ADD_HOME, R.string.launcher_add_to_home, R.drawable.ic_launcher_app_menu_edit))
             }
-            add(GlassContextMenu.Item(HIDE_APP, R.string.launcher_app_menu_hide, R.drawable.ic_launcher_app_menu_hide))
+            if (!app.isLauncherSettings) {
+                add(GlassContextMenu.Item(HIDE_APP, R.string.launcher_app_menu_hide, R.drawable.ic_launcher_app_menu_hide))
+            }
             if (onHome) {
                 add(GlassContextMenu.Item(SELECT, R.string.launcher_app_menu_select, R.drawable.ic_launcher_app_menu_select))
             }

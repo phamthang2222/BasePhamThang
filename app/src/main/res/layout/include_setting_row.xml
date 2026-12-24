@@ -31,6 +31,22 @@
         android:textSize="14sp"
         tools:text="@string/setting_general" />
 
+    <TextView
+        android:id="@+id/tvValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_24pt_medium"
+        android:includeFontPadding="false"
+        android:maxWidth="160dp"
+        android:maxLines="1"
+        android:textColor="@color/color_767676"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:text="English (US)"
+        tools:visibility="visible" />
+
     <ImageView
         android:id="@+id/ivChevron"
         android:layout_width="16dp"

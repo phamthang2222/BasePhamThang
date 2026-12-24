@@ -6,6 +6,8 @@ import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.HomeLayout.Companion.COLUMNS
 import com.phamthang.launcher.model.HomeLayout.Companion.DOCK_SIZE
 import com.phamthang.launcher.model.HomeLayout.Companion.PAGE_SIZE
+import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -220,5 +222,40 @@ class HomeLayoutReducerTest {
         val result = HomeLayoutReducer.removeFromDock(layout, "d0")
         assertEquals(1 to 0, result.cellOf("d0"))
         assertEquals(DOCK_SIZE - 1, result.dock.size)
+    }
+
+    @Test
+    fun addFirstIfMissing_takesFirstCellAndShiftsAppsUntilGap() {
+        val page = listOf(GridItem("app0", 0, 0), GridItem("app1", 1, 0), GridItem("app2", 3, 0))
+        val layout = HomeLayoutReducer.addFirstIfMissing(HomeLayout(pages = listOf(page)), "settings")
+
+        assertEquals(0 to 0, layout.cellOf("settings"))
+        assertEquals(1 to 0, layout.cellOf("app0"))
+        assertEquals(2 to 0, layout.cellOf("app1"))
+        assertEquals(3 to 0, layout.cellOf("app2"))
+        assertValid(layout)
+    }
+
+    @Test
+    fun addFirstIfMissing_goesAfterWidgetsAndPushesFullPageToNextPage() {
+        val widgets = listOf(WidgetKind.WEATHER to WidgetSize.SMALL, WidgetKind.CALENDAR to WidgetSize.SMALL)
+        val saved = HomeLayoutReducer.createDefault(keys(16), emptyList(), defaultWidgets = widgets)
+        val layout = HomeLayoutReducer.addFirstIfMissing(saved, "settings")
+
+        assertEquals(0 to 2, layout.cellOf("settings"))
+        assertEquals(1 to 2, layout.cellOf("app0"))
+        assertEquals(1, layout.pageIndexOf("app15"))
+        assertValid(layout)
+    }
+
+    @Test
+    fun addFirstIfMissing_keepsPlaceChosenByUser() {
+        val moved = HomeLayout(pages = listOf(listOf(GridItem("app0", 0, 0), GridItem("settings", 2, 3))))
+        val removed = HomeLayoutReducer.removeFromHome(moved, "settings")
+        val docked = HomeLayout(pages = moved.pages.map { it.take(1) }, dock = listOf("settings"))
+
+        listOf(moved, removed, docked).forEach { layout ->
+            assertEquals(layout, HomeLayoutReducer.addFirstIfMissing(layout, "settings"))
+        }
     }
 }

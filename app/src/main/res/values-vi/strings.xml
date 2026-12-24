@@ -1,5 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Đi đến cài đặt</string>
+    <string name="Your_opinion_matter_to_us">Ý kiến của bạn rất quan trọng với chúng tôi!</string>
+    <string name="If_you_enjoy_our">Nếu bạn yêu thích %s của chúng tôi, bạn có phiền đánh giá chúng tôi trên Google Play không?</string>
+    <string name="not_now">Để sau</string>
+    <string name="Rate_Us">Đánh giá</string>
+    <string name="Please_feedback">Vui lòng gửi phản hồi</string>
+    <string name="start">Bắt đầu</string>
+    <string name="_continue">Tiếp tục</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Ứng dụng này cần các quyền dưới đây để hoạt động bình thường</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="this_action_may_contain_advertising">Hành động này có thể chứa quảng cáo</string>
+    <string name="no_internet">Không có kết nối mạng</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Không có kết nối internet!\nVui lòng kiểm tra lại kết nối mạng của bạn!</string>
+    <string name="try_again">Thử lại</string>
+    <string name="welcome">Chào mừng trở lại</string>
+    <string name="thank_you_for_choosing_us">Cảm ơn bạn đã lựa chọn chúng tôi</string>
+    <string name="get_start_now">Bắt đầu ngay</string>
+    <string name="new_update_available">🚀 Đã có bản cập nhật mới!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Cập nhật ngay để trải nghiệm mượt mà hơn, sửa lỗi mang lại hiệu suất tốt hơn. ⚡</string>
+    <string name="update_now">Cập nhật ngay</string>
+    <string name="no">Không</string>
+    <string name="update_application_fail">Cập nhật ứng dụng thất bại!</string>
+    <string name="update_application_success">Cập nhật ứng dụng thành công!</string>
+    <string name="request_update_application_fail">Yêu cầu cập nhật ứng dụng thất bại!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Không thể cập nhật điểm – hãy kiểm tra kết nối internet!</string>
+    <string name="updated_and_ready_welcome_back">Đã cập nhật và sẵn sàng – chào mừng trở lại!</string>
+    <string name="loading">Đang tải (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Vui lòng chọn ngôn ngữ để tiếp tục</string>
+    <string name="title_intro_1">Phong cách màn hình</string>
+    <string name="title_intro_2">Tiện ích tiện lợi</string>
+    <string name="title_intro_3">Tùy biến ứng dụng</string>
+    <string name="title_intro_4">Chủ đề đa dạng</string>
+    <string name="content_intro_1">Chọn chủ đề, biểu tượng và hình nền phù hợp với phong cách của bạn</string>
+    <string name="content_intro_2">Xem thời tiết, ngày, giờ và pin ngay trên màn hình chính</string>
+    <string name="content_intro_3">Thay đổi tên và biểu tượng ứng dụng trên màn hình chính</string>
+    <string name="content_intro_4">Chuyển đổi giữa nhiều chủ đề khác nhau để làm mới màn hình chính</string>
+    <string name="permission">Quyền truy cập</string>
+    <string name="grant_per">Vui lòng cấp đầy đủ quyền để có trải nghiệm tốt nhất.</string>
+    <string name="home">Trang chủ</string>
+    <string name="statistic">Thống kê</string>
+    <string name="settings">Cài đặt</string>
+    <string name="version">Phiên bản: %s</string>
+
+    <string name="content_permission">Ứng dụng này cần các quyền dưới đây để hoạt động bình thường</string>
+    <string name="label_permission">Quyền truy cập</string>
+    <string name="permission_location_row">Vị trí cho tiện ích Thời tiết</string>
+    <string name="permission_calendar_row">Sự kiện cho tiện ích Lịch</string>
+    <string name="intro_next">Tiếp</string>
+    <string name="apply_lfo">Chúng tôi đang thiết lập ưu tiên ngôn ngữ của bạn.</string>
+    <string name="title_apply_lfo">Đang áp dụng cài đặt ngôn ngữ</string>
+    <string name="unlock_function">Mở khóa mục tải về</string>
+    <string name="main_reword">Xem quảng cáo ngay để mở khóa\nnội dung hình nền độc quyền!</string>
+    <string name="watch_video">Xem video</string>
+    <string name="content_2_reward_1">Xem 2 video quảng cáo\nđể mở khóa tất cả các mục</string>
+    <string name="content_2_reward_2">Xem 2 video quảng cáo để mở khóa tất cả trong danh mục này</string>
+    <string name="label_rate">Đánh giá</string>
+    <string name="label_share">Chia sẻ</string>
+    <string name="label_private_policy">Chính sách bảo mật</string>
+    <string name="setting">Cài đặt</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
     <string name="setup_wallpaper_title">Chọn hình nền</string>
     <string name="setup_wallpaper_apply">Đặt hình nền</string>
     <string name="setup_wallpaper_applying">Đang đặt hình nền…</string>
@@ -11,4 +72,217 @@
     <string name="setup_hello">Xin chào</string>
     <string name="setup_preparing">Đang chuẩn bị Màn hình chính…</string>
     <string name="setup_try_now">Trải nghiệm ngay</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Chủ đề</string>
+    <string name="setting_weather">Thời tiết</string>
+    <string name="setting_customize">Tùy chỉnh</string>
+    <string name="setting_default_other">Bố cục Màn hình chính</string>
+    <string name="setting_change_app_name">Đổi tên ứng dụng</string>
+    <string name="setting_change_app_icon">Đổi biểu tượng ứng dụng</string>
+    <string name="setting_display">Hiển thị</string>
+    <string name="setting_general">Chung</string>
+    <string name="setting_page_transition">Hiệu ứng chuyển trang</string>
+    <string name="setting_app_library">Thư viện ứng dụng</string>
+    <string name="setting_hidden_apps">Ứng dụng đã ẩn</string>
+    <string name="setting_badge_notifications">Huy hiệu thông báo</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Khám phá giao diện hệ điều hành</string>
+    <string name="setting_banner_action">Khám phá ngay</string>
+    <string name="general_default_launcher">Trình khởi chạy mặc định</string>
+    <string name="general_privacy_policy">Chính sách bảo mật</string>
+    <string name="setting_version">Phiên bản %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Không có ứng dụng đã ẩn. Nhấn giữ ứng dụng trên Màn hình chính, sau đó chọn Ẩn ứng dụng.</string>
+    <string name="hidden_apps_unhide">Hiện lại</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Bố cục Màn hình chính</string>
+    <string name="home_layout_screen_grid">Lưới màn hình</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Ẩn thanh điều hướng</string>
+    <string name="home_layout_hide_navigation_desc">Ẩn thanh hệ thống trên Màn hình chính</string>
+    <string name="home_layout_auto_arrange">Tự động sắp xếp</string>
+    <string name="home_layout_auto_arrange_desc">Lấp đầy ô trống trên Màn hình chính</string>
+    <string name="home_layout_hide_app_name">Ẩn tên ứng dụng</string>
+    <string name="home_layout_hide_app_name_desc">Hiển thị biểu tượng không có nhãn</string>
+    <string name="home_layout_flexible_text_size">Cỡ chữ linh hoạt</string>
+    <string name="home_layout_flexible_text_size_desc">Tự động điều chỉnh kích thước nhãn ứng dụng</string>
+    <string name="home_layout_text_size">Kích thước chữ</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Thời tiết</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Không có vị trí</string>
+    <string name="weather_tap_enable_location">Nhấn để bật vị trí</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">C:%1$s  T:%2$s</string>
+    <string name="weather_hourly_forecast">Dự báo theo giờ</string>
+    <string name="weather_hourly_summary_empty">Bật vị trí để xem dự báo theo giờ</string>
+    <string name="weather_daily_forecast">Dự báo hàng ngày</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">Tia UV</string>
+    <string name="weather_pressure">Áp suất</string>
+    <string name="weather_humidity">Độ ẩm</string>
+    <string name="weather_rain_rate">Lượng mưa</string>
+    <string name="weather_visibility">Tầm nhìn</string>
+    <string name="weather_precipitation">Lượng mưa tích lũy</string>
+    <string name="weather_wind">Gió</string>
+    <string name="weather_wind_speed">Tốc độ gió</string>
+    <string name="weather_wind_gusts">Gió giật</string>
+    <string name="weather_wind_direction">Hướng gió</string>
+    <string name="weather_real_feel">Cảm nhận thực tế</string>
+    <string name="weather_sunset">Mặt trời lặn</string>
+    <string name="weather_sunrise_at">Mặt trời mọc lúc %1$s</string>
+    <string name="weather_cloud_cover">Mật độ mây</string>
+    <string name="weather_dew_point">Điểm sương</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Quang mây</string>
+    <string name="weather_condition_partly_cloudy">Có mây rải rác</string>
+    <string name="weather_condition_cloudy">Nhiều mây</string>
+    <string name="weather_condition_fog">Sương mù</string>
+    <string name="weather_condition_rain">Mưa</string>
+    <string name="weather_condition_snow">Tuyết</string>
+    <string name="weather_condition_thunderstorm">Dông bão</string>
+    <string name="weather_uv_low">Thấp</string>
+    <string name="weather_uv_moderate">Trung bình</string>
+    <string name="weather_uv_high">Cao</string>
+    <string name="weather_uv_very_high">Rất cao</string>
+    <string name="weather_uv_extreme">Cực kỳ cao</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Chủ đề</string>
+    <string name="theme_tab_theme">Chủ đề</string>
+    <string name="theme_tab_icons">Biểu tượng</string>
+    <string name="theme_tab_wallpaper">Hình nền</string>
+    <string name="theme_tab_widgets">Tiện ích</string>
+    <string name="theme_reset_default_icon">Đặt lại biểu tượng mặc định</string>
+    <string name="theme_in_use">Đang dùng</string>
+    <string name="theme_applied">Đã áp dụng</string>
+    <string name="theme_continue">Tiếp tục</string>
+    <string name="theme_skip">Bỏ qua</string>
+    <string name="theme_apply">Áp dụng</string>
+    <string name="theme_apply_icons">Áp dụng biểu tượng</string>
+    <string name="theme_apply_wallpaper">Áp dụng hình nền</string>
+    <string name="theme_try_again">Thử lại</string>
+    <string name="theme_step_icons">Biểu tượng</string>
+    <string name="theme_step_widget">Tiện ích</string>
+    <string name="theme_step_wallpaper">Hình nền</string>
+    <string name="theme_unmatched_fallback_note">Ứng dụng không khớp sẽ giữ nguyên biểu tượng gốc.</string>
+    <string name="theme_reset_dialog_title">Đặt lại tất cả biểu tượng ứng dụng?</string>
+    <string name="theme_reset_dialog_message">Các biểu tượng tùy chỉnh sẽ được thay thế bằng biểu tượng gốc.</string>
+    <string name="theme_cancel">Hủy</string>
+    <string name="theme_reset">Đặt lại</string>
+    <string name="theme_empty_themes_title">Chưa có chủ đề nào ở đây</string>
+    <string name="theme_empty_icons_title">Chưa có biểu tượng nào ở đây</string>
+    <string name="theme_empty_wallpapers_title">Chưa có hình nền nào ở đây</string>
+    <string name="theme_empty_widgets_title">Chưa có tiện ích nào ở đây</string>
+    <string name="theme_empty_subtitle">Chọn danh mục khác để xem thêm.</string>
+    <string name="theme_error_themes_title">Không thể tải chủ đề</string>
+    <string name="theme_error_icons_title">Không thể tải biểu tượng</string>
+    <string name="theme_error_wallpapers_title">Không thể tải hình nền</string>
+    <string name="theme_error_widgets_title">Không thể tải tiện ích</string>
+    <string name="theme_error_subtitle">Kiểm tra kết nối của bạn và thử lại.</string>
+    <string name="theme_apply_failed">Áp dụng thất bại. Vui lòng thử lại.</string>
+    <string name="theme_cat_all">Tất cả</string>
+    <string name="theme_applying_title">Đang áp dụng</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Không thể tải xuống chủ đề. Kiểm tra kết nối và thử lại.</string>
+    <string name="theme_no_widget_on_home">Đã lưu. Tiện ích bạn thêm sau sẽ áp dụng giao diện này.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Hiệu ứng chuyển trang</string>
+    <string name="page_transition_default">Mặc định</string>
+    <string name="page_transition_flip">Lật trang</string>
+    <string name="page_transition_zoom_in">Thu phóng</string>
+    <string name="page_transition_fade">Mờ dần</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Đổi tên ứng dụng</string>
+    <string name="change_app_name_reset">Đặt lại</string>
+    <string name="change_app_name_label">Tên ứng dụng</string>
+    <string name="change_app_name_error_too_long">Tên quá dài. Hãy thử tên ngắn hơn.</string>
+    <string name="change_app_name_save">Lưu</string>
+    <string name="change_app_name_cancel">Hủy</string>
+    <string name="change_app_name_clear_desc">Xóa tên ứng dụng</string>
+    <string name="change_app_name_empty">Không tìm thấy ứng dụng</string>
+    <string name="change_app_name_reset_dialog_title">Đặt lại tên tất cả ứng dụng?</string>
+    <string name="change_app_name_reset_dialog_message">Tất cả ứng dụng sẽ trở lại tên gốc trên Màn hình chính và Thư viện ứng dụng.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Biểu tượng hiện tại</string>
+    <string name="change_app_icon_new">Biểu tượng mới</string>
+    <string name="change_app_icon_choose">Chọn một biểu tượng</string>
+    <string name="change_app_icon_default">Biểu tượng mặc định</string>
+    <string name="change_app_icon_download_failed">Không thể tải biểu tượng này. Kiểm tra kết nối và thử lại.</string>
+    <string name="change_app_icon_retry">Không thể tải tất cả biểu tượng. Nhấn để thử lại.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Thư viện ứng dụng</string>
+    <string name="app_library_reset">Đặt lại</string>
+    <string name="app_library_manage_library">Quản lý thư viện</string>
+    <string name="app_library_choose_category">Chọn một danh mục</string>
+    <string name="app_library_default_category">Mặc định</string>
+    <string name="app_library_add_folder">Thêm thư mục</string>
+    <string name="app_library_edit_folder">Đổi tên thư mục</string>
+    <string name="app_library_folder_name">Tên thư mục</string>
+    <string name="app_library_folder_clear_desc">Xóa tên thư mục</string>
+    <string name="app_library_error_duplicate">Tên thư mục này đã được sử dụng.</string>
+    <string name="app_library_error_too_long">Tên quá dài. Hãy thử tên ngắn hơn.</string>
+    <string name="app_library_empty_title">Không có thư viện ở đây</string>
+    <string name="app_library_save">Lưu</string>
+    <string name="app_library_cancel">Hủy</string>
+    <string name="app_library_rename">Đổi tên</string>
+    <string name="app_library_delete">Xóa</string>
+    <string name="app_library_delete_folder_title">Xóa thư mục?</string>
+    <string name="app_library_delete_folder_message">Các ứng dụng bên trong sẽ trở về danh mục mặc định.</string>
+    <string name="app_library_reset_dialog_title">Đặt lại thư viện ứng dụng?</string>
+    <string name="app_library_reset_dialog_message">Tất cả thư mục tùy chỉnh sẽ bị xóa và ứng dụng sẽ trở về danh mục mặc định.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Huy hiệu thông báo</string>
+    <string name="badge_notif_detail_title">Thông báo</string>
+    <string name="badge_notif_banner_title">Cần quyền truy cập thông báo</string>
+    <string name="badge_notif_banner_message">Cấp quyền truy cập thông báo cho Launcher iOS 27 để hiển thị số đếm trên Màn hình chính.</string>
+    <string name="badge_notif_open_setting">Mở cài đặt</string>
+    <string name="badge_notif_allowed">Được cho phép</string>
+    <string name="badge_notif_not_allowed">Chưa được cho phép</string>
+    <string name="badge_notif_allow_access">Cho phép truy cập thông báo</string>
+    <string name="badge_notif_bucket_realtime">Thời gian thực</string>
+    <string name="badge_notif_bucket_realtime_desc">Liên lạc đang diễn ra từ các ứng dụng đang dùng, dẫn đường, cuộc gọi và hơn thế nữa</string>
+    <string name="badge_notif_bucket_conversations">Trò chuyện</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, tin nhắn và các giao tiếp khác</string>
+    <string name="badge_notif_bucket_notifications">Thông báo</string>
+    <string name="badge_notif_bucket_notifications_desc">Có thể chuông hoặc rung dựa trên cài đặt</string>
+    <string name="badge_notif_bucket_silent">Im lặng</string>
+    <string name="badge_notif_bucket_silent_desc">Thông báo không bao giờ phát âm thanh hoặc rung</string>
+    <string name="badge_notif_empty">Không tìm thấy ứng dụng</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Thêm tiện ích</string>
+    <string name="add_widget_category_weather">Thời tiết</string>
+    <string name="add_widget_category_calendar">Lịch</string>
+    <string name="add_widget_category_clock">Đồng hồ</string>
+    <string name="add_widget_category_battery">Pin</string>
+    <string name="add_widget_category_photo">Ảnh</string>
+    <string name="add_widget_category_day">Ngày</string>
+    <string name="add_widget_category_app_suggestions">Gợi ý ứng dụng</string>
+    <string name="add_widget_button">Thêm tiện ích</string>
+    <string name="add_widget_failed">Không thể thêm tiện ích. Vui lòng thử lại.</string>
 </resources>

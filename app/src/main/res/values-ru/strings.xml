@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Перейти в настройки</string>
+    <string name="Your_opinion_matter_to_us">Ваше мнение очень важно для нас!</string>
+    <string name="If_you_enjoy_our">Если вам нравится наше %s, не могли бы вы оценить нас в Google Play?</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="Rate_Us">Оценить нас</string>
+    <string name="Please_feedback">Пожалуйста, оставьте отзыв</string>
+    <string name="start">Начать</string>
+    <string name="_continue">Продолжить</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Для корректной работы приложению требуются разрешения ниже</string>
+    <string name="language">Язык</string>
+    <string name="this_action_may_contain_advertising">Это действие может содержать рекламу</string>
+    <string name="no_internet">Нет интернета</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Нет подключения к интернету!\nПожалуйста, проверьте интернет-соединение!</string>
+    <string name="try_again">Повторить</string>
+    <string name="welcome">С возвращением</string>
+    <string name="thank_you_for_choosing_us">Спасибо, что выбрали нас</string>
+    <string name="get_start_now">Начать сейчас</string>
+    <string name="new_update_available">🚀 Доступно новое обновление!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Обновите сейчас для более плавной работы и исправления ошибок. ⚡</string>
+    <string name="update_now">Обновить сейчас</string>
+    <string name="no">Нет</string>
+    <string name="update_application_fail">Ошибка обновления приложения!</string>
+    <string name="update_application_success">Приложение успешно обновлено!</string>
+    <string name="request_update_application_fail">Ошибка запроса обновления!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Не удалось обновить данные — проверьте интернет-соединение!</string>
+    <string name="updated_and_ready_welcome_back">Обновлено и готово — с возвращением!</string>
+    <string name="loading">Загрузка (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Пожалуйста, выберите язык для продолжения</string>
+    <string name="title_intro_1">Стиль вашего экрана</string>
+    <string name="title_intro_2">Удобные виджеты</string>
+    <string name="title_intro_3">Настройте приложения под себя</string>
+    <string name="title_intro_4">Темы на любой вкус</string>
+    <string name="content_intro_1">Выбирайте темы, иконки и обои в вашем стиле</string>
+    <string name="content_intro_2">Проверяйте погоду, дату, время и батарею на главном экране</string>
+    <string name="content_intro_3">Меняйте названия и иконки приложений на главном экране</string>
+    <string name="content_intro_4">Переключайтесь между темами, чтобы обновить главный экран</string>
+    <string name="permission">Разрешение</string>
+    <string name="grant_per">Пожалуйста, предоставьте все разрешения для лучшей работы приложения.</string>
+    <string name="home">Главная</string>
+    <string name="statistic">Статистика</string>
+    <string name="settings">Настройки</string>
+    <string name="version">Версия: %s</string>
+
+    <string name="content_permission">Для корректной работы приложению требуются разрешения ниже</string>
+    <string name="label_permission">Разрешение</string>
+    <string name="permission_location_row">Местоположение для виджета погоды</string>
+    <string name="permission_calendar_row">События для виджета календаря</string>
+    <string name="intro_next">Далее</string>
+    <string name="apply_lfo">Настраиваем языковые предпочтения.</string>
+    <string name="title_apply_lfo">Применение языковых настроек</string>
+    <string name="unlock_function">Разблокировать загрузки</string>
+    <string name="main_reword">Посмотрите рекламу прямо сейчас,\nчтобы разблокировать эксклюзивные обои!</string>
+    <string name="watch_video">Смотреть видео</string>
+    <string name="content_2_reward_1">Посмотрите 2 видеоролика,\nчтобы разблокировать всё</string>
+    <string name="content_2_reward_2">Посмотрите 2 видеоролика, чтобы разблокировать все элементы в этой категории</string>
+    <string name="label_rate">Оценить</string>
+    <string name="label_share">Поделиться</string>
+    <string name="label_private_policy">Политика конфиденциальности</string>
+    <string name="setting">Настройки</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Выбрать обои</string>
+    <string name="setup_wallpaper_apply">Установить обои</string>
+    <string name="setup_wallpaper_applying">Установка обоев…</string>
+    <string name="setup_wallpaper_failed">Не удалось установить обои. Попробуйте снова.</string>
+    <string name="setup_wallpaper_waves">Волны</string>
+    <string name="setup_wallpaper_jade_peaks">Нефритовые вершины</string>
+    <string name="setup_wallpaper_solar_dunes">Солнечные дюны</string>
+    <string name="setup_wallpaper_violet_orbit">Фиолетовая орбита</string>
     <string name="setup_hello">Привет</string>
+    <string name="setup_preparing">Настройка главного экрана…</string>
+    <string name="setup_try_now">Исследовать ваш телефон</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Тема</string>
+    <string name="setting_weather">Погода</string>
+    <string name="setting_customize">Персонализация</string>
+    <string name="setting_default_other">Макет экрана</string>
+    <string name="setting_change_app_name">Изменить имя приложения</string>
+    <string name="setting_change_app_icon">Изменить значок приложения</string>
+    <string name="setting_display">Экран</string>
+    <string name="setting_general">Основные</string>
+    <string name="setting_page_transition">Эффект прокрутки страниц</string>
+    <string name="setting_app_library">Библиотека приложений</string>
+    <string name="setting_hidden_apps">Скрытые приложения</string>
+    <string name="setting_badge_notifications">Уведомления-наклейки</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Исследуйте интерфейс ОС</string>
+    <string name="setting_banner_action">Исследовать сейчас</string>
+    <string name="general_default_launcher">Лаунчер по умолчанию</string>
+    <string name="general_privacy_policy">Политика конфиденциальности</string>
+    <string name="setting_version">Версия %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Нет скрытых приложений. Нажмите и удерживайте приложение на Главном экране, затем нажмите Скрыть приложение.</string>
+    <string name="hidden_apps_unhide">Показать</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Макет экрана</string>
+    <string name="home_layout_screen_grid">Сетка экрана</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Скрыть навигацию</string>
+    <string name="home_layout_hide_navigation_desc">Скрыть системную панель на Главном экране</string>
+    <string name="home_layout_auto_arrange">Автовыравнивание</string>
+    <string name="home_layout_auto_arrange_desc">Заполнить пустые места на Главном экране</string>
+    <string name="home_layout_hide_app_name">Скрыть имена приложений</string>
+    <string name="home_layout_hide_app_name_desc">Показывать значки без подписей</string>
+    <string name="home_layout_flexible_text_size">Гибкий размер шрифта</string>
+    <string name="home_layout_flexible_text_size_desc">Автоматический размер подписей приложений</string>
+    <string name="home_layout_text_size">Размер шрифта</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Погода</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Геолокация недоступна</string>
+    <string name="weather_tap_enable_location">Нажмите, чтобы включить геолокацию</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">М:%1$s  М:%2$s</string>
+    <string name="weather_hourly_forecast">Почасовой прогноз</string>
+    <string name="weather_hourly_summary_empty">Включите местоположение, чтобы просмотреть почасовой прогноз</string>
+    <string name="weather_daily_forecast">Прогноз на неделю</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">ИКВ: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">УФ-индекс</string>
+    <string name="weather_pressure">Давление</string>
+    <string name="weather_humidity">Влажность</string>
+    <string name="weather_rain_rate">Интенсивность осадков</string>
+    <string name="weather_visibility">Видимость</string>
+    <string name="weather_precipitation">Осадки</string>
+    <string name="weather_wind">Ветер</string>
+    <string name="weather_wind_speed">Скорость ветра</string>
+    <string name="weather_wind_gusts">Порывы ветра</string>
+    <string name="weather_wind_direction">Направление ветра</string>
+    <string name="weather_real_feel">Ощущается как</string>
+    <string name="weather_sunset">Закат</string>
+    <string name="weather_sunrise_at">Восход солнца в %1$s</string>
+    <string name="weather_cloud_cover">Облачность</string>
+    <string name="weather_dew_point">Точка росы</string>
+    <string name="weather_unit_hpa">%1$d гПа</string>
+    <string name="weather_unit_mm">%1$s мм</string>
+    <string name="weather_unit_mm_h">%1$s мм/ч</string>
+    <string name="weather_unit_km">%1$s км</string>
+    <string name="weather_unit_kmh">%1$s км/ч</string>
+    <string name="weather_condition_clear">Ясно</string>
+    <string name="weather_condition_partly_cloudy">Малооблачно</string>
+    <string name="weather_condition_cloudy">Облачно</string>
+    <string name="weather_condition_fog">Туман</string>
+    <string name="weather_condition_rain">Дождь</string>
+    <string name="weather_condition_snow">Снег</string>
+    <string name="weather_condition_thunderstorm">Гроза</string>
+    <string name="weather_uv_low">Низкий</string>
+    <string name="weather_uv_moderate">Умеренный</string>
+    <string name="weather_uv_high">Высокий</string>
+    <string name="weather_uv_very_high">Очень высокий</string>
+    <string name="weather_uv_extreme">Экстремальный</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Тема</string>
+    <string name="theme_tab_theme">Тема</string>
+    <string name="theme_tab_icons">Значки</string>
+    <string name="theme_tab_wallpaper">Обои</string>
+    <string name="theme_tab_widgets">Виджеты</string>
+    <string name="theme_reset_default_icon">Сбросить значки по умолчанию</string>
+    <string name="theme_in_use">Используется</string>
+    <string name="theme_applied">Применено</string>
+    <string name="theme_continue">Продолжить</string>
+    <string name="theme_skip">Пропустить</string>
+    <string name="theme_apply">Применить</string>
+    <string name="theme_apply_icons">Применить значки</string>
+    <string name="theme_apply_wallpaper">Применить обои</string>
+    <string name="theme_try_again">Повторить</string>
+    <string name="theme_step_icons">Значки</string>
+    <string name="theme_step_widget">Виджет</string>
+    <string name="theme_step_wallpaper">Обои</string>
+    <string name="theme_unmatched_fallback_note">Несоответствующие приложения сохранят свои исходные значки.</string>
+    <string name="theme_reset_dialog_title">Сбросить значки приложений?</string>
+    <string name="theme_reset_dialog_message">Ваши пользовательские значки будут заменены исходными.</string>
+    <string name="theme_cancel">Отмена</string>
+    <string name="theme_reset">Сбросить</string>
+    <string name="theme_empty_themes_title">Здесь нет тем</string>
+    <string name="theme_empty_icons_title">Здесь нет значков</string>
+    <string name="theme_empty_wallpapers_title">Здесь нет обоев</string>
+    <string name="theme_empty_widgets_title">Здесь нет виджетов</string>
+    <string name="theme_empty_subtitle">Выберите другую категорию, чтобы увидеть больше.</string>
+    <string name="theme_error_themes_title">Не удалось загрузить темы</string>
+    <string name="theme_error_icons_title">Не удалось загрузить значки</string>
+    <string name="theme_error_wallpapers_title">Не удалось загрузить обои</string>
+    <string name="theme_error_widgets_title">Не удалось загрузить виджеты</string>
+    <string name="theme_error_subtitle">Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="theme_apply_failed">Не удалось применить. Попробуйте снова.</string>
+    <string name="theme_cat_all">Все</string>
+    <string name="theme_applying_title">Применение</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Не удалось скачать тему. Проверьте соединение и попробуйте снова.</string>
+    <string name="theme_no_widget_on_home">Сохранено. Виджеты, добавленные позже, будут использовать этот стиль.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Эффект прокрутки страниц</string>
+    <string name="page_transition_default">По умолчанию</string>
+    <string name="page_transition_flip">Переворот</string>
+    <string name="page_transition_zoom_in">Масштабирование</string>
+    <string name="page_transition_fade">Затухание</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Изменить имя приложения</string>
+    <string name="change_app_name_reset">Сбросить</string>
+    <string name="change_app_name_label">Имя приложения</string>
+    <string name="change_app_name_error_too_long">Имя слишком длинное. Попробуйте имя короче.</string>
+    <string name="change_app_name_save">Сохранить</string>
+    <string name="change_app_name_cancel">Отмена</string>
+    <string name="change_app_name_clear_desc">Очистить имя приложения</string>
+    <string name="change_app_name_empty">Приложения не найдены</string>
+    <string name="change_app_name_reset_dialog_title">Сбросить имена всех приложений?</string>
+    <string name="change_app_name_reset_dialog_message">Все приложения вернутся к своим исходным именам.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Текущий значок</string>
+    <string name="change_app_icon_new">Новый значок</string>
+    <string name="change_app_icon_choose">Выберите значок</string>
+    <string name="change_app_icon_default">Значок по умолчанию</string>
+    <string name="change_app_icon_download_failed">Не удалось скачать значок. Проверьте соединение и попробуйте снова.</string>
+    <string name="change_app_icon_retry">Не удалось загрузить все значки. Нажмите для повтора.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Библиотека приложений</string>
+    <string name="app_library_reset">Сбросить</string>
+    <string name="app_library_manage_library">Управление библиотекой</string>
+    <string name="app_library_choose_category">Выберите категорию</string>
+    <string name="app_library_default_category">По умолчанию</string>
+    <string name="app_library_add_folder">Добавить папку</string>
+    <string name="app_library_edit_folder">Переименовать папку</string>
+    <string name="app_library_folder_name">Имя папки</string>
+    <string name="app_library_folder_clear_desc">Очистить имя папки</string>
+    <string name="app_library_error_duplicate">Это имя папки уже используется.</string>
+    <string name="app_library_error_too_long">Имя слишком длинное. Попробуйте имя короче.</string>
+    <string name="app_library_empty_title">Здесь нет библиотеки</string>
+    <string name="app_library_save">Сохранить</string>
+    <string name="app_library_cancel">Отмена</string>
+    <string name="app_library_rename">Переименовать</string>
+    <string name="app_library_delete">Удалить</string>
+    <string name="app_library_delete_folder_title">Удалить папку?</string>
+    <string name="app_library_delete_folder_message">Приложения внутри вернутся в категории по умолчанию.</string>
+    <string name="app_library_reset_dialog_title">Сбросить библиотеку приложений?</string>
+    <string name="app_library_reset_dialog_message">Все пользовательские папки будут удалены.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Уведомления-наклейки</string>
+    <string name="badge_notif_detail_title">Уведомления</string>
+    <string name="badge_notif_banner_title">Требуется доступ к уведомлениям</string>
+    <string name="badge_notif_banner_message">Предоставьте Launcher iOS 27 доступ к уведомлениям для отображения счетчиков на Главном экране.</string>
+    <string name="badge_notif_open_setting">Открыть настройки</string>
+    <string name="badge_notif_allowed">Разрешено</string>
+    <string name="badge_notif_not_allowed">Запрещено</string>
+    <string name="badge_notif_allow_access">Разрешить доступ к уведомлениям</string>
+    <string name="badge_notif_bucket_realtime">В реальном времени</string>
+    <string name="badge_notif_bucket_realtime_desc">Текущие связи из используемых приложений, навигации, звонков и т.д.</string>
+    <string name="badge_notif_bucket_conversations">Беседы</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, текстовые сообщения и другие коммуникации</string>
+    <string name="badge_notif_bucket_notifications">Уведомления</string>
+    <string name="badge_notif_bucket_notifications_desc">Могут сопровождаться звуком или вибрацией</string>
+    <string name="badge_notif_bucket_silent">Без звука</string>
+    <string name="badge_notif_bucket_silent_desc">Уведомления, которые никогда не издают звуков и вибраций</string>
+    <string name="badge_notif_empty">Приложения не найдены</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Добавить виджет</string>
+    <string name="add_widget_category_weather">Погода</string>
+    <string name="add_widget_category_calendar">Календарь</string>
+    <string name="add_widget_category_clock">Часы</string>
+    <string name="add_widget_category_battery">Батарея</string>
+    <string name="add_widget_category_photo">Фото</string>
+    <string name="add_widget_category_day">День</string>
+    <string name="add_widget_category_app_suggestions">Предложения приложений</string>
+    <string name="add_widget_button">Добавить виджет</string>
+    <string name="add_widget_failed">Не удалось добавить виджет. Попробуйте снова.</string>
 </resources>

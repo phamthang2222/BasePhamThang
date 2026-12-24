@@ -1,5 +1,6 @@
 package com.phamthang.base.ui.default_ui.language
 
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.view.View
@@ -8,7 +9,7 @@ import androidx.core.content.edit
 import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.extention.logDebug
-import com.phamthang.base.ui.feature.home.HomeActivity
+import com.phamthang.base.ui.default_ui.setting.SettingActivity
 import com.phamthang.base.utils.DataProject
 import com.phamthang.base.utils.SystemUtil
 import com.phamthang.base.databinding.ActivityLanguageSettingBinding
@@ -95,6 +96,7 @@ class LanguageSettingActivity : BaseActivity<LanguageViewModel, ActivityLanguage
 
     @RequiresApi(Build.VERSION_CODES.N_MR1)
     fun ivDone(v: View) {
+        if (model == null) return
         getSharedPreferences("MY_PRE", MODE_PRIVATE).edit() { putBoolean("openLanguage", true) }
         if (model is LanguageSubModel) {
             SystemUtil.setLanguage(this, (model as LanguageSubModel).isoLanguage, (model as LanguageSubModel).languageName)
@@ -105,8 +107,9 @@ class LanguageSettingActivity : BaseActivity<LanguageViewModel, ActivityLanguage
         startNextAct()
     }
 
+    /** Về màn Setting và mở lại nó bằng ngôn ngữ mới; các màn nằm trên Setting được đóng, launcher bên dưới giữ nguyên. */
     private fun startNextAct() {
-        showActivity(HomeActivity::class.java, null)
-        finishAffinity()
+        startActivity(Intent(this, SettingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        finish()
     }
 }

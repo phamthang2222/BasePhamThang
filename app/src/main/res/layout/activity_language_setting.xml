@@ -71,7 +71,7 @@
                 android:scaleType="fitXY"
                 android:paddingVertical="8dp"
                 android:text="save"
-                android:src="@drawable/ic_tick"
+                android:src="@drawable/ic_tick_on"
                 android:textSize="14sp"
                 android:textColor="@color/white"
                 android:visibility="visible"

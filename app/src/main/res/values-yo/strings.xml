@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_hello">Báwo</string>
+    <string name="Go_to_setting">Lọ si eto</string>
+    <string name="Your_opinion_matter_to_us">Ero rẹ ṣe pataki si wa!</string>
+    <string name="If_you_enjoy_our">Ti o ba gbadun %s wa, ṣe iwọ yoo fẹ lati fun wa ni ipele lori Google Play?</string>
+    <string name="not_now">Ki se nisin</string>
+    <string name="Rate_Us">Fun Wa Laimo</string>
+    <string name="Please_feedback">Jọwọ fun wa ni esi</string>
+    <string name="start">Bẹrẹ</string>
+    <string name="_continue">Tẹsiwaju</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">App yi nilo awọn igbanilaaye ni isalẹ lati ṣiṣẹ daradara</string>
+    <string name="language">Ede</string>
+    <string name="this_action_may_contain_advertising">Igbese yi le ni ipolowo ninu</string>
+    <string name="no_internet">Ko si intanẹẹti</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Ko si ohun ti a sopọ mọ intanẹẹti!\nJọwọ ṣayẹwo intanẹẹti rẹ!</string>
+    <string name="try_again">Gbiyanju lẹẹkansi</string>
+    <string name="welcome">Ẹ ku abọ</string>
+    <string name="thank_you_for_choosing_us">O ṣeun fun yiyan wa</string>
+    <string name="get_start_now">Bẹrẹ nisisiyi</string>
+    <string name="new_update_available">🚀 Àtúnṣe Tuntun Wà!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Ṣe imudojuiwọn nisisiyi fun iriri ti o rọrun ati iṣẹ to dara julọ. ⚡</string>
+    <string name="update_now">Ṣe Imudojuiwọn Nisisiyi</string>
+    <string name="no">Rara</string>
+    <string name="update_application_fail">Imudojuiwọn app kuna!</string>
+    <string name="update_application_success">Imudojuiwọn app yọri si rere!</string>
+    <string name="request_update_application_fail">Beere imudojuiwọn app kuna!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Ko le ṣe imudojuiwọn awọn bọtini – ṣayẹwo intanẹẹti rẹ!</string>
+    <string name="updated_and_ready_welcome_back">A ti ṣe imudojuiwọn &amp; ti gbaradi – ẹ ku abọ!</string>
+    <string name="loading">N gbe jade (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Jọwọ yan ede lati tẹsiwaju</string>
+    <string name="title_intro_1">Ṣe Atunṣe Skirin Rẹ</string>
+    <string name="title_intro_2">Awon Widget Ti O Rọrun</string>
+    <string name="title_intro_3">Ṣe Awọn App Ni Ti Rẹ</string>
+    <string name="title_intro_4">Awọn Apẹrẹ Fun Gbogbo Ara</string>
+    <string name="content_intro_1">Yan awọn apẹrẹ, awọn aami ati awọn awo-orin ti o mu pẹlu ara rẹ</string>
+    <string name="content_intro_2">Ṣayẹwo oju-ọjọ, ọjọ, akoko ati batiiri lati skirin ile rẹ</string>
+    <string name="content_intro_3">Yipada awọn orukọ app ati awọn aami lori skirin ile rẹ</string>
+    <string name="content_intro_4">Yipada lori oniruru apẹrẹ lati tun skirin ile rẹ ṣe</string>
+    <string name="permission">Igbanilaaye</string>
+    <string name="grant_per">Jọwọ fun ni gbogbo igbanilaaye fun iriri app to dara julo.</string>
+    <string name="home">Ile</string>
+    <string name="statistic">Awon Statisitiki</string>
+    <string name="settings">Awọn eto</string>
+    <string name="version">Iru: %s</string>
+
+    <string name="content_permission">App yi nilo awọn igbanilaaye ni isalẹ lati ṣiṣẹ daradara</string>
+    <string name="label_permission">Igbanilaaye</string>
+    <string name="permission_location_row">Igbami fun Widget Oju-ọjọ</string>
+    <string name="permission_calendar_row">Awon isẹ fun Widget Kalandar</string>
+    <string name="intro_next">Eleyi n bọ</string>
+    <string name="apply_lfo">A n ṣe apẹrẹ awọn ayanfẹ ede rẹ.</string>
+    <string name="title_apply_lfo">N lo awọn eto ede rẹ</string>
+    <string name="unlock_function">Šii awon nkan igbasilẹ</string>
+    <string name="main_reword">Horan ipolowo nisisiyi lati šii\nawọn awo-orin pataki!</string>
+    <string name="watch_video">Horan Fidio</string>
+    <string name="content_2_reward_1">Horan ipolowo fidio 2\nlati šii gbogbo awon nkan</string>
+    <string name="content_2_reward_2">Horan ipolowo fidio 2 lati šii gbogbo awon nkan ni eka yi</string>
+    <string name="label_rate">Fun ni ipele</string>
+    <string name="label_share">Lopo</string>
+    <string name="label_private_policy">Ilana Aṣiri</string>
+    <string name="setting">Eto</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Yan awo-orin</string>
+    <string name="setup_wallpaper_apply">Fi Awo-orin Lọ</string>
+    <string name="setup_wallpaper_applying">N fi awo-orin lọ…</string>
+    <string name="setup_wallpaper_failed">Ko le fi awo-orin lọ. Jọwọ gbiyanju lẹẹkansi.</string>
+    <string name="setup_wallpaper_waves">Awon Ibi-omi</string>
+    <string name="setup_wallpaper_jade_peaks">Awon Ori-oke Jade</string>
+    <string name="setup_wallpaper_solar_dunes">Awon Yanrin Oorun</string>
+    <string name="setup_wallpaper_violet_orbit">Orbit Alawọ-eso</string>
+    <string name="setup_hello">Bawo</string>
+    <string name="setup_preparing">N ṣe eto Skirin Ile rẹ…</string>
+    <string name="setup_try_now">Ṣawari Foonu Rẹ</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Apẹrẹ</string>
+    <string name="setting_weather">Oju-ọjọ</string>
+    <string name="setting_customize">Atunṣe</string>
+    <string name="setting_default_other">Aaye Ile</string>
+    <string name="setting_change_app_name">Yipada orukọ app</string>
+    <string name="setting_change_app_icon">Yipada aami app</string>
+    <string name="setting_display">Ifihan</string>
+    <string name="setting_general">Agbaye</string>
+    <string name="setting_page_transition">Ayipada ojude</string>
+    <string name="setting_app_library">Ile-kika App</string>
+    <string name="setting_hidden_apps">Awọn app ti a pamọ</string>
+    <string name="setting_badge_notifications">Ibewo ifenukonu</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Ṣawari itọsọna OS rẹ</string>
+    <string name="setting_banner_action">Ṣawari Nisisiyi</string>
+    <string name="general_default_launcher">Koko ibẹrẹ</string>
+    <string name="general_privacy_policy">Ilana Aṣiri</string>
+    <string name="setting_version">Iru %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Ko si app ti a pamọ. Tẹ ki o mu app kan lori Skirin Ile, lẹhinna tẹ Pamọ App.</string>
+    <string name="hidden_apps_unhide">Wihan</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Aaye Ile</string>
+    <string name="home_layout_screen_grid">Grid skirin</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Pamọ atọka</string>
+    <string name="home_layout_hide_navigation_desc">Pamọ ila agbari lori Ile</string>
+    <string name="home_layout_auto_arrange">Tose dada nifẹẹ</string>
+    <string name="home_layout_auto_arrange_desc">Kun awọn aaye ofo lori Ile</string>
+    <string name="home_layout_hide_app_name">Pamọ orukọ app</string>
+    <string name="home_layout_hide_app_name_desc">Wihan awọn aami ti ko ni aami-kikọ</string>
+    <string name="home_layout_flexible_text_size">Iwọn kika ti o le yipada</string>
+    <string name="home_layout_flexible_text_size_desc">Ṣe adaṣe iwọn aami-kikọ app</string>
+    <string name="home_layout_text_size">Iwọn kika</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Oju-ọjọ</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Igbami ko si</string>
+    <string name="weather_tap_enable_location">Tẹ lati tan igbami</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">O:%1$s  I:%2$s</string>
+    <string name="weather_hourly_forecast">Asọtẹlẹ Ni Wora-wora</string>
+    <string name="weather_hourly_summary_empty">Tan igbami lati wo asọtẹlẹ wora-wora</string>
+    <string name="weather_daily_forecast">Asọtẹlẹ Ojoojumọ</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_pressure">Pression</string>
+    <string name="weather_humidity">Itutu</string>
+    <string name="weather_rain_rate">Oṣuwọn Ojo</string>
+    <string name="weather_visibility">Iwiran</string>
+    <string name="weather_precipitation">Inira Ojo</string>
+    <string name="weather_wind">Afa</string>
+    <string name="weather_wind_speed">Agbara Afa</string>
+    <string name="weather_wind_gusts">Ilara Afa</string>
+    <string name="weather_wind_direction">Iha Afa</string>
+    <string name="weather_real_feel">Imọ gidi</string>
+    <string name="weather_sunset">Iwo Oorun</string>
+    <string name="weather_sunrise_at">Oorun yo ni %1$s</string>
+    <string name="weather_cloud_cover">Awa Iru</string>
+    <string name="weather_dew_point">Aaye Itutu</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">O mọ gaara</string>
+    <string name="weather_condition_partly_cloudy">Awọsanma diẹ</string>
+    <string name="weather_condition_cloudy">Awọsanma lẹ</string>
+    <string name="weather_condition_fog">Huku-huku</string>
+    <string name="weather_condition_rain">Ojo</string>
+    <string name="weather_condition_snow">Yinyin</string>
+    <string name="weather_condition_thunderstorm">Ara ti n san</string>
+    <string name="weather_uv_low">Kekere</string>
+    <string name="weather_uv_moderate">Laarin</string>
+    <string name="weather_uv_high">Giga</string>
+    <string name="weather_uv_very_high">Giga Gan-an</string>
+    <string name="weather_uv_extreme">Giga Puupuu</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Apẹrẹ</string>
+    <string name="theme_tab_theme">Apẹrẹ</string>
+    <string name="theme_tab_icons">Awọn aami</string>
+    <string name="theme_tab_wallpaper">Awo-orin</string>
+    <string name="theme_tab_widgets">Awon Widget</string>
+    <string name="theme_reset_default_icon">Tun aami ipilẹ ṣe</string>
+    <string name="theme_in_use">N lo lọwọlọwọ</string>
+    <string name="theme_applied">Ti lo</string>
+    <string name="theme_continue">Tẹsiwaju</string>
+    <string name="theme_skip">Foli</string>
+    <string name="theme_apply">Lo</string>
+    <string name="theme_apply_icons">Lo Awọn Aami</string>
+    <string name="theme_apply_wallpaper">Lo awo-orin</string>
+    <string name="theme_try_again">Gbiyanju Lẹẹkansi</string>
+    <string name="theme_step_icons">Awọn aami</string>
+    <string name="theme_step_widget">Widget</string>
+    <string name="theme_step_wallpaper">Awo-orin</string>
+    <string name="theme_unmatched_fallback_note">Awọn app ti ko ba mu yoo tọju awọn aami atilẹba wọn.</string>
+    <string name="theme_reset_dialog_title">Tun gbogbo aami app ṣe?</string>
+    <string name="theme_reset_dialog_message">Awon aami ti o yipada yoo di rọpọ pẹlu awọn ti atilẹba.</string>
+    <string name="theme_cancel">Fagilee</string>
+    <string name="theme_reset">Tun ṣe</string>
+    <string name="theme_empty_themes_title">Ko si apẹrẹ nibi</string>
+    <string name="theme_empty_icons_title">Ko si aami nibi</string>
+    <string name="theme_empty_wallpapers_title">Ko si awo-orin nibi</string>
+    <string name="theme_empty_widgets_title">Ko si widget nibi</string>
+    <string name="theme_empty_subtitle">Yan eka miiran lati rii sii.</string>
+    <string name="theme_error_themes_title">Ko le gbe awọn apẹrẹ jade</string>
+    <string name="theme_error_icons_title">Ko le gbe awọn aami jade</string>
+    <string name="theme_error_wallpapers_title">Ko le gbe awọn awo-orin jade</string>
+    <string name="theme_error_widgets_title">Ko le gbe awọn widget jade</string>
+    <string name="theme_error_subtitle">Ṣayẹwo intanẹẹti rẹ ki o gbiyanju lẹẹkansi.</string>
+    <string name="theme_apply_failed">Lo rẹ kuna. Jọwọ gbiyanju lẹẹkansi.</string>
+    <string name="theme_cat_all">Gbogbo</string>
+    <string name="theme_applying_title">N lo lọwọlọwọ</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Ko le gba apẹrẹ sílẹ̀. Ṣayẹwo intanẹẹti rẹ ki o gbiyanju lẹẹkansi.</string>
+    <string name="theme_no_widget_on_home">Ti pamọ. Awọn widget ti o fi kun lẹhin wa yoo lo ara yi.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Ayipada ojude</string>
+    <string name="page_transition_default">Ipilẹ</string>
+    <string name="page_transition_flip">Yi padapada</string>
+    <string name="page_transition_zoom_in">Ṣe nla</string>
+    <string name="page_transition_fade">Jo ko ri gbangba</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Yipada orukọ app</string>
+    <string name="change_app_name_reset">Tun ṣe</string>
+    <string name="change_app_name_label">Orukọ app</string>
+    <string name="change_app_name_error_too_long">Orukọ gun julo. Gbiyanju orukọ kukuru.</string>
+    <string name="change_app_name_save">Pamọ</string>
+    <string name="change_app_name_cancel">Fagilee</string>
+    <string name="change_app_name_clear_desc">Nu orukọ app kuro</string>
+    <string name="change_app_name_empty">Ko si app ti a rii</string>
+    <string name="change_app_name_reset_dialog_title">Tun gbogbo orukọ app ṣe?</string>
+    <string name="change_app_name_reset_dialog_message">Gbogbo awọn app yoo pada si awọn orukọ atilẹba wọn.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Aami lọwọlọwọ</string>
+    <string name="change_app_icon_new">Aami tuntun</string>
+    <string name="change_app_icon_choose">Yan aami kan</string>
+    <string name="change_app_icon_default">Aami ipilẹ</string>
+    <string name="change_app_icon_download_failed">Ko le gba aami yi sílẹ̀. Ṣayẹwo intanẹẹti rẹ ki o gbiyanju lẹẹkansi.</string>
+    <string name="change_app_icon_retry">Ko le gbe gbogbo aami jade. Tẹ lati gbiyanju lẹẹkansi.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Ile-kika App</string>
+    <string name="app_library_reset">Tun ṣe</string>
+    <string name="app_library_manage_library">Tọju Ile-kika</string>
+    <string name="app_library_choose_category">Yan eka kan</string>
+    <string name="app_library_default_category">Ipilẹ</string>
+    <string name="app_library_add_folder">Fi Apamọwọ Kun</string>
+    <string name="app_library_edit_folder">Yipada orukọ apamọwọ</string>
+    <string name="app_library_folder_name">Orukọ apamọwọ</string>
+    <string name="app_library_folder_clear_desc">Nu orukọ apamọwọ kuro</string>
+    <string name="app_library_error_duplicate">Orukọ apamọwọ yi wa ni lilo tẹlẹ.</string>
+    <string name="app_library_error_too_long">Orukọ gun julo. Gbiyanju orukọ kukuru.</string>
+    <string name="app_library_empty_title">Ko si ile-kika nibi</string>
+    <string name="app_library_save">Pamọ</string>
+    <string name="app_library_cancel">Fagilee</string>
+    <string name="app_library_rename">Yipada orukọ</string>
+    <string name="app_library_delete">Pa rẹ</string>
+    <string name="app_library_delete_folder_title">Pa apamọwọ rẹ?</string>
+    <string name="app_library_delete_folder_message">Awọn app ti o wa ninu rẹ yoo pada si awọn eka ipilẹ wọn.</string>
+    <string name="app_library_reset_dialog_title">Tun ile-kika app ṣe?</string>
+    <string name="app_library_reset_dialog_message">Gbogbo awọn apamọwọ ti a ṣe atunṣe yoo di piparẹ.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Ibewo ifenukonu</string>
+    <string name="badge_notif_detail_title">Awon ifenukonu</string>
+    <string name="badge_notif_banner_title">Nilo igbanilaaye ifenukonu</string>
+    <string name="badge_notif_banner_message">Fun Launcher iOS 27 ni igbanilaaye si awọn ifenukonu lati wihan awọn nọmba lori Ile.</string>
+    <string name="badge_notif_open_setting">Ṣi awon eto</string>
+    <string name="badge_notif_allowed">Ti gba laaye</string>
+    <string name="badge_notif_not_allowed">Ko gba laaye</string>
+    <string name="badge_notif_allow_access">Gba igbanilaaye ifenukonu laaye</string>
+    <string name="badge_notif_bucket_realtime">Lẹsẹkẹsẹ</string>
+    <string name="badge_notif_bucket_realtime_desc">Ibaraẹnisọrọ lọwọlọwọ lati awọn app ti a n lo, atọka, agbari foonu, ati bẹbẹ lọ</string>
+    <string name="badge_notif_bucket_conversations">Awọn ọrọ-asọ</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, awọn ọrọ ati awọn ibaraẹnisọrọ miiran</string>
+    <string name="badge_notif_bucket_notifications">Awọn ifenukonu</string>
+    <string name="badge_notif_bucket_notifications_desc">Le dun tabi gbọn ninu atunṣe awọn eto</string>
+    <string name="badge_notif_bucket_silent">Dake jẹ</string>
+    <string name="badge_notif_bucket_silent_desc">Awọn ifenukonu ti ko dun tabi gbọn ri</string>
+    <string name="badge_notif_empty">Ko si app ti a rii</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Fi Widget Kun</string>
+    <string name="add_widget_category_weather">Oju-ọjọ</string>
+    <string name="add_widget_category_calendar">Kalandar</string>
+    <string name="add_widget_category_clock">Ago</string>
+    <string name="add_widget_category_battery">Batiiri</string>
+    <string name="add_widget_category_photo">Aworan</string>
+    <string name="add_widget_category_day">Ọjọ</string>
+    <string name="add_widget_category_app_suggestions">Awon igbimọ app</string>
+    <string name="add_widget_button">Fi widget kun</string>
+    <string name="add_widget_failed">Ko le fi widget kun. Jọwọ gbiyanju lẹẹkansi.</string>
 </resources>

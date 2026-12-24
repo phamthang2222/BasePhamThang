@@ -11,10 +11,9 @@ import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.repository.HomeLayoutRepository
-import com.phamthang.launcher.theme.AppliedThemeState
 import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.IconSlot
-import com.phamthang.launcher.theme.LauncherThemeRepository
+import com.phamthang.launcher.theme.NewWidgetThemes
 import com.phamthang.launcher.theme.WidgetThemeRef
 import com.phamthang.launcher.theme.apply.ThemeApplyRepositoryImpl
 import com.phamthang.launcher.theme.apply.ThemeDownloadException
@@ -29,8 +28,6 @@ import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import com.phamthang.launcher.wallpaper.WallpaperPreset
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -143,15 +140,18 @@ class ThemeApplyTest {
 
         assertEquals(setOf(BATTERY_KEY), themes.state.value.widgetThemes.keys)
         assertEquals(setOf(WidgetSize.SMALL), files.widgetBackgrounds("cat", 1, WidgetKind.BATTERY).keys)
-        assertTrue(files.widgetBackgrounds("cat", 1, WidgetKind.CLOCK).isEmpty())
+        // Loại chưa có trên Home cũng được tải sẵn cho widget thêm sau này.
+        assertEquals(setOf(WidgetSize.SMALL), files.widgetBackgrounds("cat", 1, WidgetKind.CLOCK).keys)
         assertEquals(0, home.writes)
     }
 
     @Test
-    fun widgets_noneOnHome_downloadsNothing() = runBlocking {
+    fun widgets_noneOnHome_isRememberedForNewWidgets() = runBlocking {
         home.layout = homeWith("com.app/Main")
         assertEquals(0, repository.applyWidgets(theme("cat"), setOf(WidgetKind.BATTERY)).getOrThrow())
-        assertTrue(api.urls.isEmpty())
+        assertEquals("cat", themes.state.value.newWidgetThemes.themeFor(BATTERY_KEY)?.themeId)
+        assertEquals(setOf(WidgetSize.SMALL), files.widgetBackgrounds("cat", 1, WidgetKind.BATTERY).keys)
+        assertEquals(0, home.writes)
     }
 
     @Test
@@ -162,6 +162,31 @@ class ThemeApplyTest {
         assertEquals(1, repository.applyWidgets(BundledTheme.item, setOf(WidgetKind.BATTERY)).getOrThrow())
         assertTrue(themes.state.value.widgetThemes.isEmpty())
         assertFalse(files.widgetDir("cat", 1, WidgetKind.BATTERY).exists())
+    }
+
+    @Test
+    fun useForNewWidgets_keepsWidgetsOnHome() = runBlocking {
+        home.layout = homeWith(BATTERY_KEY)
+        repository.applyWidgets(theme("cat"), setOf(WidgetKind.BATTERY)).getOrThrow()
+
+        repository.useForNewWidgets(theme("dog")).getOrThrow()
+
+        assertEquals("cat", themes.state.value.widgetThemes[BATTERY_KEY]?.themeId)
+        assertEquals("dog", themes.state.value.newWidgetThemes.themeFor("widget:clock:9")?.themeId)
+        assertFalse(files.widgetBackgrounds("cat", 1, WidgetKind.BATTERY).isEmpty())
+        assertFalse(files.widgetBackgrounds("dog", 1, WidgetKind.CLOCK).isEmpty())
+    }
+
+    @Test
+    fun newWidget_prefersThemeAppliedToItsKind_thenLatestTheme() {
+        val cat = WidgetThemeRef("cat", 1, COLORS)
+        val dog = WidgetThemeRef("dog", 1, COLORS)
+        val themes = NewWidgetThemes(byKind = mapOf(WidgetKind.BATTERY to cat), fallback = dog)
+
+        assertEquals(cat, themes.themeFor("widget:battery:9"))
+        assertEquals(dog, themes.themeFor("widget:clock:9"))
+        assertNull(themes.themeFor("com.app/Main"))
+        assertNull(NewWidgetThemes().themeFor("widget:clock:9"))
     }
 
     @Test
@@ -214,27 +239,6 @@ class ThemeApplyTest {
         override suspend fun downloadImage(url: String): ResponseBody {
             urls += url
             return respond(url)
-        }
-    }
-
-    private class FakeThemeRepository : LauncherThemeRepository {
-        override val state = MutableStateFlow(AppliedThemeState())
-
-        override suspend fun applyIconPack(packId: String, version: Int) = runCatching {
-            state.update { it.copy(activeIconPackId = packId, activeIconPackVersion = version) }
-        }
-
-        override suspend fun resetIconPack() = runCatching { state.update { it.copy(activeIconPackId = null) } }
-
-        override suspend fun setActiveWallpaperId(wallpaperId: String) = Result.success(Unit)
-
-        override suspend fun setActiveThemeId(themeId: String) = Result.success(Unit)
-
-        override suspend fun setWidgetTheme(widgetKeys: Set<String>, theme: WidgetThemeRef?) = runCatching {
-            state.update { current ->
-                val others = current.widgetThemes - widgetKeys
-                current.copy(widgetThemes = if (theme == null) others else others + widgetKeys.associateWith { theme })
-            }
         }
     }
 

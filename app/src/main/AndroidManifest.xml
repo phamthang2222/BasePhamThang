@@ -95,6 +95,11 @@
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
         <activity
+            android:name=".ui.feature.general.GeneralActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity
             android:name=".ui.feature.home_layout.HomeLayoutActivity"
             android:exported="false"
             android:screenOrientation="portrait"

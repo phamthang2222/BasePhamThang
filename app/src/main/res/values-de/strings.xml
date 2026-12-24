@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Zu den Einstellungen</string>
+    <string name="Your_opinion_matter_to_us">Ihre Meinung ist uns wichtig!</string>
+    <string name="If_you_enjoy_our">Wenn Ihnen unser %s gefällt, würden Sie uns dann im Google Play Store bewerten?</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="Rate_Us">Bewerten Sie uns</string>
+    <string name="Please_feedback">Bitte um Feedback</string>
+    <string name="start">Start</string>
+    <string name="_continue">Weiter</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Diese App benötigt die folgenden Berechtigungen, um ordnungsgemäß zu funktionieren</string>
+    <string name="language">Sprache</string>
+    <string name="this_action_may_contain_advertising">Diese Aktion kann Werbung enthalten</string>
+    <string name="no_internet">Kein Internet</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Keine Internetverbindung!\nBitte überprüfen Sie Ihre Internetverbindung!</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="welcome">Willkommen zurück</string>
+    <string name="thank_you_for_choosing_us">Vielen Dank, dass Sie uns gewählt haben</string>
+    <string name="get_start_now">Jetzt starten</string>
+    <string name="new_update_available">🚀 Neues Update verfügbar!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Jetzt aktualisieren für eine flüssigere Nutzung und bessere Leistung. ⚡</string>
+    <string name="update_now">Jetzt aktualisieren</string>
+    <string name="no">Nein</string>
+    <string name="update_application_fail">App-Update fehlgeschlagen!</string>
+    <string name="update_application_success">App erfolgreich aktualisiert!</string>
+    <string name="request_update_application_fail">Anforderung des App-Updates fehlgeschlagen!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Ergebnisse können nicht aktualisiert werden – bitte Internetverbindung prüfen!</string>
+    <string name="updated_and_ready_welcome_back">Aktualisiert und bereit – willkommen zurück!</string>
+    <string name="loading">Wird geladen (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Bitte wählen Sie eine Sprache zum Fortfahren</string>
+    <string name="title_intro_1">Gestalten Sie Ihren Bildschirm</string>
+    <string name="title_intro_2">Praktische Widgets</string>
+    <string name="title_intro_3">Apps individuell anpassen</string>
+    <string name="title_intro_4">Themes für jeden Stil</string>
+    <string name="content_intro_1">Wählen Sie Themes, Symbole und Hintergrundbilder, die zu Ihrem Stil passen</string>
+    <string name="content_intro_2">Prüfen Sie Wetter, Datum, Uhrzeit und Akku direkt auf dem Startbildschirm</string>
+    <string name="content_intro_3">Ändern Sie App-Namen und -Symbole auf Ihrem Startbildschirm</string>
+    <string name="content_intro_4">Wechseln Sie zwischen verschiedenen Themes, um den Startbildschirm zu erfrischen</string>
+    <string name="permission">Berechtigung</string>
+    <string name="grant_per">Bitte erteilen Sie alle Berechtigungen für ein optimales App-Erlebnis.</string>
+    <string name="home">Startseite</string>
+    <string name="statistic">Statistik</string>
+    <string name="settings">Einstellungen</string>
+    <string name="version">Version: %s</string>
+
+    <string name="content_permission">Diese App benötigt die folgenden Berechtigungen, um ordnungsgemäß zu funktionieren</string>
+    <string name="label_permission">Berechtigung</string>
+    <string name="permission_location_row">Standort für das Wetter-Widget</string>
+    <string name="permission_calendar_row">Termine für das Kalender-Widget</string>
+    <string name="intro_next">Weiter</string>
+    <string name="apply_lfo">Ihre Spracheinstellungen werden eingerichtet.</string>
+    <string name="title_apply_lfo">Spracheinstellungen werden angewendet</string>
+    <string name="unlock_function">Downloads freischalten</string>
+    <string name="main_reword">Sehen Sie jetzt eine Anzeige, um\nexklusive Hintergrundbilder freizuschalten!</string>
+    <string name="watch_video">Video ansehen</string>
+    <string name="content_2_reward_1">Sehen Sie 2 Werbevideos,\num alle Elemente freizuschalten</string>
+    <string name="content_2_reward_2">Sehen Sie 2 Werbevideos, um alle Elemente in dieser Kategorie freizuschalten</string>
+    <string name="label_rate">Bewerten</string>
+    <string name="label_share">Teilen</string>
+    <string name="label_private_policy">Datenschutz-Bestimmungen</string>
+    <string name="setting">Einstellung</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Hintergrundbild auswählen</string>
+    <string name="setup_wallpaper_apply">Hintergrund festlegen</string>
+    <string name="setup_wallpaper_applying">Hintergrund wird festgelegt…</string>
+    <string name="setup_wallpaper_failed">Hintergrundbild konnte nicht festgelegt werden. Bitte erneut versuchen.</string>
+    <string name="setup_wallpaper_waves">Wellen</string>
+    <string name="setup_wallpaper_jade_peaks">Jade-Gipfel</string>
+    <string name="setup_wallpaper_solar_dunes">Sonnendünen</string>
+    <string name="setup_wallpaper_violet_orbit">Violetter Orbit</string>
     <string name="setup_hello">Hallo</string>
+    <string name="setup_preparing">Startbildschirm wird eingerichtet…</string>
+    <string name="setup_try_now">Telefon erkunden</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Theme</string>
+    <string name="setting_weather">Wetter</string>
+    <string name="setting_customize">Anpassen</string>
+    <string name="setting_default_other">Startbildschirm-Layout</string>
+    <string name="setting_change_app_name">App-Namen ändern</string>
+    <string name="setting_change_app_icon">App-Symbol ändern</string>
+    <string name="setting_display">Anzeige</string>
+    <string name="setting_general">Allgemein</string>
+    <string name="setting_page_transition">Seitenübergang</string>
+    <string name="setting_app_library">App-Mediathek</string>
+    <string name="setting_hidden_apps">Versteckte Apps</string>
+    <string name="setting_badge_notifications">Badge-Benachrichtigungen</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Erkunden Sie Ihre OS-Benutzeroberfläche</string>
+    <string name="setting_banner_action">Jetzt erkunden</string>
+    <string name="general_default_launcher">Standard-Launcher</string>
+    <string name="general_privacy_policy">Datenschutzrichtlinie</string>
+    <string name="setting_version">Version %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Keine versteckten Apps. Halten Sie eine App auf dem Startbildschirm gedrückt und tippen Sie auf App verbergen.</string>
+    <string name="hidden_apps_unhide">Einblenden</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Startbildschirm-Layout</string>
+    <string name="home_layout_screen_grid">Bildschirmraster</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Navigation ausblenden</string>
+    <string name="home_layout_hide_navigation_desc">Systemleiste auf dem Startbildschirm verbergen</string>
+    <string name="home_layout_auto_arrange">Automatisch anordnen</string>
+    <string name="home_layout_auto_arrange_desc">Leere Stellen auf dem Startbildschirm auffüllen</string>
+    <string name="home_layout_hide_app_name">App-Namen ausblenden</string>
+    <string name="home_layout_hide_app_name_desc">Symbole ohne Beschriftung anzeigen</string>
+    <string name="home_layout_flexible_text_size">Flexible Textgröße</string>
+    <string name="home_layout_flexible_text_size_desc">App-Beschriftungen automatisch anpassen</string>
+    <string name="home_layout_text_size">Textgröße</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Wetter</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Standort nicht verfügbar</string>
+    <string name="weather_tap_enable_location">Tippen, um Standort zu aktivieren</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">H:%1$s  T:%2$s</string>
+    <string name="weather_hourly_forecast">Stündliche Vorhersage</string>
+    <string name="weather_hourly_summary_empty">Standort aktivieren, um die stündliche Vorhersage zu sehen</string>
+    <string name="weather_daily_forecast">Tägliche Vorhersage</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV-Index</string>
+    <string name="weather_pressure">Luftdruck</string>
+    <string name="weather_humidity">Luftfeuchtigkeit</string>
+    <string name="weather_rain_rate">Niederschlagsrate</string>
+    <string name="weather_visibility">Sichtweite</string>
+    <string name="weather_precipitation">Niederschlag</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_wind_speed">Windgeschwindigkeit</string>
+    <string name="weather_wind_gusts">Windböen</string>
+    <string name="weather_wind_direction">Windrichtung</string>
+    <string name="weather_real_feel">Gefühlte Temperatur</string>
+    <string name="weather_sunset">Sonnenuntergang</string>
+    <string name="weather_sunrise_at">Sonnenaufgang um %1$s</string>
+    <string name="weather_cloud_cover">Bewölkung</string>
+    <string name="weather_dew_point">Taupunkt</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Klar</string>
+    <string name="weather_condition_partly_cloudy">Teilweise bewölkt</string>
+    <string name="weather_condition_cloudy">Bewölkt</string>
+    <string name="weather_condition_fog">Nebel</string>
+    <string name="weather_condition_rain">Regen</string>
+    <string name="weather_condition_snow">Schnee</string>
+    <string name="weather_condition_thunderstorm">Gewitter</string>
+    <string name="weather_uv_low">Niedrig</string>
+    <string name="weather_uv_moderate">Mäßig</string>
+    <string name="weather_uv_high">Hoch</string>
+    <string name="weather_uv_very_high">Sehr hoch</string>
+    <string name="weather_uv_extreme">Extrem</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Theme</string>
+    <string name="theme_tab_theme">Theme</string>
+    <string name="theme_tab_icons">Symbole</string>
+    <string name="theme_tab_wallpaper">Hintergrund</string>
+    <string name="theme_tab_widgets">Widgets</string>
+    <string name="theme_reset_default_icon">Standard-Symbol zurücksetzen</string>
+    <string name="theme_in_use">In Verwendung</string>
+    <string name="theme_applied">Angewendet</string>
+    <string name="theme_continue">Weiter</string>
+    <string name="theme_skip">Überspringen</string>
+    <string name="theme_apply">Anwenden</string>
+    <string name="theme_apply_icons">Symbole anwenden</string>
+    <string name="theme_apply_wallpaper">Hintergrund anwenden</string>
+    <string name="theme_try_again">Erneut versuchen</string>
+    <string name="theme_step_icons">Symbole</string>
+    <string name="theme_step_widget">Widget</string>
+    <string name="theme_step_wallpaper">Hintergrund</string>
+    <string name="theme_unmatched_fallback_note">Nicht passende Apps behalten ihre ursprünglichen Symbole.</string>
+    <string name="theme_reset_dialog_title">Alle App-Symbole zurücksetzen?</string>
+    <string name="theme_reset_dialog_message">Ihre benutzerdefinierten Symbole werden durch die ursprünglichen ersetzt.</string>
+    <string name="theme_cancel">Abbrechen</string>
+    <string name="theme_reset">Zurücksetzen</string>
+    <string name="theme_empty_themes_title">Keine Themes vorhanden</string>
+    <string name="theme_empty_icons_title">Keine Symbole vorhanden</string>
+    <string name="theme_empty_wallpapers_title">Keine Hintergrundbilder vorhanden</string>
+    <string name="theme_empty_widgets_title">Keine Widgets vorhanden</string>
+    <string name="theme_empty_subtitle">Wählen Sie eine andere Kategorie, um mehr zu sehen.</string>
+    <string name="theme_error_themes_title">Themes konnten nicht geladen werden</string>
+    <string name="theme_error_icons_title">Symbole konnten nicht geladen werden</string>
+    <string name="theme_error_wallpapers_title">Hintergrundbilder konnten nicht geladen werden</string>
+    <string name="theme_error_widgets_title">Widgets konnten nicht geladen werden</string>
+    <string name="theme_error_subtitle">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="theme_apply_failed">Fehler beim Anwenden. Bitte erneut versuchen.</string>
+    <string name="theme_cat_all">Alle</string>
+    <string name="theme_applying_title">Wird angewendet</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Theme konnte nicht heruntergeladen werden. Verbindung prüfen und erneut versuchen.</string>
+    <string name="theme_no_widget_on_home">Gespeichert. Später hinzugefügte Widgets nutzen dieses Aussehen.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Seitenübergang</string>
+    <string name="page_transition_default">Standard</string>
+    <string name="page_transition_flip">Umblättern</string>
+    <string name="page_transition_zoom_in">Heranzoomen</string>
+    <string name="page_transition_fade">Überblenden</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">App-Namen ändern</string>
+    <string name="change_app_name_reset">Zurücksetzen</string>
+    <string name="change_app_name_label">App-Name</string>
+    <string name="change_app_name_error_too_long">Name zu lang. Versuchen Sie einen kürzeren Namen.</string>
+    <string name="change_app_name_save">Speichern</string>
+    <string name="change_app_name_cancel">Abbrechen</string>
+    <string name="change_app_name_clear_desc">App-Namen löschen</string>
+    <string name="change_app_name_empty">Keine Apps gefunden</string>
+    <string name="change_app_name_reset_dialog_title">Alle App-Namen zurücksetzen?</string>
+    <string name="change_app_name_reset_dialog_message">Alle Apps werden zu ihren ursprünglichen Namen zurückkehren.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Aktuelles Symbol</string>
+    <string name="change_app_icon_new">Neues Symbol</string>
+    <string name="change_app_icon_choose">Symbol auswählen</string>
+    <string name="change_app_icon_default">Standard-Symbol</string>
+    <string name="change_app_icon_download_failed">Symbol konnte nicht heruntergeladen werden. Verbindung prüfen und erneut versuchen.</string>
+    <string name="change_app_icon_retry">Symbole konnten nicht geladen werden. Tippen zum Wiederholen.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">App-Mediathek</string>
+    <string name="app_library_reset">Zurücksetzen</string>
+    <string name="app_library_manage_library">Mediathek verwalten</string>
+    <string name="app_library_choose_category">Kategorie auswählen</string>
+    <string name="app_library_default_category">Standard</string>
+    <string name="app_library_add_folder">Ordner hinzufügen</string>
+    <string name="app_library_edit_folder">Ordner umbenennen</string>
+    <string name="app_library_folder_name">Ordnername</string>
+    <string name="app_library_folder_clear_desc">Ordnernamen löschen</string>
+    <string name="app_library_error_duplicate">Dieser Ordnername wird bereits verwendet.</string>
+    <string name="app_library_error_too_long">Name zu lang. Versuchen Sie einen kürzeren Namen.</string>
+    <string name="app_library_empty_title">Keine Mediathek vorhanden</string>
+    <string name="app_library_save">Speichern</string>
+    <string name="app_library_cancel">Abbrechen</string>
+    <string name="app_library_rename">Umbenennen</string>
+    <string name="app_library_delete">Löschen</string>
+    <string name="app_library_delete_folder_title">Ordner löschen?</string>
+    <string name="app_library_delete_folder_message">Darin enthaltene Apps kehren zu ihren Standardkategorien zurück.</string>
+    <string name="app_library_reset_dialog_title">App-Mediathek zurücksetzen?</string>
+    <string name="app_library_reset_dialog_message">Alle benutzerdefinierten Ordner werden entfernt.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Badge-Benachrichtigungen</string>
+    <string name="badge_notif_detail_title">Benachrichtigungen</string>
+    <string name="badge_notif_banner_title">Benachrichtigungszugriff erforderlich</string>
+    <string name="badge_notif_banner_message">Erteilen Sie Launcher iOS 27 Zugriff auf Benachrichtigungen, um Zähler auf dem Startbildschirm anzuzeigen.</string>
+    <string name="badge_notif_open_setting">Einstellungen öffnen</string>
+    <string name="badge_notif_allowed">Erlaubt</string>
+    <string name="badge_notif_not_allowed">Nicht erlaubt</string>
+    <string name="badge_notif_allow_access">Benachrichtigungszugriff erlauben</string>
+    <string name="badge_notif_bucket_realtime">Echtzeit</string>
+    <string name="badge_notif_bucket_realtime_desc">Laufende Kommunikation von aktiven Apps, Navigation, Anrufen und mehr</string>
+    <string name="badge_notif_bucket_conversations">Unterhaltungen</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, Textnachrichten und andere Mitteilungen</string>
+    <string name="badge_notif_bucket_notifications">Benachrichtigungen</string>
+    <string name="badge_notif_bucket_notifications_desc">Kann je nach Einstellung klingeln oder vibrieren</string>
+    <string name="badge_notif_bucket_silent">Stumm</string>
+    <string name="badge_notif_bucket_silent_desc">Benachrichtigungen, die nie Töne oder Vibrationen erzeugen</string>
+    <string name="badge_notif_empty">Keine Apps gefunden</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Widget hinzufügen</string>
+    <string name="add_widget_category_weather">Wetter</string>
+    <string name="add_widget_category_calendar">Kalender</string>
+    <string name="add_widget_category_clock">Uhr</string>
+    <string name="add_widget_category_battery">Akku</string>
+    <string name="add_widget_category_photo">Foto</string>
+    <string name="add_widget_category_day">Tag</string>
+    <string name="add_widget_category_app_suggestions">App-Vorschläge</string>
+    <string name="add_widget_button">Widget hinzufügen</string>
+    <string name="add_widget_failed">Widget konnte nicht hinzugefügt werden. Bitte erneut versuchen.</string>
 </resources>

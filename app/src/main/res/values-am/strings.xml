@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">ወደ ቅንብሮች ሂድ</string>
+    <string name="Your_opinion_matter_to_us">የእርስዎ አስተያየት ለእኛ አስፈላጊ ነው!</string>
+    <string name="If_you_enjoy_our">በእኛ %s እየተደሰቱ ከሆነ በ Google Play ላይ ቢሰጡን ደስ ይለናል?</string>
+    <string name="not_now">አሁን አይደለም</string>
+    <string name="Rate_Us">ደረጃ ይስጡን</string>
+    <string name="Please_feedback">እባክዎን አስተያየት ይስጡ</string>
+    <string name="start">ጀምር</string>
+    <string name="_continue">ቀጥል</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">ይህ መተግበሪያ በትክክል ለመስራት ከታች ያሉትን ፈቃዶች ይፈልጋል</string>
+    <string name="language">ቋንቋ</string>
+    <string name="this_action_may_contain_advertising">ይህ እርምጃ ማስታወቂያ ሊይዝ ይችላል</string>
+    <string name="no_internet">ኢንተርኔት የለም</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">የኢንተርኔት ግንኙነት የለም!\nእባክዎን የኢንተርኔት ግንኙነትዎን ያረጋግጡ!</string>
+    <string name="try_again">ድጋሚ ሞክር</string>
+    <string name="welcome">እንኳን በደህና ተመለሱ</string>
+    <string name="thank_you_for_choosing_us">እኛን ስለመረጡ እናመሰግናለን</string>
+    <string name="get_start_now">አሁኑኑ ጀምር</string>
+    <string name="new_update_available">🚀 አዲስ ማሻሻያ አለ!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">ለተሻለ አፈፃፀም እና የተሻለ ተሞክሮ አሁኑኑ ያሻሽሉ። ⚡</string>
+    <string name="update_now">አሁኑኑ ያሻሽሉ</string>
+    <string name="no">አይ</string>
+    <string name="update_application_fail">መተግበሪያውን ማሻሻል አልተቻለም!</string>
+    <string name="update_application_success">መተግበሪያው በደህና ተሻሽሏል!</string>
+    <string name="request_update_application_fail">የማሻሻያ ጥያቄው አልተሳካም!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">ውጤቶችን ማሻሻል አልተቻለም - የኢንተርኔት ግንኙነትዎን ያረጋግጡ!</string>
+    <string name="updated_and_ready_welcome_back">ተሻሽሏል እና ዝግጁ ነው - እንኳን በደህና ተመለሱ!</string>
+    <string name="loading">በመጫን ላይ (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">ለመቀጠል እባክዎን ቋንቋ ይምረጡ</string>
+    <string name="title_intro_1">ማያዎን ያጌጡ</string>
+    <string name="title_intro_2">ምቹ ዊጄቶች</string>
+    <string name="title_intro_3">መተግበሪያዎችን የራስዎ ያድርጉ</string>
+    <string name="title_intro_4">ለእያንዳንዱ ዘይቤ ጭብጦች</string>
+    <string name="content_intro_1">ከዘይቤዎ ጋር የሚዛመዱ ጭብጦችን፣ አዶዎችን እና የግድግዳ ወረቀቶችን ይምረጡ</string>
+    <string name="content_intro_2">ከመነሻ ማያዎ የአየር ሁኔታን፣ ቀንን፣ ሰዓትን እና ባትሪን ያረጋግጡ</string>
+    <string name="content_intro_3">በመነሻ ማያዎ ላይ የመተግበሪያ ስሞችን እና አዶዎችን ይቀይሩ</string>
+    <string name="content_intro_4">መነሻ ማያዎን ለማደስ ከተለያዩ ጭብጦች መካከል ይቀያይሩ</string>
+    <string name="permission">ፈቃድ</string>
+    <string name="grant_per">ለተሻለ የመተግበሪያ ተሞክሮ እባክዎን ሙሉ ፈቃዶችን ይስጡ።</string>
+    <string name="home">መነሻ</string>
+    <string name="statistic">ስታቲስቲክስ</string>
+    <string name="settings">ቅንብሮች</string>
+    <string name="version">ስሪት: %s</string>
+
+    <string name="content_permission">ይህ መተግበሪያ በትክክል ለመስራት ከታች ያሉትን ፈቃዶች ይፈልጋል</string>
+    <string name="label_permission">ፈቃድ</string>
+    <string name="permission_location_row">ለአየር ሁኔታ ዊጄት አካባቢ</string>
+    <string name="permission_calendar_row">ለቀን መቁጠሪያ ዊጄት ክስተቶች</string>
+    <string name="intro_next">ቀጣይ</string>
+    <string name="apply_lfo">የቋንቋ ምርጫዎችዎን በማዘጋጀት ላይ ነን።</string>
+    <string name="title_apply_lfo">የቋንቋ ቅንብሮችዎን በመተገብ ላይ</string>
+    <string name="unlock_function">የወረዱ እቃዎችን ይክፈቱ</string>
+    <string name="main_reword">ልዩ የግድግዳ ወረቀቶችን ለመክፈት\nአሁን ማስታወቂያ ይመልከቱ!</string>
+    <string name="watch_video">ቪዲዮ ይመልከቱ</string>
+    <string name="content_2_reward_1">ሁሉንም ለመክፈት 2 የቪዲዮ ማስታወቂያዎችን\nይመልከቱ</string>
+    <string name="content_2_reward_2">በዚህ ምድብ ውስጥ ያሉትን ሁሉንም እቃዎች ለመክፈት 2 የቪዲዮ ማስታወቂያዎችን ይመልከቱ</string>
+    <string name="label_rate">ደረጃ ይስጡ</string>
+    <string name="label_share">ያጋሩ</string>
+    <string name="label_private_policy">የግላዊነት ፖሊሲ</string>
+    <string name="setting">ቅንብር</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">የግድግዳ ወረቀት ይምረጡ</string>
+    <string name="setup_wallpaper_apply">የግድግዳ ወረቀት አዘጋጅ</string>
+    <string name="setup_wallpaper_applying">የግድግዳ ወረቀት በማዘጋጀት ላይ…</string>
+    <string name="setup_wallpaper_failed">የግድግዳ ወረቀቱን ማዘጋጀት አልተቻለም። እባክዎን ድጋሚ ይሞክሩ።</string>
+    <string name="setup_wallpaper_waves">ማዕበሎች</string>
+    <string name="setup_wallpaper_jade_peaks">የጄድ ተራሮች</string>
+    <string name="setup_wallpaper_solar_dunes">የፀሐይ አሸዋዎች</string>
+    <string name="setup_wallpaper_violet_orbit">ሐምራዊ ምህዋር</string>
     <string name="setup_hello">ሰላም</string>
+    <string name="setup_preparing">የመነሻ ማያዎን በማዘጋጀት ላይ…</string>
+    <string name="setup_try_now">ስልክዎን ያግኙ</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">ጭብጥ</string>
+    <string name="setting_weather">አየር ሁኔታ</string>
+    <string name="setting_customize">አበጅ</string>
+    <string name="setting_default_other">የመነሻ አቀማመጥ</string>
+    <string name="setting_change_app_name">የመተግበሪያ ስም ይቀይሩ</string>
+    <string name="setting_change_app_icon">የመተግበሪያ አዶ ይቀይሩ</string>
+    <string name="setting_display">ማሳያ</string>
+    <string name="setting_general">አጠቃላይ</string>
+    <string name="setting_page_transition">የገጽ ሽግግር</string>
+    <string name="setting_app_library">የመተግበሪያ ቤተ-መጽሐፍት</string>
+    <string name="setting_hidden_apps">የተደበቁ መተግበሪያዎች</string>
+    <string name="setting_badge_notifications">የምልክት ማስታወቂያዎች</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">የስርዓተ ክወና በይነገጽዎን ያስሱ</string>
+    <string name="setting_banner_action">አሁኑኑ ያስሱ</string>
+    <string name="general_default_launcher">ነባሪ ማስጀመሪያ</string>
+    <string name="general_privacy_policy">የግላዊነት ፖሊሲ</string>
+    <string name="setting_version">ስሪት %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">የተደበቁ መተግበሪያዎች የሉም። በመነሻ ማያ ገጽ ላይ ያለን መተግበሪያ ተጭነው ይያዙ፣ ከዚያ መተግበሪያ ደብቅ የሚለውን ይጫኑ።</string>
+    <string name="hidden_apps_unhide">አሳይ</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">የመነሻ አቀማመጥ</string>
+    <string name="home_layout_screen_grid">የማያ ገጽ ግሪድ</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">አሰሳን ደብቅ</string>
+    <string name="home_layout_hide_navigation_desc">በመነሻ ላይ የስርዓት አሞሌን ደብቅ</string>
+    <string name="home_layout_auto_arrange">በራስ-ሰር አደራጅ</string>
+    <string name="home_layout_auto_arrange_desc">በመነሻ ላይ ባዶ ቦታዎችን ሙላ</string>
+    <string name="home_layout_hide_app_name">የመተግበሪያ ስም ደብቅ</string>
+    <string name="home_layout_hide_app_name_desc">አዶዎችን ያለ መለያዎች አሳይ</string>
+    <string name="home_layout_flexible_text_size">ተለዋዋጭ የጽሑፍ መጠን</string>
+    <string name="home_layout_flexible_text_size_desc">የመተግበሪያ መለያዎችን መጠን በራስ-ሰር አስተካክል</string>
+    <string name="home_layout_text_size">የጽሑፍ መጠን</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">አየር ሁኔታ</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">አካባቢ አይገኝም</string>
+    <string name="weather_tap_enable_location">አካባቢን ለማስቻል ይጫኑ</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">ከ:%1$s  ዝ:%2$s</string>
+    <string name="weather_hourly_forecast">የሰዓታት ትንበያ</string>
+    <string name="weather_hourly_summary_empty">የሰዓታት ትንበያን ለማየት አካባቢን ያንቁ</string>
+    <string name="weather_daily_forecast">የቀናት ትንበያ</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_pressure">ግፊት</string>
+    <string name="weather_humidity">እርጥበት</string>
+    <string name="weather_rain_rate">የዝናብ መጠን</string>
+    <string name="weather_visibility">የእይታ መጠን</string>
+    <string name="weather_precipitation">የዝናብ ዝናብ</string>
+    <string name="weather_wind">ነፋስ</string>
+    <string name="weather_wind_speed">የነፋስ ፍጥነት</string>
+    <string name="weather_wind_gusts">የነፋስ ምቶች</string>
+    <string name="weather_wind_direction">የነፋስ አቅጣጫ</string>
+    <string name="weather_real_feel">እውነተኛ ስሜት</string>
+    <string name="weather_sunset">የፀሐይ መግቢያ</string>
+    <string name="weather_sunrise_at">ፀሐይ በ %1$s ትወጣለች</string>
+    <string name="weather_cloud_cover">የደመና ሽፋን</string>
+    <string name="weather_dew_point">የበረዶ ነጥብ</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">ጥሩ</string>
+    <string name="weather_condition_partly_cloudy">በከፊል ደመናማ</string>
+    <string name="weather_condition_cloudy">ደመናማ</string>
+    <string name="weather_condition_fog">ጉም</string>
+    <string name="weather_condition_rain">ዝናብ</string>
+    <string name="weather_condition_snow">በረዶ</string>
+    <string name="weather_condition_thunderstorm">መብረቅና ነጎድጓድ</string>
+    <string name="weather_uv_low">ዝቅተኛ</string>
+    <string name="weather_uv_moderate">መጠነኛ</string>
+    <string name="weather_uv_high">ከፍተኛ</string>
+    <string name="weather_uv_very_high">በጣም ከፍተኛ</string>
+    <string name="weather_uv_extreme">እጅግ በጣም ከፍተኛ</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">ጭብጥ</string>
+    <string name="theme_tab_theme">ጭብጥ</string>
+    <string name="theme_tab_icons">አዶዎች</string>
+    <string name="theme_tab_wallpaper">የግድግዳ ወረቀት</string>
+    <string name="theme_tab_widgets">ዊጄቶች</string>
+    <string name="theme_reset_default_icon">ነባሪ አዶን ዳግም አስጀምር</string>
+    <string name="theme_in_use">በአገልግሎት ላይ</string>
+    <string name="theme_applied">ተተግብሯል</string>
+    <string name="theme_continue">ቀጥል</string>
+    <string name="theme_skip">እለፍ</string>
+    <string name="theme_apply">ተግብር</string>
+    <string name="theme_apply_icons">አዶዎችን ተግብር</string>
+    <string name="theme_apply_wallpaper">የግድግዳ ወረቀት ተግብር</string>
+    <string name="theme_try_again">ድጋሚ ሞክር</string>
+    <string name="theme_step_icons">አዶዎች</string>
+    <string name="theme_step_widget">ዊጄት</string>
+    <string name="theme_step_wallpaper">የግድግዳ ወረቀት</string>
+    <string name="theme_unmatched_fallback_note">የማይዛመዱ መተግበሪያዎች የነባር አዶዎቻቸውን ይይዛሉ።</string>
+    <string name="theme_reset_dialog_title">ሁሉንም የመተግበሪያ አዶዎች ዳግም ላስጀምር?</string>
+    <string name="theme_reset_dialog_message">ብጁ አዶዎችዎ በነባር አዶዎች ይተካሉ።</string>
+    <string name="theme_cancel">ሰርዝ</string>
+    <string name="theme_reset">ዳግም አስጀምር</string>
+    <string name="theme_empty_themes_title">እዚህ ምንም ጭብጦች የሉም</string>
+    <string name="theme_empty_icons_title">እዚህ ምንም አዶዎች የሉም</string>
+    <string name="theme_empty_wallpapers_title">እዚህ ምንም የግድግዳ ወረቀቶች የሉም</string>
+    <string name="theme_empty_widgets_title">እዚህ ምንም ዊጄቶች የሉም</string>
+    <string name="theme_empty_subtitle">ተጨማሪ ለማየት ሌላ ምድብ ይምረጡ።</string>
+    <string name="theme_error_themes_title">ጭብጦችን መጫን አልተቻለም</string>
+    <string name="theme_error_icons_title">አዶዎችን መጫን አልተቻለም</string>
+    <string name="theme_error_wallpapers_title">የግድግዳ ወረቀቶችን መጫን አልተቻለም</string>
+    <string name="theme_error_widgets_title">ዊጄቶችን መጫን አልተቻለም</string>
+    <string name="theme_error_subtitle">ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="theme_apply_failed">መተግበር አልተቻለም። እባክዎን ድጋሚ ይሞክሩ።</string>
+    <string name="theme_cat_all">ሁሉንም</string>
+    <string name="theme_applying_title">በመተግበር ላይ</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">ጭብጡን ማውረድ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="theme_no_widget_on_home">ተቀምጧል። በኋላ የሚያክሏቸው ዊጄቶች ይህንን መልክ ይጠቀማሉ።</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">የገጽ ሽግግር</string>
+    <string name="page_transition_default">ነባሪ</string>
+    <string name="page_transition_flip">ግልበጣ</string>
+    <string name="page_transition_zoom_in">ማጉላት</string>
+    <string name="page_transition_fade">መደብዘዝ</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">የመተግበሪያ ስም ይቀይሩ</string>
+    <string name="change_app_name_reset">ዳግም አስጀምር</string>
+    <string name="change_app_name_label">የመተግበሪያ ስም</string>
+    <string name="change_app_name_error_too_long">ስሙ በጣም ረጅም ነው። አጭር ስም ይሞክሩ።</string>
+    <string name="change_app_name_save">ስቀምጥ</string>
+    <string name="change_app_name_cancel">ሰርዝ</string>
+    <string name="change_app_name_clear_desc">የመተግበሪያ ስም አጽዳ</string>
+    <string name="change_app_name_empty">ምንም መተግበሪያዎች አልተገኙም</string>
+    <string name="change_app_name_reset_dialog_title">ሁሉንም የመተግበሪያ ስሞች ዳግም ላስጀምር?</string>
+    <string name="change_app_name_reset_dialog_message">ሁሉም መተግበሪያዎች ወደ ነባር ስሞቻቸው ይመለሳሉ።</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">የአሁኑ አዶ</string>
+    <string name="change_app_icon_new">አዲስ አዶ</string>
+    <string name="change_app_icon_choose">አዶ ይምረጡ</string>
+    <string name="change_app_icon_default">ነባሪ አዶ</string>
+    <string name="change_app_icon_download_failed">ይህንን አዶ ማውረድ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="change_app_icon_retry">ሁሉንም አዶዎች መጫን አልተቻለም። እንደገና ለመሞከር ይጫኑ።</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">የመተግበሪያ ቤተ-መጽሐፍት</string>
+    <string name="app_library_reset">ዳግም አስጀምር</string>
+    <string name="app_library_manage_library">ቤተ-መጽሐፍትን አስተዳድር</string>
+    <string name="app_library_choose_category">ምድብ ይምረጡ</string>
+    <string name="app_library_default_category">ነባሪ</string>
+    <string name="app_library_add_folder">ፎልደር አክል</string>
+    <string name="app_library_edit_folder">የፎልደር ስም ይቀይሩ</string>
+    <string name="app_library_folder_name">የፎልደር ስም</string>
+    <string name="app_library_folder_clear_desc">የፎልደር ስም አጽዳ</string>
+    <string name="app_library_error_duplicate">ይህ የፎልደር ስም አስቀድሞ በጥቅም ላይ ውሏል።</string>
+    <string name="app_library_error_too_long">ስሙ በጣም ረጅም ነው። አጭር ስም ይሞክሩ።</string>
+    <string name="app_library_empty_title">እዚህ ምንም ቤተ-መጽሐፍት የለም</string>
+    <string name="app_library_save">ስቀምጥ</string>
+    <string name="app_library_cancel">ሰርዝ</string>
+    <string name="app_library_rename">ስም ይቀይሩ</string>
+    <string name="app_library_delete">ሰርዝ</string>
+    <string name="app_library_delete_folder_title">ፎልደር ይሰረዝ?</string>
+    <string name="app_library_delete_folder_message">ውስጥ ያሉት መተግበሪያዎች ወደ ነባሪ ምድቦቻቸው ይመለሳሉ።</string>
+    <string name="app_library_reset_dialog_title">የመተግበሪያ ቤተ-መጽሐፍትን ዳግም ላስጀምር?</string>
+    <string name="app_library_reset_dialog_message">ሁሉም ብጁ ፎልደሮች ይወገዳሉ።</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">የምልክት ማስታወቂያዎች</string>
+    <string name="badge_notif_detail_title">ማስታወቂያዎች</string>
+    <string name="badge_notif_banner_title">የማስታወቂያ መዳረሻ ያስፈልጋል</string>
+    <string name="badge_notif_banner_message">በመነሻ ላይ ቁጥሮችን ለማሳየት ለ Launcher iOS 27 የማስታወቂያ መዳረሻ ይስጡ።</string>
+    <string name="badge_notif_open_setting">ቅንብሮችን ክፈት</string>
+    <string name="badge_notif_allowed">ተፈቅዷል</string>
+    <string name="badge_notif_not_allowed">ልተፈቀደም</string>
+    <string name="badge_notif_allow_access">የማስታወቂያ መዳረሻን ፍቀድ</string>
+    <string name="badge_notif_bucket_realtime">በእውነተኛ ጊዜ</string>
+    <string name="badge_notif_bucket_realtime_desc">በአገልግሎት ላይ ካሉ መተግበሪያዎች፣ አሰሳ፣ የስልክ ጥሪዎች እና ሌሎች ቀጣይ ግንኙነቶች</string>
+    <string name="badge_notif_bucket_conversations">ንግግሮች</string>
+    <string name="badge_notif_bucket_conversations_desc">ኤስኤምኤስ፣ የጽሑፍ መልእክቶች እና ሌሎች ግንኙነቶች</string>
+    <string name="badge_notif_bucket_notifications">ማስታወቂያዎች</string>
+    <string name="badge_notif_bucket_notifications_desc">በቅንብሮች ላይ በመመስረት ሊደውል ወይም ሊንቀጠቀጥ ይችላል</string>
+    <string name="badge_notif_bucket_silent">ፀጥተኛ</string>
+    <string name="badge_notif_bucket_silent_desc">በጭራሽ ድምጽ ወይም ንዝረት የማያወጡ ማስታወቂያዎች</string>
+    <string name="badge_notif_empty">ምንም መተግበሪያዎች አልተገኙም</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">ዊጄት አክል</string>
+    <string name="add_widget_category_weather">አየር ሁኔታ</string>
+    <string name="add_widget_category_calendar">ቀን መቁጠሪያ</string>
+    <string name="add_widget_category_clock">ሰዓት</string>
+    <string name="add_widget_category_battery">ባትሪ</string>
+    <string name="add_widget_category_photo">ፎቶ</string>
+    <string name="add_widget_category_day">ቀን</string>
+    <string name="add_widget_category_app_suggestions">የመተግበሪያ አስተያየቶች</string>
+    <string name="add_widget_button">ዊጄት አክል</string>
+    <string name="add_widget_failed">ዊጄት ማከል አልተቻለም። እባክዎን ድጋሚ ይሞክሩ።</string>
 </resources>

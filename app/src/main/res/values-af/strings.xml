@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Gaan na instellings</string>
+    <string name="Your_opinion_matter_to_us">Jou opinie is vir ons belangrik!</string>
+    <string name="If_you_enjoy_our">As jy ons %s geniet, sal jy omgee om ons op Google Play te beoordeel?</string>
+    <string name="not_now">Nie nou nie</string>
+    <string name="Rate_Us">Beoordeel ons</string>
+    <string name="Please_feedback">Gee asseblief terugvoer</string>
+    <string name="start">Begin</string>
+    <string name="_continue">Gaan voort</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Hierdie toepassing het die toestemmings hieronder nodig om behoorlik te werk</string>
+    <string name="language">Taal</string>
+    <string name="this_action_may_contain_advertising">Hierdie aksie kan advertensies bevat</string>
+    <string name="no_internet">Geen internet nie</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Geen internetverbinding nie!\nGaan asseblief jou internetverbinding na!</string>
+    <string name="try_again">Probeer weer</string>
+    <string name="welcome">Welkom terug</string>
+    <string name="thank_you_for_choosing_us">Dankie dat jy ons gekies het</string>
+    <string name="get_start_now">Begin nou</string>
+    <string name="new_update_available">🚀 Nuwe opdatering beskikbaar!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Opdateer nou vir \'n gladder ervaring en beter werkverrigting. ⚡</string>
+    <string name="update_now">Opdateer nou</string>
+    <string name="no">Nee</string>
+    <string name="update_application_fail">Misluk om toepassing op te dateer!</string>
+    <string name="update_application_success">Toepassing suksesvol opgedateer!</string>
+    <string name="request_update_application_fail">Versoek om toepassing op te dateer het misluk!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Kan nie tellings opdateer nie – gaan jou internetverbinding na!</string>
+    <string name="updated_and_ready_welcome_back">Opgedateer en gereed – welkom terug!</string>
+    <string name="loading">Laai tans (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Kies asseblief \'n taal om voort te gaan</string>
+    <string name="title_intro_1">Stileer jou skerm</string>
+    <string name="title_intro_2">Nuttige legstukke</string>
+    <string name="title_intro_3">Maak toepassings jou eie</string>
+    <string name="title_intro_4">Themes vir elke styl</string>
+    <string name="content_intro_1">Kies temas, ikone en agtergronde wat by jou styl pas</string>
+    <string name="content_intro_2">Gaan die weer, datum, tyd en battery vanaf jou tuisskerm na</string>
+    <string name="content_intro_3">Verander toepassingsname en ikone op jou tuisskerm</string>
+    <string name="content_intro_4">Wissel tussen \'n verskeidenheid temas om jou tuisskerm te verfris</string>
+    <string name="permission">Toestemming</string>
+    <string name="grant_per">Gee asseblief volle toestemmings vir die beste toepassing-ervaring.</string>
+    <string name="home">Tuis</string>
+    <string name="statistic">Statistiek</string>
+    <string name="settings">Instellings</string>
+    <string name="version">Weergawe: %s</string>
+
+    <string name="content_permission">Hierdie toepassing het die toestemmings hieronder nodig om behoorlik te werk</string>
+    <string name="label_permission">Toestemming</string>
+    <string name="permission_location_row">Ligging vir Weer-legstuk</string>
+    <string name="permission_calendar_row">Gebeurtenisse vir Kalender-legstuk</string>
+    <string name="intro_next">Volgende</string>
+    <string name="apply_lfo">Ons stel jou taalvoorkeure in.</string>
+    <string name="title_apply_lfo">Pas jou taalinstellings toe</string>
+    <string name="unlock_function">Ontsluit aflaai-items</string>
+    <string name="main_reword">Kyk nou na \'n advertensie om\neksklusiewe agtergronde te ontsluit!</string>
+    <string name="watch_video">Kyk video</string>
+    <string name="content_2_reward_1">Kyk 2 video-advertensies\nom alle items te ontsluit</string>
+    <string name="content_2_reward_2">Kyk 2 video-advertensies om alle items in hierdie kategorie te ontsluit</string>
+    <string name="label_rate">Beoordeel</string>
+    <string name="label_share">Deel</string>
+    <string name="label_private_policy">Privaatheidsbeleid</string>
+    <string name="setting">Instelling</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Kies agtergrond</string>
+    <string name="setup_wallpaper_apply">Stel agtergrond in</string>
+    <string name="setup_wallpaper_applying">Stel tans agtergrond in…</string>
+    <string name="setup_wallpaper_failed">Kon nie agtergrond instel nie. Probeer asseblief weer.</string>
+    <string name="setup_wallpaper_waves">Golwe</string>
+    <string name="setup_wallpaper_jade_peaks">Jadepieke</string>
+    <string name="setup_wallpaper_solar_dunes">Sonduine</string>
+    <string name="setup_wallpaper_violet_orbit">Violet Wentelbaan</string>
     <string name="setup_hello">Hallo</string>
+    <string name="setup_preparing">Stel tans jou tuisskerm in…</string>
+    <string name="setup_try_now">Verken jou foon</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Tema</string>
+    <string name="setting_weather">Weer</string>
+    <string name="setting_customize">Pasmaak</string>
+    <string name="setting_default_other">Tuisskerm-uitleg</string>
+    <string name="setting_change_app_name">Verander toepassingsnaam</string>
+    <string name="setting_change_app_icon">Verander toepassingsikoon</string>
+    <string name="setting_display">Vertoongrootte</string>
+    <string name="setting_general">Algemeen</string>
+    <string name="setting_page_transition">Bladsyoorgang</string>
+    <string name="setting_app_library">Toepassingsbiblioteek</string>
+    <string name="setting_hidden_apps">Versteekte toepassings</string>
+    <string name="setting_badge_notifications">Kenteken-kennisgewings</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Verken jou OS-koppelvlak</string>
+    <string name="setting_banner_action">Verken nou</string>
+    <string name="general_default_launcher">Verstek-lanseerder</string>
+    <string name="general_privacy_policy">Privaatheidsbeleid</string>
+    <string name="setting_version">Weergawe %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Geen versteekte toepassings nie. Druk en hou \'n toepassing op die tuisskerm, en tik op Versteek toepassing.</string>
+    <string name="hidden_apps_unhide">Wys weer</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Tuisskerm-uitleg</string>
+    <string name="home_layout_screen_grid">Skermrooster</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Versteek navigasie</string>
+    <string name="home_layout_hide_navigation_desc">Versteek die stelselbalk op Tuis</string>
+    <string name="home_layout_auto_arrange">Outo-rangskik</string>
+    <string name="home_layout_auto_arrange_desc">Vul leë spaties op Tuis</string>
+    <string name="home_layout_hide_app_name">Versteek toepassingsnaam</string>
+    <string name="home_layout_hide_app_name_desc">Wys ikone sonder etikette</string>
+    <string name="home_layout_flexible_text_size">Aanpasbare teksgrootte</string>
+    <string name="home_layout_flexible_text_size_desc">Pas toepassingsetikette outomaties aan</string>
+    <string name="home_layout_text_size">Teksgrootte</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Weer</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Ligging onbeskikbaar</string>
+    <string name="weather_tap_enable_location">Tik om ligging te aktiveer</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">H:%1$s  L:%2$s</string>
+    <string name="weather_hourly_forecast">Uurlikse voorspelling</string>
+    <string name="weather_hourly_summary_empty">Aktiveer ligging om uurlikse voorspelling te sien</string>
+    <string name="weather_daily_forecast">Daaglikse voorspelling</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV-indeks</string>
+    <string name="weather_pressure">Lugdruk</string>
+    <string name="weather_humidity">Luggeregtheid</string>
+    <string name="weather_rain_rate">Reëntempo</string>
+    <string name="weather_visibility">Sigbaarheid</string>
+    <string name="weather_precipitation">Neerslag</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_wind_speed">Windspoed</string>
+    <string name="weather_wind_gusts">Windvlae</string>
+    <string name="weather_wind_direction">Windrigting</string>
+    <string name="weather_real_feel">Gevoelstemperatuur</string>
+    <string name="weather_sunset">Sonsondergang</string>
+    <string name="weather_sunrise_at">Son kom op om %1$s</string>
+    <string name="weather_cloud_cover">Wolkbedekking</string>
+    <string name="weather_dew_point">Doutemp</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Oop</string>
+    <string name="weather_condition_partly_cloudy">Gedeeltelik bewolk</string>
+    <string name="weather_condition_cloudy">Bewolk</string>
+    <string name="weather_condition_fog">Mis</string>
+    <string name="weather_condition_rain">Reën</string>
+    <string name="weather_condition_snow">Sneeu</string>
+    <string name="weather_condition_thunderstorm">Donderstorm</string>
+    <string name="weather_uv_low">Laag</string>
+    <string name="weather_uv_moderate">Matig</string>
+    <string name="weather_uv_high">Hoog</string>
+    <string name="weather_uv_very_high">Baie hoog</string>
+    <string name="weather_uv_extreme">Uiters</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Tema</string>
+    <string name="theme_tab_theme">Tema</string>
+    <string name="theme_tab_icons">Ikone</string>
+    <string name="theme_tab_wallpaper">Agtergrond</string>
+    <string name="theme_tab_widgets">Legstukke</string>
+    <string name="theme_reset_default_icon">Herstel verstekikoon</string>
+    <string name="theme_in_use">In gebruik</string>
+    <string name="theme_applied">Toegepas</string>
+    <string name="theme_continue">Gaan voort</string>
+    <string name="theme_skip">Slaan oor</string>
+    <string name="theme_apply">Pas toe</string>
+    <string name="theme_apply_icons">Pas ikone toe</string>
+    <string name="theme_apply_wallpaper">Pas agtergrond toe</string>
+    <string name="theme_try_again">Probeer weer</string>
+    <string name="theme_step_icons">Ikone</string>
+    <string name="theme_step_widget">Legstuk</string>
+    <string name="theme_step_wallpaper">Agtergrond</string>
+    <string name="theme_unmatched_fallback_note">Ongepaste toepassings sal hul oorspronklike ikone behou.</string>
+    <string name="theme_reset_dialog_title">Herstel alle toepassingsikone?</string>
+    <string name="theme_reset_dialog_message">Jou gepasmaakte ikone sal met die oorspronklikes vervang word.</string>
+    <string name="theme_cancel">Kanselleer</string>
+    <string name="theme_reset">Herstel</string>
+    <string name="theme_empty_themes_title">Geen temas hier nie</string>
+    <string name="theme_empty_icons_title">Geen ikone hier nie</string>
+    <string name="theme_empty_wallpapers_title">Geen agtergronde hier nie</string>
+    <string name="theme_empty_widgets_title">Geen legstukke hier nie</string>
+    <string name="theme_empty_subtitle">Kies \'n ander kategorie om meer te sien.</string>
+    <string name="theme_error_themes_title">Kon nie temas laai nie</string>
+    <string name="theme_error_icons_title">Kon nie ikone laai nie</string>
+    <string name="theme_error_wallpapers_title">Kon nie agtergronde laai nie</string>
+    <string name="theme_error_widgets_title">Kon nie legstukke laai nie</string>
+    <string name="theme_error_subtitle">Gaan jou verbinding na en probeer weer.</string>
+    <string name="theme_apply_failed">Kon nie toepas nie. Probeer asseblief weer.</string>
+    <string name="theme_cat_all">Alles</string>
+    <string name="theme_applying_title">Pas tans toe</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Kon nie tema aflaai nie. Gaan jou verbinding na en probeer weer.</string>
+    <string name="theme_no_widget_on_home">Stoor. Legstukke wat jy later byvoeg, sal hierdie voorkoms gebruik.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Bladsyoorgang</string>
+    <string name="page_transition_default">Verstek</string>
+    <string name="page_transition_flip">Omblaaier</string>
+    <string name="page_transition_zoom_in">Inzoomen</string>
+    <string name="page_transition_fade">Dof</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Verander toepassingsnaam</string>
+    <string name="change_app_name_reset">Herstel</string>
+    <string name="change_app_name_label">Toepassingsnaam</string>
+    <string name="change_app_name_error_too_long">Naam te lank. Probeer \'n korter naam.</string>
+    <string name="change_app_name_save">Stoor</string>
+    <string name="change_app_name_cancel">Kanselleer</string>
+    <string name="change_app_name_clear_desc">Vee toepassingsnaam uit</string>
+    <string name="change_app_name_empty">Geen toepassings gevind nie</string>
+    <string name="change_app_name_reset_dialog_title">Herstel alle toepassingsname?</string>
+    <string name="change_app_name_reset_dialog_message">Alle toepassings sal na hul oorspronklike name terugkeer.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Huidige ikoon</string>
+    <string name="change_app_icon_new">Nuwe ikoon</string>
+    <string name="change_app_icon_choose">Kies \'n ikoon</string>
+    <string name="change_app_icon_default">Verstekikoon</string>
+    <string name="change_app_icon_download_failed">Kon nie hierdie ikoon aflaai nie. Gaan jou verbinding na en probeer weer.</string>
+    <string name="change_app_icon_retry">Kon nie alle ikone laai nie. Tik om weer te probeer.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Toepassingsbiblioteek</string>
+    <string name="app_library_reset">Herstel</string>
+    <string name="app_library_manage_library">Bestuur biblioteek</string>
+    <string name="app_library_choose_category">Kies \'n kategorie</string>
+    <string name="app_library_default_category">Verstek</string>
+    <string name="app_library_add_folder">Voeg vouer by</string>
+    <string name="app_library_edit_folder">Hernoem vouer</string>
+    <string name="app_library_folder_name">Vouernaam</string>
+    <string name="app_library_folder_clear_desc">Vee vouernaam uit</string>
+    <string name="app_library_error_duplicate">Hierdie vouernaam is reeds in gebruik.</string>
+    <string name="app_library_error_too_long">Naam te lank. Probeer \'n korter naam.</string>
+    <string name="app_library_empty_title">Geen biblioteek hier nie</string>
+    <string name="app_library_save">Stoor</string>
+    <string name="app_library_cancel">Kanselleer</string>
+    <string name="app_library_rename">Hernoem</string>
+    <string name="app_library_delete">Vee uit</string>
+    <string name="app_library_delete_folder_title">Vee vouer uit?</string>
+    <string name="app_library_delete_folder_message">Toepassings binne-in sal na hul verstekkategorieë terugkeer.</string>
+    <string name="app_library_reset_dialog_title">Herstel toepassingsbiblioteek?</string>
+    <string name="app_library_reset_dialog_message">Alle gepasmaakte vouers sal verwyder word.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Kenteken-kennisgewings</string>
+    <string name="badge_notif_detail_title">Kennisgewings</string>
+    <string name="badge_notif_banner_title">Kennisgewingtoegang nodig</string>
+    <string name="badge_notif_banner_message">Gee Launcher iOS 27 toegang tot kennisgewings om tellings op Tuis te wys.</string>
+    <string name="badge_notif_open_setting">Maak instellings oop</string>
+    <string name="badge_notif_allowed">Toegelaat</string>
+    <string name="badge_notif_not_allowed">Nie toegelaat nie</string>
+    <string name="badge_notif_allow_access">Laat kennisgewingtoegang toe</string>
+    <string name="badge_notif_bucket_realtime">Intydse</string>
+    <string name="badge_notif_bucket_realtime_desc">Deurlopende kommunikasie vanaf toepassings in gebruik, navigasie, telefoonoproepe, ens.</string>
+    <string name="badge_notif_bucket_conversations">Gesprekke</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, teksboodskappe en ander kommunikasies</string>
+    <string name="badge_notif_bucket_notifications">Kennisgewings</string>
+    <string name="badge_notif_bucket_notifications_desc">Kan lui of vibreer gegrond op instellings</string>
+    <string name="badge_notif_bucket_silent">Stil</string>
+    <string name="badge_notif_bucket_silent_desc">Kennisgewings wat nooit klank of vibrasies maak nie</string>
+    <string name="badge_notif_empty">Geen toepassings gevind nie</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Voeg legstuk by</string>
+    <string name="add_widget_category_weather">Weer</string>
+    <string name="add_widget_category_calendar">Kalender</string>
+    <string name="add_widget_category_clock">Horlosie</string>
+    <string name="add_widget_category_battery">Battery</string>
+    <string name="add_widget_category_photo">Foto</string>
+    <string name="add_widget_category_day">Dag</string>
+    <string name="add_widget_category_app_suggestions">Toepassingsvoorstelle</string>
+    <string name="add_widget_button">Voeg legstuk by</string>
+    <string name="add_widget_failed">Kon nie legstuk byvoeg nie. Probeer asseblief weer.</string>
 </resources>

@@ -11,6 +11,7 @@ import com.phamthang.launcher.model.HomeLayout
 import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
+import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -31,6 +32,7 @@ import javax.inject.Inject
 class HomeLayoutRepositoryImpl @Inject constructor(
     private val dao: HomeItemDao,
     private val settingsRepository: LauncherSettingsRepository,
+    private val themeRepository: LauncherThemeRepository,
 ) : HomeLayoutRepository {
 
     /** Mỗi lúc chỉ một lần đọc hoặc ghi bố cục, để không đọc phải lưới mới kèm vị trí icon cũ. */
@@ -79,10 +81,12 @@ class HomeLayoutRepositoryImpl @Inject constructor(
     override suspend fun addWidget(kind: WidgetKind, size: WidgetSize, page: Int): Result<Unit> =
         withContext(NonCancellable + Dispatchers.IO) {
             runCatching {
+                val key = HomeWidget.createKey(kind, UUID.randomUUID().toString().take(WIDGET_ID_LENGTH))
+                // Gán theme trước để widget hiện ra là đúng giao diện ngay; lỗi thì widget dùng giao diện gốc.
+                themeRepository.assignThemeToNewWidget(key)
                 mutex.withLock {
                     val grid = savedGrid()
                     val base = read() ?: HomeLayout(grid = grid)
-                    val key = HomeWidget.createKey(kind, UUID.randomUUID().toString().take(WIDGET_ID_LENGTH))
                     val next = HomeLayoutReducer.addWidget(base, key, size.spanX(grid), size.spanY(), page)
                     dao.replaceAll(toRows(next))
                 }

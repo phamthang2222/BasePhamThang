@@ -186,6 +186,11 @@ class ThemeDetailVM @Inject constructor(
         screenWidth: Int,
         screenHeight: Int,
     ) = launchApply {
+        // Đủ icon và hình nền là đang dùng cả theme, nên widget thêm sau này cũng theo theme.
+        if (current.iconsApplied && current.theme.widgetSet != null) {
+            applyRepository.useForNewWidgets(current.theme, onProgress = ::setProgress)
+                .onFailure { return@launchApply Result.failure<Unit>(it) }
+        }
         applyRepository.applyWallpaper(current.theme, screenWidth, screenHeight, onProgress = ::setProgress).onSuccess {
             if (current.iconsApplied) themeRepository.setActiveThemeId(current.theme.id)
             updateContent { it.copy(wallpaperApplied = true) }

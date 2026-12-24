@@ -8,6 +8,7 @@ import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.WidgetThemeRef
 import com.phamthang.launcher.theme.server.ThemeItem
+import com.phamthang.launcher.theme.server.WidgetSetItem
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -68,24 +69,42 @@ class ThemeApplyRepositoryImpl @Inject constructor(
         kinds: Set<WidgetKind>,
         onProgress: (Int) -> Unit,
     ): Result<Int> = apply {
-        val set = requireNotNull(theme.widgetSet) { "Theme ${theme.id} has no widgets" }
-        val colors = set.colors
+        val set = theme.requireWidgetSet()
         // Loại mà theme không có ảnh thì giữ giao diện hiện tại.
-        val available = if (colors == null) kinds else kinds.intersect(set.backgrounds.keys.map { it.kind }.toSet())
+        val available = if (set.colors == null) kinds else kinds.intersect(set.themedKinds)
+        if (available.isEmpty()) return@apply 0
+        val ref = downloadWidgets(theme, set, onProgress)
         val widgets = widgetsOnHome(available)
-        if (widgets.isEmpty()) return@apply 0
-        if (colors != null) {
-            val groups = widgets.map { it.kind }.distinct().map { kind ->
-                val images = set.backgrounds.filterKeys { it.kind == kind }.mapKeys { it.key.size.name }
-                DownloadGroup(files.widgetDir(theme.id, theme.version, kind), images)
-            }
-            downloader.download(groups, onProgress)
-        }
-        // Theme có sẵn trong app không có màu riêng: widget trở về giao diện gốc.
-        val ref = colors?.let { WidgetThemeRef(theme.id, theme.version, it) }
-        themeRepository.setWidgetTheme(widgets.map { it.key }.toSet(), ref).getOrThrow()
+        themeRepository.setWidgetTheme(widgets.map { it.key }.toSet(), available, ref).getOrThrow()
         widgets.size
     }
+
+    override suspend fun useForNewWidgets(theme: ThemeItem, onProgress: (Int) -> Unit): Result<Unit> = apply {
+        val ref = downloadWidgets(theme, theme.requireWidgetSet(), onProgress)
+        themeRepository.setNewWidgetTheme(ref).getOrThrow()
+    }
+
+    /**
+     * Tải ảnh của mọi loại widget trong [set], kể cả loại chưa có trên Home, để thêm widget lúc không có mạng vẫn đúng theme.
+     * Trả về null với theme có sẵn trong app: theme này không có màu riêng, widget dùng giao diện gốc.
+     */
+    private suspend fun downloadWidgets(
+        theme: ThemeItem,
+        set: WidgetSetItem,
+        onProgress: (Int) -> Unit,
+    ): WidgetThemeRef? {
+        val colors = set.colors ?: return null
+        val groups = set.themedKinds.map { kind ->
+            val images = set.backgrounds.filterKeys { it.kind == kind }.mapKeys { it.key.size.name }
+            DownloadGroup(files.widgetDir(theme.id, theme.version, kind), images)
+        }
+        downloader.download(groups, onProgress)
+        return WidgetThemeRef(theme.id, theme.version, colors)
+    }
+
+    private fun ThemeItem.requireWidgetSet(): WidgetSetItem = requireNotNull(widgetSet) { "Theme $id has no widgets" }
+
+    private val WidgetSetItem.themedKinds: Set<WidgetKind> get() = backgrounds.keys.map { it.kind }.toSet()
 
     /** Các widget thuộc [kinds] trên mọi trang Home. */
     private suspend fun widgetsOnHome(kinds: Set<WidgetKind>): List<HomeWidget> =
@@ -115,6 +134,11 @@ class ThemeApplyRepositoryImpl @Inject constructor(
         val widgets = state.widgetThemes.mapNotNull { (key, ref) ->
             HomeWidget.parse(key)?.let { files.widgetDir(ref.themeId, ref.version, it.kind) }
         }
-        files.deleteExcept((widgets + listOfNotNull(icons)).toSet())
+        // Giữ cả ảnh cho widget sẽ thêm sau này.
+        val newWidgets = state.newWidgetThemes.byKind.map { (kind, ref) -> files.widgetDir(ref.themeId, ref.version, kind) } +
+            state.newWidgetThemes.fallback?.let { ref ->
+                WidgetKind.entries.map { files.widgetDir(ref.themeId, ref.version, it) }
+            }.orEmpty()
+        files.deleteExcept((widgets + newWidgets + listOfNotNull(icons)).toSet())
     }
 }

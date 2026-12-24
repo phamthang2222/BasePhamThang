@@ -21,14 +21,22 @@ import com.phamthang.launcher.model.LauncherApp
 /**
  * Mọi chỗ launcher mở app khác hoặc màn hình của hệ thống.
  * Máy không có màn hình đó, hoặc bị chặn, thì hiện thông báo ngắn thay vì crash.
+ *
+ * @param openLauncherSettings mở màn Setting của launcher, khi chạm vào mục Setting trong danh sách app.
  */
 class ExternalAppLauncher(
     private val context: Context,
+    private val openLauncherSettings: () -> Unit,
     private val onAppLaunched: (key: String) -> Unit,
 ) {
 
-    /** Mở [app] với hiệu ứng phóng to từ icon [anchor]. */
+    /** Mở [app] với hiệu ứng phóng to từ icon [anchor]; mục Setting thì mở màn Setting của launcher. */
     fun launchApp(app: LauncherApp, anchor: View) {
+        if (app.isLauncherSettings) {
+            openLauncherSettings()
+            onAppLaunched(app.key)
+            return
+        }
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         val bounds = Rect().also { anchor.getGlobalVisibleRect(it) }
         val options = ActivityOptions.makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height).toBundle()

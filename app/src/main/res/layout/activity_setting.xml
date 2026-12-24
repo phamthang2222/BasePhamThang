@@ -15,10 +15,18 @@
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
 
+        <ImageView
+            android:id="@+id/icBack"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_home_layout_back" />
+
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
             android:fontFamily="@font/inter_24pt_semibold"
             android:includeFontPadding="false"
             android:text="@string/setting"
@@ -42,6 +50,13 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical">
+
+            <!-- Mời đặt làm launcher mặc định, chỉ hiện khi app chưa là mặc định -->
+            <include
+                android:id="@+id/bannerDefaultLauncher"
+                layout="@layout/include_setting_default_banner"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <!-- Shortcuts Row -->
             <LinearLayout

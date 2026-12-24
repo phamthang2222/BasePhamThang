@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
 import android.provider.MediaStore
+import com.phamthang.launcher.R
 import com.phamthang.launcher.model.LauncherApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,7 @@ class AppRepositoryImpl @Inject constructor(
                     overrides = customNames,
                 )
                 if (resolvedLabel == app.label) app else app.copy(label = resolvedLabel)
-            }.sortedBy { it.label.lowercase() }
+            }.sortedWith(APP_ORDER)
         }.distinctUntilChanged()
 
     private fun observeInstalledApps(): Flow<List<LauncherApp>> = callbackFlow {
@@ -64,11 +65,11 @@ class AppRepositoryImpl @Inject constructor(
         awaitClose { launcherApps?.unregisterCallback(callback) }
     }.conflate()
 
-    /** Mọi app mở được của người dùng hiện tại, trừ chính launcher này. */
+    /** Mục Setting của launcher và mọi app mở được của người dùng hiện tại (trừ chính launcher này). */
     private fun loadApps(): List<LauncherApp> {
         val user = Process.myUserHandle()
         val activities = launcherApps?.getActivityList(null, user).orEmpty()
-        return activities
+        val installed = activities
             .filter { it.componentName.packageName != context.packageName }
             .map { info ->
                 val rawLabel = info.label?.toString().orEmpty()
@@ -87,7 +88,21 @@ class AppRepositoryImpl @Inject constructor(
                     originalLabel = rawLabel,
                 )
             }
-            .sortedBy { it.label.lowercase() }
+        return (installed + settingsEntry(user)).sortedWith(APP_ORDER)
+    }
+
+    /** Mục "Setting + tên app": dùng tên và icon của chính app, nên đổi app_name hay logo thì tự đổi theo. */
+    private fun settingsEntry(user: UserHandle): LauncherApp {
+        val appName = context.applicationInfo.loadLabel(context.packageManager)
+        val label = context.getString(R.string.launcher_settings_app_label, appName)
+        return LauncherApp(
+            key = LauncherApp.settingsKey(context.packageName),
+            packageName = context.packageName,
+            activityName = LauncherApp.SETTINGS_ACTIVITY_NAME,
+            label = label,
+            category = ApplicationInfo.CATEGORY_UNDEFINED,
+            user = user,
+        )
     }
 
     override suspend fun preferredDockPackages(): List<String> = withContext(Dispatchers.IO) {
@@ -102,5 +117,11 @@ class AppRepositoryImpl @Inject constructor(
                 pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
             }.getOrNull()
         }.filter { it != "android" }.distinct()
+    }
+
+    private companion object {
+        /** Mục Setting của launcher đứng đầu, các app còn lại theo tên. */
+        val APP_ORDER: Comparator<LauncherApp> =
+            compareByDescending<LauncherApp> { it.isLauncherSettings }.thenBy { it.label.lowercase() }
     }
 }

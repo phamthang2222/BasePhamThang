@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">설정으로 이동</string>
+    <string name="Your_opinion_matter_to_us">당신의 의견은 우리에게 중요합니다!</string>
+    <string name="If_you_enjoy_our">%s이(가) 마음에 드셨다면, Google Play에서 평가해 주시겠습니까?</string>
+    <string name="not_now">나중에</string>
+    <string name="Rate_Us">평가하기</string>
+    <string name="Please_feedback">피드백을 보내주세요</string>
+    <string name="start">시작하기</string>
+    <string name="_continue">계속</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">이 앱이 정상적으로 작동하려면 아래 권한이 필요합니다</string>
+    <string name="language">언어</string>
+    <string name="this_action_may_contain_advertising">이 작업에는 광고가 포함될 수 있습니다</string>
+    <string name="no_internet">인터넷 연결 없음</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">인터넷 연결이 없습니다!\n인터넷 연결을 확인해 주세요!</string>
+    <string name="try_again">다시 시도</string>
+    <string name="welcome">다시 오신 것을 환영합니다</string>
+    <string name="thank_you_for_choosing_us">선택해 주셔서 감사합니다</string>
+    <string name="get_start_now">지금 시작하기</string>
+    <string name="new_update_available">🚀 새로운 업데이트 가능!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">더 부드러운 환경과 성능 향상을 위해 지금 업데이트하세요. ⚡</string>
+    <string name="update_now">지금 업데이트</string>
+    <string name="no">아니요</string>
+    <string name="update_application_fail">앱 업데이트 실패!</string>
+    <string name="update_application_success">앱 업데이트 성공!</string>
+    <string name="request_update_application_fail">앱 업데이트 요청 실패!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">점수를 업데이트할 수 없습니다 – 인터넷 연결을 확인해 주세요!</string>
+    <string name="updated_and_ready_welcome_back">업데이트 완료 – 환영합니다!</string>
+    <string name="loading">로딩 중 (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">계속하려면 언어를 선택하세요</string>
+    <string name="title_intro_1">나만의 화면 스타일링</string>
+    <string name="title_intro_2">유용한 위젯</string>
+    <string name="title_intro_3">내 맘대로 앱 설정</string>
+    <string name="title_intro_4">다양한 스타일의 테마</string>
+    <string name="content_intro_1">내 스타일에 맞는 테마, 아이콘, 배경화면을 선택하세요</string>
+    <string name="content_intro_2">홈 화면에서 날씨, 날짜, 시간, 배터리를 확인하세요</string>
+    <string name="content_intro_3">홈 화면에서 앱 이름과 아이콘을 변경하세요</string>
+    <string name="content_intro_4">다양한 테마를 교체하여 홈 화면을 새로고침하세요</string>
+    <string name="permission">권한</string>
+    <string name="grant_per">최상의 앱 경험을 위해 모든 권한을 허용해 주세요.</string>
+    <string name="home">홈</string>
+    <string name="statistic">통계</string>
+    <string name="settings">설정</string>
+    <string name="version">버전: %s</string>
+
+    <string name="content_permission">이 앱이 정상적으로 작동하려면 아래 권한이 필요합니다</string>
+    <string name="label_permission">권한</string>
+    <string name="permission_location_row">날씨 위젯을 위한 위치 권한</string>
+    <string name="permission_calendar_row">달력 위젯을 위한 일정 권한</string>
+    <string name="intro_next">다음</string>
+    <string name="apply_lfo">언어 환경설정을 설정하는 중입니다.</string>
+    <string name="title_apply_lfo">언어 설정 적용 중</string>
+    <string name="unlock_function">다운로드 항목 잠금 해제</string>
+    <string name="main_reword">지금 광고를 시청하고\n독점 배경화면 리소스를 해제하세요!</string>
+    <string name="watch_video">비디오 시청</string>
+    <string name="content_2_reward_1">모든 항목을 잠금 해제하려면\n비디오 광고 2개를 시청하세요</string>
+    <string name="content_2_reward_2">이 카테고리의 모든 항목을 잠금 해제하려면 비디오 광고 2개를 시청하세요</string>
+    <string name="label_rate">평가하기</string>
+    <string name="label_share">공유하기</string>
+    <string name="label_private_policy">개인정보 처리방침</string>
+    <string name="setting">설정</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">배경화면 선택</string>
+    <string name="setup_wallpaper_apply">배경화면 설정</string>
+    <string name="setup_wallpaper_applying">배경화면 설정 중…</string>
+    <string name="setup_wallpaper_failed">배경화면을 설정할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="setup_wallpaper_waves">파도</string>
+    <string name="setup_wallpaper_jade_peaks">옥빛 봉우리</string>
+    <string name="setup_wallpaper_solar_dunes">태양의 사구</string>
+    <string name="setup_wallpaper_violet_orbit">보랏빛 궤도</string>
     <string name="setup_hello">안녕하세요</string>
+    <string name="setup_preparing">홈 화면을 준비하는 중입니다…</string>
+    <string name="setup_try_now">휴대폰 둘러보기</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">테마</string>
+    <string name="setting_weather">날씨</string>
+    <string name="setting_customize">사용자 지정</string>
+    <string name="setting_default_other">홈 레이아웃</string>
+    <string name="setting_change_app_name">앱 이름 변경</string>
+    <string name="setting_change_app_icon">앱 아이콘 변경</string>
+    <string name="setting_display">디스플레이</string>
+    <string name="setting_general">일반</string>
+    <string name="setting_page_transition">페이지 전환 효과</string>
+    <string name="setting_app_library">앱 보관함</string>
+    <string name="setting_hidden_apps">숨겨진 앱</string>
+    <string name="setting_badge_notifications">배지 알림</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">OS 인터페이스를 경험해 보세요</string>
+    <string name="setting_banner_action">지금 둘러보기</string>
+    <string name="general_default_launcher">기본 런처</string>
+    <string name="general_privacy_policy">개인정보 처리방침</string>
+    <string name="setting_version">버전 %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">숨겨진 앱이 없습니다. 홈 화면에서 앱을 길게 누른 다음 앱 숨기기를 누르세요.</string>
+    <string name="hidden_apps_unhide">숨기기 해제</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">홈 레이아웃</string>
+    <string name="home_layout_screen_grid">화면 격자</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">내비게이션 숨기기</string>
+    <string name="home_layout_hide_navigation_desc">홈 화면에서 시스템 바 숨기기</string>
+    <string name="home_layout_auto_arrange">자동 정렬</string>
+    <string name="home_layout_auto_arrange_desc">홈 화면의 빈 공간 채우기</string>
+    <string name="home_layout_hide_app_name">앱 이름 숨기기</string>
+    <string name="home_layout_hide_app_name_desc">라벨 없이 아이콘만 표시</string>
+    <string name="home_layout_flexible_text_size">유연한 텍스트 크기</string>
+    <string name="home_layout_flexible_text_size_desc">앱 라벨 크기 자동 조절</string>
+    <string name="home_layout_text_size">텍스트 크기</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">날씨</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">위치 정보 없음</string>
+    <string name="weather_tap_enable_location">위치 서비스를 활성화하려면 탭하세요</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">최고:%1$s  최저:%2$s</string>
+    <string name="weather_hourly_forecast">시간별 예보</string>
+    <string name="weather_hourly_summary_empty">시간별 예보를 보려면 위치를 활성화하세요</string>
+    <string name="weather_daily_forecast">주간 예보</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">자외선</string>
+    <string name="weather_pressure">기압</string>
+    <string name="weather_humidity">습도</string>
+    <string name="weather_rain_rate">강수량</string>
+    <string name="weather_visibility">시시거리</string>
+    <string name="weather_precipitation">강수 확률</string>
+    <string name="weather_wind">바람</string>
+    <string name="weather_wind_speed">풍속</string>
+    <string name="weather_wind_gusts">돌풍</string>
+    <string name="weather_wind_direction">풍향</string>
+    <string name="weather_real_feel">체감 온도</string>
+    <string name="weather_sunset">일몰</string>
+    <string name="weather_sunrise_at">일출 시간 %1$s</string>
+    <string name="weather_cloud_cover">구름 양</string>
+    <string name="weather_dew_point">이슬점</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">맑음</string>
+    <string name="weather_condition_partly_cloudy">구름 조금</string>
+    <string name="weather_condition_cloudy">흐림</string>
+    <string name="weather_condition_fog">안개</string>
+    <string name="weather_condition_rain">비</string>
+    <string name="weather_condition_snow">눈</string>
+    <string name="weather_condition_thunderstorm">뇌우</string>
+    <string name="weather_uv_low">낮음</string>
+    <string name="weather_uv_moderate">보통</string>
+    <string name="weather_uv_high">높음</string>
+    <string name="weather_uv_very_high">매우 높음</string>
+    <string name="weather_uv_extreme">위험</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">테마</string>
+    <string name="theme_tab_theme">테마</string>
+    <string name="theme_tab_icons">아이콘</string>
+    <string name="theme_tab_wallpaper">배경화면</string>
+    <string name="theme_tab_widgets">위젯</string>
+    <string name="theme_reset_default_icon">기본 아이콘 재설정</string>
+    <string name="theme_in_use">사용 중</string>
+    <string name="theme_applied">적용됨</string>
+    <string name="theme_continue">계속</string>
+    <string name="theme_skip">건너뛰기</string>
+    <string name="theme_apply">적용</string>
+    <string name="theme_apply_icons">아이콘 적용</string>
+    <string name="theme_apply_wallpaper">배경화면 적용</string>
+    <string name="theme_try_again">다시 시도</string>
+    <string name="theme_step_icons">아이콘</string>
+    <string name="theme_step_widget">위젯</string>
+    <string name="theme_step_wallpaper">배경화면</string>
+    <string name="theme_unmatched_fallback_note">일치하지 않는 앱은 원래 아이콘을 유지합니다.</string>
+    <string name="theme_reset_dialog_title">모든 앱 아이콘을 재설정하시겠습니까?</string>
+    <string name="theme_reset_dialog_message">사용자 지정 아이콘이 원래 아이콘으로 교체됩니다.</string>
+    <string name="theme_cancel">취소</string>
+    <string name="theme_reset">재설정</string>
+    <string name="theme_empty_themes_title">테마가 없습니다</string>
+    <string name="theme_empty_icons_title">아이콘이 없습니다</string>
+    <string name="theme_empty_wallpapers_title">배경화면이 없습니다</string>
+    <string name="theme_empty_widgets_title">위젯이 없습니다</string>
+    <string name="theme_empty_subtitle">다른 카테고리를 선택하여 더 많이 확인하세요.</string>
+    <string name="theme_error_themes_title">테마를 불러올 수 없습니다</string>
+    <string name="theme_error_icons_title">아이콘을 불러올 수 없습니다</string>
+    <string name="theme_error_wallpapers_title">배경화면을 불러올 수 없습니다</string>
+    <string name="theme_error_widgets_title">위젯을 불러올 수 없습니다</string>
+    <string name="theme_error_subtitle">네트워크 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="theme_apply_failed">적용에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="theme_cat_all">전체</string>
+    <string name="theme_applying_title">적용 중</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">테마를 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="theme_no_widget_on_home">저장됨. 나중에 추가하는 위젯에 이 스타일이 적용됩니다.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">페이지 전환 효과</string>
+    <string name="page_transition_default">기본</string>
+    <string name="page_transition_flip">플립</string>
+    <string name="page_transition_zoom_in">확대</string>
+    <string name="page_transition_fade">페이드</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">앱 이름 변경</string>
+    <string name="change_app_name_reset">재설정</string>
+    <string name="change_app_name_label">앱 이름</string>
+    <string name="change_app_name_error_too_long">이름이 너무 깁니다. 더 짧은 이름을 사용해 보세요.</string>
+    <string name="change_app_name_save">저장</string>
+    <string name="change_app_name_cancel">취소</string>
+    <string name="change_app_name_clear_desc">앱 이름 지우기</string>
+    <string name="change_app_name_empty">앱을 찾을 수 없습니다</string>
+    <string name="change_app_name_reset_dialog_title">모든 앱 이름을 재설정하시겠습니까?</string>
+    <string name="change_app_name_reset_dialog_message">모든 앱이 원래 이름으로 돌아갑니다.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">현재 아이콘</string>
+    <string name="change_app_icon_new">새 아이콘</string>
+    <string name="change_app_icon_choose">아이콘 선택</string>
+    <string name="change_app_icon_default">기본 아이콘</string>
+    <string name="change_app_icon_download_failed">이 아이콘을 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="change_app_icon_retry">모든 아이콘을 불러오지 못했습니다. 다시 시도하려면 탭하세요.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">앱 보관함</string>
+    <string name="app_library_reset">재설정</string>
+    <string name="app_library_manage_library">보관함 관리</string>
+    <string name="app_library_choose_category">카테고리 선택</string>
+    <string name="app_library_default_category">기본</string>
+    <string name="app_library_add_folder">폴더 추가</string>
+    <string name="app_library_edit_folder">폴더 이름 변경</string>
+    <string name="app_library_folder_name">폴더 이름</string>
+    <string name="app_library_folder_clear_desc">폴더 이름 지우기</string>
+    <string name="app_library_error_duplicate">이미 사용 중인 폴더 이름입니다.</string>
+    <string name="app_library_error_too_long">이름이 너무 깁니다. 더 짧은 이름을 사용해 보세요.</string>
+    <string name="app_library_empty_title">보관함이 비어 있습니다</string>
+    <string name="app_library_save">저장</string>
+    <string name="app_library_cancel">취소</string>
+    <string name="app_library_rename">이름 변경</string>
+    <string name="app_library_delete">삭제</string>
+    <string name="app_library_delete_folder_title">폴더를 삭제하시겠습니까?</string>
+    <string name="app_library_delete_folder_message">안에 있는 앱은 기본 카테고리로 돌아갑니다.</string>
+    <string name="app_library_reset_dialog_title">앱 보관함을 재설정하시겠습니까?</string>
+    <string name="app_library_reset_dialog_message">모든 사용자 지정 폴더가 삭제됩니다.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">배지 알림</string>
+    <string name="badge_notif_detail_title">알림</string>
+    <string name="badge_notif_banner_title">알림 접근 권한 필요</string>
+    <string name="badge_notif_banner_message">홈 화면에 카운트를 표시하려면 Launcher iOS 27에 알림 접근 권한을 부여하세요.</string>
+    <string name="badge_notif_open_setting">설정 열기</string>
+    <string name="badge_notif_allowed">허용됨</string>
+    <string name="badge_notif_not_allowed">허용되지 않음</string>
+    <string name="badge_notif_allow_access">알림 접근 허용</string>
+    <string name="badge_notif_bucket_realtime">실시간</string>
+    <string name="badge_notif_bucket_realtime_desc">사용 중인 앱, 내비게이션, 통화 등의 진행 중인 통신</string>
+    <string name="badge_notif_bucket_conversations">대화</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, 문자 메시지 및 기타 대화</string>
+    <string name="badge_notif_bucket_notifications">알림</string>
+    <string name="badge_notif_bucket_notifications_desc">설정에 따라 소리나 진동이 울릴 수 있습니다</string>
+    <string name="badge_notif_bucket_silent">무음</string>
+    <string name="badge_notif_bucket_silent_desc">소리나 진동이 전혀 울리지 않는 알림</string>
+    <string name="badge_notif_empty">앱을 찾을 수 없습니다</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">위젯 추가</string>
+    <string name="add_widget_category_weather">날씨</string>
+    <string name="add_widget_category_calendar">달력</string>
+    <string name="add_widget_category_clock">시계</string>
+    <string name="add_widget_category_battery">배터리</string>
+    <string name="add_widget_category_photo">사진</string>
+    <string name="add_widget_category_day">일자</string>
+    <string name="add_widget_category_app_suggestions">앱 추천</string>
+    <string name="add_widget_button">위젯 추가</string>
+    <string name="add_widget_failed">위젯을 추가할 수 없습니다. 다시 시도해 주세요.</string>
 </resources>

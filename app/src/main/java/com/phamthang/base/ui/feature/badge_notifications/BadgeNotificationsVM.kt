@@ -39,7 +39,8 @@ class BadgeNotificationsVM @Inject constructor(
         ) { apps, configs, isAccessGranted ->
             val allowed = mutableListOf<LauncherApp>()
             val notAllowed = mutableListOf<LauncherApp>()
-            apps.forEach { app ->
+            // Mục Setting của launcher không nhận thông báo nên không có gì để bật tắt.
+            apps.filterNot { it.isLauncherSettings }.forEach { app ->
                 val config = configs[app.packageName] ?: AppBadgeConfig()
                 if (config.enabled) {
                     allowed.add(app)

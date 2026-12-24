@@ -1,3 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="Go_to_setting">Buka pengaturan</string>
+    <string name="Your_opinion_matter_to_us">Pendapat Anda sangat berarti bagi kami!</string>
+    <string name="If_you_enjoy_our">Jika Anda menyukai %s kami, maukah Anda memberi kami nilai di Google Play?</string>
+    <string name="not_now">Nanti saja</string>
+    <string name="Rate_Us">Beri Nilai</string>
+    <string name="Please_feedback">Kirim masukan</string>
+    <string name="start">Mulai</string>
+    <string name="_continue">Lanjutkan</string>
+    <string name="this_app_needs_permissions_below_to_work_properly">Aplikasi ini membutuhkan izin di bawah ini agar dapat berfungsi dengan baik</string>
+    <string name="language">Bahasa</string>
+    <string name="this_action_may_contain_advertising">Tindakan ini mungkin mengandung iklan</string>
+    <string name="no_internet">Tidak ada internet</string>
+    <string name="there_is_no_internet_connection_please_check_your_internet_connection">Tidak ada koneksi internet!\nSilakan periksa koneksi internet Anda!</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="welcome">Selamat datang kembali</string>
+    <string name="thank_you_for_choosing_us">Terima kasih telah memilih kami</string>
+    <string name="get_start_now">Mulai sekarang</string>
+    <string name="new_update_available">🚀 Pembaruan Baru Tersedia!</string>
+    <string name="upgrade_now_for_a_smoother_experience_bug_fixes_for_better_performance">Perbarui sekarang untuk pengalaman yang lebih lancar dan performa lebih baik. ⚡</string>
+    <string name="update_now">Perbarui Sekarang</string>
+    <string name="no">Tidak</string>
+    <string name="update_application_fail">Pembaruan aplikasi gagal!</string>
+    <string name="update_application_success">Pembaruan aplikasi berhasil!</string>
+    <string name="request_update_application_fail">Permintaan pembaruan aplikasi gagal!</string>
+    <string name="can_t_update_scores_check_your_internet_connection">Tidak dapat memperbarui skor – periksa koneksi internet Anda!</string>
+    <string name="updated_and_ready_welcome_back">Diperbarui dan siap – selamat datang kembali!</string>
+    <string name="loading">Memuat (%1$d%%)…</string>
+    <string name="please_select_language_to_continue">Silakan pilih bahasa untuk melanjutkan</string>
+    <string name="title_intro_1">Gaya Layar Anda</string>
+    <string name="title_intro_2">Widget Praktis</string>
+    <string name="title_intro_3">Sesuaikan Aplikasi Anda</string>
+    <string name="title_intro_4">Tema untuk Setiap Gaya</string>
+    <string name="content_intro_1">Pilih tema, ikon, dan wallpaper yang sesuai dengan gaya Anda</string>
+    <string name="content_intro_2">Cek cuaca, tanggal, waktu, dan baterai dari layar utama Anda</string>
+    <string name="content_intro_3">Ubah nama dan ikon aplikasi di layar utama Anda</string>
+    <string name="content_intro_4">Beralih di antara berbagai tema untuk menyegarkan layar utama</string>
+    <string name="permission">Izin</string>
+    <string name="grant_per">Berikan izin penuh untuk pengalaman aplikasi terbaik.</string>
+    <string name="home">Beranda</string>
+    <string name="statistic">Statistik</string>
+    <string name="settings">Pengaturan</string>
+    <string name="version">Versi: %s</string>
+
+    <string name="content_permission">Aplikasi ini membutuhkan izin di bawah ini agar dapat berfungsi dengan baik</string>
+    <string name="label_permission">Izin</string>
+    <string name="permission_location_row">Lokasi untuk widget Cuaca</string>
+    <string name="permission_calendar_row">Acara untuk widget Kalender</string>
+    <string name="intro_next">Lanjut</string>
+    <string name="apply_lfo">Kami sedang mengatur preferensi bahasa Anda.</string>
+    <string name="title_apply_lfo">Menerapkan pengaturan bahasa Anda</string>
+    <string name="unlock_function">Buka kunci item unduhan</string>
+    <string name="main_reword">Tonton iklan sekarang untuk membuka kunci\nsumber daya wallpaper eksklusif!</string>
+    <string name="watch_video">Tonton Video</string>
+    <string name="content_2_reward_1">Tonton 2 iklan video\nuntuk membuka semua item</string>
+    <string name="content_2_reward_2">Tonton 2 iklan video untuk membuka semua item di kategori ini</string>
+    <string name="label_rate">Beri Nilai</string>
+    <string name="label_share">Bagikan</string>
+    <string name="label_private_policy">Kebijakan Privasi</string>
+    <string name="setting">Pengaturan</string>
+
+    <!-- Luồng cài đặt lần đầu: chọn hình nền + Setup "Hello" -->
+    <string name="setup_wallpaper_title">Pilih wallpaper</string>
+    <string name="setup_wallpaper_apply">Pasang Wallpaper</string>
+    <string name="setup_wallpaper_applying">Memasang wallpaper…</string>
+    <string name="setup_wallpaper_failed">Tidak dapat memasang wallpaper. Silakan coba lagi.</string>
+    <string name="setup_wallpaper_waves">Gelombang</string>
+    <string name="setup_wallpaper_jade_peaks">Puncak Giok</string>
+    <string name="setup_wallpaper_solar_dunes">Bukit Pasir Surya</string>
+    <string name="setup_wallpaper_violet_orbit">Orbit Violet</string>
     <string name="setup_hello">Halo</string>
+    <string name="setup_preparing">Menyiapkan Layar utama Anda…</string>
+    <string name="setup_try_now">Jelajahi Ponsel Anda</string>
+
+    <!-- Settings Screen -->
+    <string name="setting_theme">Tema</string>
+    <string name="setting_weather">Cuaca</string>
+    <string name="setting_customize">Sesuaikan</string>
+    <string name="setting_default_other">Tata Letak Beranda</string>
+    <string name="setting_change_app_name">Ubah nama aplikasi</string>
+    <string name="setting_change_app_icon">Ubah ikon aplikasi</string>
+    <string name="setting_display">Tampilan</string>
+    <string name="setting_general">Umum</string>
+    <string name="setting_page_transition">Transisi halaman</string>
+    <string name="setting_app_library">Perpustakaan Aplikasi</string>
+    <string name="setting_hidden_apps">Aplikasi tersembunyi</string>
+    <string name="setting_badge_notifications">Lencana pemberitahuan</string>
+    <string name="setting_banner_title">Liquid OS 27</string>
+    <string name="setting_banner_message">Jelajahi antarmuka OS Anda</string>
+    <string name="setting_banner_action">Jelajahi Sekarang</string>
+    <string name="general_default_launcher">Peluncur bawaan</string>
+    <string name="general_privacy_policy">Kebijakan Privasi</string>
+    <string name="setting_version">Versi %1$s</string>
+
+    <!-- Hidden Apps Screen -->
+    <string name="hidden_apps_empty">Tidak ada aplikasi tersembunyi. Sentuh dan tahan aplikasi di Beranda, lalu ketuk Sembunyikan Aplikasi.</string>
+    <string name="hidden_apps_unhide">Tampilkan</string>
+
+    <!-- Home Layout Screen -->
+    <string name="home_layout_title">Tata letak Beranda</string>
+    <string name="home_layout_screen_grid">Kisi layar</string>
+    <string name="home_layout_grid_4_5">4 × 5</string>
+    <string name="home_layout_grid_4_6">4 × 6</string>
+    <string name="home_layout_grid_4_7">4 × 7</string>
+    <string name="home_layout_hide_navigation">Sembunyikan navigasi</string>
+    <string name="home_layout_hide_navigation_desc">Sembunyikan bilah sistem di Beranda</string>
+    <string name="home_layout_auto_arrange">Atur otomatis</string>
+    <string name="home_layout_auto_arrange_desc">Isi ruang kosong di Beranda</string>
+    <string name="home_layout_hide_app_name">Sembunyikan nama aplikasi</string>
+    <string name="home_layout_hide_app_name_desc">Tampilkan ikon tanpa label</string>
+    <string name="home_layout_flexible_text_size">Ukuran teks fleksibel</string>
+    <string name="home_layout_flexible_text_size_desc">Sesuaikan ukuran label aplikasi secara otomatis</string>
+    <string name="home_layout_text_size">Ukuran teks</string>
+    <string name="home_layout_text_size_percent">%1$d%%</string>
+
+    <!-- Weather Screen -->
+    <string name="weather_title">Cuaca</string>
+    <string name="weather_placeholder">--</string>
+    <string name="weather_location_unknown">Lokasi tidak tersedia</string>
+    <string name="weather_tap_enable_location">Ketuk untuk mengaktifkan lokasi</string>
+    <string name="weather_temp_format">%1$d°</string>
+    <string name="weather_high_low_format">T:%1$s  R:%2$s</string>
+    <string name="weather_hourly_forecast">Prakiraan Per Jam</string>
+    <string name="weather_hourly_summary_empty">Aktifkan lokasi untuk melihat prakiraan per jam</string>
+    <string name="weather_daily_forecast">Prakiraan Harian</string>
+    <string name="weather_daily_range_format">%1$s ~ %2$s</string>
+    <string name="weather_percent_format">%1$d%%</string>
+    <string name="weather_aqi_format">AQI: %1$s</string>
+    <string name="weather_pm25">PM2.5</string>
+    <string name="weather_pm10">PM10</string>
+    <string name="weather_o3">O3</string>
+    <string name="weather_so2">SO2</string>
+    <string name="weather_co">CO</string>
+    <string name="weather_no2">NO2</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_pressure">Tekanan</string>
+    <string name="weather_humidity">Kelembapan</string>
+    <string name="weather_rain_rate">Curah Hujan</string>
+    <string name="weather_visibility">Visibilitas</string>
+    <string name="weather_precipitation">Presipitasi</string>
+    <string name="weather_wind">Angin</string>
+    <string name="weather_wind_speed">Kecepatan Angin</string>
+    <string name="weather_wind_gusts">Hembusan Angin</string>
+    <string name="weather_wind_direction">Arah Angin</string>
+    <string name="weather_real_feel">Suhu Terasa</string>
+    <string name="weather_sunset">Matahari Terbenam</string>
+    <string name="weather_sunrise_at">Matahari terbit pukul %1$s</string>
+    <string name="weather_cloud_cover">Tutupan Awan</string>
+    <string name="weather_dew_point">Titik Embun</string>
+    <string name="weather_unit_hpa">%1$d hPa</string>
+    <string name="weather_unit_mm">%1$s mm</string>
+    <string name="weather_unit_mm_h">%1$s mm/h</string>
+    <string name="weather_unit_km">%1$s km</string>
+    <string name="weather_unit_kmh">%1$s km/h</string>
+    <string name="weather_condition_clear">Cerah</string>
+    <string name="weather_condition_partly_cloudy">Cerah Berawan</string>
+    <string name="weather_condition_cloudy">Berawan</string>
+    <string name="weather_condition_fog">Berkabut</string>
+    <string name="weather_condition_rain">Hujan</string>
+    <string name="weather_condition_snow">Salju</string>
+    <string name="weather_condition_thunderstorm">Badai Petir</string>
+    <string name="weather_uv_low">Rendah</string>
+    <string name="weather_uv_moderate">Sedang</string>
+    <string name="weather_uv_high">Tinggi</string>
+    <string name="weather_uv_very_high">Sangat Tinggi</string>
+    <string name="weather_uv_extreme">Extrem</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_title">Tema</string>
+    <string name="theme_tab_theme">Tema</string>
+    <string name="theme_tab_icons">Ikon</string>
+    <string name="theme_tab_wallpaper">Wallpaper</string>
+    <string name="theme_tab_widgets">Widget</string>
+    <string name="theme_reset_default_icon">Reset ikon bawaan</string>
+    <string name="theme_in_use">Digunakan</string>
+    <string name="theme_applied">Diterapkan</string>
+    <string name="theme_continue">Lanjutkan</string>
+    <string name="theme_skip">Lewati</string>
+    <string name="theme_apply">Terapkan</string>
+    <string name="theme_apply_icons">Terapkan Ikon</string>
+    <string name="theme_apply_wallpaper">Terapkan wallpaper</string>
+    <string name="theme_try_again">Coba Lagi</string>
+    <string name="theme_step_icons">Ikon</string>
+    <string name="theme_step_widget">Widget</string>
+    <string name="theme_step_wallpaper">Wallpaper</string>
+    <string name="theme_unmatched_fallback_note">Aplikasi yang tidak cocok tetap menggunakan ikon aslinya.</string>
+    <string name="theme_reset_dialog_title">Reset semua ikon aplikasi?</string>
+    <string name="theme_reset_dialog_message">Ikon kustom Anda akan diganti dengan yang asli.</string>
+    <string name="theme_cancel">Batal</string>
+    <string name="theme_reset">Reset</string>
+    <string name="theme_empty_themes_title">Tidak ada tema di sini</string>
+    <string name="theme_empty_icons_title">Tidak ada ikon di sini</string>
+    <string name="theme_empty_wallpapers_title">Tidak ada wallpaper di sini</string>
+    <string name="theme_empty_widgets_title">Tidak ada widget di sini</string>
+    <string name="theme_empty_subtitle">Pilih kategori lain untuk melihat lebih banyak.</string>
+    <string name="theme_error_themes_title">Gagal memuat tema</string>
+    <string name="theme_error_icons_title">Gagal memuat ikon</string>
+    <string name="theme_error_wallpapers_title">Gagal memuat wallpaper</string>
+    <string name="theme_error_widgets_title">Gagal memuat widget</string>
+    <string name="theme_error_subtitle">Periksa koneksi Anda dan coba lagi.</string>
+    <string name="theme_apply_failed">Gagal menerapkan. Silakan coba lagi.</string>
+    <string name="theme_cat_all">Semua</string>
+    <string name="theme_applying_title">Menerapkan</string>
+    <string name="theme_applying_percent">%1$d%%</string>
+    <string name="theme_download_failed">Gagal mengunduh tema. Periksa koneksi dan coba lagi.</string>
+    <string name="theme_no_widget_on_home">Tersimpan. Widget yang Anda tambahkan nanti akan menggunakan tampilan ini.</string>
+
+    <!-- Page Transition Screen -->
+    <string name="page_transition_title">Transisi halaman</string>
+    <string name="page_transition_default">Bawaan</string>
+    <string name="page_transition_flip">Balik</string>
+    <string name="page_transition_zoom_in">Perbesar</string>
+    <string name="page_transition_fade">Pudar</string>
+
+    <!-- Change App Name Screen -->
+    <string name="change_app_name_title">Ubah nama aplikasi</string>
+    <string name="change_app_name_reset">Reset</string>
+    <string name="change_app_name_label">Nama aplikasi</string>
+    <string name="change_app_name_error_too_long">Nama terlalu panjang. Coba nama yang lebih pendek.</string>
+    <string name="change_app_name_save">Simpan</string>
+    <string name="change_app_name_cancel">Batal</string>
+    <string name="change_app_name_clear_desc">Hapus nama aplikasi</string>
+    <string name="change_app_name_empty">Tidak ada aplikasi yang ditemukan</string>
+    <string name="change_app_name_reset_dialog_title">Reset semua nama aplikasi?</string>
+    <string name="change_app_name_reset_dialog_message">Semua aplikasi akan kembali ke nama aslinya.</string>
+
+    <!-- Change App Icon Screen -->
+    <string name="change_app_icon_current">Ikon saat ini</string>
+    <string name="change_app_icon_new">Ikon baru</string>
+    <string name="change_app_icon_choose">Pilih ikon</string>
+    <string name="change_app_icon_default">Ikon bawaan</string>
+    <string name="change_app_icon_download_failed">Gagal mengunduh ikon ini. Periksa koneksi dan coba lagi.</string>
+    <string name="change_app_icon_retry">Gagal memuat semua ikon. Ketuk untuk mencoba lagi.</string>
+
+    <!-- App Library Screen -->
+    <string name="app_library_title">Perpustakaan Aplikasi</string>
+    <string name="app_library_reset">Reset</string>
+    <string name="app_library_manage_library">Kelola Perpustakaan</string>
+    <string name="app_library_choose_category">Pilih kategori</string>
+    <string name="app_library_default_category">Bawaan</string>
+    <string name="app_library_add_folder">Tambah Folder</string>
+    <string name="app_library_edit_folder">Ubah nama folder</string>
+    <string name="app_library_folder_name">Nama folder</string>
+    <string name="app_library_folder_clear_desc">Hapus nama folder</string>
+    <string name="app_library_error_duplicate">Nama folder ini sudah digunakan.</string>
+    <string name="app_library_error_too_long">Nama terlalu panjang. Coba nama yang lebih pendek.</string>
+    <string name="app_library_empty_title">Tidak ada perpustakaan di sini</string>
+    <string name="app_library_save">Simpan</string>
+    <string name="app_library_cancel">Batal</string>
+    <string name="app_library_rename">Ubah Nama</string>
+    <string name="app_library_delete">Hapus</string>
+    <string name="app_library_delete_folder_title">Hapus folder?</string>
+    <string name="app_library_delete_folder_message">Aplikasi di dalamnya akan kembali ke kategori bawaan.</string>
+    <string name="app_library_reset_dialog_title">Reset perpustakaan aplikasi?</string>
+    <string name="app_library_reset_dialog_message">Semua folder kustom akan dihapus.</string>
+
+    <!-- Badge Notifications Screen -->
+    <string name="badge_notif_title">Lencana pemberitahuan</string>
+    <string name="badge_notif_detail_title">Pemberitahuan</string>
+    <string name="badge_notif_banner_title">Akses pemberitahuan diperlukan</string>
+    <string name="badge_notif_banner_message">Berikan Launcher iOS 27 akses ke pemberitahuan untuk menampilkan jumlah di Beranda.</string>
+    <string name="badge_notif_open_setting">Buka pengaturan</string>
+    <string name="badge_notif_allowed">Diizinkan</string>
+    <string name="badge_notif_not_allowed">Tidak diizinkan</string>
+    <string name="badge_notif_allow_access">Izinkan akses pemberitahuan</string>
+    <string name="badge_notif_bucket_realtime">Waktu nyata</string>
+    <string name="badge_notif_bucket_realtime_desc">Komunikasi langsung dari aplikasi yang digunakan, navigasi, panggilan telepon, dan lainnya</string>
+    <string name="badge_notif_bucket_conversations">Percakapan</string>
+    <string name="badge_notif_bucket_conversations_desc">SMS, pesan teks, dan komunikasi lainnya</string>
+    <string name="badge_notif_bucket_notifications">Pemberitahuan</string>
+    <string name="badge_notif_bucket_notifications_desc">Dapat berdering atau bergetar berdasarkan pengaturan</string>
+    <string name="badge_notif_bucket_silent">Senyap</string>
+    <string name="badge_notif_bucket_silent_desc">Pemberitahuan yang tidak pernah mengeluarkan suara atau getaran</string>
+    <string name="badge_notif_empty">Tidak ada aplikasi yang ditemukan</string>
+
+    <!-- Add Widget Screen -->
+    <string name="add_widget_title">Tambah Widget</string>
+    <string name="add_widget_category_weather">Cuaca</string>
+    <string name="add_widget_category_calendar">Kalender</string>
+    <string name="add_widget_category_clock">Jam</string>
+    <string name="add_widget_category_battery">Baterai</string>
+    <string name="add_widget_category_photo">Foto</string>
+    <string name="add_widget_category_day">Hari</string>
+    <string name="add_widget_category_app_suggestions">Saran aplikasi</string>
+    <string name="add_widget_button">Tambah widget</string>
+    <string name="add_widget_failed">Tidak dapat menambahkan widget. Silakan coba lagi.</string>
 </resources>

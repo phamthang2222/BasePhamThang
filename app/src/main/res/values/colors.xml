@@ -107,6 +107,9 @@
     <color name="orange_in_app">#F56600</color>
     <color name="color_FAFAFA">#FAFAFA</color>
     <color name="color_D6D6D6">#D6D6D6</color>
+    <color name="color_80D6D6D6">#80D6D6D6</color>
+    <color name="setting_banner_button">#42FFFFFF</color>
+    <color name="setting_banner_button_stroke">#29FFFFFF</color>
     <color name="color_575757">#575757</color>
     <color name="color_767676">#767676</color>
     <color name="color_2547F3">#2547F3</color>

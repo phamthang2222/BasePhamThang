@@ -18,7 +18,6 @@ class ReadyToTryDialog(
 
     val isShowing: Boolean get() = binding != null
 
-    /** Hiện hộp thoại; [onSetDefault] chạy khi bấm "Set as Default". */
     fun show(onSetDefault: () -> Unit) {
         if (isShowing) return
         val context = root.context
@@ -42,7 +41,6 @@ class ReadyToTryDialog(
             .setInterpolator(LauncherMotion.EMPHASIZED).start()
     }
 
-    /** Đóng hộp thoại. */
     fun dismiss() {
         val view = binding ?: return
         binding = null

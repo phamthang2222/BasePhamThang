@@ -1,20 +1,12 @@
 package com.phamthang.base.ui.default_ui.setting
 
 import android.content.Intent
-import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.lifecycle.lifecycleScope
-import com.vifarmer.ads.lib.Utils.EventTrackingHelper
-import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
-import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.gms.tasks.Task
-import com.google.android.play.core.review.ReviewInfo
-import com.google.android.play.core.review.ReviewManager
-import com.google.android.play.core.review.ReviewManagerFactory
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.base.CommonVM
@@ -23,83 +15,46 @@ import com.phamthang.base.databinding.IncludeSettingRowBinding
 import com.phamthang.base.extention.clickWithBounce
 import com.phamthang.base.extention.getAppVersionName
 import com.phamthang.base.extention.tap
-import com.phamthang.base.rate.showRate
-import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
 import com.phamthang.base.ui.feature.app_library.AppLibraryActivity
 import com.phamthang.base.ui.feature.badge_notifications.BadgeNotificationsActivity
 import com.phamthang.base.ui.feature.change_app_icon.ChangeAppIconActivity
 import com.phamthang.base.ui.feature.change_app_name.ChangeAppNameActivity
+import com.phamthang.base.ui.feature.general.GeneralActivity
 import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
 import com.phamthang.base.ui.feature.page_transition.PageTransitionActivity
 import com.phamthang.base.ui.feature.theme.ActivityTheme
 import com.phamthang.base.ui.feature.weather.WeatherActivity
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.utils.DataProject
-import com.phamthang.base.utils.SystemUtil
-import com.phamthang.base.utils.policy
-import com.phamthang.base.utils.shareApp
+import com.phamthang.base.utils.DefaultLauncherRequester
+import com.phamthang.launcher.utils.DefaultLauncherHelper
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
+
+    private val defaultLauncherRequester = DefaultLauncherRequester(this)
 
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
 
     override fun getViewDataBinding(): ActivitySettingBinding = ActivitySettingBinding.inflate(layoutInflater)
 
     override fun initView() {
-       /* EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_view)
-        if (sharePrefApp.isRated) {
-            binding.llRate.visibility = View.GONE
-        } else {
-            binding.llRate.visibility = View.VISIBLE
-        }
-        val ver = getAppVersionName()
-        binding.tvAppVersion.text = getString(R.string.version, ver)
-
-        binding.llLanguage.clickWithBounce {
-            EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_language_click)
-            showActivity(LanguageSettingActivity::class.java, null)
-        }
-        binding.llShare.clickWithBounce {
-            EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_share_click)
-            shareApp()
-        }
-
-        binding.llPolicy.clickWithBounce {
-            EventTrackingHelper.logEvent(this, Constants.TrackingKeys.setting_policy_click)
-            policy()
-        }
-        binding.llRate.clickWithBounce {
-            showRate(
-                sharePrefApp = sharePrefApp,
-                onSuccess = {
-                    binding.llRate.visibility = View.GONE
-                },
-                onDismiss = {
-
-                })
-        }
-
-        binding.tvCurrentLanguage.text = getCurrentLanguage()*/
-
-
-        // app setting
-
         applyStatusBarInset()
         bindShortcuts()
         bindCustomizeSection()
         bindDisplaySection()
         bindFooter()
-
+        binding.bannerDefaultLauncher.btnExplore.tap { defaultLauncherRequester.request() }
     }
 
     override fun bindViewModel() {
 
+    }
+
+    /** Vừa đặt mặc định xong rồi quay lại thì banner tự ẩn. */
+    override fun onResume() {
+        super.onResume()
+        binding.bannerDefaultLauncher.root.isVisible = !DefaultLauncherHelper.isDefaultLauncher(this)
     }
 
     private fun applyStatusBarInset() {
@@ -109,16 +64,6 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             insets
         }
     }
-
-    private fun getCurrentLanguage(): String {
-        val currentIsoLang = SystemUtil.getPreLanguage(this)
-        val currentLang = DataProject.listLanguage().find {
-            it.isoLanguage == currentIsoLang
-        }?.languageName
-
-        return currentLang ?: "UnKnown"
-    }
-
 
     private fun bindShortcuts() {
         binding.cardTheme.clickWithBounce {
@@ -159,7 +104,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_general,
             R.string.setting_general
         ) {
-            // TODO: Navigate to General settings
+            startActivity(Intent(this, GeneralActivity::class.java))
         }
         bindSettingRow(
             binding.rowPageTransition,
