@@ -25,7 +25,6 @@ import com.phamthang.launcher.model.HomeWidget
 import com.phamthang.launcher.model.LauncherApp
 import com.phamthang.launcher.model.LauncherSettings
 import com.phamthang.launcher.navigation.LauncherNavigator
-import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.ui.adapter.HomeCellBinder
 import com.phamthang.launcher.ui.adapter.HomePagerAdapter
 import com.phamthang.launcher.ui.controller.AppDeleteController
@@ -81,9 +80,6 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     lateinit var iconProvider: IconProvider
 
     @Inject
-    lateinit var themeRepository: LauncherThemeRepository
-
-    @Inject
     lateinit var backdrop: GlassBackdrop
 
     @Inject
@@ -115,6 +111,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** State đang hiện trên màn hình. Lúc kéo icon có thể cũ hơn state của ViewModel (xem [bindViewModel]). */
     private var currentState = LauncherUiState()
     private var battery = BatteryInfo()
+
+    /** Kiểu icon đang hiện trên màn hình, để biết khi nào phải gắn lại icon. */
+    private var shownIconStyle = IconProvider.IconStyle()
     private var pendingPhotoWidgetKey: String? = null
     private var wasStopped = false
 
@@ -153,7 +152,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         super.onResume()
         wasStopped = false
         defaultPrompt.schedule()
-        refreshActiveIconPack()
+        refreshIconStyle(iconProvider.currentStyle)
         refreshDynamicIcons()
         badgeRepository.refreshAccessStatus()
         viewModel.refreshWidgetData()
@@ -211,6 +210,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             backdrop = { backdrop.wallpaper.value },
         )
         iconLoader = AppIconLoader(iconProvider, lifecycleScope)
+        shownIconStyle = iconProvider.currentStyle
         iconMetrics = IconMetrics(binding)
         cellBinder = HomeCellBinder(this)
         pager = HomePagerController(
@@ -364,12 +364,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Vẽ lại khi state đổi, và xử lý các sự kiện một lần (thông báo, đổi hình nền). */
     private fun bindViewModel() {
         collectLifecycleFlow(backdrop.wallpaper) { GlassView.invalidateAll(binding.root) }
-        collectLifecycleFlow(themeRepository.state) { themeState ->
-            if (iconProvider.applyActiveIconPack(themeState)) {
-                iconLoader.preload(currentState, pager.currentPage)
-                if (!drag.isDragging) render(currentState, force = true)
-            }
-        }
+        collectLifecycleFlow(iconProvider.styles, action = ::refreshIconStyle)
         collectLifecycleFlow(viewModel.uiState) { state ->
             // Đang kéo icon thì chưa vẽ; lúc thả HomeDragCoordinator sẽ vẽ lại theo state mới nhất.
             if (!drag.isDragging) render(state)
@@ -488,12 +483,12 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         if (iconProvider.refreshDynamicIcons() && !drag.isDragging) render(currentState, force = true)
     }
 
-    /** Đồng bộ icon pack đang chọn khi quay lại màn Home. */
-    private fun refreshActiveIconPack() {
-        if (iconProvider.applyActiveIconPack(themeRepository.state.value)) {
-            iconLoader.preload(currentState, pager.currentPage)
-            if (!drag.isDragging) render(currentState, force = true)
-        }
+    /** Vẽ lại icon khi vừa đổi bộ icon của theme hoặc icon riêng của một app. */
+    private fun refreshIconStyle(style: IconProvider.IconStyle) {
+        if (style == shownIconStyle) return
+        shownIconStyle = style
+        iconLoader.preload(currentState, pager.currentPage)
+        if (!drag.isDragging) render(currentState, force = true)
     }
 
     /** Làm lại ảnh nền mờ cho các lớp kính theo hình nền hiện tại. */
@@ -570,7 +565,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
             },
             widgetThemes = currentState.widgetThemes,
             bindIcon = ::bindIcon,
-            hasIconPack = themeRepository.state.value.activeIconPackId != null,
+            hasIconPack = !iconProvider.currentStyle.isOriginal,
         )
 
     override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value

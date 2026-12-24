@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.theme
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phamthang.launcher.repository.CustomAppIconRepository
 import com.phamthang.launcher.theme.AppliedThemeState
 import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.LauncherThemeRepository
@@ -23,7 +24,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ThemeMainVM @Inject constructor(
     private val catalogRepository: ThemeCatalogRepository,
-    private val themeRepository: LauncherThemeRepository
+    private val themeRepository: LauncherThemeRepository,
+    private val customAppIconRepository: CustomAppIconRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ThemeMainUiState())
@@ -75,11 +77,13 @@ class ThemeMainVM @Inject constructor(
         loadCatalog(forceRefresh = true)
     }
 
+    /** Đưa mọi app về icon gốc: bỏ cả bộ icon của theme lẫn icon tự chọn cho từng app. */
     fun resetIcons() {
         if (_uiState.value.isResettingIcons) return
         _uiState.update { it.copy(isResettingIcons = true) }
         viewModelScope.launch {
-            val result = themeRepository.resetIconPack()
+            val result = customAppIconRepository.resetAll()
+                .mapCatching { themeRepository.resetIconPack().getOrThrow() }
             _uiState.update { it.copy(isResettingIcons = false) }
             if (result.isSuccess) {
                 _events.emit(ThemeMainEvent.IconsResetSuccess)

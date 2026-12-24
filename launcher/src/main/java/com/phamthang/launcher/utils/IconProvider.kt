@@ -20,14 +20,18 @@ import android.util.LruCache
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.repository.CustomAppIconRepository
 import com.phamthang.launcher.theme.AppliedThemeState
 import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.IconPackAppMatcher
-import com.phamthang.launcher.theme.IconSlot
 import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.apply.ThemeFileStore
+import com.phamthang.launcher.theme.withFallback
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
@@ -36,6 +40,7 @@ import javax.inject.Singleton
 
 /**
  * Tải icon app và vẽ lại thành hình vuông bo góc kiểu iOS, có cache trong bộ nhớ.
+ * Thứ tự ưu tiên: icon người dùng tự chọn cho app, rồi bộ icon của theme đang dùng, rồi icon gốc.
  * Icon app Lịch mặc định được vẽ động: thứ (màu đỏ) và ngày hôm nay, giống iOS.
  */
 @Singleton
@@ -44,6 +49,7 @@ class IconProvider @Inject constructor(
     private val themeRepository: LauncherThemeRepository,
     private val iconPackAppMatcher: IconPackAppMatcher,
     private val themeFiles: ThemeFileStore,
+    private val customIcons: CustomAppIconRepository,
 ) {
     /**
      * Vẽ icon đúng kích thước hiển thị (cộng chút dư cho lúc phóng to khi kéo) thay vì 192dp:
@@ -62,29 +68,17 @@ class IconProvider @Inject constructor(
     @Volatile
     private var calendarDayStamp: Int = todayStamp()
 
-    /** Bộ icon đang áp dụng (null = icon mặc định của hệ thống). */
-    @Volatile
-    private var currentPack: IconPackRef? = themeRepository.state.value.iconPackRef()
+    /** Kiểu icon đang dùng: bộ icon của theme và các icon tự chọn. */
+    val currentStyle: IconStyle
+        get() = IconStyle(themeRepository.state.value.iconPackRef(), customIcons.customIcons.value)
 
-    /** Icon đã có trong bộ nhớ; null nếu chưa tải. */
-    fun getCached(key: String): Bitmap? = cache.get(key)
+    /** Phát lại mỗi khi [currentStyle] đổi; màn đang hiện icon cần gắn lại icon. */
+    val styles: Flow<IconStyle> = combine(themeRepository.state, customIcons.customIcons) { theme, custom ->
+        IconStyle(theme.iconPackRef(), custom)
+    }.distinctUntilChanged()
 
-    /** Xoá toàn bộ cache icon trong bộ nhớ. */
-    fun clearCache() {
-        cache.evictAll()
-    }
-
-    /**
-     * Dùng bộ icon đang chọn trong [state] (không chọn bộ nào = icon mặc định).
-     * Trả về `true` nếu bộ icon hoặc phiên bản của nó thay đổi và cache đã được xoá.
-     */
-    fun applyActiveIconPack(state: AppliedThemeState): Boolean = synchronized(this) {
-        val pack = state.iconPackRef()
-        if (pack == currentPack) return false
-        currentPack = pack
-        clearCache()
-        true
-    }
+    /** Icon đã có trong bộ nhớ theo kiểu đang dùng; null nếu chưa tải. */
+    fun getCached(key: String): Bitmap? = cache.get(currentStyle.cacheKey(key))
 
     /**
      * Gọi khi đổi ngày/giờ/múi giờ hoặc quay lại màn Home. Trả về true nếu đã sang ngày mới
@@ -100,15 +94,26 @@ class IconProvider @Inject constructor(
     }
 
     /** Lấy icon của [app], chưa có trong bộ nhớ thì vẽ ở luồng nền. */
-    suspend fun load(app: LauncherApp): Bitmap {
-        cache.get(app.key)?.let { return it }
-        val pack = currentPack
+    suspend fun load(app: LauncherApp): Bitmap = load(app, currentStyle)
+
+    /** Icon của [app] nếu không có icon tự chọn: theo bộ icon đang dùng, không có thì là icon gốc. */
+    suspend fun loadDefault(app: LauncherApp): Bitmap = load(app, IconStyle(currentStyle.pack))
+
+    private suspend fun load(app: LauncherApp, style: IconStyle): Bitmap {
+        // Khoá cache chứa cả kiểu icon, nên đổi kiểu trong lúc đang vẽ không làm lẫn ảnh cũ.
+        val cacheKey = style.cacheKey(app.key)
+        cache.get(cacheKey)?.let { return it }
         return withContext(Dispatchers.IO) {
-            val bitmap = pack?.let { loadThemedIcon(it, app) } ?: loadOriginalIcon(app, iconSizePx)
-            if (currentPack == pack) cache.put(app.key, bitmap)
+            val bitmap = style.customIcons[app.key]?.let(::loadCustomIcon)
+                ?: style.pack?.let { loadThemedIcon(it, app) }
+                ?: loadOriginalIcon(app, iconSizePx)
+            cache.put(cacheKey, bitmap)
             bitmap
         }
     }
+
+    /** Icon người dùng tự chọn; null nếu ảnh không còn trên máy. */
+    private fun loadCustomIcon(iconId: String): Bitmap? = decode(customIcons.iconFile(iconId))?.let(::roundAndRecycle)
 
     /** Icon gốc của app; riêng app Lịch được vẽ thứ và ngày hôm nay. */
     private fun loadOriginalIcon(app: LauncherApp, size: Int): Bitmap {
@@ -132,8 +137,7 @@ class IconProvider @Inject constructor(
             }.getOrNull()
             return raw?.let(::roundAndRecycle)
         }
-        // Theme từ server chỉ có icon Mail chung, nên Gmail dùng icon đó nếu thiếu icon riêng.
-        listOfNotNull(slot, IconSlot.MAIL.takeIf { slot == IconSlot.GMAIL })
+        slot?.withFallback().orEmpty()
             .firstNotNullOfOrNull { themeFiles.iconFile(pack.id, pack.version, it)?.let(::decode) }
             ?.let { return roundAndRecycle(it) }
         val base = themeFiles.iconBaseFile(pack.id, pack.version)?.let(::decode) ?: return null
@@ -186,7 +190,7 @@ class IconProvider @Inject constructor(
      * để lần đầu vuốt sang trang mới không thấy icon trống rồi mới hiện.
      */
     suspend fun preload(apps: List<LauncherApp>) = withContext(Dispatchers.IO) {
-        apps.forEach { app -> if (cache.get(app.key) == null) load(app) }
+        apps.forEach { app -> load(app) }
     }
 
     /** Bộ nhớ dành cho icon: một phần bộ nhớ của app, trong khoảng cho phép. */
@@ -276,7 +280,18 @@ class IconProvider @Inject constructor(
         activeIconPackId?.let { IconPackRef(it, activeIconPackVersion) }
 
     /** Bộ icon và phiên bản của nó: server thay ảnh thì phiên bản tăng, phải vẽ lại icon. */
-    private data class IconPackRef(val id: String, val version: Int)
+    data class IconPackRef(val id: String, val version: Int)
+
+    /** Cách chọn icon cho mọi app: bộ [pack] của theme (null = icon gốc) và icon tự chọn theo từng app. */
+    data class IconStyle(val pack: IconPackRef? = null, val customIcons: Map<String, String> = emptyMap()) {
+
+        /** True nếu mọi app đều đang dùng icon gốc. */
+        val isOriginal: Boolean get() = pack == null && customIcons.isEmpty()
+
+        /** Khoá cache bắt đầu bằng [appKey] để xoá được theo package; đổi icon thì khoá đổi theo. */
+        internal fun cacheKey(appKey: String): String =
+            customIcons[appKey]?.let { "$appKey#$it" } ?: pack?.let { "$appKey@${it.id}:${it.version}" } ?: appKey
+    }
 
     private companion object {
         /** Cỡ icon gốc so với ô nền của theme. */

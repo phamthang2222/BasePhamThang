@@ -27,6 +27,7 @@ import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
 import com.phamthang.base.ui.feature.app_library.AppLibraryActivity
 import com.phamthang.base.ui.feature.badge_notifications.BadgeNotificationsActivity
+import com.phamthang.base.ui.feature.change_app_icon.ChangeAppIconActivity
 import com.phamthang.base.ui.feature.change_app_name.ChangeAppNameActivity
 import com.phamthang.base.ui.feature.hidden_apps.HiddenAppsActivity
 import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
@@ -148,7 +149,7 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
             R.drawable.ic_setting_app_icon,
             R.string.setting_change_app_icon
         ) {
-            // TODO: Navigate to Change app icon
+            startActivity(Intent(this, ChangeAppIconActivity::class.java))
         }
     }
 

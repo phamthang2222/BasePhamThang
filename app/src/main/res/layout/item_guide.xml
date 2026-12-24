@@ -1,62 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Một trang Intro (Figma 3:5101): ảnh phủ phần trên, tiêu đề và mô tả nằm dưới -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_activity"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:background="@color/color_FAFAFA"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
 
-    <LinearLayout
+    <com.phamthang.base.custome_view.BottomCropImageView
+        android:id="@+id/img_guide"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@null"
+        tools:src="@drawable/img_onboarding_1" />
+
+    <TextView
+        android:id="@+id/tv_title"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="24dp"
+        android:fontFamily="@font/inter_24pt_medium"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/theme_text_primary"
+        app:autoSizeMaxTextSize="20sp"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
+        tools:text="@string/title_intro_1" />
+
+    <TextView
+        android:id="@+id/tv_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_24pt_medium"
         android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingBottom="24dp">
-
-        <ImageView
-            android:id="@+id/img_guide"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:adjustViewBounds="true"
-            android:maxWidth="400dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/img_intro_1" />
-
-        <TextView
-            android:id="@+id/tv_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_10sdp"
-            android:layout_marginTop="16dp"
-            android:autoSizeMaxTextSize="20sp"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeStepGranularity="2sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/lato_bold"
-            android:gravity="center_horizontal"
-            android:maxLines="1"
-            android:text="@string/title_intro_1"
-            android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/tv_content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_10sdp"
-            android:layout_marginTop="8dp"
-            android:autoSizeMaxTextSize="14sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/lato_medium"
-            android:gravity="center_horizontal"
-            android:lineSpacingExtra="@dimen/_5sdp"
-            android:maxLines="3"
-            android:text="@string/content_intro_1"
-            android:textColor="@color/neutral_500"
-            android:textSize="14sp" />
-
-    </LinearLayout>
-
-</androidx.core.widget.NestedScrollView>
+        android:includeFontPadding="false"
+        android:maxLines="3"
+        android:minLines="2"
+        android:textColor="@color/theme_text_secondary"
+        android:textSize="14sp"
+        app:lineHeight="20sp"
+        tools:text="@string/content_intro_1" />
+</LinearLayout>

@@ -138,6 +138,12 @@
     <color name="app_name_error_text">#DB1706</color>
     <color name="app_name_dialog_scrim">#7307112D</color>
 
+    <!-- Change App Icon -->
+    <color name="app_icon_preview_center">#F2F6FF</color>
+    <color name="app_icon_preview_end">#EFF3FF</color>
+    <color name="app_icon_label">#4A586F</color>
+    <color name="app_icon_arrow">#5C6D90</color>
+
     <!-- Badge Notifications -->
     <color name="badge_banner_bg">#F0F6FF</color>
 

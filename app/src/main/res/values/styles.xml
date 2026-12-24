@@ -68,6 +68,11 @@
     </style>
 
 
+    <style name="RoundedImageView14dp">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+
     <style name="RoundedImageView16dp">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>

@@ -20,8 +20,10 @@ object BundledTheme {
     /** Đường dẫn hình nền trong assets, dùng khi áp dụng. */
     const val WALLPAPER_ASSET = "theme/wallpapers/azure_tide.png"
 
+    /** Phần đầu của mọi link ảnh trỏ vào assets. */
+    const val ASSET_URL = "file:///android_asset/"
+
     private const val NAME = "Waves (Default)"
-    private const val ASSET_URL = "file:///android_asset/"
 
     /** Không thuộc category nào của server nên chỉ hiện ở "All". */
     private const val NO_CATEGORY = ""

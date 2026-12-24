@@ -1,51 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Màn No internet theo Figma APP92 node 3:4907 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_activity"
+    android:background="@color/color_FAFAFA"
     android:gravity="center"
     android:orientation="vertical">
 
     <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_150sdp"
-        android:src="@drawable/img_no_internet" />
+        android:layout_width="140dp"
+        android:layout_height="140dp"
+        android:contentDescription="@null"
+        android:src="@drawable/img_no_internet_wifi" />
 
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_10sdp"
-        android:fontFamily="@font/lato_bold"
-        android:gravity="center_horizontal"
-        android:maxLines="1"
-        android:layout_marginTop="16dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center"
+        android:includeFontPadding="false"
         android:text="@string/no_internet"
-        android:textColor="@color/black"
-        android:textSize="18sp" />
+        android:textColor="@color/theme_text_primary"
+        android:textSize="24sp"
+        app:lineHeight="32sp" />
 
     <TextView
         android:id="@+id/tv_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_40sdp"
-        android:fontFamily="@font/lato_bold"
-        android:gravity="center_horizontal"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_24pt_medium"
+        android:gravity="center"
+        android:includeFontPadding="false"
         android:text="@string/there_is_no_internet_connection_please_check_your_internet_connection"
-        android:textColor="@color/gray2_in_app"
-        android:textSize="14sp" />
+        android:textColor="@color/theme_text_secondary"
+        android:textSize="14sp"
+        app:lineHeight="20sp" />
 
     <TextView
         android:id="@+id/tv_try_again"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_20sdp"
-        android:fontFamily="@font/lato_bold"
-        android:gravity="center_horizontal"
-        android:background="@drawable/bg_blue_r100"
-        android:paddingHorizontal="@dimen/_40sdp"
-        android:paddingVertical="@dimen/_10sdp"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/setup_button_height"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/bg_setup_button"
+        android:elevation="2dp"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center"
+        android:includeFontPadding="false"
         android:text="@string/try_again"
         android:textColor="@color/white"
         android:textSize="16sp" />

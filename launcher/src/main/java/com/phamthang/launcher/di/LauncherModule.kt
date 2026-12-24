@@ -19,6 +19,8 @@ import com.phamthang.launcher.repository.AppUsageRepository
 import com.phamthang.launcher.repository.AppUsageRepositoryImpl
 import com.phamthang.launcher.repository.CalendarRepository
 import com.phamthang.launcher.repository.CalendarRepositoryImpl
+import com.phamthang.launcher.repository.CustomAppIconRepository
+import com.phamthang.launcher.repository.CustomAppIconRepositoryImpl
 import com.phamthang.launcher.repository.CustomAppNameRepository
 import com.phamthang.launcher.repository.CustomAppNameRepositoryImpl
 import com.phamthang.launcher.repository.DeviceLocationProvider
@@ -67,6 +69,11 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindCustomAppNameRepository(impl: CustomAppNameRepositoryImpl): CustomAppNameRepository
+
+    /** Icon người dùng tự chọn cho từng app. */
+    @Binds
+    @Singleton
+    abstract fun bindCustomAppIconRepository(impl: CustomAppIconRepositoryImpl): CustomAppIconRepository
 
     @Binds
     @Singleton

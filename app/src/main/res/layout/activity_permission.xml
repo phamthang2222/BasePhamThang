@@ -1,171 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Màn Permission theo Figma APP92 node 3:4852. Mỗi quyền app dùng là một dòng bật tắt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_activity"
-    >
+    android:background="@color/color_FAFAFA"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/linearLayout4"
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:layout_marginTop="16dp"
-            android:paddingHorizontal="@dimen/_13sdp"
-            android:paddingVertical="@dimen/_8sdp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:fontFamily="@font/poppins_semi_bold"
-                android:text="@string/label_permission"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16sdp" />
-        </RelativeLayout>
-
-    </LinearLayout>
+        android:layout_height="@dimen/setup_title_height"
+        android:layout_marginTop="@dimen/setup_status_bar_space"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="16dp"
+        android:text="@string/label_permission"
+        android:textColor="@color/theme_text_primary"
+        android:textSize="20sp" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_above="@+id/ll_bottom"
-        android:layout_below="@+id/linearLayout4"
-        >
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls">
 
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
 
-            <androidx.core.widget.NestedScrollView
+            <ImageView
+                android:layout_width="220dp"
+                android:layout_height="157dp"
+                android:contentDescription="@null"
+                android:src="@drawable/img_permission_shield" />
+
+            <TextView
+                android:layout_width="246dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/inter_24pt_medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/content_permission"
+                android:textColor="@color/theme_text_primary"
+                android:textSize="14sp"
+                app:lineHeight="20sp" />
+
+            <!-- Vị trí: cho widget và màn Thời tiết -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fillViewport="true"
-                android:paddingHorizontal="@dimen/_13sdp"
-                android:paddingBottom="@dimen/_10sdp">
+                android:layout_height="52dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_permission_row"
+                android:elevation="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="@dimen/_52sdp"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_24pt_medium"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:text="@string/permission_location_row"
+                    android:textColor="@color/theme_text_primary"
+                    android:textSize="14sp" />
 
-                    <ImageView
-                        android:layout_width="@dimen/_160sdp"
-                        android:layout_height="@dimen/_128sdp"
-                        android:src="@drawable/permission" />
+                <CheckBox
+                    android:id="@+id/swLocation"
+                    android:layout_width="40dp"
+                    android:layout_height="24dp"
+                    android:background="@drawable/selector_permission_switch"
+                    android:button="@null"
+                    android:contentDescription="@string/permission_location_row"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </LinearLayout>
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/_30sdp"
-                        android:layout_marginVertical="@dimen/_15sdp"
-                        android:fontFamily="@font/poppins_medium"
-                        android:gravity="center"
-                        android:lineSpacingExtra="@dimen/_5sdp"
-                        android:text="@string/content_permission"
-                        android:textColor="@color/white"
-                        android:textSize="14sp" />
+            <!-- Lịch: cho widget Lịch -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_permission_row"
+                android:elevation="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-                    <RelativeLayout
-                        android:id="@+id/rlWriteStorage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_white_r16"
-                        android:paddingHorizontal="@dimen/_15sdp"
-                        android:paddingVertical="@dimen/_10sdp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_24pt_medium"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:text="@string/permission_calendar_row"
+                    android:textColor="@color/theme_text_primary"
+                    android:textSize="14sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:text="Storage"
-                            android:textColor="@color/white"
-                            android:textSize="14sp" />
+                <CheckBox
+                    android:id="@+id/swCalendar"
+                    android:layout_width="40dp"
+                    android:layout_height="24dp"
+                    android:background="@drawable/selector_permission_switch"
+                    android:button="@null"
+                    android:contentDescription="@string/permission_calendar_row"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </LinearLayout>
 
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/swStorage"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:checked="false"
-                            android:scaleX="0.75"
-                            android:scaleY="0.75"
-                            android:thumb="@drawable/custom_thumb"
-                            app:track="@drawable/custom_track" />
-                    </RelativeLayout>
-
-                    <RelativeLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_white_r16"
-                        android:paddingHorizontal="@dimen/_15sdp"
-                        android:paddingVertical="@dimen/_10sdp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:text="Camera"
-                            android:textSize="14sp" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/swCamera"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:checked="false"
-                            android:scaleX="0.75"
-                            android:scaleY="0.75"
-                            android:thumb="@drawable/custom_thumb"
-                            app:track="@drawable/custom_track" />
-                    </RelativeLayout>
-
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
-
-        </RelativeLayout>
-
+            <TextView
+                android:id="@+id/tv_continue"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/setup_button_height"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_setup_button"
+                android:elevation="2dp"
+                android:fontFamily="@font/inter_24pt_semibold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/_continue"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <LinearLayout
-        android:id="@+id/ll_bottom"
+    <FrameLayout
+        android:id="@+id/fr_ads"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_continue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/_continue"
-            android:gravity="center"
-            android:fontFamily="@font/poppins_semi_bold"
-            android:paddingHorizontal="@dimen/_10sdp"
-            android:paddingVertical="@dimen/_6sdp"
-            android:textColor="#EC4D4A"
-            android:textSize="16sp"
-            />
-
-        <FrameLayout
-            android:id="@+id/fr_ads"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="@dimen/_3sdp"
-            android:orientation="vertical"
-            android:visibility="visible">
-
-        </FrameLayout>
-    </LinearLayout>
-</RelativeLayout>
+        android:layout_height="wrap_content" />
+</LinearLayout>

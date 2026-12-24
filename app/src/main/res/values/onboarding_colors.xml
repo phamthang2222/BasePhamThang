@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu riêng của các màn mở đầu, lấy từ Figma APP92 (section "Splash - permission") -->
+<resources>
+    <!-- Viền thẻ ngôn ngữ, đường kẻ và dấu tick khi chưa chọn -->
+    <color name="onboarding_line">#D6D6D6</color>
+    <!-- Phần chưa chạy của thanh tải màn Splash -->
+    <color name="splash_track">#F0F6FF</color>
+</resources>

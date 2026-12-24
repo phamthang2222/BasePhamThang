@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/white"/>
-            <corners android:radius="64dp"/>
-        </shape>
-    </item>
-</selector>
+<!-- Thẻ ngôn ngữ thường (Figma 3:5638): nền trắng, viền xám 1dp, bo 16dp -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <stroke android:width="1dp" android:color="@color/onboarding_line" />
+    <corners android:radius="16dp" />
+</shape>

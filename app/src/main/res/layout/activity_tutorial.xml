@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Intro theo Figma APP92 node 3:5099, 3:5077, 3:5126 và 3:5145 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_activity"
+    android:background="@color/color_FAFAFA"
     android:orientation="vertical">
 
     <ImageView
         android:id="@+id/icBack"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@null"
         android:src="@drawable/ic_arrow_left"
         android:visibility="gone" />
-
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager2"
@@ -24,32 +25,34 @@
         android:id="@+id/rl_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:layout_marginTop="4dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp">
+
         <LinearLayout
             android:id="@+id/ll_circle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
+
         <TextView
             android:id="@+id/tv_next"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/poppins_medium"
+            android:fontFamily="@font/inter_24pt_medium"
             android:gravity="center"
-            android:paddingVertical="10dp"
-            android:paddingHorizontal="@dimen/_3sdp"
-            android:text="Next"
-            android:textColor="@color/black"
-            android:textSize="18sp"
+            android:includeFontPadding="false"
+            android:padding="8dp"
+            android:text="@string/intro_next"
+            android:textColor="@color/theme_primary_start"
+            android:textSize="16sp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-
+            app:lineHeight="24sp" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
@@ -57,15 +60,15 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/_100sdp"
         android:orientation="vertical">
+
         <View
-            android:layout_weight="1"
             android:layout_width="match_parent"
-            android:layout_height="0dp"/>
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
         <FrameLayout
             android:id="@+id/frAds"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
+            android:layout_height="wrap_content" />
     </LinearLayout>
-
 </LinearLayout>

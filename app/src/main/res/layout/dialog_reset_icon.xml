@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="24dp">
+    android:paddingHorizontal="16dp">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
@@ -28,20 +28,20 @@
                 android:includeFontPadding="false"
                 android:text="@string/theme_reset_dialog_title"
                 android:textColor="@color/theme_text_primary"
-                android:textSize="18sp" />
+                android:textSize="20sp" />
 
             <TextView
                 android:id="@+id/tvDialogMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="@font/inter_24pt_regular"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/inter_24pt_medium"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:lineSpacingMultiplier="1.25"
                 android:text="@string/theme_reset_dialog_message"
                 android:textColor="@color/theme_text_secondary"
-                android:textSize="14sp" />
+                android:textSize="16sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -52,22 +52,22 @@
                 <TextView
                     android:id="@+id/btnCancel"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_theme_secondary_btn"
-                    android:fontFamily="@font/inter_24pt_semibold"
+                    android:fontFamily="@font/inter_24pt_medium"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/theme_cancel"
                     android:textColor="@color/theme_text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/btnReset"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_theme_primary_btn"
                     android:fontFamily="@font/inter_24pt_semibold"
@@ -75,7 +75,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/theme_reset"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

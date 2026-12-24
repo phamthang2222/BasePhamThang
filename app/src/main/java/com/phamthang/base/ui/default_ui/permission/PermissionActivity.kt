@@ -1,7 +1,7 @@
 package com.phamthang.base.ui.default_ui.permission
 
 import android.Manifest
-import android.os.Build
+import android.widget.CompoundButton
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
@@ -12,20 +12,17 @@ import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.base.CommonVM
 import com.phamthang.base.databinding.ActivityPermissionBinding
 import com.phamthang.base.dialog.DialogPer
-import com.phamthang.base.extention.gone
-import com.phamthang.base.extention.isTiRaMiSu
 import com.phamthang.base.extention.openAppPermissionSettings
 import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.visible
 import com.phamthang.base.ui.default_ui.wallpaper.SetWallpaperActivity
 import com.phamthang.base.utils.Constants
 import com.phamthang.base.utils.PermissionManager
 
 class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
 
-    private lateinit var perCameraLauncher: ActivityResultLauncher<String>
-    private lateinit var perStorageLauncher: ActivityResultLauncher<String>
+    private lateinit var locationLauncher: ActivityResultLauncher<Array<String>>
+    private lateinit var calendarLauncher: ActivityResultLauncher<Array<String>>
 
     override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
 
@@ -45,43 +42,14 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
             type = NativeType.NATIVE_LARGE_ABOVE
         )
 
-        perCameraLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            binding.swCamera.isChecked = isGranted
-            binding.swCamera.isEnabled = !isGranted
-            if (!isGranted && !PermissionManager.shouldShowRequestPermissionRationale(this, Manifest.permission.CAMERA)) {
-                showPermissionSettingsDialog()
-            }
-        }
-
-        perStorageLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            binding.swStorage.isChecked = isGranted
-            binding.swStorage.isEnabled = !isGranted
-            if (!isGranted && !PermissionManager.shouldShowRequestPermissionRationale(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                showPermissionSettingsDialog()
-            }
-        }
+        // Đăng ký tại đây vì initView chạy trong onCreate, trước khi Activity STARTED
+        locationLauncher = registerPermissionLauncher(LOCATION_PERMISSIONS)
+        calendarLauncher = registerPermissionLauncher(CALENDAR_PERMISSIONS)
 
         updatePermissionSwitchStates()
 
-        binding.swStorage.setOnCheckedChangeListener { button, isChecked ->
-            if (button.isPressed && isChecked) {
-                handlePermissionRequest(Manifest.permission.WRITE_EXTERNAL_STORAGE, perStorageLauncher)
-                EventTrackingHelper.logEventWithAParam(this, Constants.TrackingKeys.permission_allow_click, "per_name", "STORAGE")
-                AppOpenManager.getInstance().disableAppResumeWithActivity(PermissionActivity::class.java)
-            } else if (button.isPressed && !isChecked) {
-                binding.swStorage.isChecked = true
-            }
-        }
-
-        binding.swCamera.setOnCheckedChangeListener { button, isChecked ->
-            if (button.isPressed && isChecked) {
-                handlePermissionRequest(Manifest.permission.CAMERA, perCameraLauncher)
-                EventTrackingHelper.logEventWithAParam(this, Constants.TrackingKeys.permission_allow_click, "per_name", "CAMERA")
-                AppOpenManager.getInstance().disableAppResumeWithActivity(PermissionActivity::class.java)
-            } else if (button.isPressed && !isChecked) {
-                binding.swCamera.isChecked = true
-            }
-        }
+        setupPermissionSwitch(binding.swLocation, LOCATION_PERMISSIONS, "LOCATION", locationLauncher)
+        setupPermissionSwitch(binding.swCalendar, CALENDAR_PERMISSIONS, "CALENDAR", calendarLauncher)
 
         binding.tvContinue.tap {
             EventTrackingHelper.logEvent(this, Constants.TrackingKeys.permission_continue_click)
@@ -89,28 +57,39 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
             finishAffinity()
         }
 
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            binding.rlWriteStorage.visible()
-        }else{
-            binding.rlWriteStorage.gone()
-        }
-
         loadAds()
     }
 
-    private fun handlePermissionRequest(permission: String, launcher: ActivityResultLauncher<String>) {
-        when {
-            PermissionManager.hasPermission(permission, this) -> {
-
-            }
-            PermissionManager.shouldShowRequestPermissionRationale(this, permission) -> {
+    /** Có kết quả xin quyền: cập nhật công tắc. Bị từ chối hẳn thì mời mở Cài đặt của app. */
+    private fun registerPermissionLauncher(permissions: Array<String>): ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            updatePermissionSwitchStates()
+            // Kết quả rỗng nghĩa là yêu cầu bị hệ thống hủy giữa chừng, không phải người dùng từ chối
+            if (result.isEmpty()) return@registerForActivityResult
+            val canAskAgain = permissions.any { PermissionManager.shouldShowRequestPermissionRationale(this, it) }
+            if (!isGranted(permissions) && !canAskAgain) {
                 showPermissionSettingsDialog()
             }
-            else -> {
-                PermissionManager.requestAPermission(this, permission, launcher)
-            }
+        }
+
+    /** Gạt bật thì xin quyền. Quyền đã cấp chỉ tắt được trong Cài đặt nên công tắc bị khóa ở trạng thái bật. */
+    private fun setupPermissionSwitch(
+        switch: CompoundButton,
+        permissions: Array<String>,
+        trackingName: String,
+        launcher: ActivityResultLauncher<Array<String>>
+    ) {
+        switch.setOnClickListener {
+            if (!switch.isChecked) return@setOnClickListener
+            EventTrackingHelper.logEventWithAParam(this, Constants.TrackingKeys.permission_allow_click, "per_name", trackingName)
+            AppOpenManager.getInstance().disableAppResumeWithActivity(PermissionActivity::class.java)
+            launcher.launch(permissions)
         }
     }
+
+    /** Vị trí có hai mức, người dùng chỉ cho mức gần đúng cũng đủ dùng. */
+    private fun isGranted(permissions: Array<String>): Boolean =
+        permissions.any { PermissionManager.hasPermission(it, this) }
 
     private fun showPermissionSettingsDialog() {
         val dialog = DialogPer {
@@ -126,13 +105,13 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
     }
 
     private fun updatePermissionSwitchStates() {
-        val isStorageGranted = PermissionManager.hasPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, this)
-        binding.swStorage.isChecked = isStorageGranted
-        binding.swStorage.isEnabled = !isStorageGranted
+        bindSwitch(binding.swLocation, isGranted(LOCATION_PERMISSIONS))
+        bindSwitch(binding.swCalendar, isGranted(CALENDAR_PERMISSIONS))
+    }
 
-        val isCameraGranted = PermissionManager.hasPermission(Manifest.permission.CAMERA, this)
-        binding.swCamera.isChecked = isCameraGranted
-        binding.swCamera.isEnabled = !isCameraGranted
+    private fun bindSwitch(switch: CompoundButton, granted: Boolean) {
+        switch.isChecked = granted
+        switch.isEnabled = !granted
     }
 
     override fun bindViewModel() {
@@ -150,4 +129,14 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
         binding.frAds.setupCtaZoomAnimation()
     }
 
+    private companion object {
+        /** Widget và màn Thời tiết */
+        val LOCATION_PERMISSIONS = arrayOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+
+        /** Widget Lịch */
+        val CALENDAR_PERMISSIONS = arrayOf(Manifest.permission.READ_CALENDAR)
+    }
 }

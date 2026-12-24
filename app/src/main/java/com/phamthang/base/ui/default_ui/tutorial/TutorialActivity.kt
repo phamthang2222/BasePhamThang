@@ -114,7 +114,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         mHelpGuid.add(
             IntroModel(
                 1,
-                R.drawable.img_intro_1,
+                R.drawable.img_onboarding_1,
                 getString(R.string.title_intro_1),
                 getString(R.string.content_intro_1)
             )
@@ -127,7 +127,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         mHelpGuid.add(
             IntroModel(
                 2,
-                R.drawable.img_intro_2,
+                R.drawable.img_onboarding_2,
                 getString(R.string.title_intro_2),
                 getString(R.string.content_intro_2)
             )
@@ -135,7 +135,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         mHelpGuid.add(
             IntroModel(
                 3,
-                R.drawable.img_intro_3,
+                R.drawable.img_onboarding_3,
                 getString(R.string.title_intro_3),
                 getString(R.string.content_intro_3)
             )
@@ -149,7 +149,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         mHelpGuid.add(
             IntroModel(
                 4,
-                R.drawable.img_intro_4,
+                R.drawable.img_onboarding_4,
                 getString(R.string.title_intro_4),
                 getString(R.string.content_intro_4)
             )
@@ -274,7 +274,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         binding.llCircle.removeAllViews()
         val indicators = arrayOfNulls<ImageView>(count)
         val margin = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP, 3f, resources.displayMetrics
+            TypedValue.COMPLEX_UNIT_DIP, 4f, resources.displayMetrics
         ).toInt()
         val params = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,

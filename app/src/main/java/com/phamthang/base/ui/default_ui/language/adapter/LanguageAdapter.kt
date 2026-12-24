@@ -1,10 +1,11 @@
 package com.phamthang.base.ui.default_ui.language.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.phamthang.base.R
 import com.phamthang.base.extention.logDebug
 import com.phamthang.base.extention.tap
 
@@ -36,13 +37,7 @@ class LanguageAdapter(
 
     inner class LanguageViewHolder(private var binding: ItemLanguageBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(data: LanguageModel, position: Int) {
-            if (data.isExpand) {
-                binding.imgDropdown.rotation = 180f
-                binding.recyclerView.visibility = View.VISIBLE
-            } else {
-                binding.imgDropdown.rotation = 0f
-                binding.recyclerView.visibility = View.GONE
-            }
+            bindExpandState(data.isExpand)
             data.image?.let { binding.imgAvatar.setImageResource(it) }
             binding.tvTitle.text = data.languageName
             binding.rbLanguage.isChecked = data.isCheck
@@ -90,6 +85,19 @@ class LanguageAdapter(
             binding.rbLanguage.tap {
                 binding.root.performClick()
             }
+        }
+
+        /** Đang mở: thẻ xanh, chữ trắng, mũi tên chỉ xuống. Đang đóng: thẻ trắng, mũi tên chỉ sang phải. */
+        private fun bindExpandState(isExpand: Boolean) {
+            val context = binding.root.context
+            val contentColor = ContextCompat.getColor(context, if (isExpand) R.color.white else R.color.theme_text_primary)
+            binding.rlLayoutParent.setBackgroundResource(
+                if (isExpand) R.drawable.bg_select_language else R.drawable.bg_unselect_language
+            )
+            binding.tvTitle.setTextColor(contentColor)
+            binding.imgDropdown.setColorFilter(contentColor)
+            binding.imgDropdown.rotation = if (isExpand) 90f else 0f
+            binding.recyclerView.isVisible = isExpand
         }
 
     }
