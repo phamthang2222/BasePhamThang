@@ -2,20 +2,14 @@ package com.phamthang.launcher
 
 import com.phamthang.launcher.model.GridItem
 import com.phamthang.launcher.model.GridSize
-import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.model.WidgetSize
 import com.phamthang.launcher.theme.IconPackAppMatcher
 import com.phamthang.launcher.theme.IconSlot
-import com.phamthang.launcher.theme.ThemeCatalogRepositoryImpl
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThemeEngineTest {
-
-    private val catalog = ThemeCatalogRepositoryImpl()
 
     @Test
     fun iconPackAppMatcher_matchesCuratedPackages() {
@@ -31,6 +25,7 @@ class ThemeEngineTest {
         assertEquals(IconSlot.PHONE, IconPackAppMatcher.match("com.google.android.dialer"))
         assertEquals(IconSlot.MESSAGES, IconPackAppMatcher.match("com.google.android.apps.messaging"))
         assertEquals(IconSlot.FILES, IconPackAppMatcher.match("com.google.android.apps.nbu.files"))
+        assertEquals(IconSlot.CALCULATOR, IconPackAppMatcher.match("com.google.android.calculator"))
     }
 
     @Test
@@ -69,67 +64,5 @@ class ThemeEngineTest {
         assertEquals(WidgetSize.LARGE, WidgetSize.of(GridItem("widget:weather:1", 0, 0, 4, 4)))
         assertEquals(WidgetSize.MEDIUM, WidgetSize.of(GridItem("widget:weather:2", 0, 0, 4, 2)))
         assertEquals(WidgetSize.SMALL, WidgetSize.of(GridItem("widget:clock:3", 0, 0, 2, 2)))
-    }
-
-    @Test
-    fun themeCatalog_containsCanonicalThemesPacksWallpapersAndWidgets() = runBlocking {
-        val themes = catalog.getThemes().getOrThrow()
-        val packs = catalog.getIconPacks().getOrThrow()
-        val wallpapers = catalog.getWallpapers().getOrThrow()
-        val widgets = catalog.getWidgets().getOrThrow()
-
-        assertEquals(4, themes.size)
-        assertEquals(4, packs.size)
-        assertEquals(4, wallpapers.size)
-        assertEquals(12, widgets.size)
-        assertEquals(24, IconSlot.entries.size)
-
-        val expectedThemeIds = listOf("azure_tide", "violet_orbit", "jade_peaks", "solar_dunes")
-        assertEquals(expectedThemeIds, themes.map { it.id })
-        themes.forEach { theme ->
-            assertEquals("theme/previews/theme_${theme.id}.png", theme.previewAssetPath)
-            assertTrue(packs.any { it.id == theme.iconPackId })
-            assertTrue(wallpapers.any { it.id == theme.wallpaperId })
-            theme.widgetIds.forEach { widgetId ->
-                assertTrue("Missing widget $widgetId", widgets.any { it.id == widgetId })
-            }
-        }
-
-        wallpapers.forEach { wp ->
-            assertEquals("theme/wallpapers/${wp.id}.png", wp.assetPath)
-        }
-
-        val expectedPackIds = listOf("pack_01", "pack_02", "pack_03", "pack_04")
-        assertEquals(expectedPackIds, packs.map { it.id })
-        packs.forEach { pack ->
-            assertEquals(24, pack.iconAssets.size)
-            IconSlot.entries.forEach { slot ->
-                val expectedPath = "theme/icons/${pack.id}/${slot.slotId}.png"
-                assertEquals(expectedPath, pack.iconAssets[slot])
-                assertEquals(expectedPath, catalog.getIconSlotAsset(pack.id, slot))
-            }
-        }
-
-        val expectedWidgetKinds = setOf(
-            WidgetKind.CLOCK,
-            WidgetKind.ANALOG_CLOCK,
-            WidgetKind.WEATHER,
-            WidgetKind.CALENDAR,
-        )
-        assertEquals(expectedWidgetKinds, widgets.map { it.kind }.toSet())
-        assertEquals(WidgetSize.entries.toSet(), widgets.map { it.size }.toSet())
-        widgets.forEach { widget ->
-            val kindPrefix = when (widget.kind) {
-                WidgetKind.CLOCK -> "clock"
-                WidgetKind.ANALOG_CLOCK -> "analog"
-                WidgetKind.WEATHER -> "weather"
-                WidgetKind.CALENDAR -> "calendar"
-                WidgetKind.BATTERY -> "battery"
-                WidgetKind.PHOTO -> "photo"
-                WidgetKind.APP_SUGGESTIONS -> "app_suggestions"
-            }
-            val sizeSuffix = widget.size.name.lowercase()
-            assertEquals("theme/widgets/widget_${kindPrefix}_${sizeSuffix}.png", widget.previewAssetPath)
-        }
     }
 }

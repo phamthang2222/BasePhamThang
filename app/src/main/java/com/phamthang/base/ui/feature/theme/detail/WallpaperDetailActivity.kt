@@ -1,7 +1,6 @@
 package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
-import android.net.Uri
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -11,12 +10,13 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.bumptech.glide.Glide
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityWallpaperDetailBinding
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
+import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
+import com.phamthang.base.ui.feature.theme.loadThemeImage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class WallpaperDetailActivity : BaseActivity<WallpaperDetailVM, ActivityWallpaperDetailBinding>() {
 
-    private var loadedAssetPath: String? = null
+    private var loadedUrl: String? = null
+    private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
     override fun createViewModel(): Class<WallpaperDetailVM> = WallpaperDetailVM::class.java
 
@@ -77,15 +78,18 @@ class WallpaperDetailActivity : BaseActivity<WallpaperDetailVM, ActivityWallpape
             }
 
             is WallpaperDetailUiState.Content -> {
-                binding.progressBar.isVisible = state.isApplying
-                if (loadedAssetPath != state.wallpaper.assetPath) {
-                    loadedAssetPath = state.wallpaper.assetPath
-                    Glide.with(binding.ivWallpaper)
-                        .load(Uri.parse("file:///android_asset/${state.wallpaper.assetPath}"))
-                        .into(binding.ivWallpaper)
+                binding.progressBar.isVisible = false
+                if (loadedUrl != state.wallpaper.url) {
+                    loadedUrl = state.wallpaper.url
+                    binding.ivWallpaper.loadThemeImage(
+                        url = state.wallpaper.url,
+                        version = state.theme.version,
+                        thumbnailUrl = state.wallpaper.thumbnail,
+                    )
                 }
-                binding.btnApply.isEnabled = !state.isApplying
-                binding.btnApply.alpha = if (state.isApplying) DISABLED_ALPHA else 1f
+                binding.btnApply.isEnabled = true
+                binding.btnApply.alpha = 1f
+                applyingDialog.render(state.applyProgress)
             }
         }
     }

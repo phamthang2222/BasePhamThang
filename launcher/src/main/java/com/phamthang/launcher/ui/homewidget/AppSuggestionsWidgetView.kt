@@ -87,7 +87,15 @@ class AppSuggestionsWidgetView(context: Context) : BaseWidgetContent(context) {
                 slot.container.isClickable = false
             }
 
-            bindAppIcon(index, slot.icon, app)
+            val bindIcon = snapshot.bindIcon
+            if (snapshot.hasIconPack && bindIcon != null) {
+                // Bỏ tag để khi quay về icon gốc thì icon được gắn lại.
+                iconJobs[index]?.cancel()
+                slot.icon.tag = null
+                bindIcon(slot.icon, app)
+            } else {
+                bindAppIcon(index, slot.icon, app)
+            }
         }
     }
 

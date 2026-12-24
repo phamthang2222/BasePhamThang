@@ -47,12 +47,15 @@ data class IconPackItem(
     val icons: Map<IconSlot, String>,
 )
 
-/** Bộ widget của theme [themeId]: màu dùng chung và ảnh nền theo từng loại, từng cỡ. */
+/**
+ * Bộ widget của theme [themeId]: màu dùng chung và ảnh nền theo từng loại, từng cỡ.
+ * [colors] null là giao diện gốc của app (theme có sẵn), khi đó không có ảnh nền.
+ */
 data class WidgetSetItem(
     val themeId: String,
     val name: String,
     val categoryId: String,
-    val colors: WidgetColors,
+    val colors: WidgetColors?,
     val backgrounds: Map<WidgetBackgroundKey, String>,
 )
 

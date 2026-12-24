@@ -6,17 +6,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.base.R
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
+import com.phamthang.base.ui.feature.theme.applyErrorRes
 import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewItem
-import com.phamthang.launcher.repository.HomeLayoutRepository
-import com.phamthang.launcher.theme.IconPackItem
-import com.phamthang.launcher.theme.IconSlot
+import com.phamthang.base.ui.feature.theme.detail.adapter.WidgetPreviewItem
+import com.phamthang.base.ui.feature.theme.detail.adapter.toIconPreviews
+import com.phamthang.base.ui.feature.theme.detail.adapter.toWidgetPreviews
+import com.phamthang.launcher.model.WidgetKind
 import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.ThemeItem
-import com.phamthang.launcher.theme.WallpaperItem
-import com.phamthang.launcher.theme.WidgetCatalogItem
-import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
+import com.phamthang.launcher.theme.apply.ThemeApplyRepository
+import com.phamthang.launcher.theme.server.ThemeItem
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -34,30 +35,31 @@ enum class ThemeWizardStep {
     WALLPAPER,
 }
 
-enum class ThemeApplyAction {
-    NONE,
-    ICONS,
-    WALLPAPER,
-}
-
 sealed interface ThemeDetailUiState {
     data object Loading : ThemeDetailUiState
     data object Error : ThemeDetailUiState
     data class Content(
         val theme: ThemeItem,
-        val iconPack: IconPackItem?,
-        val wallpaper: WallpaperItem?,
-        val widgets: List<WidgetCatalogItem>,
         val icons: List<IconPreviewItem>,
+        val widgets: List<WidgetPreviewItem>,
         val step: ThemeWizardStep = ThemeWizardStep.OVERVIEW,
         val iconsApplied: Boolean = false,
-        val appliedWidgetIds: Set<String> = emptySet(),
         val wallpaperApplied: Boolean = false,
-        val applyingAction: ThemeApplyAction = ThemeApplyAction.NONE,
-        val applyingWidgetIds: Set<String> = emptySet(),
+        val widgetsApplied: Boolean = false,
+        /** Phần trăm đã tải khi đang áp dụng một phần; null là không áp dụng gì. */
+        val applyProgress: Int? = null,
     ) : ThemeDetailUiState {
         val hasAnyApplied: Boolean
-            get() = iconsApplied || appliedWidgetIds.isNotEmpty() || wallpaperApplied
+            get() = iconsApplied || wallpaperApplied || widgetsApplied
+
+        /** Các bước của theme này; theme thiếu phần nào thì bỏ bước đó. */
+        val steps: List<ThemeWizardStep>
+            get() = listOfNotNull(
+                ThemeWizardStep.OVERVIEW,
+                ThemeWizardStep.ICONS.takeIf { icons.isNotEmpty() },
+                ThemeWizardStep.WIDGET.takeIf { widgets.isNotEmpty() },
+                ThemeWizardStep.WALLPAPER.takeIf { theme.wallpaper != null },
+            )
     }
 }
 
@@ -71,17 +73,18 @@ class ThemeDetailVM @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val catalogRepository: ThemeCatalogRepository,
     private val themeRepository: LauncherThemeRepository,
-    private val wallpaperRepository: LauncherWallpaperRepository,
-    private val homeLayoutRepository: HomeLayoutRepository,
+    private val applyRepository: ThemeApplyRepository,
 ) : ViewModel() {
 
-    private val themeId: String? = savedStateHandle.get<String>(ThemeNavArgs.EXTRA_ITEM_ID)
+    private val themeId: String? = savedStateHandle.get<String>(ThemeNavArgs.EXTRA_THEME_ID)
 
     private val _uiState = MutableStateFlow<ThemeDetailUiState>(ThemeDetailUiState.Loading)
     val uiState: StateFlow<ThemeDetailUiState> = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<ThemeDetailEvent>(extraBufferCapacity = 2)
     val events: SharedFlow<ThemeDetailEvent> = _events.asSharedFlow()
+
+    private var applyJob: Job? = null
 
     init {
         loadTheme()
@@ -94,135 +97,87 @@ class ThemeDetailVM @Inject constructor(
             return
         }
         viewModelScope.launch {
-            val theme = catalogRepository.getThemeById(id).getOrNull()
-            if (theme == null) {
-                _uiState.value = ThemeDetailUiState.Error
-                return@launch
+            val theme = catalogRepository.getTheme(id).getOrNull()
+            _uiState.value = if (theme != null) {
+                ThemeDetailUiState.Content(
+                    theme = theme,
+                    icons = theme.toIconPreviews(),
+                    widgets = theme.toWidgetPreviews(),
+                )
+            } else {
+                ThemeDetailUiState.Error
             }
-            val iconPack = catalogRepository.getIconPackById(theme.iconPackId).getOrNull()
-            val wallpaper = catalogRepository.getWallpaperById(theme.wallpaperId).getOrNull()
-            val widgets = theme.widgetIds.mapNotNull { widgetId ->
-                catalogRepository.getWidgetById(widgetId).getOrNull()
-            }
-            val icons = iconPack?.let { pack ->
-                IconSlot.entries.mapNotNull { slot ->
-                    pack.iconAssets[slot]?.let { path -> IconPreviewItem(slot, path) }
-                }
-            }.orEmpty()
-
-            _uiState.value = ThemeDetailUiState.Content(
-                theme = theme,
-                iconPack = iconPack,
-                wallpaper = wallpaper,
-                widgets = widgets,
-                icons = icons,
-            )
         }
     }
 
     fun onPrimaryAction(screenWidth: Int, screenHeight: Int) {
         val current = _uiState.value as? ThemeDetailUiState.Content ?: return
-        if (current.applyingAction != ThemeApplyAction.NONE) return
+        if (current.applyProgress != null) return
 
         when (current.step) {
-            ThemeWizardStep.OVERVIEW -> moveToStep(ThemeWizardStep.ICONS)
             ThemeWizardStep.ICONS -> applyIcons(current)
-            ThemeWizardStep.WIDGET -> moveToStep(ThemeWizardStep.WALLPAPER)
             ThemeWizardStep.WALLPAPER -> applyWallpaperAndFinish(current, screenWidth, screenHeight)
+            ThemeWizardStep.OVERVIEW -> moveToNextStep(current)
+            // Bước Widget có nút Apply riêng trong từng ô.
+            ThemeWizardStep.WIDGET -> Unit
         }
     }
 
     fun onSkip() {
         val current = _uiState.value as? ThemeDetailUiState.Content ?: return
-        if (current.applyingAction != ThemeApplyAction.NONE) return
-
-        when (current.step) {
-            ThemeWizardStep.OVERVIEW -> Unit
-            ThemeWizardStep.ICONS -> moveToStep(ThemeWizardStep.WIDGET)
-            ThemeWizardStep.WIDGET -> moveToStep(ThemeWizardStep.WALLPAPER)
-            ThemeWizardStep.WALLPAPER -> {
-                if (current.iconsApplied && current.wallpaperApplied) {
-                    viewModelScope.launch {
-                        themeRepository.setActiveThemeId(current.theme.id)
-                        _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = true))
-                    }
-                } else {
-                    _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = current.hasAnyApplied))
-                }
-            }
-        }
+        if (current.applyProgress != null) return
+        if (current.step != ThemeWizardStep.OVERVIEW) moveToNextStep(current)
     }
 
     fun selectStep(step: ThemeWizardStep) {
         val current = _uiState.value as? ThemeDetailUiState.Content ?: return
-        if (current.applyingAction != ThemeApplyAction.NONE) return
-        moveToStep(step)
+        if (current.applyProgress != null) return
+        if (step in current.steps) moveToStep(step)
     }
 
     /** Returns true if navigated back within the wizard, false if caller should finish activity. */
     fun handleBack(): Boolean {
         val current = _uiState.value as? ThemeDetailUiState.Content ?: return false
-        return when (current.step) {
-            ThemeWizardStep.OVERVIEW -> false
-            ThemeWizardStep.ICONS -> {
-                moveToStep(ThemeWizardStep.OVERVIEW)
-                true
+        val previous = current.steps.getOrNull(current.steps.indexOf(current.step) - 1) ?: return false
+        moveToStep(previous)
+        return true
+    }
+
+    /** Sang bước kế tiếp mà theme có; đang ở bước cuối thì đóng màn. */
+    private fun moveToNextStep(current: ThemeDetailUiState.Content) {
+        val next = current.steps.getOrNull(current.steps.indexOf(current.step) + 1)
+        if (next != null) moveToStep(next) else finish(current)
+    }
+
+    /** Đóng màn khi bỏ qua bước cuối; đã áp dụng đủ icon và hình nền thì ghi nhận cả theme đang dùng. */
+    private fun finish(current: ThemeDetailUiState.Content) {
+        viewModelScope.launch {
+            if (current.iconsApplied && current.wallpaperApplied) {
+                themeRepository.setActiveThemeId(current.theme.id)
             }
-            ThemeWizardStep.WIDGET -> {
-                moveToStep(ThemeWizardStep.ICONS)
-                true
-            }
-            ThemeWizardStep.WALLPAPER -> {
-                moveToStep(ThemeWizardStep.WIDGET)
-                true
-            }
+            _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = current.hasAnyApplied))
         }
     }
 
-    fun applyWidget(widget: WidgetCatalogItem) {
+    /** Áp dụng xong thì sang bước kế tiếp. */
+    private fun applyIcons(current: ThemeDetailUiState.Content) = launchApply {
+        applyRepository.applyIcons(current.theme, onProgress = ::setProgress).onSuccess {
+            updateContent { it.copy(iconsApplied = true, applyProgress = null) }
+            (_uiState.value as? ThemeDetailUiState.Content)?.let(::moveToNextStep)
+            _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_applied))
+        }
+    }
+
+    /** Đổi giao diện các widget thuộc [kinds] đang có trên Home; ở lại bước này để chọn tiếp ô khác. */
+    fun applyWidgets(kinds: List<WidgetKind>) {
         val current = _uiState.value as? ThemeDetailUiState.Content ?: return
-        if (widget.id in current.applyingWidgetIds || widget.id in current.appliedWidgetIds) return
-
-        updateContent { it.copy(applyingWidgetIds = it.applyingWidgetIds + widget.id) }
-        viewModelScope.launch {
-            homeLayoutRepository.addWidget(
-                kind = widget.kind,
-                size = widget.size,
-                page = DEFAULT_WIDGET_PAGE,
-            ).onSuccess {
-                updateContent {
-                    it.copy(
-                        appliedWidgetIds = it.appliedWidgetIds + widget.id,
-                        applyingWidgetIds = it.applyingWidgetIds - widget.id,
-                    )
-                }
-                _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_applied))
-            }.onFailure {
-                updateContent { it.copy(applyingWidgetIds = it.applyingWidgetIds - widget.id) }
-                _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_apply_failed))
+        if (current.applyProgress != null) return
+        launchApply {
+            applyRepository.applyWidgets(current.theme, kinds.toSet(), onProgress = ::setProgress).onSuccess { count ->
+                if (count > 0) updateContent { it.copy(widgetsApplied = true) }
+                val messageRes = if (count > 0) R.string.theme_applied else R.string.theme_no_widget_on_home
+                _events.tryEmit(ThemeDetailEvent.ShowMessage(messageRes))
             }
-        }
-    }
-
-    private fun applyIcons(current: ThemeDetailUiState.Content) {
-        val packId = current.iconPack?.id ?: current.theme.iconPackId
-        updateContent { it.copy(applyingAction = ThemeApplyAction.ICONS) }
-        viewModelScope.launch {
-            themeRepository.applyIconPack(packId)
-                .onSuccess {
-                    updateContent {
-                        it.copy(
-                            iconsApplied = true,
-                            applyingAction = ThemeApplyAction.NONE,
-                            step = ThemeWizardStep.WIDGET,
-                        )
-                    }
-                    _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_applied))
-                }
-                .onFailure {
-                    updateContent { it.copy(applyingAction = ThemeApplyAction.NONE) }
-                    _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_apply_failed))
-                }
         }
     }
 
@@ -230,38 +185,30 @@ class ThemeDetailVM @Inject constructor(
         current: ThemeDetailUiState.Content,
         screenWidth: Int,
         screenHeight: Int,
-    ) {
-        val wallpaper = current.wallpaper
-        if (wallpaper == null) {
-            _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = current.hasAnyApplied))
-            return
-        }
-
-        updateContent { it.copy(applyingAction = ThemeApplyAction.WALLPAPER) }
-        viewModelScope.launch {
-            wallpaperRepository.applyAsset(
-                assetPath = wallpaper.assetPath,
-                screenWidth = screenWidth,
-                screenHeight = screenHeight,
-                alsoLockScreen = true,
-            ).onSuccess {
-                themeRepository.setActiveWallpaperId(wallpaper.id)
-                if (current.iconsApplied) {
-                    themeRepository.setActiveThemeId(current.theme.id)
-                }
-                updateContent {
-                    it.copy(
-                        wallpaperApplied = true,
-                        applyingAction = ThemeApplyAction.NONE,
-                    )
-                }
-                _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = true))
-            }.onFailure {
-                updateContent { it.copy(applyingAction = ThemeApplyAction.NONE) }
-                _events.tryEmit(ThemeDetailEvent.ShowMessage(R.string.theme_apply_failed))
-            }
+    ) = launchApply {
+        applyRepository.applyWallpaper(current.theme, screenWidth, screenHeight, onProgress = ::setProgress).onSuccess {
+            if (current.iconsApplied) themeRepository.setActiveThemeId(current.theme.id)
+            updateContent { it.copy(wallpaperApplied = true) }
+            _events.tryEmit(ThemeDetailEvent.FinishWithResult(applied = true))
         }
     }
+
+    /** Hiện tiến độ trong lúc [block] tải và áp dụng; lỗi thì báo và giữ nguyên bước đang mở. */
+    private fun launchApply(block: suspend () -> Result<*>) {
+        setProgress(0)
+        applyJob = viewModelScope.launch {
+            block().onFailure { _events.tryEmit(ThemeDetailEvent.ShowMessage(it.applyErrorRes)) }
+            setProgress(null)
+        }
+    }
+
+    /** Dừng tải; phần đang áp dụng dở giữ nguyên như trước. */
+    fun cancelApply() {
+        applyJob?.cancel()
+        setProgress(null)
+    }
+
+    private fun setProgress(progress: Int?) = updateContent { it.copy(applyProgress = progress) }
 
     private fun moveToStep(step: ThemeWizardStep) {
         updateContent { it.copy(step = step) }
@@ -271,9 +218,5 @@ class ThemeDetailVM @Inject constructor(
         _uiState.update { state ->
             if (state is ThemeDetailUiState.Content) transform(state) else state
         }
-    }
-
-    private companion object {
-        const val DEFAULT_WIDGET_PAGE = 0
     }
 }

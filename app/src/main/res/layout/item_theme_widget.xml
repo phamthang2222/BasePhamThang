@@ -20,52 +20,67 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp">
+            android:padding="14dp">
 
-            <ImageView
-                android:id="@+id/ivWidgetPreview"
+            <LinearLayout
+                android:id="@+id/layoutRow1"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@null"
-                android:scaleType="fitCenter"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintDimensionRatio="1:1"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent">
+
+                <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                    android:id="@+id/widget1"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_marginEnd="8dp" />
+
+                <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                    android:id="@+id/widget2"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutRow2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutRow1">
+
+                <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                    android:id="@+id/widget3"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_marginEnd="8dp" />
+
+                <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                    android:id="@+id/widget4"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp" />
+            </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/tvName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tvName"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/inter_24pt_semibold"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/theme_text_primary"
-            android:textSize="14sp"
-            tools:text="Digital Clock" />
-
-        <TextView
-            android:id="@+id/tvSize"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="@font/inter_24pt_medium"
-            android:includeFontPadding="false"
-            android:textColor="@color/theme_text_secondary"
-            android:textSize="12sp"
-            tools:text="Small (2×2)" />
-    </LinearLayout>
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/theme_text_primary"
+        android:textSize="14sp"
+        tools:text="Sleepy Kitty" />
 
 </LinearLayout>

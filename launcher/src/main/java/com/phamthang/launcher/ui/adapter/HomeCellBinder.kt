@@ -20,6 +20,7 @@ import com.phamthang.launcher.ui.HomePage
 import com.phamthang.launcher.ui.LauncherHost
 import com.phamthang.launcher.ui.homewidget.HomeWidgetContent
 import com.phamthang.launcher.ui.homewidget.HomeWidgetViews
+import com.phamthang.launcher.ui.homewidget.ThemedWidgetView
 import com.phamthang.launcher.ui.homewidget.WidgetCellLayout
 import com.phamthang.launcher.ui.homewidget.WidgetSnapshot
 import com.phamthang.launcher.ui.widget.CellLayout
@@ -70,9 +71,9 @@ class HomeCellBinder(private val host: LauncherHost) {
     fun refreshWidgets(cellLayout: CellLayout, snapshot: WidgetSnapshot) {
         cellLayout.children.forEach { view ->
             val binding = widgetBindingOf(view) ?: return@forEach
-            val content = binding.widgetContent.getChildAt(0) as? HomeWidgetContent ?: return@forEach
+            val widget = keyOf(view)?.let(HomeWidget::parse) ?: return@forEach
             val params = view.layoutParams as? CellLayout.LayoutParams ?: return@forEach
-            content.render(snapshot, WidgetSize.ofSpan(params.spanX, params.spanY), keyOf(view))
+            renderWidget(view, binding, widget, WidgetSize.ofSpan(params.spanX, params.spanY), snapshot)
         }
     }
 
@@ -201,6 +202,30 @@ class HomeCellBinder(private val host: LauncherHost) {
         binding.ivRemove.setOnClickListener { host.onRemoveBadgeClick(app) }
     }
 
+    /** Vẽ nội dung widget; vừa áp dụng hoặc bỏ theme thì thay view nội dung cho đúng giao diện. */
+    private fun renderWidget(
+        view: View,
+        binding: ItemLauncherWidgetBinding,
+        widget: HomeWidget,
+        size: WidgetSize,
+        snapshot: WidgetSnapshot,
+    ) {
+        val isThemed = snapshot.themeOf(widget.key, size) != null
+        (view as? WidgetCellLayout)?.aspect = HomeWidgetViews.aspectOf(size, isThemed)
+        val container = binding.widgetContent
+        if (container.getChildAt(0) is ThemedWidgetView != isThemed) {
+            container.removeAllViews()
+            container.addView(
+                if (isThemed) {
+                    ThemedWidgetView(container.context, widget.kind)
+                } else {
+                    HomeWidgetViews.createContent(container.context, widget.kind)
+                },
+            )
+        }
+        (container.getChildAt(0) as? HomeWidgetContent)?.render(snapshot, size, widget.key)
+    }
+
     /** Đổ dữ liệu vào ô widget; dấu trừ, hiệu ứng lắc và ô chọn giống ô app. */
     private fun bindWidget(view: View, cell: Cell.Widget, style: CellStyle) {
         val binding = widgetBindingOf(view) ?: return
@@ -209,8 +234,7 @@ class HomeCellBinder(private val host: LauncherHost) {
         view.setTag(R.id.launcher_item_key, widget.key)
         view.visibility = View.VISIBLE
         view.alpha = if (widget.key == host.hiddenKey) 0f else 1f
-        (view as? WidgetCellLayout)?.aspect = HomeWidgetViews.aspectOf(size)
-        (binding.widgetContent.getChildAt(0) as? HomeWidgetContent)?.render(host.widgetSnapshot, size, widget.key)
+        renderWidget(view, binding, widget, size, host.widgetSnapshot)
 
         binding.tvWidgetLabel.setText(HomeWidgetViews.nameRes(widget.kind))
         binding.tvWidgetLabel.visibility = if (style.showLabel) View.VISIBLE else View.GONE

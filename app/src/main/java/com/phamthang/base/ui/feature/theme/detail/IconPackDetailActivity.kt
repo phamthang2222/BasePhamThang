@@ -16,14 +16,16 @@ import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewAdapter
+import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-/** Icon Pack preview screen showing all 24 icons with fallback note and direct Apply button. */
+/** Icon Pack preview screen showing every icon of the pack with fallback note and direct Apply button. */
 @AndroidEntryPoint
 class IconPackDetailActivity : BaseActivity<IconPackDetailVM, ActivityIconPackDetailBinding>() {
 
     private val iconAdapter = IconPreviewAdapter()
+    private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
     override fun createViewModel(): Class<IconPackDetailVM> = IconPackDetailVM::class.java
 
@@ -77,14 +79,15 @@ class IconPackDetailActivity : BaseActivity<IconPackDetailVM, ActivityIconPackDe
             }
 
             is IconPackDetailUiState.Content -> {
-                binding.progressBar.isVisible = state.isApplying
+                binding.progressBar.isVisible = false
                 binding.rvIcons.isVisible = true
                 binding.tvFallbackNote.isVisible = true
                 binding.tvFallbackNote.setText(R.string.theme_unmatched_fallback_note)
-                binding.tvTitle.text = state.pack.name
+                binding.tvTitle.text = state.theme.name
                 iconAdapter.submitList(state.icons)
-                binding.btnApply.isEnabled = !state.isApplying
-                binding.btnApply.alpha = if (state.isApplying) DISABLED_ALPHA else 1f
+                binding.btnApply.isEnabled = true
+                binding.btnApply.alpha = 1f
+                applyingDialog.render(state.applyProgress)
             }
         }
     }

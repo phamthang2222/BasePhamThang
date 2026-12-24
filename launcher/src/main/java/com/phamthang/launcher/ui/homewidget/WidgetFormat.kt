@@ -33,6 +33,9 @@ object WidgetFormat {
     /** Ngày ngắn cho Clock widget, ví dụ "Tue, Jun 16". */
     fun shortDate(millis: Long): String = format("EEEMMMd", millis)
 
+    /** Tháng và ngày, ví dụ "Jun 16". */
+    fun monthDay(millis: Long): String = format("MMMd", millis)
+
     /** Tên tháng viết hoa cho Calendar widget, ví dụ "JUNE". */
     fun monthUpper(millis: Long): String = format("MMMM", millis).uppercase(Locale.getDefault())
 

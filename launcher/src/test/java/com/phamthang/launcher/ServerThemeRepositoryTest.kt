@@ -12,6 +12,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -125,5 +126,7 @@ class ServerThemeRepositoryTest {
             calls++
             return respond()
         }
+
+        override suspend fun downloadImage(url: String): ResponseBody = throw IOException("not used")
     }
 }

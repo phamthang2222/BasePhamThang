@@ -1,20 +1,26 @@
 package com.phamthang.base.ui.feature.theme.detail.adapter
 
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.phamthang.base.databinding.ItemIconPreviewBinding
+import com.phamthang.base.ui.feature.theme.loadThemeImage
 import com.phamthang.launcher.theme.IconSlot
+import com.phamthang.launcher.theme.server.ThemeItem
 
-/** Represents a single icon slot and its asset path for preview grids. */
+/** Một icon trong bộ, dùng cho lưới xem trước. */
 data class IconPreviewItem(
     val slot: IconSlot,
-    val assetPath: String,
+    val url: String,
+    val version: Int,
 )
+
+/** Các icon của theme theo thứ tự [IconSlot]; rỗng nếu theme không có bộ icon. */
+fun ThemeItem.toIconPreviews(): List<IconPreviewItem> = IconSlot.entries.mapNotNull { slot ->
+    iconPack?.icons?.get(slot)?.let { url -> IconPreviewItem(slot, url, version) }
+}
 
 /** 4-column RecyclerView adapter displaying all icons in a pack. */
 class IconPreviewAdapter : ListAdapter<IconPreviewItem, IconPreviewAdapter.ViewHolder>(DIFF_CALLBACK) {
@@ -38,9 +44,7 @@ class IconPreviewAdapter : ListAdapter<IconPreviewItem, IconPreviewAdapter.ViewH
 
         fun bind(item: IconPreviewItem) {
             binding.tvLabel.text = item.slot.displayName
-            Glide.with(binding.ivIcon)
-                .load(Uri.parse("file:///android_asset/${item.assetPath}"))
-                .into(binding.ivIcon)
+            binding.ivIcon.loadThemeImage(item.url, item.version)
         }
     }
 

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import java.util.Calendar
@@ -47,6 +48,11 @@ class AnalogClockFaceView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.launcher_widget_clock_second)
         strokeCap = Paint.Cap.ROUND
     }
+    /** Viền quanh mặt đồng hồ, chỉ có khi widget theo theme. */
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.TRANSPARENT
+    }
     private val calendar = Calendar.getInstance()
 
     private val tickRunnable = object : Runnable {
@@ -67,6 +73,24 @@ class AnalogClockFaceView @JvmOverloads constructor(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    /** Đổi màu mặt đồng hồ theo theme. */
+    fun applyColors(
+        @ColorInt face: Int,
+        @ColorInt border: Int,
+        @ColorInt hand: Int,
+        @ColorInt tick: Int,
+        @ColorInt second: Int,
+    ) {
+        facePaint.color = face
+        borderPaint.color = border
+        numberPaint.color = hand
+        handPaint.color = hand
+        majorTickPaint.color = tick
+        minorTickPaint.color = tick
+        secondPaint.color = second
+        invalidate()
     }
 
     override fun onAttachedToWindow() {
@@ -111,6 +135,10 @@ class AnalogClockFaceView @JvmOverloads constructor(
         val cx = width / 2f
         val cy = height / 2f
         canvas.drawCircle(cx, cy, radius, facePaint)
+        if (borderPaint.color != Color.TRANSPARENT) {
+            borderPaint.strokeWidth = radius * 0.04f
+            canvas.drawCircle(cx, cy, radius * 0.98f, borderPaint)
+        }
 
         // 60 vạch chia phút/giờ quanh viền mặt đồng hồ.
         val outerR = radius * 0.94f

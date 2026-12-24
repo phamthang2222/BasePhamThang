@@ -94,14 +94,15 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
     }
 
     private fun setupLists() {
-        categoryAdapter = ThemeCategoryAdapter { category ->
-            viewModel.selectCategory(category)
+        categoryAdapter = ThemeCategoryAdapter { categoryId ->
+            viewModel.selectCategory(categoryId)
         }
         binding.rvCategories.adapter = categoryAdapter
 
-        gridAdapter = ThemeGridAdapter { entry ->
-            openDetail(entry)
-        }
+        gridAdapter = ThemeGridAdapter(
+            onItemClick = { entry -> openDetail(entry) },
+            onRetryClick = { viewModel.retry() }
+        )
         val gridLayoutManager = GridLayoutManager(this, GRID_SPAN_COUNT).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int = gridAdapter.getSpanSize(position)
@@ -119,7 +120,7 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
             }.show()
         }
         binding.btnTryAgain.tap {
-            viewModel.retryCurrentTab()
+            viewModel.retry()
         }
     }
 
@@ -129,10 +130,17 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
 
         renderTabSelection(state.selectedTab)
 
-        val chipItems = state.categories.map { category ->
-            ThemeChipItem(category = category, isSelected = category == state.selectedCategory)
-        }
-        categoryAdapter.submitList(chipItems)
+        // "All" do app tự thêm, các category còn lại dùng tên server trả về.
+        val allChip = ThemeChipItem(
+            categoryId = null,
+            label = getString(R.string.theme_cat_all),
+            isSelected = state.selectedCategoryId == null
+        )
+        categoryAdapter.submitList(
+            listOf(allChip) + state.categories.map { category ->
+                ThemeChipItem(category.id, category.name, isSelected = category.id == state.selectedCategoryId)
+            }
+        )
 
         when (val content = state.contentState) {
             ThemeContentState.Loading -> {
@@ -155,7 +163,7 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
                 binding.rvItems.isVisible = false
                 binding.layoutEmpty.isVisible = true
                 binding.layoutError.isVisible = false
-                binding.tvEmptyTitle.setText(emptyTitleRes(state.selectedTab))
+                binding.tvEmptyTitle.setText(state.selectedTab.emptyTitleRes)
                 gridAdapter.submitList(emptyList())
             }
 
@@ -164,7 +172,7 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
                 binding.rvItems.isVisible = false
                 binding.layoutEmpty.isVisible = false
                 binding.layoutError.isVisible = true
-                binding.tvErrorTitle.setText(errorTitleRes(state.selectedTab))
+                binding.tvErrorTitle.setText(state.selectedTab.errorTitleRes)
                 gridAdapter.submitList(emptyList())
             }
         }
@@ -199,33 +207,20 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
     }
 
     private fun openDetail(entry: ThemeGridEntry) {
-        val (targetClass, itemId) = when (entry) {
-            is ThemeGridEntry.Theme -> ThemeDetailActivity::class.java to entry.item.id
-            is ThemeGridEntry.IconPack -> IconPackDetailActivity::class.java to entry.item.id
-            is ThemeGridEntry.Wallpaper -> WallpaperDetailActivity::class.java to entry.item.id
-            is ThemeGridEntry.Widget -> WidgetDetailActivity::class.java to entry.item.id
+        val (targetClass, themeId) = when (entry) {
+            is ThemeGridEntry.Theme -> ThemeDetailActivity::class.java to entry.theme.id
+            is ThemeGridEntry.IconPack -> IconPackDetailActivity::class.java to entry.theme.id
+            is ThemeGridEntry.Wallpaper -> WallpaperDetailActivity::class.java to entry.theme.id
+            is ThemeGridEntry.WidgetSet -> WidgetDetailActivity::class.java to entry.theme.id
+            is ThemeGridEntry.LoadError -> return
         }
         val intent = Intent(this, targetClass).apply {
-            putExtra(ThemeNavArgs.EXTRA_ITEM_ID, itemId)
+            putExtra(ThemeNavArgs.EXTRA_THEME_ID, themeId)
         }
         detailLauncher.launch(intent)
     }
 
-    private fun emptyTitleRes(tab: ThemeTab): Int = when (tab) {
-        ThemeTab.THEME -> R.string.theme_empty_themes_title
-        ThemeTab.ICONS -> R.string.theme_empty_icons_title
-        ThemeTab.WALLPAPER -> R.string.theme_empty_wallpapers_title
-        ThemeTab.WIDGETS -> R.string.theme_empty_widgets_title
-    }
-
-    private fun errorTitleRes(tab: ThemeTab): Int = when (tab) {
-        ThemeTab.THEME -> R.string.theme_error_themes_title
-        ThemeTab.ICONS -> R.string.theme_error_icons_title
-        ThemeTab.WALLPAPER -> R.string.theme_error_wallpapers_title
-        ThemeTab.WIDGETS -> R.string.theme_error_widgets_title
-    }
-
     companion object {
-        private const val GRID_SPAN_COUNT = 2
+        private const val GRID_SPAN_COUNT = ThemeGridAdapter.FULL_SPAN
     }
 }

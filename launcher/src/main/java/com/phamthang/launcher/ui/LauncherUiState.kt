@@ -11,6 +11,7 @@ import com.phamthang.launcher.model.LibraryGroup
 import com.phamthang.launcher.model.WeatherPlace
 import com.phamthang.launcher.model.WeatherState
 import com.phamthang.launcher.model.WidgetKind
+import com.phamthang.launcher.ui.homewidget.HomeWidgetTheme
 
 /** App đã đặt trên lưới trang Home. */
 data class PlacedApp(val item: GridItem, val app: LauncherApp)
@@ -58,6 +59,8 @@ data class LauncherUiState(
     val suggestedApps: List<LauncherApp> = emptyList(),
     /** Đường dẫn ảnh cục bộ cho từng widget Ảnh (widgetKey -> filePath). */
     val widgetPhotoUris: Map<String, String> = emptyMap(),
+    /** Theme của từng widget trên Home, theo key; widget không có trong map thì dùng giao diện gốc. */
+    val widgetThemes: Map<String, HomeWidgetTheme> = emptyMap(),
 ) {
     /** App trên từng trang, theo bố cục (bỏ qua key của app đã gỡ và của widget). */
     val pages: List<List<PlacedApp>>

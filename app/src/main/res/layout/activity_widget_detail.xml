@@ -38,69 +38,29 @@
             android:maxLines="1"
             android:textColor="@color/theme_text_primary"
             android:textSize="20sp"
-            tools:text="Weather (Medium)" />
+            tools:text="Sleepy Kitty" />
     </LinearLayout>
 
     <FrameLayout
         android:id="@+id/layoutPreviewArea"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:paddingHorizontal="20dp"
+        android:layout_marginBottom="16dp"
         app:layout_constraintBottom_toTopOf="@id/btnApply"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/layoutTopBar">
 
-        <LinearLayout
-            android:id="@+id/cardWidgetOuter"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvWidgets"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_theme_card_surface"
-            android:elevation="4dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/theme_soft_blue"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <ImageView
-                    android:id="@+id/ivWidgetPreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="260dp"
-                    android:contentDescription="@null"
-                    android:padding="16dp"
-                    android:scaleType="fitCenter" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/theme_soft_blue"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <TextView
-                    android:id="@+id/tvSizeBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_24pt_semibold"
-                    android:includeFontPadding="false"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:textColor="@color/theme_primary"
-                    android:textSize="13sp"
-                    tools:text="Medium (4×2)" />
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:visibility="gone"
+            tools:listitem="@layout/item_theme_widget_preview" />
 
         <ProgressBar
             android:id="@+id/progressBar"
@@ -108,6 +68,19 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:indeterminateTint="@color/theme_primary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="32dp"
+            android:fontFamily="@font/inter_24pt_medium"
+            android:gravity="center"
+            android:text="@string/theme_error_widgets_title"
+            android:textColor="@color/theme_text_secondary"
+            android:textSize="15sp"
             android:visibility="gone" />
     </FrameLayout>
 

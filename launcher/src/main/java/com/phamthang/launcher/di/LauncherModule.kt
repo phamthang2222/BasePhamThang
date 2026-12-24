@@ -37,6 +37,9 @@ import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.LauncherThemeRepositoryImpl
 import com.phamthang.launcher.theme.ThemeCatalogRepository
 import com.phamthang.launcher.theme.ThemeCatalogRepositoryImpl
+import com.phamthang.launcher.theme.apply.ThemeApplyRepository
+import com.phamthang.launcher.theme.apply.ThemeApplyRepositoryImpl
+import com.phamthang.launcher.theme.apply.ThemeFileStore
 import com.phamthang.launcher.theme.server.ServerThemeRepository
 import com.phamthang.launcher.theme.server.ServerThemeRepositoryImpl
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
@@ -100,11 +103,12 @@ abstract class LauncherModule {
     @Singleton
     abstract fun bindLauncherWallpaperRepository(impl: LauncherWallpaperRepositoryImpl): LauncherWallpaperRepository
 
+    /** Danh mục cho màn Theme: theme từ server cộng theme có sẵn trong app. */
     @Binds
     @Singleton
     abstract fun bindThemeCatalogRepository(impl: ThemeCatalogRepositoryImpl): ThemeCatalogRepository
 
-    /** Danh mục theme từ server; màn Theme sẽ chuyển sang dùng thay cho danh mục mẫu ở trên. */
+    /** Phần danh mục lấy từ server, có bản lưu trên máy khi mất mạng. */
     @Binds
     @Singleton
     abstract fun bindServerThemeRepository(impl: ServerThemeRepositoryImpl): ServerThemeRepository
@@ -112,6 +116,11 @@ abstract class LauncherModule {
     @Binds
     @Singleton
     abstract fun bindLauncherThemeRepository(impl: LauncherThemeRepositoryImpl): LauncherThemeRepository
+
+    /** Tải ảnh của theme rồi áp dụng lên Home. */
+    @Binds
+    @Singleton
+    abstract fun bindThemeApplyRepository(impl: ThemeApplyRepositoryImpl): ThemeApplyRepository
 
     @Binds
     @Singleton
@@ -162,6 +171,12 @@ abstract class LauncherModule {
         @Singleton
         fun provideThemeJsonCache(@ApplicationContext context: Context): ThemeJsonCache =
             ThemeJsonCache(File(context.filesDir, "theme/catalog.json"))
+
+        /** Ảnh theme đã tải, trong bộ nhớ riêng của app. */
+        @Provides
+        @Singleton
+        fun provideThemeFileStore(@ApplicationContext context: Context): ThemeFileStore =
+            ThemeFileStore(File(context.filesDir, "theme/downloads"))
 
         @Provides
         @Singleton

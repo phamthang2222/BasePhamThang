@@ -1,7 +1,6 @@
 package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
-import android.net.Uri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -9,22 +8,22 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.bumptech.glide.Glide
-import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
 import com.phamthang.base.databinding.ActivityWidgetDetailBinding
+import com.phamthang.base.ui.feature.theme.detail.adapter.WidgetPreviewAdapter
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
-import com.phamthang.launcher.model.WidgetSize
+import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-/** Widget preview screen with size badge and direct Apply action adding to launcher page 0. */
+/** Xem trước cả bộ widget của một theme; nút Apply đổi giao diện mọi widget tương ứng đang có trên Home. */
 @AndroidEntryPoint
 class WidgetDetailActivity : BaseActivity<WidgetDetailVM, ActivityWidgetDetailBinding>() {
 
-    private var loadedAssetPath: String? = null
+    private val widgetAdapter = WidgetPreviewAdapter()
+    private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
     override fun createViewModel(): Class<WidgetDetailVM> = WidgetDetailVM::class.java
 
@@ -33,7 +32,11 @@ class WidgetDetailActivity : BaseActivity<WidgetDetailVM, ActivityWidgetDetailBi
 
     override fun initView() {
         applySystemBarInsets()
-        binding.btnApply.tap { viewModel.applyWidget() }
+        binding.rvWidgets.apply {
+            layoutManager = widgetAdapter.createLayoutManager(this@WidgetDetailActivity)
+            adapter = widgetAdapter
+        }
+        binding.btnApply.tap { viewModel.applyWidgets() }
     }
 
     override fun bindViewModel() {
@@ -54,42 +57,17 @@ class WidgetDetailActivity : BaseActivity<WidgetDetailVM, ActivityWidgetDetailBi
     }
 
     private fun render(state: WidgetDetailUiState) {
-        when (state) {
-            WidgetDetailUiState.Loading -> {
-                binding.progressBar.isVisible = true
-                binding.cardWidgetOuter.isVisible = false
-                binding.btnApply.isEnabled = false
-                binding.btnApply.alpha = DISABLED_ALPHA
-            }
-
-            WidgetDetailUiState.Error -> {
-                binding.progressBar.isVisible = false
-                binding.cardWidgetOuter.isVisible = false
-                binding.btnApply.isEnabled = false
-                binding.btnApply.alpha = DISABLED_ALPHA
-            }
-
-            is WidgetDetailUiState.Content -> {
-                binding.progressBar.isVisible = state.isApplying
-                binding.cardWidgetOuter.isVisible = true
-                binding.tvTitle.text = state.widget.name
-                binding.tvSizeBadge.setText(sizeLabelRes(state.widget.size))
-                if (loadedAssetPath != state.widget.previewAssetPath) {
-                    loadedAssetPath = state.widget.previewAssetPath
-                    Glide.with(binding.ivWidgetPreview)
-                        .load(Uri.parse("file:///android_asset/${state.widget.previewAssetPath}"))
-                        .into(binding.ivWidgetPreview)
-                }
-                binding.btnApply.isEnabled = !state.isApplying
-                binding.btnApply.alpha = if (state.isApplying) DISABLED_ALPHA else 1f
-            }
+        binding.progressBar.isVisible = state is WidgetDetailUiState.Loading
+        binding.tvError.isVisible = state is WidgetDetailUiState.Error
+        binding.rvWidgets.isVisible = state is WidgetDetailUiState.Content
+        val isReady = state is WidgetDetailUiState.Content
+        binding.btnApply.isEnabled = isReady
+        binding.btnApply.alpha = if (isReady) 1f else DISABLED_ALPHA
+        if (state is WidgetDetailUiState.Content) {
+            binding.tvTitle.text = state.theme.name
+            widgetAdapter.submitList(state.widgets)
+            applyingDialog.render(state.applyProgress)
         }
-    }
-
-    private fun sizeLabelRes(size: WidgetSize): Int = when (size) {
-        WidgetSize.SMALL -> R.string.theme_widget_size_small
-        WidgetSize.MEDIUM -> R.string.theme_widget_size_medium
-        WidgetSize.LARGE -> R.string.theme_widget_size_large
     }
 
     private fun handleEvent(event: WidgetDetailEvent) {

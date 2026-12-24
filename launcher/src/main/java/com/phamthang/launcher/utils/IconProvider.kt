@@ -20,11 +20,16 @@ import android.util.LruCache
 import androidx.core.content.ContextCompat
 import com.phamthang.launcher.R
 import com.phamthang.launcher.model.LauncherApp
+import com.phamthang.launcher.theme.AppliedThemeState
+import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.IconPackAppMatcher
+import com.phamthang.launcher.theme.IconSlot
 import com.phamthang.launcher.theme.LauncherThemeRepository
+import com.phamthang.launcher.theme.apply.ThemeFileStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,6 +43,7 @@ class IconProvider @Inject constructor(
     @ApplicationContext private val context: Context,
     private val themeRepository: LauncherThemeRepository,
     private val iconPackAppMatcher: IconPackAppMatcher,
+    private val themeFiles: ThemeFileStore,
 ) {
     /**
      * Vẽ icon đúng kích thước hiển thị (cộng chút dư cho lúc phóng to khi kéo) thay vì 192dp:
@@ -56,9 +62,9 @@ class IconProvider @Inject constructor(
     @Volatile
     private var calendarDayStamp: Int = todayStamp()
 
-    /** ID của icon pack đang áp dụng (null = icon mặc định của hệ thống). */
+    /** Bộ icon đang áp dụng (null = icon mặc định của hệ thống). */
     @Volatile
-    private var currentPackId: String? = themeRepository.state.value.activeIconPackId
+    private var currentPack: IconPackRef? = themeRepository.state.value.iconPackRef()
 
     /** Icon đã có trong bộ nhớ; null nếu chưa tải. */
     fun getCached(key: String): Bitmap? = cache.get(key)
@@ -69,12 +75,13 @@ class IconProvider @Inject constructor(
     }
 
     /**
-     * Áp dụng icon pack [packId] (null = về icon mặc định).
-     * Trả về `true` nếu pack thay đổi và cache đã được xoá.
+     * Dùng bộ icon đang chọn trong [state] (không chọn bộ nào = icon mặc định).
+     * Trả về `true` nếu bộ icon hoặc phiên bản của nó thay đổi và cache đã được xoá.
      */
-    fun applyActiveIconPack(packId: String?): Boolean = synchronized(this) {
-        if (packId == currentPackId) return false
-        currentPackId = packId
+    fun applyActiveIconPack(state: AppliedThemeState): Boolean = synchronized(this) {
+        val pack = state.iconPackRef()
+        if (pack == currentPack) return false
+        currentPack = pack
         clearCache()
         true
     }
@@ -87,7 +94,6 @@ class IconProvider @Inject constructor(
         val today = todayStamp()
         if (today == calendarDayStamp) return false
         calendarDayStamp = today
-        if (currentPackId != null) return false
         val pkg = calendarPackage ?: return false
         cache.snapshot().keys.filter { it.startsWith("$pkg/") }.forEach { cache.remove(it) }
         return true
@@ -96,40 +102,63 @@ class IconProvider @Inject constructor(
     /** Lấy icon của [app], chưa có trong bộ nhớ thì vẽ ở luồng nền. */
     suspend fun load(app: LauncherApp): Bitmap {
         cache.get(app.key)?.let { return it }
-        val packId = currentPackId
+        val pack = currentPack
         return withContext(Dispatchers.IO) {
-            if (packId != null) {
-                loadThemedIcon(packId, app)?.let { themed ->
-                    if (currentPackId == packId) cache.put(app.key, themed)
-                    return@withContext themed
-                }
-            }
-            val bitmap = if (app.packageName == calendarPackage) {
-                renderCalendarIcon(iconSizePx)
-            } else {
-                val drawable = runCatching {
-                    context.packageManager.getActivityIcon(ComponentName(app.packageName, app.activityName))
-                }.getOrNull() ?: context.packageManager.defaultActivityIcon
-                renderRoundedIcon(drawable.mutate(), iconSizePx)
-            }
-            if (currentPackId == packId) cache.put(app.key, bitmap)
+            val bitmap = pack?.let { loadThemedIcon(it, app) } ?: loadOriginalIcon(app, iconSizePx)
+            if (currentPack == pack) cache.put(app.key, bitmap)
             bitmap
         }
     }
 
-    /** Tải icon từ asset của pack; null nếu app không khớp slot hoặc asset thiếu/lỗi. */
-    private fun loadThemedIcon(packId: String, app: LauncherApp): Bitmap? {
-        val slot = iconPackAppMatcher.match(app) ?: return null
-        val assetPath = "theme/icons/$packId/${slot.slotId}.png"
-        val raw = runCatching {
-            context.assets.open(assetPath).use { stream -> BitmapFactory.decodeStream(stream) }
-        }.getOrNull() ?: return null
-        return try {
+    /** Icon gốc của app; riêng app Lịch được vẽ thứ và ngày hôm nay. */
+    private fun loadOriginalIcon(app: LauncherApp, size: Int): Bitmap {
+        if (app.packageName == calendarPackage) return renderCalendarIcon(size)
+        val drawable = runCatching {
+            context.packageManager.getActivityIcon(ComponentName(app.packageName, app.activityName))
+        }.getOrNull() ?: context.packageManager.defaultActivityIcon
+        return renderRoundedIcon(drawable.mutate(), size)
+    }
+
+    /**
+     * Icon của [app] theo bộ [pack]: theme có sẵn đọc từ assets, theme server đọc từ ảnh đã tải.
+     * App không có icon riêng thì đặt icon gốc lên ô nền của theme; theme không có ô nền thì trả về null.
+     */
+    private fun loadThemedIcon(pack: IconPackRef, app: LauncherApp): Bitmap? {
+        val slot = iconPackAppMatcher.match(app)
+        if (pack.id == BundledTheme.ICON_PACK_ID) {
+            if (slot == null) return null
+            val raw = runCatching {
+                context.assets.open("theme/icons/${pack.id}/${slot.slotId}.png").use(BitmapFactory::decodeStream)
+            }.getOrNull()
+            return raw?.let(::roundAndRecycle)
+        }
+        // Theme từ server chỉ có icon Mail chung, nên Gmail dùng icon đó nếu thiếu icon riêng.
+        listOfNotNull(slot, IconSlot.MAIL.takeIf { slot == IconSlot.GMAIL })
+            .firstNotNullOfOrNull { themeFiles.iconFile(pack.id, pack.version, it)?.let(::decode) }
+            ?.let { return roundAndRecycle(it) }
+        val base = themeFiles.iconBaseFile(pack.id, pack.version)?.let(::decode) ?: return null
+        return drawOnBase(roundAndRecycle(base), app)
+    }
+
+    private fun decode(file: File): Bitmap? = BitmapFactory.decodeFile(file.path)
+
+    /** Đặt icon gốc của [app], thu nhỏ, vào giữa ô nền [base]. */
+    private fun drawOnBase(base: Bitmap, app: LauncherApp): Bitmap {
+        val innerSize = (iconSizePx * BASE_ICON_RATIO).toInt().coerceAtLeast(1)
+        val icon = loadOriginalIcon(app, innerSize)
+        val offset = (iconSizePx - innerSize) / 2f
+        Canvas(base).drawBitmap(icon, offset, offset, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        icon.recycle()
+        return base
+    }
+
+    /** Bo góc ảnh [raw] ở cỡ hiển thị rồi giải phóng ảnh gốc. */
+    private fun roundAndRecycle(raw: Bitmap): Bitmap =
+        try {
             renderRoundedBitmap(raw, iconSizePx)
         } finally {
             if (!raw.isRecycled) raw.recycle()
         }
-    }
 
     /** Vẽ bitmap có sẵn vào hình vuông bo góc với cùng tỉ lệ squircle [CORNER_RATIO]. */
     private fun renderRoundedBitmap(source: Bitmap, size: Int): Bitmap {
@@ -243,7 +272,15 @@ class IconProvider @Inject constructor(
         return calendar.get(Calendar.YEAR) * DAYS_PER_YEAR_STAMP + calendar.get(Calendar.DAY_OF_YEAR)
     }
 
+    private fun AppliedThemeState.iconPackRef(): IconPackRef? =
+        activeIconPackId?.let { IconPackRef(it, activeIconPackVersion) }
+
+    /** Bộ icon và phiên bản của nó: server thay ảnh thì phiên bản tăng, phải vẽ lại icon. */
+    private data class IconPackRef(val id: String, val version: Int)
+
     private companion object {
+        /** Cỡ icon gốc so với ô nền của theme. */
+        const val BASE_ICON_RATIO = 0.62f
         const val SYSTEM_RESOLVER_PACKAGE = "android"
         const val DAYS_PER_YEAR_STAMP = 1000
         const val CALENDAR_WEEKDAY_RATIO = 0.17f

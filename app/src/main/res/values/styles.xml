@@ -106,7 +106,7 @@
     </style>
 
     <style name="AppProgressBar" parent="Widget.AppCompat.ProgressBar">
-        <item name="android:indeterminateTint">@color/blue_in_app</item>
+        <item name="android:indeterminateTint">@color/theme_primary</item>
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">30dp</item>
     </style>

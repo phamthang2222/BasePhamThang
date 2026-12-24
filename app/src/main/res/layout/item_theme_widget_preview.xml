@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một ô widget theo Figma 30016:51883: một hoặc hai widget trên nền màu, nút Apply ở dưới -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginBottom="18dp"
+    android:orientation="vertical">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardWidgets"
+        android:layout_width="match_parent"
+        android:layout_height="156dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        tools:cardBackgroundColor="@color/theme_widget_tint_indigo">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                android:id="@+id/previewFirst"
+                android:layout_width="120dp"
+                android:layout_height="120dp" />
+
+            <com.phamthang.base.ui.feature.theme.ScaledPreviewLayout
+                android:id="@+id/previewSecond"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginStart="24dp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/btnApplyWidget"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_theme_primary_btn"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/inter_24pt_semibold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/theme_apply"
+        android:textColor="@color/white"
+        android:textSize="16sp" />
+</LinearLayout>

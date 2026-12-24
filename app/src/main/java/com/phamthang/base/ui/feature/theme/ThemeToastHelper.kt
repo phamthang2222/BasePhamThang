@@ -29,13 +29,13 @@ class ThemeToastHelper(private val activity: Activity) {
         toastBinding.tvToastMessage.text = message
         toastBinding.ivToastClose.setOnClickListener { dismiss() }
 
-        val topMarginPx = (80f * activity.resources.displayMetrics.density).toInt()
+        val bottomMargin = (80f * activity.resources.displayMetrics.density).toInt()
         val params = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         ).apply {
-            topMargin = topMarginPx
+            this.bottomMargin = bottomMargin
         }
 
         val bannerView = toastBinding.root

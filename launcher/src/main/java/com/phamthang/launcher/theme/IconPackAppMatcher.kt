@@ -65,6 +65,7 @@ class IconPackAppMatcher @Inject constructor(
         record(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC), IconSlot.MUSIC)
         record(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY), IconSlot.PHOTOS)
         record(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_FILES), IconSlot.FILES)
+        record(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR), IconSlot.CALCULATOR)
         record(Intent(MediaStore.ACTION_IMAGE_CAPTURE), IconSlot.CAMERA)
         record(Intent(AlarmClock.ACTION_SHOW_ALARMS), IconSlot.CLOCK)
         record(Intent(Settings.ACTION_SETTINGS), IconSlot.SETTINGS)
@@ -201,6 +202,13 @@ class IconPackAppMatcher @Inject constructor(
             "com.samsung.android.app.contacts" to IconSlot.CONTACTS,
             "com.coloros.contacts" to IconSlot.CONTACTS,
             "com.oneplus.contacts" to IconSlot.CONTACTS,
+            // Calculator
+            "com.google.android.calculator" to IconSlot.CALCULATOR,
+            "com.android.calculator2" to IconSlot.CALCULATOR,
+            "com.sec.android.app.popupcalculator" to IconSlot.CALCULATOR,
+            "com.miui.calculator" to IconSlot.CALCULATOR,
+            "com.coloros.calculator" to IconSlot.CALCULATOR,
+            "com.oneplus.calculator" to IconSlot.CALCULATOR,
             // Home
             "com.google.android.apps.chromecast.app" to IconSlot.HOME,
             "com.samsung.android.oneconnect" to IconSlot.HOME,

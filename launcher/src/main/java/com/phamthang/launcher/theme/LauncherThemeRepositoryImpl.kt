@@ -3,6 +3,7 @@ package com.phamthang.launcher.theme
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.phamthang.launcher.data.theme.WidgetThemeJson
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -22,7 +23,6 @@ import javax.inject.Singleton
 @Singleton
 class LauncherThemeRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val catalogRepository: ThemeCatalogRepository,
 ) : LauncherThemeRepository {
 
     private val prefs: SharedPreferences by lazy {
@@ -33,13 +33,13 @@ class LauncherThemeRepositoryImpl @Inject constructor(
     private val _state = MutableStateFlow(readPersisted())
     override val state: StateFlow<AppliedThemeState> = _state.asStateFlow()
 
-    override suspend fun applyIconPack(packId: String): Result<Unit> = mutate { current ->
-        val keepTheme = current.activeThemeId?.let { themeId ->
-            catalogRepository.getThemeById(themeId).getOrNull()?.iconPackId == packId
-        } == true
+    override suspend fun applyIconPack(packId: String, version: Int): Result<Unit> = mutate { current ->
+        // Đổi sang bộ icon của theme khác thì theme cũ không còn được coi là đang dùng.
+        val keepTheme = current.activeThemeId?.let(BundledTheme::iconPackIdOf) == packId
         current.copy(
             activeThemeId = if (keepTheme) current.activeThemeId else null,
             activeIconPackId = packId,
+            activeIconPackVersion = version,
             revision = current.revision + 1L,
         )
     }
@@ -53,9 +53,8 @@ class LauncherThemeRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setActiveWallpaperId(wallpaperId: String): Result<Unit> = mutate { current ->
-        val keepTheme = current.activeThemeId?.let { themeId ->
-            catalogRepository.getThemeById(themeId).getOrNull()?.wallpaperId == wallpaperId
-        } == true
+        // Hình nền của theme luôn mang id của chính theme đó.
+        val keepTheme = current.activeThemeId == wallpaperId
         current.copy(
             activeThemeId = if (keepTheme) current.activeThemeId else null,
             activeWallpaperId = wallpaperId,
@@ -70,8 +69,20 @@ class LauncherThemeRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun setWidgetTheme(widgetKeys: Set<String>, theme: WidgetThemeRef?): Result<Unit> =
+        mutate { current ->
+            current.copy(
+                widgetThemes = if (theme == null) {
+                    current.widgetThemes - widgetKeys
+                } else {
+                    current.widgetThemes + widgetKeys.associateWith { theme }
+                },
+                revision = current.revision + 1L,
+            )
+        }
+
     private suspend fun mutate(
-        transform: suspend (AppliedThemeState) -> AppliedThemeState,
+        transform: (AppliedThemeState) -> AppliedThemeState,
     ): Result<Unit> = withContext(NonCancellable + Dispatchers.IO) {
         runCatching {
             writeMutex.withLock {
@@ -80,6 +91,8 @@ class LauncherThemeRepositoryImpl @Inject constructor(
                     putNullableString(KEY_ACTIVE_THEME_ID, next.activeThemeId)
                     putNullableString(KEY_ACTIVE_ICON_PACK_ID, next.activeIconPackId)
                     putNullableString(KEY_ACTIVE_WALLPAPER_ID, next.activeWallpaperId)
+                    putInt(KEY_ACTIVE_ICON_PACK_VERSION, next.activeIconPackVersion)
+                    putString(KEY_WIDGET_THEMES, WidgetThemeJson.encode(next.widgetThemes))
                     putLong(KEY_REVISION, next.revision)
                 }
                 _state.value = next
@@ -92,6 +105,8 @@ class LauncherThemeRepositoryImpl @Inject constructor(
             activeThemeId = prefs.getString(KEY_ACTIVE_THEME_ID, null),
             activeIconPackId = prefs.getString(KEY_ACTIVE_ICON_PACK_ID, null),
             activeWallpaperId = prefs.getString(KEY_ACTIVE_WALLPAPER_ID, null),
+            activeIconPackVersion = prefs.getInt(KEY_ACTIVE_ICON_PACK_VERSION, 0),
+            widgetThemes = WidgetThemeJson.decode(prefs.getString(KEY_WIDGET_THEMES, null)),
             revision = prefs.getLong(KEY_REVISION, 0L),
         )
     }.getOrDefault(AppliedThemeState())
@@ -105,6 +120,8 @@ class LauncherThemeRepositoryImpl @Inject constructor(
         const val KEY_ACTIVE_THEME_ID = "active_theme_id"
         const val KEY_ACTIVE_ICON_PACK_ID = "active_icon_pack_id"
         const val KEY_ACTIVE_WALLPAPER_ID = "active_wallpaper_id"
+        const val KEY_ACTIVE_ICON_PACK_VERSION = "active_icon_pack_version"
+        const val KEY_WIDGET_THEMES = "widget_themes"
         const val KEY_REVISION = "revision"
     }
 }

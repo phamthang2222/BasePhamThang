@@ -28,6 +28,10 @@ import com.phamthang.launcher.repository.LauncherSettingsRepository
 import com.phamthang.launcher.repository.WeatherRepository
 import com.phamthang.launcher.repository.WidgetPrefsStore
 import com.phamthang.launcher.repository.preferredDockKeys
+import com.phamthang.launcher.theme.LauncherThemeRepository
+import com.phamthang.launcher.theme.WidgetThemeRef
+import com.phamthang.launcher.theme.apply.ThemeFileStore
+import com.phamthang.launcher.ui.homewidget.HomeWidgetTheme
 import com.phamthang.launcher.utils.HomeLayoutReducer
 import com.phamthang.launcher.utils.LibraryGrouper
 import com.phamthang.launcher.wallpaper.LauncherWallpaperRepository
@@ -45,6 +49,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -69,6 +75,8 @@ class LauncherViewModel @Inject constructor(
     private val appLibraryRepository: AppLibraryRepository,
     private val badgeRepository: BadgeNotificationRepository,
     private val widgetPrefsStore: WidgetPrefsStore,
+    private val themeRepository: LauncherThemeRepository,
+    private val themeFiles: ThemeFileStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -116,6 +124,14 @@ class LauncherViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            themeRepository.state
+                .map { it.widgetThemes }
+                .distinctUntilChanged()
+                .map(::withDownloadedBackgrounds)
+                .flowOn(Dispatchers.IO)
+                .collect { themes -> _uiState.update { it.copy(widgetThemes = themes) } }
+        }
+        viewModelScope.launch {
             layoutRepository.layoutRevision.collect { reloadLayoutFromExternalChange() }
         }
         viewModelScope.launch {
@@ -130,6 +146,16 @@ class LauncherViewModel @Inject constructor(
             }
         }
     }
+
+    /** Ghép theme của từng widget với ảnh nền đã tải; widget mất ảnh thì trở về giao diện gốc. */
+    private fun withDownloadedBackgrounds(themes: Map<String, WidgetThemeRef>): Map<String, HomeWidgetTheme> =
+        buildMap {
+            themes.forEach { (key, ref) ->
+                val kind = HomeWidget.parse(key)?.kind ?: return@forEach
+                val backgrounds = themeFiles.widgetBackgrounds(ref.themeId, ref.version, kind)
+                if (backgrounds.isNotEmpty()) put(key, HomeWidgetTheme(ref.colors, backgrounds))
+            }
+        }
 
     /** Đọc lại bố cục khi bên ngoài (ví dụ màn Theme) thêm widget; không gọi persist() để tránh vòng lặp. */
     private suspend fun reloadLayoutFromExternalChange() {

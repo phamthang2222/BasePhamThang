@@ -1,17 +1,14 @@
 package com.phamthang.launcher.theme
 
-/** Read-only catalog of curated themes, icon packs, wallpapers, and widgets. */
+import com.phamthang.launcher.theme.server.ThemeCatalog
+import com.phamthang.launcher.theme.server.ThemeItem
+
+/** Danh mục cho màn Theme: [BundledTheme] đứng đầu, sau đó là các theme lấy từ server. */
 interface ThemeCatalogRepository {
-    suspend fun getThemes(): Result<List<ThemeItem>>
-    suspend fun getIconPacks(): Result<List<IconPackItem>>
-    suspend fun getWallpapers(): Result<List<WallpaperItem>>
-    suspend fun getWidgets(): Result<List<WidgetCatalogItem>>
 
-    suspend fun getThemeById(id: String): Result<ThemeItem?>
-    suspend fun getIconPackById(id: String): Result<IconPackItem?>
-    suspend fun getWallpaperById(id: String): Result<WallpaperItem?>
-    suspend fun getWidgetById(id: String): Result<WidgetCatalogItem?>
+    /** Thất bại khi không gọi được server và cũng chưa có bản lưu nào. [forceRefresh] để tải lại. */
+    suspend fun getCatalog(forceRefresh: Boolean = false): Result<ThemeCatalog>
 
-    /** Canonical asset path for a given [packId] and [slot]. */
-    fun getIconSlotAsset(packId: String, slot: IconSlot): String
+    /** Tìm theme theo [id] cho màn chi tiết; thất bại nếu không có theme đó. */
+    suspend fun getTheme(id: String): Result<ThemeItem>
 }

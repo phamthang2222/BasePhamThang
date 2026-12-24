@@ -364,7 +364,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     private fun bindViewModel() {
         collectLifecycleFlow(backdrop.wallpaper) { GlassView.invalidateAll(binding.root) }
         collectLifecycleFlow(themeRepository.state) { themeState ->
-            if (iconProvider.applyActiveIconPack(themeState.activeIconPackId)) {
+            if (iconProvider.applyActiveIconPack(themeState)) {
                 iconLoader.preload(currentState, pager.currentPage)
                 if (!drag.isDragging) render(currentState, force = true)
             }
@@ -463,6 +463,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     /** Nội dung các trang (kể cả Thư viện) có khác lần vẽ trước không. */
     private fun hasPageContentChanged(previous: LauncherUiState, state: LauncherUiState): Boolean =
         previous.newAppKeys != state.newAppKeys ||
+            previous.widgetThemes != state.widgetThemes ||
             previous.layout.pages != state.layout.pages ||
             previous.pages != state.pages ||
             previous.sortedApps != state.sortedApps ||
@@ -488,8 +489,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     /** Đồng bộ icon pack đang chọn khi quay lại màn Home. */
     private fun refreshActiveIconPack() {
-        val packId = themeRepository.state.value.activeIconPackId
-        if (iconProvider.applyActiveIconPack(packId)) {
+        if (iconProvider.applyActiveIconPack(themeRepository.state.value)) {
             iconLoader.preload(currentState, pager.currentPage)
             if (!drag.isDragging) render(currentState, force = true)
         }
@@ -567,6 +567,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
                 viewModel.recordAppLaunch(app.key)
                 externalApps.launchApp(app, anchor)
             },
+            widgetThemes = currentState.widgetThemes,
+            bindIcon = ::bindIcon,
+            hasIconPack = themeRepository.state.value.activeIconPackId != null,
         )
 
     override val glassBackdrop: BlurredWallpaper? get() = backdrop.wallpaper.value

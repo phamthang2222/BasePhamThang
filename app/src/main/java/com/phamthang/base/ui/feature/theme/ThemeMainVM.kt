@@ -3,13 +3,11 @@ package com.phamthang.base.ui.feature.theme
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.launcher.theme.AppliedThemeState
-import com.phamthang.launcher.theme.IconPackItem
+import com.phamthang.launcher.theme.BundledTheme
 import com.phamthang.launcher.theme.LauncherThemeRepository
 import com.phamthang.launcher.theme.ThemeCatalogRepository
-import com.phamthang.launcher.theme.ThemeCategory
-import com.phamthang.launcher.theme.ThemeItem
-import com.phamthang.launcher.theme.WallpaperItem
-import com.phamthang.launcher.theme.WidgetCatalogItem
+import com.phamthang.launcher.theme.server.ThemeCatalog
+import com.phamthang.launcher.theme.server.ThemeItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,9 +15,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Tải danh mục theme một lần rồi chia cho 4 tab; mỗi tab nhớ riêng category đang chọn. */
 @HiltViewModel
 class ThemeMainVM @Inject constructor(
     private val catalogRepository: ThemeCatalogRepository,
@@ -33,19 +33,13 @@ class ThemeMainVM @Inject constructor(
     val events: SharedFlow<ThemeMainEvent> = _events.asSharedFlow()
 
     private var selectedTab: ThemeTab = ThemeTab.THEME
-    private val selectedCategories = mutableMapOf(
-        ThemeTab.THEME to ThemeCategory.ALL,
-        ThemeTab.ICONS to ThemeCategory.ALL,
-        ThemeTab.WALLPAPER to ThemeCategory.ALL,
-        ThemeTab.WIDGETS to ThemeCategory.ALL
-    )
 
-    private var themes: List<ThemeItem>? = null
-    private var iconPacks: List<IconPackItem>? = null
-    private var wallpapers: List<WallpaperItem>? = null
-    private var widgets: List<WidgetCatalogItem>? = null
-    private val tabErrors = mutableSetOf<ThemeTab>()
-    private val tabLoading = mutableSetOf<ThemeTab>()
+    /** Tab chưa có trong map là đang ở "All". */
+    private val selectedCategoryIds = mutableMapOf<ThemeTab, String>()
+
+    /** Null khi chưa tải được lần nào. */
+    private var catalog: ThemeCatalog? = null
+    private var isLoading = false
 
     private var appliedState: AppliedThemeState = themeRepository.state.value
 
@@ -56,35 +50,37 @@ class ThemeMainVM @Inject constructor(
                 emitUiState()
             }
         }
-        loadTab(ThemeTab.THEME)
+        loadCatalog(forceRefresh = false)
     }
 
     fun selectTab(tab: ThemeTab) {
         if (selectedTab == tab) return
         selectedTab = tab
-        if (!hasDataFor(tab) && tab !in tabLoading) {
-            loadTab(tab)
-        } else {
-            emitUiState()
-        }
-    }
-
-    fun selectCategory(category: ThemeCategory) {
-        if (selectedCategories[selectedTab] == category) return
-        selectedCategories[selectedTab] = category
         emitUiState()
     }
 
-    fun retryCurrentTab() {
-        loadTab(selectedTab, force = true)
+    /** [categoryId] null là chọn "All". */
+    fun selectCategory(categoryId: String?) {
+        if (selectedCategoryIds[selectedTab] == categoryId) return
+        if (categoryId == null) {
+            selectedCategoryIds.remove(selectedTab)
+        } else {
+            selectedCategoryIds[selectedTab] = categoryId
+        }
+        emitUiState()
+    }
+
+    /** Tải lại từ server, áp dụng cho cả 4 tab. */
+    fun retry() {
+        loadCatalog(forceRefresh = true)
     }
 
     fun resetIcons() {
         if (_uiState.value.isResettingIcons) return
-        _uiState.value = _uiState.value.copy(isResettingIcons = true)
+        _uiState.update { it.copy(isResettingIcons = true) }
         viewModelScope.launch {
             val result = themeRepository.resetIconPack()
-            _uiState.value = _uiState.value.copy(isResettingIcons = false)
+            _uiState.update { it.copy(isResettingIcons = false) }
             if (result.isSuccess) {
                 _events.emit(ThemeMainEvent.IconsResetSuccess)
             } else {
@@ -93,113 +89,70 @@ class ThemeMainVM @Inject constructor(
         }
     }
 
-    private fun hasDataFor(tab: ThemeTab): Boolean = when (tab) {
-        ThemeTab.THEME -> themes != null
-        ThemeTab.ICONS -> iconPacks != null
-        ThemeTab.WALLPAPER -> wallpapers != null
-        ThemeTab.WIDGETS -> widgets != null
-    }
-
-    private fun loadTab(tab: ThemeTab, force: Boolean = false) {
-        if (!force && (hasDataFor(tab) || tab in tabLoading)) return
-        tabErrors.remove(tab)
-        tabLoading.add(tab)
+    private fun loadCatalog(forceRefresh: Boolean) {
+        if (isLoading) return
+        isLoading = true
         emitUiState()
-
         viewModelScope.launch {
-            when (tab) {
-                ThemeTab.THEME -> catalogRepository.getThemes()
-                    .onSuccess { themes = it }
-                    .onFailure { tabErrors.add(tab) }
-
-                ThemeTab.ICONS -> catalogRepository.getIconPacks()
-                    .onSuccess { iconPacks = it }
-                    .onFailure { tabErrors.add(tab) }
-
-                ThemeTab.WALLPAPER -> catalogRepository.getWallpapers()
-                    .onSuccess { wallpapers = it }
-                    .onFailure { tabErrors.add(tab) }
-
-                ThemeTab.WIDGETS -> catalogRepository.getWidgets()
-                    .onSuccess { widgets = it }
-                    .onFailure { tabErrors.add(tab) }
-            }
-            tabLoading.remove(tab)
+            catalogRepository.getCatalog(forceRefresh).onSuccess { catalog = it }
+            isLoading = false
             emitUiState()
         }
     }
 
     private fun emitUiState() {
-        val categories = when (selectedTab) {
-            ThemeTab.THEME -> ThemeCategory.THEME_CATEGORIES
-            ThemeTab.ICONS -> ThemeCategory.ICON_CATEGORIES
-            ThemeTab.WALLPAPER -> ThemeCategory.WALLPAPER_CATEGORIES
-            ThemeTab.WIDGETS -> ThemeCategory.WIDGET_CATEGORIES
+        val tab = selectedTab
+        val tabThemes = catalog?.themes.orEmpty().filter { it.isIn(tab) }
+        // Category không có theme nào ở tab này thì không hiện, để không bấm vào danh sách trống.
+        val categories = catalog?.categories.orEmpty().filter { category ->
+            tabThemes.any { it.categoryId == category.id }
         }
-        val activeCategory = selectedCategories[selectedTab] ?: ThemeCategory.ALL
-        val contentState = buildContentState(selectedTab, activeCategory)
+        val categoryId = selectedCategoryIds[tab]?.takeIf { id -> categories.any { it.id == id } }
+        _uiState.update {
+            it.copy(
+                selectedTab = tab,
+                categories = categories,
+                selectedCategoryId = categoryId,
+                contentState = buildContentState(tab, tabThemes, categoryId),
+                showResetIconAction = tab == ThemeTab.ICONS
+            )
+        }
+    }
 
-        _uiState.value = _uiState.value.copy(
-            selectedTab = selectedTab,
-            categories = categories,
-            selectedCategory = activeCategory,
-            contentState = contentState,
-            showResetIconAction = selectedTab == ThemeTab.ICONS
+    private fun buildContentState(
+        tab: ThemeTab,
+        tabThemes: List<ThemeItem>,
+        categoryId: String?
+    ): ThemeContentState {
+        if (isLoading) return ThemeContentState.Loading
+        if (catalog == null) {
+            // Chưa có gì từ server: vẫn cho dùng theme có sẵn, kèm báo lỗi và nút thử lại.
+            val bundled = BundledTheme.item.takeIf { it.isIn(tab) } ?: return ThemeContentState.Error
+            return ThemeContentState.Content(listOf(bundled.toEntry(tab), ThemeGridEntry.LoadError(tab)))
+        }
+        val shown = if (categoryId == null) tabThemes else tabThemes.filter { it.categoryId == categoryId }
+        return if (shown.isEmpty()) {
+            ThemeContentState.Empty
+        } else {
+            ThemeContentState.Content(shown.map { it.toEntry(tab) })
+        }
+    }
+
+    /** Theme thiếu phần nào thì không xuất hiện ở tab của phần đó. */
+    private fun ThemeItem.isIn(tab: ThemeTab): Boolean = when (tab) {
+        ThemeTab.THEME -> true
+        ThemeTab.ICONS -> iconPack != null
+        ThemeTab.WALLPAPER -> wallpaper != null
+        ThemeTab.WIDGETS -> widgetSet != null
+    }
+
+    private fun ThemeItem.toEntry(tab: ThemeTab): ThemeGridEntry = when (tab) {
+        ThemeTab.THEME -> ThemeGridEntry.Theme(this, isInUse = id == appliedState.activeThemeId)
+        ThemeTab.ICONS -> ThemeGridEntry.IconPack(
+            theme = this,
+            isInUse = BundledTheme.iconPackIdOf(id) == appliedState.activeIconPackId
         )
-    }
-
-    private fun buildContentState(tab: ThemeTab, category: ThemeCategory): ThemeContentState {
-        if (tab in tabLoading) return ThemeContentState.Loading
-        if (tab in tabErrors) return ThemeContentState.Error
-
-        val entries: List<ThemeGridEntry> = when (tab) {
-            ThemeTab.THEME -> {
-                val list = themes ?: return ThemeContentState.Loading
-                filterByCategory(list, category) { it.categoryId }.map { item ->
-                    ThemeGridEntry.Theme(
-                        item = item,
-                        isInUse = item.id == appliedState.activeThemeId
-                    )
-                }
-            }
-
-            ThemeTab.ICONS -> {
-                val list = iconPacks ?: return ThemeContentState.Loading
-                filterByCategory(list, category) { it.categoryId }.map { item ->
-                    ThemeGridEntry.IconPack(
-                        item = item,
-                        isInUse = item.id == appliedState.activeIconPackId
-                    )
-                }
-            }
-
-            ThemeTab.WALLPAPER -> {
-                val list = wallpapers ?: return ThemeContentState.Loading
-                filterByCategory(list, category) { it.categoryId }.map { item ->
-                    ThemeGridEntry.Wallpaper(
-                        item = item,
-                        isInUse = item.id == appliedState.activeWallpaperId
-                    )
-                }
-            }
-
-            ThemeTab.WIDGETS -> {
-                val list = widgets ?: return ThemeContentState.Loading
-                filterByCategory(list, category) { it.categoryId }.map { item ->
-                    ThemeGridEntry.Widget(item = item)
-                }
-            }
-        }
-
-        return if (entries.isEmpty()) ThemeContentState.Empty else ThemeContentState.Content(entries)
-    }
-
-    private inline fun <T> filterByCategory(
-        items: List<T>,
-        category: ThemeCategory,
-        categoryIdSelector: (T) -> String
-    ): List<T> {
-        if (category == ThemeCategory.ALL) return items
-        return items.filter { categoryIdSelector(it) == category.id }
+        ThemeTab.WALLPAPER -> ThemeGridEntry.Wallpaper(this, isInUse = id == appliedState.activeWallpaperId)
+        ThemeTab.WIDGETS -> ThemeGridEntry.WidgetSet(this)
     }
 }
