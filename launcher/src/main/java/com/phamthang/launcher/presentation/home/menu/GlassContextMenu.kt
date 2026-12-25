@@ -1,5 +1,8 @@
 package com.phamthang.launcher.presentation.home.menu
 
+import android.animation.Animator
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +13,8 @@ import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.animation.doOnCancel
+import androidx.core.animation.doOnEnd
 import com.phamthang.launcher.R
 import com.phamthang.launcher.databinding.ItemLauncherAppMenuRowBinding
 import com.phamthang.launcher.databinding.LayoutLauncherWidgetMenuBinding
@@ -38,10 +43,20 @@ internal class GlassContextMenu(private val root: FrameLayout) {
     /** Chỗ đặt bảng, và bảng nằm phía nào của icon (để biết hướng "bung" ra). */
     private class Placement(val left: Int, val top: Int, val alignLeft: Boolean, val below: Boolean)
 
-    private val resources = root.resources
-    private var overlay: FrameLayout? = null
+    /** Một lần mở menu (active hoặc đang thu gọn khi đóng). */
+    private class Session(
+        val layer: FrameLayout,
+        val card: View,
+        val liftedView: View?,
+        val below: Boolean,
+        var animator: Animator? = null,
+    )
 
-    val isShowing: Boolean get() = overlay != null
+    private val resources = root.resources
+    private var activeSession: Session? = null
+    private val closingSessions = mutableListOf<Session>()
+
+    val isShowing: Boolean get() = activeSession != null
 
     /**
      * Mở menu tại [anchor], thay cho menu đang mở nếu có.
@@ -130,23 +145,68 @@ internal class GlassContextMenu(private val root: FrameLayout) {
         card.pivotX = if (placement.alignLeft) 0f else menuWidth.toFloat()
         card.pivotY = if (placement.below) 0f else card.measuredHeight.toFloat()
 
+        val session = Session(layer, card, liftedView, placement.below)
         root.addView(layer, FrameLayout.LayoutParams(MATCH, MATCH))
-        overlay = layer
-        animateOpen(layer, card, liftedView)
+        activeSession = session
+        animateOpen(session)
     }
 
     /** Đóng menu; [animate] = false khi bắt đầu kéo icon hoặc thay bằng menu khác. */
     fun dismiss(animate: Boolean = true) {
-        val layer = overlay ?: return
-        overlay = null
-        if (animate) {
-            layer.isClickable = false
-            layer.animate().alpha(0f).setDuration(LauncherMotion.OVERLAY_OUT_MS)
-                .setInterpolator(LauncherMotion.EXIT).withEndAction { root.removeView(layer) }.start()
-        } else {
-            layer.animate().cancel()
-            root.removeView(layer)
+        if (!animate || !LauncherMotion.areAnimatorsEnabled(root.context)) {
+            activeSession?.let {
+                activeSession = null
+                removeSession(it)
+            }
+            closingSessions.toList().forEach(::removeSession)
+            return
         }
+
+        val session = activeSession ?: return
+        activeSession = null
+        session.animator?.cancel()
+        session.animator = null
+
+        session.layer.isClickable = false
+        session.layer.isFocusable = false
+        session.card.isClickable = false
+        closingSessions += session
+
+        val endTranslationY = hiddenTranslationY(session.below)
+        val animations = mutableListOf<Animator>(
+            ObjectAnimator.ofFloat(session.layer, View.ALPHA, session.layer.alpha, 0f),
+            ObjectAnimator.ofFloat(session.card, View.ALPHA, session.card.alpha, 0f),
+            ObjectAnimator.ofFloat(session.card, View.SCALE_X, session.card.scaleX, END_SCALE),
+            ObjectAnimator.ofFloat(session.card, View.SCALE_Y, session.card.scaleY, END_SCALE),
+            ObjectAnimator.ofFloat(session.card, View.TRANSLATION_Y, session.card.translationY, endTranslationY),
+        )
+        session.liftedView?.let { icon ->
+            animations += ObjectAnimator.ofFloat(icon, View.SCALE_X, icon.scaleX, 1f)
+            animations += ObjectAnimator.ofFloat(icon, View.SCALE_Y, icon.scaleY, 1f)
+        }
+        var canceled = false
+        val closeAnimator = AnimatorSet().apply {
+            playTogether(animations)
+            duration = LauncherMotion.MENU_CLOSE_MS
+            interpolator = LauncherMotion.EXIT
+            doOnCancel { canceled = true }
+            doOnEnd { if (!canceled) removeSession(session) }
+        }
+        session.animator = closeAnimator
+        closeAnimator.start()
+    }
+
+    private fun removeSession(session: Session) {
+        val animator = session.animator
+        session.animator = null
+        animator?.cancel()
+        closingSessions.remove(session)
+        root.removeView(session.layer)
+    }
+
+    private fun hiddenTranslationY(below: Boolean): Float {
+        val offset = SLIDE_OFFSET_DP * resources.displayMetrics.density
+        return if (below) -offset else offset
     }
 
     /** Chiều rộng vừa đủ cho nội dung của [card]. */
@@ -204,17 +264,67 @@ internal class GlassContextMenu(private val root: FrameLayout) {
         return Placement(left, top, alignLeft, below)
     }
 
-    /** Nền hiện dần, bảng "bung" ra từ phía icon, icon phóng nhẹ. */
-    private fun animateOpen(layer: View, card: View, liftedView: View?) {
+    /** Nền hiện dần, bảng "bung" nảy nhẹ từ góc icon kèm trượt 8dp, icon phóng nhẹ. */
+    private fun animateOpen(session: Session) {
+        val layer = session.layer
+        val card = session.card
+        val liftedView = session.liftedView
+        if (!LauncherMotion.areAnimatorsEnabled(root.context)) {
+            layer.alpha = 1f
+            card.alpha = 1f
+            card.scaleX = 1f
+            card.scaleY = 1f
+            card.translationY = 0f
+            liftedView?.scaleX = LIFT_SCALE
+            liftedView?.scaleY = LIFT_SCALE
+            return
+        }
+
+        val startTranslationY = hiddenTranslationY(session.below)
         layer.alpha = 0f
-        layer.animate().alpha(1f).setDuration(LauncherMotion.FADE_MS).start()
+        card.alpha = 0f
         card.scaleX = START_SCALE
         card.scaleY = START_SCALE
-        card.alpha = 0f
-        card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(OPEN_MS)
-            .setInterpolator(LauncherMotion.EMPHASIZED).start()
-        liftedView?.animate()?.scaleX(LIFT_SCALE)?.scaleY(LIFT_SCALE)?.setDuration(OPEN_MS)
-            ?.setInterpolator(LauncherMotion.EMPHASIZED)?.start()
+        card.translationY = startTranslationY
+        liftedView?.scaleX = 1f
+        liftedView?.scaleY = 1f
+
+        val animations = mutableListOf<Animator>(
+            ObjectAnimator.ofFloat(layer, View.ALPHA, 0f, 1f).apply {
+                duration = LauncherMotion.FADE_MS
+            },
+            ObjectAnimator.ofFloat(card, View.ALPHA, 0f, 1f).apply {
+                duration = LauncherMotion.FADE_MS
+            },
+            ObjectAnimator.ofFloat(card, View.SCALE_X, START_SCALE, 1f).apply {
+                duration = LauncherMotion.MENU_OPEN_MS
+                interpolator = LauncherMotion.MENU_SPRING
+            },
+            ObjectAnimator.ofFloat(card, View.SCALE_Y, START_SCALE, 1f).apply {
+                duration = LauncherMotion.MENU_OPEN_MS
+                interpolator = LauncherMotion.MENU_SPRING
+            },
+            ObjectAnimator.ofFloat(card, View.TRANSLATION_Y, startTranslationY, 0f).apply {
+                duration = LauncherMotion.MENU_OPEN_MS
+                interpolator = LauncherMotion.MENU_SPRING
+            },
+        )
+        liftedView?.let { icon ->
+            animations += ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, LIFT_SCALE).apply {
+                duration = LauncherMotion.MENU_OPEN_MS
+                interpolator = LauncherMotion.MENU_SPRING
+            }
+            animations += ObjectAnimator.ofFloat(icon, View.SCALE_Y, 1f, LIFT_SCALE).apply {
+                duration = LauncherMotion.MENU_OPEN_MS
+                interpolator = LauncherMotion.MENU_SPRING
+            }
+        }
+        val openAnimator = AnimatorSet().apply {
+            playTogether(animations)
+            doOnEnd { if (session.animator === this) session.animator = null }
+        }
+        session.animator = openAnimator
+        openAnimator.start()
     }
 
     /** Bảng trắng chứa danh sách mục. */
@@ -247,18 +357,19 @@ internal class GlassContextMenu(private val root: FrameLayout) {
     }
 
     private fun onCardAction(card: View, action: () -> Unit) {
-        // Menu đang mờ dần sau lần bấm trước: không chạy lệnh lần nữa.
-        val current = overlay ?: return
-        if (card.parent !== current) return
-        dismiss()
+        // Menu đang đóng sau lần bấm trước: không chạy lệnh lần nữa.
+        val current = activeSession ?: return
+        if (current.card !== card) return
+        dismiss(animate = true)
         action()
     }
 
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        const val OPEN_MS = 300L
-        const val START_SCALE = 0.6f
+        const val START_SCALE = 0.78f
+        const val END_SCALE = 0.84f
         const val LIFT_SCALE = 1.08f
+        const val SLIDE_OFFSET_DP = 8f
         const val DISABLED_SIZE_ALPHA = 0.30f
     }
 }
