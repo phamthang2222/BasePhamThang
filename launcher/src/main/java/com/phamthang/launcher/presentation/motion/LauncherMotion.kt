@@ -9,7 +9,6 @@ import android.view.animation.PathInterpolator
 
 /**
  * Đường cong và thời lượng chuyển động dùng chung, để mọi hiệu ứng của launcher có cùng "nhịp"
- * giống iOS: bắt đầu nhanh, dừng mềm, không giật ở cuối.
  */
 object LauncherMotion {
     /** Ease-out mạnh, gần với spring mặc định của iOS (không nảy). */

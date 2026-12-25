@@ -4,8 +4,6 @@
 
     <!-- Mở màn gỡ cài đặt app từ menu của icon -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-
-    <!-- Launcher tự quản lý hình nền: đặt hình nền đã chọn làm hình nền hệ thống (quyền thường, không hỏi người dùng) -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <!-- Widget Thời tiết: tải dự báo từ Open-Meteo, vị trí gần đúng (hỏi khi người dùng chọn "Dùng vị trí hiện tại") -->

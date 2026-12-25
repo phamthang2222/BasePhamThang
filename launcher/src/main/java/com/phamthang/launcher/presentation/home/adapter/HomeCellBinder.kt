@@ -162,6 +162,8 @@ internal class HomeCellBinder(private val host: LauncherHost) {
         val binding = ItemLauncherWidgetBinding.inflate(LayoutInflater.from(context), cellLayout, false)
         binding.root.layoutParams = CellLayout.LayoutParams(0, 0)
         binding.root.setTag(R.id.launcher_widget_binding, binding)
+        // Phải bật ở đây: thuộc tính clipToOutline trong XML chỉ có từ Android 12, máy cũ hơn bỏ qua.
+        binding.widgetCard.clipToOutline = true
         binding.widgetContent.addView(HomeWidgetViews.createContent(context, widget.kind))
         return binding.root
     }

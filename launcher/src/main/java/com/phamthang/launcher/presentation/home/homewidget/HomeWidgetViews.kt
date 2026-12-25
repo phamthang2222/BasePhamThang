@@ -20,11 +20,17 @@ object HomeWidgetViews {
     /** Tỉ lệ cao/rộng của thẻ Vừa khi có theme, đúng bằng tỉ lệ ảnh nền (328x133) để không bị cắt. */
     const val THEMED_MEDIUM_ASPECT = 0.406f
 
-    /** Tỉ lệ cao/rộng của thẻ theo cỡ widget: Nhỏ (2×2) và Lớn (4×4) là hình vuông. */
+    /**
+     * Tỉ lệ cao/rộng của thẻ Lớn khi có theme, đúng bằng tỉ lệ ảnh nền (328x339). Ảnh đã bo góc sẵn,
+     * nên thẻ vuông sẽ cắt phẳng 4 góc ở cạnh trên và dưới.
+     */
+    const val THEMED_LARGE_ASPECT = 339f / 328f
+
+    /** Tỉ lệ cao/rộng của thẻ theo cỡ widget; giao diện gốc thì Nhỏ (2×2) và Lớn (4×4) là hình vuông. */
     fun aspectOf(size: WidgetSize, isThemed: Boolean = false): Float = when {
-        size != WidgetSize.MEDIUM -> 1f
-        isThemed -> THEMED_MEDIUM_ASPECT
-        else -> MEDIUM_ASPECT
+        size == WidgetSize.MEDIUM -> if (isThemed) THEMED_MEDIUM_ASPECT else MEDIUM_ASPECT
+        size == WidgetSize.LARGE && isThemed -> THEMED_LARGE_ASPECT
+        else -> 1f
     }
 
     /** Tạo view nội dung ứng với loại widget. */
