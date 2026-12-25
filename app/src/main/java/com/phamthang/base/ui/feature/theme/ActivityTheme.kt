@@ -5,6 +5,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -17,9 +18,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityThemeBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.adapter.ThemeCategoryAdapter
 import com.phamthang.base.ui.feature.theme.adapter.ThemeChipItem
 import com.phamthang.base.ui.feature.theme.adapter.ThemeGridAdapter
@@ -32,7 +33,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
+class ActivityTheme : BaseActivity<ActivityThemeBinding>() {
+
+    private val viewModel: ThemeMainVM by viewModels()
 
     private lateinit var categoryAdapter: ThemeCategoryAdapter
     private lateinit var gridAdapter: ThemeGridAdapter
@@ -47,9 +50,7 @@ class ActivityTheme : BaseActivity<ThemeMainVM, ActivityThemeBinding>() {
         }
     }
 
-    override fun createViewModel(): Class<ThemeMainVM> = ThemeMainVM::class.java
-
-    override fun getViewDataBinding(): ActivityThemeBinding =
+    override fun getViewBinding(): ActivityThemeBinding =
         ActivityThemeBinding.inflate(layoutInflater)
 
     override fun initView() {

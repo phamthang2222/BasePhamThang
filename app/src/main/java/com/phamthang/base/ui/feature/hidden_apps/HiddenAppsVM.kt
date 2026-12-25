@@ -18,6 +18,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+sealed interface HiddenAppsUiState {
+    data object Loading : HiddenAppsUiState
+    data class Ready(val apps: List<LauncherApp>) : HiddenAppsUiState
+}
+
 /**
  * Danh sách app đang ẩn và việc hiện lại chúng. Dùng chung [HiddenAppsRepository] với launcher:
  * hiện lại ở đây thì màn Home (đang chạy ngầm) có lại app đó ngay.
@@ -30,11 +35,14 @@ class HiddenAppsVM @Inject constructor(
     private val iconProvider: IconProvider
 ) : ViewModel() {
 
-    /** Các app đang ẩn mà vẫn còn cài trên máy, sắp theo tên; null khi chưa đọc xong. */
-    val hiddenApps: StateFlow<List<LauncherApp>?> =
-        combine(appRepository.observeApps(), hiddenAppsRepository.hiddenKeys) { apps, hidden ->
-            apps.filter { it.key in hidden }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Các app đang ẩn mà vẫn còn cài trên máy, sắp theo tên; [HiddenAppsUiState.Loading] khi chưa đọc xong. */
+    val uiState: StateFlow<HiddenAppsUiState> =
+        combine<List<LauncherApp>, Set<String>, HiddenAppsUiState>(
+            appRepository.observeApps(),
+            hiddenAppsRepository.hiddenKeys
+        ) { apps, hidden ->
+            HiddenAppsUiState.Ready(apps.filter { it.key in hidden })
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, HiddenAppsUiState.Loading)
 
     private val _saveFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 

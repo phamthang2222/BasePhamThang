@@ -10,7 +10,7 @@ import android.view.Window
 import androidx.core.content.ContextCompat
 import com.phamthang.base.R
 import com.phamthang.base.databinding.DialogResetIconBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 
 /** Confirmation dialog for resetting all app icons back to defaults. */
 class ResetIconDialog(

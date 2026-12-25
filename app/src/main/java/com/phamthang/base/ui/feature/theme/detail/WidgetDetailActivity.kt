@@ -1,6 +1,7 @@
 package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -9,10 +10,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityWidgetDetailBinding
 import com.phamthang.base.ui.feature.theme.detail.adapter.WidgetPreviewAdapter
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
 import dagger.hilt.android.AndroidEntryPoint
@@ -20,14 +21,14 @@ import kotlinx.coroutines.launch
 
 /** Xem trước cả bộ widget của một theme; nút Apply đổi giao diện mọi widget tương ứng đang có trên Home. */
 @AndroidEntryPoint
-class WidgetDetailActivity : BaseActivity<WidgetDetailVM, ActivityWidgetDetailBinding>() {
+class WidgetDetailActivity : BaseActivity<ActivityWidgetDetailBinding>() {
+
+    private val viewModel: WidgetDetailVM by viewModels()
 
     private val widgetAdapter = WidgetPreviewAdapter()
     private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
-    override fun createViewModel(): Class<WidgetDetailVM> = WidgetDetailVM::class.java
-
-    override fun getViewDataBinding(): ActivityWidgetDetailBinding =
+    override fun getViewBinding(): ActivityWidgetDetailBinding =
         ActivityWidgetDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

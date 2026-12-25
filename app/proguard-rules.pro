@@ -1,20 +1,3 @@
-# support-design
--dontwarn android.support.design.**
--keep class android.support.design.** { *; }
--keep interface android.support.design.** { *; }
--keep public class android.support.design.R$* { *; }
--ignorewarnings
-
-# support v4
--keep class android.support.v4.** { *; }
--keep interface android.support.v4.** { *; }
-
-
-# support-v7-appcompat
--keep public class android.support.v7.widget.** { *; }
--keep public class android.support.v7.internal.widget.** { *; }
--keep public class android.support.v7.internal.view.menu.** { *; }
-
 # Glide
 -keep public class * implements com.bumptech.glide.module.GlideModule
 -keep public class * extends com.bumptech.glide.module.AppGlideModule
@@ -34,7 +17,7 @@
 -keep class retrofit2.** { *; }
 -keep interface retrofit2.** { *; }
 -dontwarn retrofit2.**
--keep class com.phamthang.base.model.** { *; }
+-keep class com.phamthang.base.data.remote.** { *; }
 
 -keep class * implements dagger.hilt.EntryPoint
 
@@ -56,3 +39,7 @@
 
 -keep class kotlinx.coroutines.** { *; }
 -dontwarn kotlinx.coroutines.**
+
+# Pangle SDK optional/internal references reported by R8
+-dontwarn com.bytedance.sdk.openadsdk.core.model.NetExtParams$RenderType
+-dontwarn com.bytedance.sdk.openadsdk.core.settings.TTSdkSettings$FETCH_REQUEST_SOURCE

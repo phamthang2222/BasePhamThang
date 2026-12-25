@@ -1,22 +1,21 @@
 package com.phamthang.base.ui.default_ui.tutorial
 
 import android.app.Activity
-import android.os.Handler
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.vifarmer.ads.lib.admob.Admob
-import com.vifarmer.ads.lib.admob.AdmobApi
-import com.vifarmer.ads.lib.callback.NativeCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.phamthang.base.R
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.loadImage
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ItemGuideBinding
 import com.phamthang.base.databinding.LayoutItemAdsIntroFullBinding
-import com.phamthang.base.extention.loadImage
-import com.phamthang.base.extention.tap
-import com.phamthang.base.utils.Constants
+import com.vifarmer.ads.lib.admob.Admob
+import com.vifarmer.ads.lib.admob.AdmobApi
+import com.vifarmer.ads.lib.callback.NativeCallback
 import java.util.Locale
 
 class IntroAdapter(
@@ -30,6 +29,7 @@ class IntroAdapter(
     private var nativeAdFullScreen2: NativeAd? = null
     private var nativeAdFullScreen1: NativeAd? = null
     private var nativeAdFullScreen12: NativeAd? = null
+    private val pendingAdRunnables = mutableMapOf<ViewGroup, Runnable>()
 
     init {
         loadNativeIntroFull(Constants.RemoteKeys.native_intro_full, Constants.RemoteKeys.native_intro_full)
@@ -44,10 +44,8 @@ class IntroAdapter(
                 override fun onNativeAdLoaded(nativeAd: NativeAd) {
                     if (adsKey == Constants.RemoteKeys.native_intro_full) {
                         setNativeAdFullScreen(nativeAd)
-                        TutorialActivity.nativeAdFullScreen = nativeAd
                     } else if (adsKey == Constants.RemoteKeys.native_intro_full_2) {
                         setNativeAdFullScreen2(nativeAd)
-                        TutorialActivity.nativeAdFullScreen2 = nativeAd
                     }
                     notifyNativeAdFullScreen()
                 }
@@ -67,10 +65,8 @@ class IntroAdapter(
                 override fun onNativeAdLoaded(nativeAd: NativeAd) {
                     if (adsKey == Constants.RemoteKeys.native_intro_full1) {
                         setNativeAdFullScreen1(nativeAd)
-                        TutorialActivity.nativeAdFullScreen1 = nativeAd
                     } else if (adsKey == Constants.RemoteKeys.native_intro_full1_2) {
                         setNativeAdFullScreen12(nativeAd)
-                        TutorialActivity.nativeAdFullScreen12 = nativeAd
                     }
                     notifyNativeAdFullScreen1()
                 }
@@ -126,6 +122,60 @@ class IntroAdapter(
         }
     }
 
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        if (holder is NativeFullAdapterHolder) {
+            cancelPendingAd(holder.adContainer)
+        }
+        super.onViewRecycled(holder)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        cancelAllPendingAds()
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
+
+    fun release() {
+        cancelAllPendingAds()
+        nativeAdFullScreen?.destroy()
+        nativeAdFullScreen = null
+        nativeAdFullScreen2?.destroy()
+        nativeAdFullScreen2 = null
+        nativeAdFullScreen1?.destroy()
+        nativeAdFullScreen1 = null
+        nativeAdFullScreen12?.destroy()
+        nativeAdFullScreen12 = null
+    }
+
+    private fun cancelPendingAd(frAds: ViewGroup) {
+        pendingAdRunnables.remove(frAds)?.let(frAds::removeCallbacks)
+    }
+
+    private fun cancelAllPendingAds() {
+        pendingAdRunnables.forEach { (view, runnable) -> view.removeCallbacks(runnable) }
+        pendingAdRunnables.clear()
+    }
+
+    private fun scheduleSecondaryAd(
+        frAds: ViewGroup,
+        adProvider: () -> NativeAd?,
+        remoteKey: String
+    ) {
+        val runnable = Runnable {
+            pendingAdRunnables.remove(frAds)
+            if (context.isFinishing || context.isDestroyed) return@Runnable
+            showNativeFullScreen(
+                adProvider(),
+                R.layout.layout_item_ads_intro_full,
+                R.layout.layout_item_ads_intro_full,
+                frAds,
+                context,
+                remoteKey
+            )
+        }
+        pendingAdRunnables[frAds] = runnable
+        frAds.postDelayed(runnable, SECONDARY_AD_DELAY_MS)
+    }
+
     override fun getItemCount(): Int {
         return mHelpIntroModel.size
     }
@@ -146,8 +196,12 @@ class IntroAdapter(
         }
     }
 
-    inner class NativeFullAdapterHolder(private var binding: LayoutItemAdsIntroFullBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class NativeFullAdapterHolder(private val binding: LayoutItemAdsIntroFullBinding) : RecyclerView.ViewHolder(binding.root) {
+        val adContainer: ViewGroup
+            get() = binding.frAds
+
         fun bind(position: Int) {
+            cancelPendingAd(binding.frAds)
             if (mHelpIntroModel[position].content == "ads") {
                 showNativeFullScreen(
                     nativeAdFullScreen,
@@ -157,15 +211,11 @@ class IntroAdapter(
                     context,
                     Constants.RemoteKeys.native_intro_full
                 )
-                Handler(context.mainLooper).postDelayed({
-                    showNativeFullScreen(
-                        nativeAdFullScreen2,
-                        R.layout.layout_item_ads_intro_full,
-                        R.layout.layout_item_ads_intro_full,
-                        binding.frAds, context,
-                        Constants.RemoteKeys.native_intro_full_2
-                    )
-                }, 700)
+                scheduleSecondaryAd(
+                    binding.frAds,
+                    { nativeAdFullScreen2 },
+                    Constants.RemoteKeys.native_intro_full_2
+                )
             } else if (mHelpIntroModel[position].content == "ads1") {
                 showNativeFullScreen(
                     nativeAdFullScreen1,
@@ -175,17 +225,11 @@ class IntroAdapter(
                     context,
                     Constants.RemoteKeys.native_intro_full1
                 )
-                Handler(context.mainLooper).postDelayed({
-                    showNativeFullScreen(
-                        nativeAdFullScreen12,
-                        R.layout.layout_item_ads_intro_full,
-                        R.layout.layout_item_ads_intro_full,
-                        binding.frAds,
-                        context,
-                        Constants.RemoteKeys.native_intro_full1_2
-                    )
-                }, 700)
-
+                scheduleSecondaryAd(
+                    binding.frAds,
+                    { nativeAdFullScreen12 },
+                    Constants.RemoteKeys.native_intro_full1_2
+                )
             }
             binding.imgExit.tap {
                 onCLickExit()
@@ -209,9 +253,12 @@ class IntroAdapter(
             } else {
                 context.layoutInflater.inflate(layoutNative, frAds, false) as NativeAdView
             }
-//            frAds.removeAllViews()
             frAds.addView(adView)
             Admob.getInstance().populateNativeAdView(nativeAd, adView)
         }
+    }
+
+    private companion object {
+        const val SECONDARY_AD_DELAY_MS = 700L
     }
 }

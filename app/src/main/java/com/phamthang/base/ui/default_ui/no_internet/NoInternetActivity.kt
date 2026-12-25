@@ -3,24 +3,18 @@ package com.phamthang.base.ui.default_ui.no_internet
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
-
-import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityNoInternetBinding
-import kotlin.jvm.java
-import kotlin.jvm.javaClass
+import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
+import dagger.hilt.android.AndroidEntryPoint
 
-class NoInternetActivity : BaseActivity<NoInternetViewModel, ActivityNoInternetBinding>() {
-    override fun createViewModel(): Class<NoInternetViewModel> = NoInternetViewModel::class.java
-    override fun getViewDataBinding(): ActivityNoInternetBinding = ActivityNoInternetBinding.inflate(layoutInflater)
+@AndroidEntryPoint
+class NoInternetActivity : BaseActivity<ActivityNoInternetBinding>() {
+    override fun getViewBinding(): ActivityNoInternetBinding = ActivityNoInternetBinding.inflate(layoutInflater)
 
     override fun initView() {
-        
-    }
-
-    override fun bindViewModel() {
-
         binding.tvTryAgain.tap {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 // For Android 10 and above, prompt the user to enable Wi-Fi
@@ -32,6 +26,16 @@ class NoInternetActivity : BaseActivity<NoInternetViewModel, ActivityNoInternetB
                 val wifiSettingsIntent = Intent(Settings.ACTION_WIFI_SETTINGS)
                 startActivity(wifiSettingsIntent)
             }
+        }
+    }
+
+    override fun onNetworkChanged(isConnected: Boolean) {
+        if (!isConnected) return
+        val screen = intent?.extras?.getString(Constants.ScreenKey.SCREEN)
+        if (screen == Constants.ScreenKey.SPLASH_ACTIVITY) {
+            appRouter.openSplashFresh(this)
+        } else {
+            finish()
         }
     }
 

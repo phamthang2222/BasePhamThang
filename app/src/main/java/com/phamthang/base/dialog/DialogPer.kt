@@ -5,10 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.phamthang.base.base.BaseDialogFragment
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.DialogPermissionBinding
-
-import kotlin.apply
 
 class DialogPer(
     private val onClickOke: () -> Unit

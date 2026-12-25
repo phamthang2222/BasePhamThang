@@ -7,7 +7,7 @@
     android:background="@color/color_FAFAFA">
 
     <!-- Ảnh đã có sẵn phần mờ dần ở đáy, nên luôn giữ đáy ảnh và chỉ cắt phần trên khi màn thấp -->
-    <com.phamthang.base.custome_view.BottomCropImageView
+    <com.phamthang.base.custom_view.BottomCropImageView
         android:id="@+id/imgBackGround"
         android:layout_width="match_parent"
         android:layout_height="0dp"

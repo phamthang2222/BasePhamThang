@@ -5,14 +5,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivitySetWallpaperBinding
 import com.phamthang.base.databinding.ItemSetupWallpaperBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
 import com.phamthang.base.ui.default_ui.setup.SetupActivity
 import com.phamthang.base.ui.feature.theme.loadThemeImage
 import dagger.hilt.android.AndroidEntryPoint
@@ -26,13 +27,12 @@ import kotlin.math.min
  * Không có nút bỏ qua; hình nền được đặt cho cả Màn hình chính và màn khóa.
  */
 @AndroidEntryPoint
-class SetWallpaperActivity : BaseActivity<SetWallpaperViewModel, ActivitySetWallpaperBinding>() {
+class SetWallpaperActivity : BaseActivity<ActivitySetWallpaperBinding>() {
 
+    private val viewModel: SetWallpaperViewModel by viewModels()
     private val dots = mutableListOf<View>()
 
-    override fun createViewModel(): Class<SetWallpaperViewModel> = SetWallpaperViewModel::class.java
-
-    override fun getViewDataBinding(): ActivitySetWallpaperBinding =
+    override fun getViewBinding(): ActivitySetWallpaperBinding =
         ActivitySetWallpaperBinding.inflate(layoutInflater)
 
     override fun initView() {

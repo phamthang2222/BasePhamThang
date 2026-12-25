@@ -15,12 +15,8 @@ import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
 import com.phamthang.base.R
-import com.phamthang.base.extention.setupCtaZoomAnimation
-import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
-import com.phamthang.base.ui.default_ui.permission.PermissionActivity
-import com.phamthang.base.ui.default_ui.splash.SplashActivity
-import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
-import com.phamthang.base.utils.Constants
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.setupCtaZoomAnimation
 import com.vifarmer.ads.lib.ads.banner_ads.BannerBuilder
 import com.vifarmer.ads.lib.ads.banner_ads.BannerManager
 import com.vifarmer.ads.lib.ads.collapse_banner_ads.CollapseBannerBuilder
@@ -50,7 +46,7 @@ object AdsHelper {
     }
 
     fun enableAppOpen(activity: Activity, lifecycleOwner: LifecycleOwner) {
-        if (activity !is SplashActivity) {
+        if ((activity as? AppOpenResumePolicy)?.allowAppOpenResume != false) {
             lifecycleOwner.lifecycleScope.launch {
                 delay(500L.milliseconds)
                 AppOpenManager.getInstance().enableAppResumeWithActivity(activity.javaClass)
@@ -105,7 +101,8 @@ object AdsHelper {
         adsKeyMain: String = remoteKeyMain,
         adsKeySecondary: String = adsKeyMain,
         callBack: NativeCallback? = null,
-        type: NativeType?
+        type: NativeType?,
+        enableCtaZoomAnimation: Boolean = false,
     ): NativeManager {
         val idLayoutShimmer: Int
         val idLayoutNative: Int
@@ -161,10 +158,7 @@ object AdsHelper {
             RemoteConfigHelper.getInstance().get_config_long(activity, Constants.RemoteKeys.interval_reload_native) * 1000
         )
         nativeManager.setAlwaysReloadOnResume(true)
-        if (activity is LanguageStartActivity ||
-            activity is PermissionActivity ||
-            activity is TutorialActivity
-        ) {
+        if (enableCtaZoomAnimation) {
             frAds.setupCtaZoomAnimation()
         }
 

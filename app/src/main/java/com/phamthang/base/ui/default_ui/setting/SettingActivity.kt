@@ -9,12 +9,12 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.base.CommonVM
+import com.phamthang.base.common.extension.clickWithBounce
+import com.phamthang.base.common.extension.getAppVersionName
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivitySettingBinding
 import com.phamthang.base.databinding.IncludeSettingRowBinding
-import com.phamthang.base.extention.clickWithBounce
-import com.phamthang.base.extention.getAppVersionName
-import com.phamthang.base.extention.tap
+import com.phamthang.base.platform.system.DefaultLauncherRequester
 import com.phamthang.base.ui.feature.app_library.AppLibraryActivity
 import com.phamthang.base.ui.feature.badge_notifications.BadgeNotificationsActivity
 import com.phamthang.base.ui.feature.change_app_icon.ChangeAppIconActivity
@@ -25,18 +25,15 @@ import com.phamthang.base.ui.feature.home_layout.HomeLayoutActivity
 import com.phamthang.base.ui.feature.page_transition.PageTransitionActivity
 import com.phamthang.base.ui.feature.theme.ActivityTheme
 import com.phamthang.base.ui.feature.weather.WeatherActivity
-import com.phamthang.base.utils.DefaultLauncherRequester
 import com.phamthang.launcher.platform.system.DefaultLauncherHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
+class SettingActivity : BaseActivity<ActivitySettingBinding>() {
 
     private val defaultLauncherRequester = DefaultLauncherRequester(this)
 
-    override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
-
-    override fun getViewDataBinding(): ActivitySettingBinding = ActivitySettingBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivitySettingBinding = ActivitySettingBinding.inflate(layoutInflater)
 
     override fun initView() {
         applyStatusBarInset()
@@ -45,10 +42,6 @@ class SettingActivity : BaseActivity<CommonVM, ActivitySettingBinding>(){
         bindDisplaySection()
         bindFooter()
         binding.bannerDefaultLauncher.btnExplore.tap { defaultLauncherRequester.request() }
-    }
-
-    override fun bindViewModel() {
-
     }
 
     /** Vừa đặt mặc định xong rồi quay lại thì banner tự ẩn. */

@@ -3,6 +3,7 @@ package com.phamthang.base.ui.feature.app_library
 import android.app.Dialog
 import android.content.Intent
 import android.widget.ImageView
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -11,17 +12,19 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityAppLibraryBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
 import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class AppLibraryActivity : BaseActivity<AppLibraryVM, ActivityAppLibraryBinding>() {
+class AppLibraryActivity : BaseActivity<ActivityAppLibraryBinding>() {
+
+    private val viewModel: AppLibraryVM by viewModels()
 
     private var activeDialog: Dialog? = null
     private var currentCustomFolders: List<CustomLibraryFolder> = emptyList()
@@ -31,9 +34,7 @@ class AppLibraryActivity : BaseActivity<AppLibraryVM, ActivityAppLibraryBinding>
         onAppClick = ::showChooseCategorySheet,
     )
 
-    override fun createViewModel(): Class<AppLibraryVM> = AppLibraryVM::class.java
-
-    override fun getViewDataBinding(): ActivityAppLibraryBinding =
+    override fun getViewBinding(): ActivityAppLibraryBinding =
         ActivityAppLibraryBinding.inflate(layoutInflater)
 
     override fun initView() {

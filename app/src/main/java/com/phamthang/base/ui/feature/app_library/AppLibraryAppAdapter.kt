@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.databinding.ItemAppLibraryAppBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.launcher.domain.model.app.LauncherApp
 
 class AppLibraryAppAdapter(

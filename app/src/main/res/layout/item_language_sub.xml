@@ -20,7 +20,7 @@
         android:scaleType="fitXY"
         tools:src="@drawable/flag_el_uk" />
 
-    <com.phamthang.base.custome_view.EllipsizeTextView
+    <com.phamthang.base.custom_view.EllipsizeTextView
         android:id="@+id/tv_language"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

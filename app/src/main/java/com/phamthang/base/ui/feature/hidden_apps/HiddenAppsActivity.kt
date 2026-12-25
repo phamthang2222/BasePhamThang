@@ -1,6 +1,7 @@
 package com.phamthang.base.ui.feature.hidden_apps
 
 import android.widget.ImageView
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -8,23 +9,22 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityHiddenAppsBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /** Màn Hidden apps: các app đã ẩn bằng "Hide App" trên màn Home, bấm Unhide để hiện lại. */
 @AndroidEntryPoint
-class HiddenAppsActivity : BaseActivity<HiddenAppsVM, ActivityHiddenAppsBinding>() {
+class HiddenAppsActivity : BaseActivity<ActivityHiddenAppsBinding>() {
+
+    private val viewModel: HiddenAppsVM by viewModels()
 
     private val adapter = HiddenAppsAdapter(bindIcon = ::bindIcon, onUnhide = { viewModel.unhide(it) })
 
-    override fun createViewModel(): Class<HiddenAppsVM> = HiddenAppsVM::class.java
-
-    override fun getViewDataBinding(): ActivityHiddenAppsBinding = ActivityHiddenAppsBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivityHiddenAppsBinding = ActivityHiddenAppsBinding.inflate(layoutInflater)
 
     override fun initView() {
         applySystemBarInsets()
@@ -33,10 +33,15 @@ class HiddenAppsActivity : BaseActivity<HiddenAppsVM, ActivityHiddenAppsBinding>
 
     override fun bindViewModel() {
         // Chưa đọc xong danh sách thì chưa vẽ, để không nháy dòng "chưa có app nào".
-        collectLifecycleFlow(viewModel.hiddenApps.filterNotNull()) { apps ->
-            adapter.submitList(apps)
-            binding.rvHiddenApps.isVisible = apps.isNotEmpty()
-            binding.tvEmpty.isVisible = apps.isEmpty()
+        collectLifecycleFlow(viewModel.uiState) { state ->
+            when (state) {
+                HiddenAppsUiState.Loading -> Unit
+                is HiddenAppsUiState.Ready -> {
+                    adapter.submitList(state.apps)
+                    binding.rvHiddenApps.isVisible = state.apps.isNotEmpty()
+                    binding.tvEmpty.isVisible = state.apps.isEmpty()
+                }
+            }
         }
         collectLifecycleFlow(viewModel.saveFailed) { toast(getString(R.string.app_save_failed)) }
     }

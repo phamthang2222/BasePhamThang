@@ -8,7 +8,7 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="com.phamthang.base.ui.feature.home.framgent_home.HomeFragment"
+        android:name="com.phamthang.base.ui.feature.home.fragment_home.HomeFragment"
         android:label="HomeFragment" >
         <action
             android:id="@+id/action_homeFragment_to_settingsFragment"

@@ -1,51 +1,40 @@
 package com.phamthang.base.base
 
-import android.Manifest
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
+import com.phamthang.base.R
+import com.phamthang.base.ads.AppOpenResumePolicy
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.hideNavigation
+import com.phamthang.base.custom_view.LoadingView
+import com.phamthang.base.domain.repository.AppPreferencesRepository
+import com.phamthang.base.domain.repository.AppRouter
+import com.phamthang.base.domain.repository.NetworkMonitor
+import com.phamthang.base.platform.locale.LocaleHelper
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
-import com.google.android.play.core.install.model.InstallStatus
-import com.phamthang.base.custome_view.LoadingView
-import com.phamthang.base.extention.hideNavigation
-import com.phamthang.base.extention.tap
-
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.utils.SystemUtil
-import com.phamthang.base.R
-import com.phamthang.base.share_pref.SharePrefApp
-import com.phamthang.base.ui.default_ui.no_internet.NetworkReceiver
-import com.phamthang.base.ui.default_ui.no_internet.NoInternetActivity
-import com.phamthang.base.ui.default_ui.splash.SplashActivity
-import com.phamthang.base.ui.default_ui.welcome_back.WelcomeBackActivity
-import com.phamthang.base.ui.feature.home.HomeActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
-abstract class BaseActivity<VM : ViewModel, T : ViewBinding> : AppCompatActivity() {
+abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity(), AppOpenResumePolicy {
 
-    abstract fun createViewModel(): Class<VM>
-    abstract fun getViewDataBinding(): T
+    abstract fun getViewBinding(): VB
     abstract fun initView()
-    abstract fun bindViewModel()
+    open fun bindViewModel() = Unit
 
     open fun onBackPressCustom() {
         onBackPressedCallback.isEnabled = false
@@ -65,86 +54,69 @@ abstract class BaseActivity<VM : ViewModel, T : ViewBinding> : AppCompatActivity
             }
         }
     }
-    lateinit var viewModel: VM
-    lateinit var binding: T
 
-    private val TAG = "BaseActivity"
-    private var currentApiVersion = 0
-    private var networkReceiver: NetworkReceiver? = null
+    lateinit var binding: VB
 
     private lateinit var loadingDialog: Dialog
 
     @Inject
-    lateinit var sharePrefApp: SharePrefApp
+    lateinit var appPreferences: AppPreferencesRepository
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
+
+    @Inject
+    lateinit var appRouter: AppRouter
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        SystemUtil.setLocale(this)
+        LocaleHelper.setLocale(this)
         hideNavigationBar()
 
         super.onCreate(savedInstanceState)
-        binding = getViewDataBinding()
+        binding = getViewBinding()
         setContentView(binding.root)
-        viewModel = ViewModelProvider(this)[createViewModel()]
-        setupNetworkReceiver()
+        observeNetworkState()
         initView()
         bindViewModel()
         baseView()
-
     }
 
-    private fun setupNetworkReceiver() {
-        networkReceiver = NetworkReceiver { isConnected ->
-            onNetworkChanged(isConnected)
-        }
-        val intentFilter = IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(networkReceiver, intentFilter, RECEIVER_EXPORTED)
-        } else {
-            registerReceiver(networkReceiver, intentFilter)
-        }
-    }
-
-    open fun onNetworkChanged(isConnected: Boolean) {
-        if (!isConnected) {
-            showActivityCustom(NoInternetActivity::class.java, null)
-        } else {
-            if (this is NoInternetActivity) {
-                val screen = intent?.extras?.getString(Constants.ScreenKey.SCREEN)
-                if (screen == Constants.ScreenKey.SPLASH_ACTIVITY) {
-                    val myIntent = Intent(this, SplashActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    startActivity(myIntent)
-                } else {
-                    finish()
+    private fun observeNetworkState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                networkMonitor.isConnected.collect { isConnected ->
+                    onNetworkChanged(isConnected)
                 }
             }
         }
     }
 
+    open fun onNetworkChanged(isConnected: Boolean) {
+        if (!isConnected) {
+            appRouter.openNoInternet(this)
+        }
+    }
 
     open fun showLoading() {
-        if (::loadingDialog.isInitialized.not())
-            loadingDialog = LoadingView.Companion.createDialogLoading(this)
-        if (loadingDialog.isShowing.not())
+        if (::loadingDialog.isInitialized.not()) {
+            loadingDialog = LoadingView.createDialogLoading(this)
+        }
+        if (loadingDialog.isShowing.not()) {
             loadingDialog.show()
+        }
     }
 
     open fun hideLoading() {
-        if (::loadingDialog.isInitialized && loadingDialog.isShowing)
+        if (::loadingDialog.isInitialized && loadingDialog.isShowing) {
             loadingDialog.dismiss()
+        }
     }
 
-
     override fun onDestroy() {
-        super.onDestroy()
-        networkReceiver?.let {
-            try {
-                unregisterReceiver(it)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+        if (::loadingDialog.isInitialized && loadingDialog.isShowing) {
+            loadingDialog.dismiss()
         }
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -152,8 +124,7 @@ abstract class BaseActivity<VM : ViewModel, T : ViewBinding> : AppCompatActivity
         lifecycleScope.launch {
             delay(250.milliseconds)
             if (Admob.getInstance().checkCondition(this@BaseActivity, Constants.RemoteKeys.resume_wb) &&
-                this@BaseActivity !is SplashActivity &&
-                this@BaseActivity !is WelcomeBackActivity
+                allowAppOpenResume
             ) {
                 AppOpenManager.getInstance().enableAppResumeWithActivity(javaClass)
             }
@@ -174,11 +145,10 @@ abstract class BaseActivity<VM : ViewModel, T : ViewBinding> : AppCompatActivity
         startActivity(intent)
     }
 
-
     private fun hideNavigationBar() {
         enableEdgeToEdge()
         window.hideNavigation()
-        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         this@BaseActivity.window.setFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN
@@ -193,23 +163,7 @@ abstract class BaseActivity<VM : ViewModel, T : ViewBinding> : AppCompatActivity
         }
     }
 
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (currentApiVersion >= Build.VERSION_CODES.KITKAT && hasFocus) {
-            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    or View.SYSTEM_UI_FLAG_FULLSCREEN
-                    or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-        }
-    }
-
     override fun attachBaseContext(newBase: Context?) {
-        super.attachBaseContext(newBase?.let {
-            SystemUtil.setLocale(it)
-        })
+        super.attachBaseContext(newBase?.let(LocaleHelper::setLocale))
     }
-
 }

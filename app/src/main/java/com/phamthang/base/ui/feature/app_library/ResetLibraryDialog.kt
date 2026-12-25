@@ -11,7 +11,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.phamthang.base.R
 import com.phamthang.base.databinding.DialogResetLibraryBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 
 class ResetLibraryDialog(
     private val context: Context,

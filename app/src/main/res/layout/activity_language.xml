@@ -49,7 +49,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:lineHeight="28sp" />
 
-            <com.phamthang.base.custome_view.EllipsizeTextView
+            <com.phamthang.base.custom_view.EllipsizeTextView
                 android:id="@+id/tvHeader"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

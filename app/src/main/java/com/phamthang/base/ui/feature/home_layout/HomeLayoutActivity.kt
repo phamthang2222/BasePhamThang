@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Space
+import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -15,22 +16,21 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityHomeLayoutBinding
 import com.phamthang.base.databinding.IncludeHomeLayoutGridItemBinding
 import com.phamthang.base.databinding.IncludeHomeLayoutToggleRowBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /** Màn Home layout: chọn lưới, ẩn thanh điều hướng, tự dồn icon, ẩn tên app và cỡ chữ cho màn Home của launcher. */
 @AndroidEntryPoint
-class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>() {
+class HomeLayoutActivity : BaseActivity<ActivityHomeLayoutBinding>() {
 
-    override fun createViewModel(): Class<HomeLayoutVM> = HomeLayoutVM::class.java
+    private val viewModel: HomeLayoutVM by viewModels()
 
-    override fun getViewDataBinding(): ActivityHomeLayoutBinding =
+    override fun getViewBinding(): ActivityHomeLayoutBinding =
         ActivityHomeLayoutBinding.inflate(layoutInflater)
 
     override fun initView() {
@@ -44,8 +44,11 @@ class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Chưa đọc xong tuỳ chọn đã lưu thì chưa vẽ, để không nháy giá trị mặc định.
-                viewModel.uiState.filterNotNull().collect { state ->
-                    renderState(state)
+                viewModel.uiState.collect { state ->
+                    when (state) {
+                        HomeLayoutUiState.Loading -> Unit
+                        is HomeLayoutUiState.Ready -> renderState(state)
+                    }
                 }
             }
         }
@@ -166,7 +169,7 @@ class HomeLayoutActivity : BaseActivity<HomeLayoutVM, ActivityHomeLayoutBinding>
         })
     }
 
-    private fun renderState(state: HomeLayoutUiState) {
+    private fun renderState(state: HomeLayoutUiState.Ready) {
         renderGridSelection(binding.grid4x5, state.selectedGrid == HomeGridOption.GRID_4_5)
         renderGridSelection(binding.grid4x6, state.selectedGrid == HomeGridOption.GRID_4_6)
         renderGridSelection(binding.grid4x7, state.selectedGrid == HomeGridOption.GRID_4_7)

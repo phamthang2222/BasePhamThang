@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.badge_notifications
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
@@ -11,11 +12,11 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityAppBadgeDetailBinding
 import com.phamthang.base.databinding.IncludeBadgeCategoryRowBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.badge.AppBadgeConfig
 import com.phamthang.launcher.domain.model.badge.NotificationBucket
 import com.phamthang.launcher.domain.model.app.LauncherApp
@@ -24,11 +25,11 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class AppBadgeDetailActivity :
-    BaseActivity<AppBadgeDetailVM, ActivityAppBadgeDetailBinding>() {
+    BaseActivity<ActivityAppBadgeDetailBinding>() {
 
-    override fun createViewModel(): Class<AppBadgeDetailVM> = AppBadgeDetailVM::class.java
+    private val viewModel: AppBadgeDetailVM by viewModels()
 
-    override fun getViewDataBinding(): ActivityAppBadgeDetailBinding =
+    override fun getViewBinding(): ActivityAppBadgeDetailBinding =
         ActivityAppBadgeDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

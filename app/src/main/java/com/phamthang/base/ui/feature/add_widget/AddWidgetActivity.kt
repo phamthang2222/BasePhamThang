@@ -3,6 +3,7 @@ package com.phamthang.base.ui.feature.add_widget
 import android.content.Intent
 import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -10,8 +11,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityAddWidgetBinding
-import com.phamthang.base.extention.tap
 import com.phamthang.launcher.domain.model.home.WidgetKind
 import com.phamthang.launcher.domain.model.home.WidgetSize
 import com.phamthang.launcher.presentation.home.homewidget.HomeWidgetViews
@@ -20,7 +21,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class AddWidgetActivity : BaseActivity<AddWidgetVM, ActivityAddWidgetBinding>() {
+class AddWidgetActivity : BaseActivity<ActivityAddWidgetBinding>() {
+
+    private val viewModel: AddWidgetVM by viewModels()
 
     private var lastSnapshot: WidgetSnapshot? = null
 
@@ -32,9 +35,7 @@ class AddWidgetActivity : BaseActivity<AddWidgetVM, ActivityAddWidgetBinding>() 
         }
     }
 
-    override fun createViewModel(): Class<AddWidgetVM> = AddWidgetVM::class.java
-
-    override fun getViewDataBinding(): ActivityAddWidgetBinding =
+    override fun getViewBinding(): ActivityAddWidgetBinding =
         ActivityAddWidgetBinding.inflate(layoutInflater)
 
     override fun initView() {

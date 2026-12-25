@@ -26,10 +26,10 @@ class HomeLayoutVM @Inject constructor(
     private val layoutRepository: HomeLayoutRepository
 ) : ViewModel() {
 
-    /** Tuỳ chọn đang dùng; null khi chưa đọc xong. */
-    val uiState: StateFlow<HomeLayoutUiState?> = settingsRepository.settings
-        .map { it.toUiState() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Tuỳ chọn đang dùng; [HomeLayoutUiState.Loading] khi chưa đọc xong. */
+    val uiState: StateFlow<HomeLayoutUiState> = settingsRepository.settings
+        .map<LauncherSettings, HomeLayoutUiState> { it.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HomeLayoutUiState.Loading)
 
     private val _saveFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 

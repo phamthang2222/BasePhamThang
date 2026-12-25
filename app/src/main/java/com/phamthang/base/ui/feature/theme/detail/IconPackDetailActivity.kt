@@ -1,6 +1,7 @@
 package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -11,9 +12,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityIconPackDetailBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewAdapter
 import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
@@ -22,14 +23,14 @@ import kotlinx.coroutines.launch
 
 /** Icon Pack preview screen showing every icon of the pack with fallback note and direct Apply button. */
 @AndroidEntryPoint
-class IconPackDetailActivity : BaseActivity<IconPackDetailVM, ActivityIconPackDetailBinding>() {
+class IconPackDetailActivity : BaseActivity<ActivityIconPackDetailBinding>() {
+
+    private val viewModel: IconPackDetailVM by viewModels()
 
     private val iconAdapter = IconPreviewAdapter()
     private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
-    override fun createViewModel(): Class<IconPackDetailVM> = IconPackDetailVM::class.java
-
-    override fun getViewDataBinding(): ActivityIconPackDetailBinding =
+    override fun getViewBinding(): ActivityIconPackDetailBinding =
         ActivityIconPackDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemThemeWidgetPreviewBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.ui.feature.theme.showThemeWidget
 import com.phamthang.base.ui.feature.theme.widgetKinds
 import com.phamthang.launcher.domain.model.home.WidgetKind

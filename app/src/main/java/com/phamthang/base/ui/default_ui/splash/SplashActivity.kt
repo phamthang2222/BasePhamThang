@@ -16,18 +16,18 @@ import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
 import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
-import com.google.android.play.core.appupdate.AppUpdateManager
-import com.google.android.play.core.install.InstallStateUpdatedListener
-import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.utils.Constants
 import com.phamthang.base.R
+import com.phamthang.base.ads.OnboardingAdCache
+import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.Constants
 import com.phamthang.base.databinding.ActivitySplashBinding
+import com.phamthang.base.ui.default_ui.DefaultUiEntryPoint
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
-import com.phamthang.base.ui.default_ui.no_internet.NoInternetActivity
 import com.phamthang.base.ui.default_ui.welcome_back.WelcomeBackActivity
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.callback.BannerCallback
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -35,7 +35,14 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
-class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
+class SplashActivity : BaseActivity<ActivitySplashBinding>() {
+    override val allowAppOpenResume: Boolean = false
+
+    private val onboardingAdCache: OnboardingAdCache by lazy {
+        EntryPointAccessors.fromApplication(applicationContext, DefaultUiEntryPoint::class.java)
+            .onboardingAdCache()
+    }
+
     private val TAG = "SplashActivity"
     private var jsonIdAdsDefault = ""
     private var isHandleAsyncSplash = false
@@ -45,15 +52,6 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     private var wasJobRunning = false
     private var timeStart = 0
 
-    companion object {
-        var isShowSplashAds = false
-        var isCloseSplashAds = false
-        var nativeLanguageMainPreload: NativeAd? = null
-        var nativeLanguageClickPreload: NativeAd? = null
-        var isShowNativeLanguagePreloadAtSplash = false
-        var isShowNativeLanguageClickPreloadAtSplash = false
-    }
-
     private val openCallback = object : AppOpenCallback() {
         override fun onNextAction() {
             super.onNextAction()
@@ -62,7 +60,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
 
         override fun onAdShowedFullScreenContent() {
             super.onAdShowedFullScreenContent()
-            isShowSplashAds = true
+            onboardingAdCache.isShowSplashAds = true
         }
 
         override fun onAdImpression() {
@@ -72,12 +70,12 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
 
         override fun onAdDismissedFullScreenContent() {
             super.onAdDismissedFullScreenContent()
-            isCloseSplashAds = true
+            onboardingAdCache.isCloseSplashAds = true
         }
 
         override fun onAdFailedToShowFullScreenContent() {
             super.onAdFailedToShowFullScreenContent()
-            isCloseSplashAds = true
+            onboardingAdCache.isCloseSplashAds = true
         }
     }
 
@@ -89,7 +87,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
 
         override fun onAdShowedFullScreenContent() {
             super.onAdShowedFullScreenContent()
-            isShowSplashAds = true
+            onboardingAdCache.isShowSplashAds = true
         }
 
         override fun onAdImpression() {
@@ -99,17 +97,16 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
 
         override fun onAdDismissedFullScreenContent() {
             super.onAdDismissedFullScreenContent()
-            isCloseSplashAds = true
+            onboardingAdCache.isCloseSplashAds = true
         }
 
         override fun onAdFailedToShowFullScreenContent() {
             super.onAdFailedToShowFullScreenContent()
-            isCloseSplashAds = true
+            onboardingAdCache.isCloseSplashAds = true
         }
     }
 
-    override fun createViewModel(): Class<SplashVM> = SplashVM::class.java
-    override fun getViewDataBinding(): ActivitySplashBinding = ActivitySplashBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivitySplashBinding = ActivitySplashBinding.inflate(layoutInflater)
 
     override fun initView() {
         if (!isTaskRoot
@@ -121,8 +118,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
         }
         enableEdgeToEdge()
         AsyncSplash.getInstance().setTimeSplashCheck()
-        isShowSplashAds = false
-        isCloseSplashAds = false
+        onboardingAdCache.resetSplashSession()
 
         EventTrackingHelper.logEvent(this, Constants.TrackingKeys.splash_open)
         countOpenSplash = RemoteConfigHelper.getInstance().get_config_long(this, "countOpenSplash") + 1
@@ -133,14 +129,17 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
         RemoteConfigHelper.getInstance().set_config_long_commit(this, "countOpenSplash", countOpenSplash)
         RemoteConfigHelper.getInstance().set_config_commit(this, "isLogEventLanguageFO", false)
 
-
-
         if (NetworkUtil.isNetworkActive(this)) {
             handleAsyncSplashJustOnce()
         } else {
-            val bundle = Bundle()
-            bundle.putString(Constants.ScreenKey.SCREEN, Constants.ScreenKey.SPLASH_ACTIVITY)
-            showActivity(NoInternetActivity::class.java, bundle)
+            appRouter.openNoInternet(this, fromSplash = true)
+            finish()
+        }
+    }
+
+    override fun onNetworkChanged(isConnected: Boolean) {
+        if (!isConnected && !isFinishing) {
+            appRouter.openNoInternet(this, fromSplash = true)
             finish()
         }
     }
@@ -174,10 +173,6 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
         }
     }
 
-    override fun bindViewModel() {
-
-    }
-
     override fun onBackPressCustom() {
 
     }
@@ -189,12 +184,12 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
             object : NativeCallback() {
                 override fun onNativeAdLoaded(nativeAd: NativeAd?) {
                     super.onNativeAdLoaded(nativeAd)
-                    nativeLanguageMainPreload = nativeAd
+                    onboardingAdCache.setNativeLanguageMainPreload(nativeAd)
                 }
 
                 override fun onAdImpression() {
                     super.onAdImpression()
-                    isShowNativeLanguagePreloadAtSplash = true
+                    onboardingAdCache.isShowNativeLanguagePreloadAtSplash = true
                 }
             }, Constants.RemoteKeys.native_language
         )
@@ -229,23 +224,6 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
             Constants.RemoteKeys.banner_setting
         )
     }
-    private fun preloadANativeClickLanguage() {
-        Admob.getInstance().loadNativeAds(
-            this,
-            AdmobApi.getInstance().getListIDByName(Constants.AdsKey.native_click),
-            object : NativeCallback() {
-                override fun onNativeAdLoaded(nativeAd: NativeAd?) {
-                    super.onNativeAdLoaded(nativeAd)
-                    nativeLanguageClickPreload = nativeAd
-                }
-
-                override fun onAdImpression() {
-                    super.onAdImpression()
-                    isShowNativeLanguageClickPreloadAtSplash = true
-                }
-            }, Constants.RemoteKeys.native_click
-        )
-    }
 
     private fun startNextAct() {
         progressJob?.cancel()
@@ -260,7 +238,7 @@ class SplashActivity : BaseActivity<SplashVM, ActivitySplashBinding>() {
     override fun onResume() {
         super.onResume()
         AsyncSplash.getInstance().checkShowSplashWhenFail()
-        if (wasJobRunning || progressJob == null || !progressJob!!.isActive) {
+        if (wasJobRunning || progressJob?.isActive != true) {
             startProgress(timeStart) {
                 startNextAct()
             }

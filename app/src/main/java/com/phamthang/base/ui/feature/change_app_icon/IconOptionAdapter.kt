@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemAppIconOptionBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.ui.feature.theme.loadThemeImage
 
 data class IconOptionRow(val option: IconOption, val isSelected: Boolean)

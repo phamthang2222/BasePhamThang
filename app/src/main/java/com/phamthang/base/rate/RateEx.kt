@@ -3,11 +3,11 @@ package com.phamthang.base.rate
 import android.app.Activity
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.play.core.review.ReviewManagerFactory
-import com.phamthang.base.extention.logDebug
-import com.phamthang.base.share_pref.SharePrefApp
+import com.phamthang.base.common.extension.logDebug
+import com.phamthang.base.domain.repository.AppPreferencesRepository
 
 fun Activity.showRate(
-    sharePrefApp: SharePrefApp,
+    appPreferences: AppPreferencesRepository,
     onSuccess: () -> Unit,
     onDismiss: () -> Unit,
 ){
@@ -22,7 +22,7 @@ fun Activity.showRate(
                     flow.addOnSuccessListener(OnSuccessListener { result: Void? ->
 
                     })
-                    sharePrefApp.isRated = true
+                    appPreferences.isRated = true
                     logDebug(tagSpecial = "showRatingDialog", message = "send")
                     onSuccess()
                 }
@@ -30,7 +30,7 @@ fun Activity.showRate(
         }
 
         override fun rating(rate: Float) {
-            sharePrefApp.isRated = true
+            appPreferences.isRated = true
             onSuccess()
             logDebug(tagSpecial = "showRatingDialog", message = "rating")
         }

@@ -9,15 +9,15 @@ import androidx.fragment.app.FragmentManager
 import androidx.viewbinding.ViewBinding
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.phamthang.base.utils.SystemUtil
 import com.phamthang.base.R
-import com.phamthang.base.extention.logError
+import com.phamthang.base.common.extension.logError
+import com.phamthang.base.platform.locale.LocaleHelper
 
 
 abstract class BaseBottomSheetFragment<VB : ViewBinding>(private val isCancel: Boolean = true) : BottomSheetDialogFragment() {
 
     private var _binding: VB? = null
-    protected val binding get() = _binding!!
+    protected val binding get() = _binding ?: error("Binding is only valid between onCreateView and onDestroyView")
 
     protected abstract fun initView()
     protected abstract fun setViewBinding(inflater: LayoutInflater, container: ViewGroup?): VB
@@ -27,7 +27,7 @@ abstract class BaseBottomSheetFragment<VB : ViewBinding>(private val isCancel: B
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        activity?.let { SystemUtil.setLocale(it) }
+        activity?.let { LocaleHelper.setLocale(it) }
         _binding = setViewBinding(inflater, container)
         isCancelable = isCancel
         return binding.root
@@ -60,7 +60,6 @@ abstract class BaseBottomSheetFragment<VB : ViewBinding>(private val isCancel: B
 
     override fun onDetach() {
         dialog?.dismiss()
-        dismiss()
         super.onDetach()
     }
 

@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.app_library
 
 import android.app.Dialog
 import android.widget.ImageView
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -9,10 +10,10 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityManageLibraryBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.library.BUILT_IN_FOLDER_CATEGORIES
 import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
 import com.phamthang.launcher.domain.model.app.LauncherApp
@@ -20,7 +21,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class ManageLibraryActivity : BaseActivity<ManageLibraryVM, ActivityManageLibraryBinding>() {
+class ManageLibraryActivity : BaseActivity<ActivityManageLibraryBinding>() {
+
+    private val viewModel: ManageLibraryVM by viewModels()
 
     private var activeSheet: Dialog? = null
     private var activeModal: Dialog? = null
@@ -31,9 +34,7 @@ class ManageLibraryActivity : BaseActivity<ManageLibraryVM, ActivityManageLibrar
         onFolderClick = ::showFolderAppsSheet,
     )
 
-    override fun createViewModel(): Class<ManageLibraryVM> = ManageLibraryVM::class.java
-
-    override fun getViewDataBinding(): ActivityManageLibraryBinding =
+    override fun getViewBinding(): ActivityManageLibraryBinding =
         ActivityManageLibraryBinding.inflate(layoutInflater)
 
     override fun initView() {

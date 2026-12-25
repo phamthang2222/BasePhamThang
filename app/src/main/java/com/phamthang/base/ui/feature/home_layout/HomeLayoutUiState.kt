@@ -23,17 +23,20 @@ enum class HomeGridOption(val rows: Int, val columns: Int = 4) {
  *
  * @property selectedGrid lưới đang dùng; null khi launcher dùng lưới 5 cột, lúc đó không ô nào được đánh dấu.
  */
-data class HomeLayoutUiState(
-    val selectedGrid: HomeGridOption?,
-    val hideNavigation: Boolean,
-    val autoArrange: Boolean,
-    val hideAppName: Boolean,
-    val flexibleTextSize: Boolean,
-    val textSizePercent: Int
-)
+sealed interface HomeLayoutUiState {
+    data object Loading : HomeLayoutUiState
+    data class Ready(
+        val selectedGrid: HomeGridOption?,
+        val hideNavigation: Boolean,
+        val autoArrange: Boolean,
+        val hideAppName: Boolean,
+        val flexibleTextSize: Boolean,
+        val textSizePercent: Int
+    ) : HomeLayoutUiState
+}
 
 /** Đổi cài đặt của launcher thành trạng thái để vẽ. */
-fun LauncherSettings.toUiState() = HomeLayoutUiState(
+fun LauncherSettings.toUiState(): HomeLayoutUiState.Ready = HomeLayoutUiState.Ready(
     selectedGrid = HomeGridOption.from(grid),
     hideNavigation = hideNavigation,
     autoArrange = autoArrange,

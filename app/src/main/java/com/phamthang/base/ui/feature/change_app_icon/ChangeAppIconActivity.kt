@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.change_app_icon
 
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -10,10 +11,10 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityChangeAppIconBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeToastHelper
 import com.phamthang.base.ui.feature.theme.dialog.ResetIconDialog
 import com.phamthang.launcher.domain.model.app.LauncherApp
@@ -23,7 +24,9 @@ import kotlinx.coroutines.launch
 
 /** Bước 1 của luồng đổi icon: chọn app cần đổi, hoặc trả mọi app về icon gốc. */
 @AndroidEntryPoint
-class ChangeAppIconActivity : BaseActivity<ChangeAppIconVM, ActivityChangeAppIconBinding>() {
+class ChangeAppIconActivity : BaseActivity<ActivityChangeAppIconBinding>() {
+
+    private val viewModel: ChangeAppIconVM by viewModels()
 
     private val adapter = ChangeAppIconAdapter(bindIcon = ::bindIcon, onAppClick = ::openChooser)
     private val toastHelper by lazy { ThemeToastHelper(this) }
@@ -36,9 +39,7 @@ class ChangeAppIconActivity : BaseActivity<ChangeAppIconVM, ActivityChangeAppIco
             if (result.resultCode == RESULT_OK) toastHelper.showApplied()
         }
 
-    override fun createViewModel(): Class<ChangeAppIconVM> = ChangeAppIconVM::class.java
-
-    override fun getViewDataBinding(): ActivityChangeAppIconBinding =
+    override fun getViewBinding(): ActivityChangeAppIconBinding =
         ActivityChangeAppIconBinding.inflate(layoutInflater)
 
     override fun initView() {

@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -14,9 +15,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityThemeDetailBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.detail.adapter.IconPreviewAdapter
 import com.phamthang.base.ui.feature.theme.detail.adapter.WidgetPreviewAdapter
@@ -31,7 +32,9 @@ import kotlinx.coroutines.launch
  * Steps the theme has no data for are skipped.
  */
 @AndroidEntryPoint
-class ThemeDetailActivity : BaseActivity<ThemeDetailVM, ActivityThemeDetailBinding>() {
+class ThemeDetailActivity : BaseActivity<ActivityThemeDetailBinding>() {
+
+    private val viewModel: ThemeDetailVM by viewModels()
 
     private val iconAdapter = IconPreviewAdapter()
     private val widgetAdapter = WidgetPreviewAdapter { viewModel.applyWidgets(it.kinds) }
@@ -40,9 +43,7 @@ class ThemeDetailActivity : BaseActivity<ThemeDetailVM, ActivityThemeDetailBindi
     private var loadedWallpaperUrl: String? = null
     private var hasReportedApplied = false
 
-    override fun createViewModel(): Class<ThemeDetailVM> = ThemeDetailVM::class.java
-
-    override fun getViewDataBinding(): ActivityThemeDetailBinding =
+    override fun getViewBinding(): ActivityThemeDetailBinding =
         ActivityThemeDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

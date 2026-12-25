@@ -1,14 +1,13 @@
 package com.phamthang.base.ui.feature.weather
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phamthang.base.extention.logDebug
-import com.phamthang.base.extention.logError
-import com.phamthang.base.model.WeatherThumbnail
-import com.phamthang.base.repository.WeatherThumbnailRepository
+import com.phamthang.base.domain.logic.WeatherThumbnailMatcher
+import com.phamthang.base.domain.model.WeatherThumbnail
+import com.phamthang.base.domain.repository.WeatherThumbnailRepository
 import com.phamthang.launcher.domain.repository.WeatherDetailRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,10 +21,11 @@ class WeatherVM @Inject constructor(
     private val thumbnailRepository: WeatherThumbnailRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(WeatherUiState())
+    private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.NoPermission)
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
-    private var thumbnails: List<WeatherThumbnail> = emptyList()
+    private val thumbnails = MutableStateFlow<List<WeatherThumbnail>>(emptyList())
+    private var thumbnailLoadJob: Job? = null
 
     init {
         loadThumbnails()
@@ -33,21 +33,31 @@ class WeatherVM @Inject constructor(
 
     fun checkPermissionAndLoad() {
         if (!repository.hasLocationPermission()) {
-            _uiState.value = WeatherUiState.noPermission()
+            _uiState.value = WeatherUiState.NoPermission
             return
         }
         viewModelScope.launch {
-            _uiState.update { it.copy(hasLocationPermission = true, isLoading = true) }
-            val cached = repository.loadCached()
-            if (cached != null) {
-                _uiState.update {
-                    it.copy(
-                        report = cached,
-                        heroBackgroundUrl = WeatherThumbnailMatcher.matchUrl(cached, thumbnails),
-                    )
+            _uiState.update { state ->
+                if (state is WeatherUiState.Ready) {
+                    state.copy(isLoading = true)
+                } else {
+                    WeatherUiState.Ready(isLoading = true)
                 }
             }
-            if (thumbnails.isEmpty()) {
+            val cached = repository.loadCached()
+            if (cached != null) {
+                _uiState.update { state ->
+                    if (state is WeatherUiState.Ready) {
+                        state.copy(
+                            report = cached,
+                            heroBackgroundUrl = WeatherThumbnailMatcher.matchUrl(cached, thumbnails.value),
+                        )
+                    } else {
+                        state
+                    }
+                }
+            }
+            if (thumbnails.value.isEmpty()) {
                 loadThumbnails()
             }
             fetchWeatherInternal()
@@ -58,21 +68,28 @@ class WeatherVM @Inject constructor(
         if (granted) {
             refresh(force = true)
         } else {
-            _uiState.value = WeatherUiState.noPermission()
+            _uiState.value = WeatherUiState.NoPermission
         }
     }
 
     fun refresh(force: Boolean = true) {
         if (!repository.hasLocationPermission()) {
-            _uiState.value = WeatherUiState.noPermission()
+            _uiState.value = WeatherUiState.NoPermission
             return
         }
-        if (!force && _uiState.value.report != null) {
+        val current = _uiState.value
+        if (!force && current is WeatherUiState.Ready && current.report != null) {
             return
         }
         viewModelScope.launch {
-            _uiState.update { it.copy(hasLocationPermission = true, isLoading = true) }
-            if (thumbnails.isEmpty()) {
+            _uiState.update { state ->
+                if (state is WeatherUiState.Ready) {
+                    state.copy(isLoading = true)
+                } else {
+                    WeatherUiState.Ready(isLoading = true)
+                }
+            }
+            if (thumbnails.value.isEmpty()) {
                 loadThumbnails()
             }
             fetchWeatherInternal()
@@ -80,20 +97,20 @@ class WeatherVM @Inject constructor(
     }
 
     private fun loadThumbnails() {
-        viewModelScope.launch {
+        if (thumbnailLoadJob?.isActive == true) return
+        thumbnailLoadJob = viewModelScope.launch {
             thumbnailRepository.getThumbnails().onSuccess { list ->
-                logDebug("loadThumbnails","list: $list")
-                thumbnails = list
+                thumbnails.value = list
                 _uiState.update { state ->
-                    val matchedUrl = state.report?.let {
-                        WeatherThumbnailMatcher.matchUrl(it, list)
+                    if (state is WeatherUiState.Ready) {
+                        val matchedUrl = state.report?.let {
+                            WeatherThumbnailMatcher.matchUrl(it, list)
+                        }
+                        state.copy(heroBackgroundUrl = matchedUrl)
+                    } else {
+                        state
                     }
-                    Log.d(TAG_HERO_BG, "Thumbnails loaded count=${list.size}, condition=${state.report?.condition}, matchedUrl=$matchedUrl")
-                    state.copy(heroBackgroundUrl = matchedUrl)
                 }
-            }.onFailure { error ->
-                logError("loadThumbnails","ERROR")
-                Log.e(TAG_HERO_BG, "loadThumbnails failed", error)
             }
         }
     }
@@ -102,25 +119,29 @@ class WeatherVM @Inject constructor(
         repository.fetchCurrentLocationWeather()
             .onSuccess { report ->
                 _uiState.update { state ->
-                    val nextReport = report ?: state.report
-                    val matchedUrl = nextReport?.let {
-                        WeatherThumbnailMatcher.matchUrl(it, thumbnails)
+                    if (state is WeatherUiState.Ready) {
+                        val nextReport = report ?: state.report
+                        val matchedUrl = nextReport?.let {
+                            WeatherThumbnailMatcher.matchUrl(it, thumbnails.value)
+                        }
+                        state.copy(
+                            isLoading = false,
+                            report = nextReport,
+                            heroBackgroundUrl = matchedUrl,
+                        )
+                    } else {
+                        state
                     }
-                    Log.d(TAG_HERO_BG, "Weather fetched condition=${nextReport?.condition}, thumbnails=${thumbnails.size}, matchedUrl=$matchedUrl")
-                    state.copy(
-                        isLoading = false,
-                        report = nextReport,
-                        heroBackgroundUrl = matchedUrl,
-                    )
                 }
             }
-            .onFailure { error ->
-                Log.e(TAG_HERO_BG, "fetchWeatherInternal failed", error)
-                _uiState.update { it.copy(isLoading = false) }
+            .onFailure {
+                _uiState.update { state ->
+                    if (state is WeatherUiState.Ready) {
+                        state.copy(isLoading = false)
+                    } else {
+                        state
+                    }
+                }
             }
-    }
-
-    private companion object {
-        const val TAG_HERO_BG = "WeatherHeroBg"
     }
 }

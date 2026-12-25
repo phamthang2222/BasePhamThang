@@ -3,22 +3,25 @@ package com.phamthang.base.ui.feature.badge_notifications
 import android.content.Intent
 import android.provider.Settings
 import android.widget.ImageView
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityBadgeNotificationsBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
 import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class BadgeNotificationsActivity :
-    BaseActivity<BadgeNotificationsVM, ActivityBadgeNotificationsBinding>() {
+    BaseActivity<ActivityBadgeNotificationsBinding>() {
+
+    private val viewModel: BadgeNotificationsVM by viewModels()
 
     private val allowedAdapter = BadgeAppAdapter(
         bindIcon = ::bindIcon,
@@ -30,9 +33,7 @@ class BadgeNotificationsActivity :
         onAppClick = ::openAppDetail,
     )
 
-    override fun createViewModel(): Class<BadgeNotificationsVM> = BadgeNotificationsVM::class.java
-
-    override fun getViewDataBinding(): ActivityBadgeNotificationsBinding =
+    override fun getViewBinding(): ActivityBadgeNotificationsBinding =
         ActivityBadgeNotificationsBinding.inflate(layoutInflater)
 
     override fun initView() {

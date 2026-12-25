@@ -1,13 +1,14 @@
 package com.phamthang.base.ui.default_ui.setup
 
 import android.view.View
+import androidx.activity.viewModels
 import androidx.core.view.doOnLayout
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivitySetupBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.launcher.ui.LauncherActivity
 import com.phamthang.launcher.presentation.motion.LauncherMotion
+import com.phamthang.launcher.ui.LauncherActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -16,13 +17,12 @@ import dagger.hilt.android.AndroidEntryPoint
  * Hiện ở lần cài đặt đầu tiên, và mỗi lần mở app khi app chưa là launcher mặc định.
  */
 @AndroidEntryPoint
-class SetupActivity : BaseActivity<SetupViewModel, ActivitySetupBinding>() {
+class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
+    private val viewModel: SetupViewModel by viewModels()
     private var buttonShown = false
 
-    override fun createViewModel(): Class<SetupViewModel> = SetupViewModel::class.java
-
-    override fun getViewDataBinding(): ActivitySetupBinding = ActivitySetupBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivitySetupBinding = ActivitySetupBinding.inflate(layoutInflater)
 
     override fun initView() {
         animateHello()
@@ -67,8 +67,8 @@ class SetupActivity : BaseActivity<SetupViewModel, ActivitySetupBinding>() {
     }
 
     private fun openLauncher() {
-        sharePrefApp.isLauncherSetupDone = true
-        sharePrefApp.isFirstOpenApp = false
+        appPreferences.isLauncherSetupDone = true
+        appPreferences.isFirstOpenApp = false
         showActivity(LauncherActivity::class.java, null)
         finishAffinity()
     }

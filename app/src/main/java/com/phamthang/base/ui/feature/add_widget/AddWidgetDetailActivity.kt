@@ -3,6 +3,7 @@ package com.phamthang.base.ui.feature.add_widget
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -12,9 +13,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityAddWidgetDetailBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.home.WidgetKind
 import com.phamthang.launcher.domain.model.home.WidgetSize
 import com.phamthang.launcher.presentation.home.homewidget.HomeWidgetViews
@@ -24,7 +25,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
-class AddWidgetDetailActivity : BaseActivity<AddWidgetDetailVM, ActivityAddWidgetDetailBinding>() {
+class AddWidgetDetailActivity : BaseActivity<ActivityAddWidgetDetailBinding>() {
+
+    private val viewModel: AddWidgetDetailVM by viewModels()
 
     private val pagerAdapter = WidgetVariantPagerAdapter()
     private var renderedKind: WidgetKind? = null
@@ -37,9 +40,7 @@ class AddWidgetDetailActivity : BaseActivity<AddWidgetDetailVM, ActivityAddWidge
         }
     }
 
-    override fun createViewModel(): Class<AddWidgetDetailVM> = AddWidgetDetailVM::class.java
-
-    override fun getViewDataBinding(): ActivityAddWidgetDetailBinding =
+    override fun getViewBinding(): ActivityAddWidgetDetailBinding =
         ActivityAddWidgetDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

@@ -3,7 +3,6 @@ package com.phamthang.base
 import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ui.default_ui.splash.SplashActivity
 import com.phamthang.launcher.ui.LauncherActivity
-import com.vifarmer.ads.lib.BuildConfig
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.vifarmer.ads.lib.application.AdsApplication

@@ -7,9 +7,9 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.provider.Settings
-import android.util.Log
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -30,10 +30,10 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityWeatherBinding
 import com.phamthang.base.databinding.IncludeWeatherAqiItemBinding
 import com.phamthang.base.databinding.IncludeWeatherMetricCardBinding
-import com.phamthang.base.extention.tap
 import com.phamthang.launcher.domain.model.weather.AirQualityReport
 import com.phamthang.launcher.domain.model.weather.WeatherCondition
 import com.phamthang.launcher.domain.model.weather.WeatherDetailReport
@@ -46,7 +46,9 @@ import java.util.TimeZone
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
-class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
+class WeatherActivity : BaseActivity<ActivityWeatherBinding>() {
+
+    private val viewModel: WeatherVM by viewModels()
 
     private val hourlyAdapter = WeatherHourlyAdapter()
     private val dailyAdapter = WeatherDailyAdapter()
@@ -61,9 +63,7 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
         viewModel.onPermissionResult(granted)
     }
 
-    override fun createViewModel(): Class<WeatherVM> = WeatherVM::class.java
-
-    override fun getViewDataBinding(): ActivityWeatherBinding =
+    override fun getViewBinding(): ActivityWeatherBinding =
         ActivityWeatherBinding.inflate(layoutInflater)
 
     override fun initView() {
@@ -169,21 +169,27 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
     }
 
     private fun renderState(state: WeatherUiState) {
-        binding.swipeRefresh.isRefreshing = state.isLoading
-        updateHeroBackground(state.heroBackgroundUrl)
         val placeholder = getString(R.string.weather_placeholder)
-        val report = state.report
-
-        if (!state.hasLocationPermission || report == null) {
-            renderEmptyState(state.hasLocationPermission, placeholder)
-            return
+        when (state) {
+            WeatherUiState.NoPermission -> {
+                binding.swipeRefresh.isRefreshing = false
+                updateHeroBackground(null)
+                renderEmptyState(hasPermission = false, placeholder = placeholder)
+            }
+            is WeatherUiState.Ready -> {
+                binding.swipeRefresh.isRefreshing = state.isLoading
+                updateHeroBackground(state.heroBackgroundUrl)
+                val report = state.report
+                if (report == null) {
+                    renderEmptyState(hasPermission = true, placeholder = placeholder)
+                } else {
+                    renderReport(report, placeholder)
+                }
+            }
         }
-
-        renderReport(report, placeholder)
     }
 
     private fun updateHeroBackground(url: String?) {
-        Log.d(TAG_HERO_BG, "updateHeroBackground url=$url w=${binding.ivHeroBackground.width} h=${binding.ivHeroBackground.height} vis=${binding.ivHeroBackground.visibility}")
         if (url.isNullOrBlank()) {
             loadedHeroBgUrl = null
             Glide.with(this).clear(binding.ivHeroBackground)
@@ -191,7 +197,6 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
             return
         }
         if (url == loadedHeroBgUrl && binding.ivHeroBackground.isVisible) {
-            Log.d(TAG_HERO_BG, "skip already loaded url=$url")
             return
         }
         loadedHeroBgUrl = url
@@ -206,8 +211,6 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
                     target: Target<Drawable>,
                     isFirstResource: Boolean,
                 ): Boolean {
-                    Log.e(TAG_HERO_BG, "Glide onLoadFailed url=$url", e)
-                    e?.logRootCauses(TAG_HERO_BG)
                     showFallbackHeroBackground()
                     return false
                 }
@@ -219,7 +222,6 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
                     dataSource: DataSource,
                     isFirstResource: Boolean,
                 ): Boolean {
-                    Log.d(TAG_HERO_BG, "Glide onResourceReady url=$url source=$dataSource")
                     binding.ivHeroBackground.visibility = View.VISIBLE
                     return false
                 }
@@ -229,10 +231,6 @@ class WeatherActivity : BaseActivity<WeatherVM, ActivityWeatherBinding>() {
 
     private fun showFallbackHeroBackground() {
         binding.ivHeroBackground.visibility = View.INVISIBLE
-    }
-
-    private companion object {
-        const val TAG_HERO_BG = "WeatherHeroBg"
     }
 
     private fun renderEmptyState(hasPermission: Boolean, placeholder: String) {

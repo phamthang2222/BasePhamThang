@@ -1,22 +1,17 @@
 package com.phamthang.base.ui.feature.home
 
-import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.phamthang.base.R
-import com.phamthang.base.repository.WallpaperRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeVM @Inject constructor(
-    @ApplicationContext context: Context,
-) : ViewModel() {
-    private val _selectedNav = MutableLiveData(R.id.homeFragment)
-    val selectedNav: LiveData<Int> = _selectedNav
-
+class HomeVM @Inject constructor() : ViewModel() {
+    private val _selectedNav = MutableStateFlow(R.id.homeFragment)
+    val selectedNav: StateFlow<Int> = _selectedNav.asStateFlow()
 
     fun setNavigation(destination: Int) {
         if (_selectedNav.value != destination) {

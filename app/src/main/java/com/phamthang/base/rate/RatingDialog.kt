@@ -13,9 +13,9 @@ import android.widget.RatingBar.OnRatingBarChangeListener
 import android.widget.TextView
 import android.widget.Toast
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
-import com.phamthang.base.extention.setEnableState
-import com.phamthang.base.utils.Constants
 import com.phamthang.base.R
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.setEnableState
 
 @SuppressLint("StringFormatInvalid")
 class RatingDialog(private val context: Context) : Dialog(context, R.style.CustomAlertDialog) {
@@ -31,11 +31,13 @@ class RatingDialog(private val context: Context) : Dialog(context, R.style.Custo
 
     init {
         setContentView(R.layout.dialog_rating_app)
-        val attributes = window!!.attributes
-        attributes.width = WindowManager.LayoutParams.MATCH_PARENT
-        attributes.height = WindowManager.LayoutParams.WRAP_CONTENT
-        window!!.attributes = attributes
-        window!!.setSoftInputMode(16)
+        window?.let { w ->
+            val attributes = w.attributes
+            attributes.width = WindowManager.LayoutParams.MATCH_PARENT
+            attributes.height = WindowManager.LayoutParams.WRAP_CONTENT
+            w.attributes = attributes
+            w.setSoftInputMode(16)
+        }
         tvTitle = findViewById<View>(R.id.tvTitle) as TextView
         tvContent = findViewById<View>(R.id.tvContent) as TextView
         rtb = findViewById<View>(R.id.rtb) as RatingBar
@@ -128,20 +130,20 @@ class RatingDialog(private val context: Context) : Dialog(context, R.style.Custo
             if (rtb.rating <= 3.0) {
                 imageView.visibility = View.GONE
                 imgIcon.visibility = View.GONE
-                onPress!!.send(rtb.rating)
+                onPress?.send(rtb.rating)
                 Toast.makeText(context, context.resources.getString(R.string.thank_you_for_choosing_us), Toast.LENGTH_SHORT).show()
                 EventTrackingHelper.logEvent(context, Constants.TrackingKeys.rate_submit)
             } else {
                 imageView.visibility = View.GONE
                 imgIcon.visibility = View.VISIBLE
-                onPress!!.rating(rtb.rating)
+                onPress?.rating(rtb.rating)
                 Toast.makeText(context, context.resources.getString(R.string.thank_you_for_choosing_us), Toast.LENGTH_SHORT).show()
                 EventTrackingHelper.logEvent(context, Constants.TrackingKeys.rate_submit)
             }
             dismiss()
         })
         btnLater.setOnClickListener {
-            onPress!!.later()
+            onPress?.later()
             EventTrackingHelper.logEvent(context, Constants.TrackingKeys.rate_not_now)
             dismiss()
         }

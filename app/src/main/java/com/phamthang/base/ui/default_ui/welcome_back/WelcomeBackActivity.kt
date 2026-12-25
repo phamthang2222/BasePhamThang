@@ -9,13 +9,15 @@ import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd
 import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ads.NativeType
 import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.extention.tap
-import com.phamthang.base.utils.Constants
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.tap
+import dagger.hilt.android.AndroidEntryPoint
 
-class WelcomeBackActivity : BaseActivity<WelcomeBackViewModel, ActivityWelcomeBackBinding>() {
-    override fun createViewModel(): Class<WelcomeBackViewModel> = WelcomeBackViewModel::class.java
+@AndroidEntryPoint
+class WelcomeBackActivity : BaseActivity<ActivityWelcomeBackBinding>() {
+    override val allowAppOpenResume: Boolean = false
 
-    override fun getViewDataBinding(): ActivityWelcomeBackBinding = ActivityWelcomeBackBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivityWelcomeBackBinding = ActivityWelcomeBackBinding.inflate(layoutInflater)
 
     override fun initView() {
         enableEdgeToEdge()

@@ -6,8 +6,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.R
-import com.phamthang.base.extention.logDebug
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.logDebug
+import com.phamthang.base.common.extension.tap
 
 import com.phamthang.base.databinding.ItemLanguageBinding
 import com.phamthang.base.ui.default_ui.language.model.LanguageModel
@@ -25,7 +25,7 @@ class LanguageAdapter(
     var languageSubAdapter: LanguageSubAdapter? = null
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val data = lists!![position]
+        val data = lists?.getOrNull(position) ?: return
         if (holder is LanguageViewHolder) {
             holder.bind(data, position)
         }

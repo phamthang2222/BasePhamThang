@@ -1,80 +1,88 @@
 package com.phamthang.base.ui.default_ui.tutorial
 
 import android.annotation.SuppressLint
-import android.os.Handler
-import android.os.Looper
 import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
+import com.phamthang.base.R
+import com.phamthang.base.ads.AdsHelper
+import com.phamthang.base.ads.NativeType
+import com.phamthang.base.ads.OnboardingAdCache
+import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.gone
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.visible
+import com.phamthang.base.databinding.ActivityTutorialBinding
+import com.phamthang.base.rate.showRate
+import com.phamthang.base.ui.default_ui.DefaultUiEntryPoint
+import com.phamthang.base.ui.default_ui.permission.PermissionActivity
+import com.phamthang.base.ui.default_ui.setup.SetupActivity
+import com.phamthang.launcher.platform.system.DefaultLauncherHelper
+import com.phamthang.launcher.ui.LauncherActivity
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.admob.AdmobApi
-import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.extention.gone
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.visible
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.R
-import com.phamthang.base.ads.AdsHelper
-import com.phamthang.base.ads.NativeType
-import com.phamthang.base.base.CommonVM
-import com.phamthang.base.databinding.ActivityTutorialBinding
-import com.phamthang.base.extention.setupCtaZoomAnimation
-import com.phamthang.base.rate.showRate
-import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
-import com.phamthang.base.ui.default_ui.permission.PermissionActivity
-import com.phamthang.base.ui.default_ui.setup.SetupActivity
-import com.phamthang.launcher.ui.LauncherActivity
-import com.phamthang.launcher.platform.system.DefaultLauncherHelper
-import com.phamthang.base.ui.default_ui.wellcome.WelcomeActivity
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.organic.TechManager
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
-class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
+class TutorialActivity : BaseActivity<ActivityTutorialBinding>() {
+
+    private val onboardingAdCache: OnboardingAdCache by lazy {
+        EntryPointAccessors.fromApplication(applicationContext, DefaultUiEntryPoint::class.java)
+            .onboardingAdCache()
+    }
+
     private var introAdapter: IntroAdapter? = null
     private val mHelpGuid: ArrayList<IntroModel> = ArrayList()
     private var countOpenSplash = 1L
     private var isFirst = true
-    private var isPause = false
+    private var resumeAdJob: Job? = null
     private var interstitialAdIntro: InterstitialAd? = null
     private var isPreloadInterIntro = false
 
-    companion object {
-        var isLogEventOnboardOpen = false
-        var nativeAdFullScreen: NativeAd? = null
-        var nativeAdFullScreen2: NativeAd? = null
-        var nativeAdFullScreen1: NativeAd? = null
-        var nativeAdFullScreen12: NativeAd? = null
-    }
-
     override fun onResume() {
         super.onResume()
-        isPause = false
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (!isPause) {
-                showNativeIntroPreloadAtSplash()
-            }
-        }, 1000)
+        resumeAdJob?.cancel()
+        resumeAdJob = lifecycleScope.launch {
+            delay(1_000.milliseconds)
+            showNativeIntroPreloadAtSplash()
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        isPause = true
+        resumeAdJob?.cancel()
+        resumeAdJob = null
+    }
+
+    override fun onDestroy() {
+        introAdapter?.release()
+        if (isFinishing) {
+            onboardingAdCache.clearIntroAds()
+        }
+        super.onDestroy()
     }
 
     private fun showNativeIntroPreloadAtSplash() {
-        if (LanguageStartActivity.Companion.nativeIntroPreload != null && !LanguageStartActivity.Companion.isShowNativeIntroPreloadAtSplash && !TechManager.getInstance()
+        val introAd = onboardingAdCache.nativeIntroPreload
+        if (introAd != null && !onboardingAdCache.isShowNativeIntroPreloadAtSplash && !TechManager.getInstance()
                 .isTech(this)
         ) {
             val adView: NativeAdView = layoutInflater.inflate(
@@ -83,13 +91,11 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
                 false
             ) as NativeAdView
             binding.frAds.addView(adView)
-            Admob.getInstance()
-                .populateNativeAdView(LanguageStartActivity.Companion.nativeIntroPreload, adView)
+            Admob.getInstance().populateNativeAdView(introAd, adView)
         }
     }
 
-    override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
-    override fun getViewDataBinding(): ActivityTutorialBinding =
+    override fun getViewBinding(): ActivityTutorialBinding =
         ActivityTutorialBinding.inflate(layoutInflater)
 
     override fun initView() {
@@ -107,11 +113,11 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
 
     override fun bindViewModel() {
         countOpenSplash = RemoteConfigHelper.getInstance().get_config_long(this, "countOpenSplash")
-        if (!isLogEventOnboardOpen) {
+        if (!onboardingAdCache.isLogEventOnboardOpen) {
             if (countOpenSplash <= 10) {
                 EventTrackingHelper.logEvent(this, "onboard_open" + "_${countOpenSplash}")
             }
-            isLogEventOnboardOpen = true
+            onboardingAdCache.isLogEventOnboardOpen = true
         }
         mHelpGuid.add(
             IntroModel(
@@ -216,10 +222,10 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
         if (countOpenSplash <= 10) {
             EventTrackingHelper.logEvent(this, "onboarding_next_click_$countOpenSplash")
         }
-        val ratingAppear = sharePrefApp.countRatingAppear
-        if (sharePrefApp.isRated.not() && (ratingAppear == 2 || ratingAppear == 5 || ratingAppear == 9)) {
+        val ratingAppear = appPreferences.countRatingAppear
+        if (appPreferences.isRated.not() && (ratingAppear == 2 || ratingAppear == 5 || ratingAppear == 9)) {
             showRate(
-                sharePrefApp = sharePrefApp,
+                appPreferences = appPreferences,
                 onSuccess = {
                     showInter()
                 },
@@ -269,7 +275,7 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
      */
     private fun startNextAct() {
         val next = when {
-            !sharePrefApp.isLauncherSetupDone -> PermissionActivity::class.java
+            !appPreferences.isLauncherSetupDone -> PermissionActivity::class.java
             DefaultLauncherHelper.isDefaultLauncher(this) -> LauncherActivity::class.java
             else -> SetupActivity::class.java
         }
@@ -354,14 +360,14 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
 
 
     private fun loadNativeIntro() {
-        binding.frAds.setupCtaZoomAnimation()
         AdsHelper.loadNative(
             activity = this,
             lifecycleOwner = this,
             frAds = binding.frAds,
             remoteKeyMain = Constants.RemoteKeys.native_intro,
             remoteKeySecondary = Constants.RemoteKeys.native_intro_2,
-            type = NativeType.NATIVE_SMALL_ABOVE
+            type = NativeType.NATIVE_SMALL_ABOVE,
+            enableCtaZoomAnimation = true
         )
     }
 

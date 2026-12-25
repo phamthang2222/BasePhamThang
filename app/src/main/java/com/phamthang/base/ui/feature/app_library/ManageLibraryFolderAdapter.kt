@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.phamthang.base.R
 import com.phamthang.base.databinding.ItemManageLibraryFolderBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 
 class ManageLibraryFolderAdapter(
     private val onFolderClick: (ManageLibraryFolderRow) -> Unit,

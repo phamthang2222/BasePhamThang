@@ -11,7 +11,7 @@ import com.phamthang.base.databinding.ItemThemeIconPackBinding
 import com.phamthang.base.databinding.ItemThemeLoadErrorBinding
 import com.phamthang.base.databinding.ItemThemeWallpaperBinding
 import com.phamthang.base.databinding.ItemThemeWidgetBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.ui.feature.theme.ThemeGridEntry
 import com.phamthang.base.ui.feature.theme.errorTitleRes
 import com.phamthang.base.ui.feature.theme.loadThemeImage

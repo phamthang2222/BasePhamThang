@@ -1,19 +1,23 @@
 package com.phamthang.base.ui.feature.home
 
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.navigation.fragment.NavHostFragment
-import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.custome_view.BottomViewNav
-import com.phamthang.base.extention.clickVibrate
 import com.phamthang.base.R
 import com.phamthang.base.ads.AdsHelper
+import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.clickVibrate
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.custom_view.BottomViewNav
 import com.phamthang.base.databinding.ActivityHomeBinding
-import com.phamthang.base.utils.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
 
 @AndroidEntryPoint
-class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
+class HomeActivity : BaseActivity<ActivityHomeBinding>() {
+
+    private val viewModel: HomeVM by viewModels()
 
     private val bottomNavItems: Map<Int, BottomViewNav> by lazy {
         mapOf(
@@ -23,16 +27,14 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
         )
     }
 
-    override fun createViewModel(): Class<HomeVM> = HomeVM::class.java
-
-    override fun getViewDataBinding(): ActivityHomeBinding = ActivityHomeBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivityHomeBinding = ActivityHomeBinding.inflate(layoutInflater)
 
     override fun initView() {
         enableEdgeToEdge()
         onBottomClick()
 
-        sharePrefApp.increaseCountRatingAppear()
-        if (sharePrefApp.isFirstOpenApp) sharePrefApp.isFirstOpenApp = false
+        appPreferences.increaseCountRatingAppear()
+        if (appPreferences.isFirstOpenApp) appPreferences.isFirstOpenApp = false
 
         AdsHelper.loadCollapseBanner(
             this,
@@ -51,8 +53,10 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
             updateBottomNavState(destination.id)
             viewModel.setNavigation(destination.id)
         }
-        viewModel.selectedNav.observe(this) {
-            navController.navigate(it)
+        collectLifecycleFlow(viewModel.selectedNav) { destId ->
+            if (navController.currentDestination?.id != destId) {
+                navController.navigate(destId)
+            }
         }
     }
 

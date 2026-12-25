@@ -1,11 +1,13 @@
 package com.phamthang.base.ui.feature.add_widget
 
-import android.content.Context
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phamthang.base.R
+import com.phamthang.base.domain.repository.BatteryStatusProvider
+import com.phamthang.launcher.common.Clock
+import com.phamthang.launcher.common.IoDispatcher
 import com.phamthang.launcher.domain.model.home.WidgetKind
 import com.phamthang.launcher.domain.model.home.WidgetSize
 import com.phamthang.launcher.domain.repository.AppRepository
@@ -13,17 +15,17 @@ import com.phamthang.launcher.domain.repository.CalendarRepository
 import com.phamthang.launcher.domain.repository.HomeLayoutRepository
 import com.phamthang.launcher.domain.repository.WeatherRepository
 import com.phamthang.launcher.domain.repository.WidgetPrefsRepository
-import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
 import com.phamthang.launcher.domain.usecase.ComputeSuggestedAppsUseCase
+import com.phamthang.launcher.presentation.home.homewidget.WidgetSnapshot
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,7 +55,9 @@ class AddWidgetDetailVM @Inject constructor(
     private val calendarRepository: CalendarRepository,
     private val widgetPrefsRepository: WidgetPrefsRepository,
     private val computeSuggestedApps: ComputeSuggestedAppsUseCase,
-    @param:ApplicationContext private val context: Context,
+    private val batteryStatusProvider: BatteryStatusProvider,
+    private val clock: Clock,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val targetPage: Int = savedStateHandle.get<Int>(AddWidgetActivity.EXTRA_TARGET_PAGE) ?: 0
@@ -66,7 +70,7 @@ class AddWidgetDetailVM @Inject constructor(
     private val _events = MutableSharedFlow<AddWidgetDetailEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<AddWidgetDetailEvent> = _events.asSharedFlow()
 
-    private var recentAppKeys: List<String> = emptyList()
+    private val recentAppKeys = MutableStateFlow<List<String>>(emptyList())
 
     init {
         if (widgetKind != null) {
@@ -80,23 +84,23 @@ class AddWidgetDetailVM @Inject constructor(
             kind = kind,
             sizes = kind.supportedSizes,
             snapshot = WidgetSnapshot(
-                nowMillis = System.currentTimeMillis(),
-                battery = readBatteryInfo(context),
+                nowMillis = clock.nowMillis(),
+                battery = batteryStatusProvider.readBatteryInfo(),
                 weather = weatherRepository.state.value,
             ),
         )
     }
 
     private fun loadSnapshotData() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val photos = widgetPrefsRepository.getPhotoUris()
             val recent = widgetPrefsRepository.getRecentAppKeys()
-            recentAppKeys = recent
+            recentAppKeys.value = recent
             val calendarState = loadCalendarState(calendarRepository)
             updateContentSnapshot { snapshot ->
                 snapshot.copy(
-                    nowMillis = System.currentTimeMillis(),
-                    battery = readBatteryInfo(context),
+                    nowMillis = clock.nowMillis(),
+                    battery = batteryStatusProvider.readBatteryInfo(),
                     calendar = calendarState,
                     photoUris = photos,
                 )
@@ -108,17 +112,19 @@ class AddWidgetDetailVM @Inject constructor(
             }
         }
         viewModelScope.launch {
-            appRepository.observeApps()
-                .distinctUntilChanged()
-                .collect { apps ->
-                    val suggested = computeSuggestedApps(
-                        sortedApps = apps,
-                        recentKeys = recentAppKeys,
-                        limit = SUGGESTED_APP_LIMIT,
-                        excludeSettings = false,
-                    )
-                    updateContentSnapshot { it.copy(suggestedApps = suggested) }
-                }
+            combine(
+                appRepository.observeApps().distinctUntilChanged(),
+                recentAppKeys,
+            ) { apps, recent ->
+                computeSuggestedApps(
+                    sortedApps = apps,
+                    recentKeys = recent,
+                    limit = SUGGESTED_APP_LIMIT,
+                    excludeSettings = false,
+                )
+            }.collect { suggested ->
+                updateContentSnapshot { it.copy(suggestedApps = suggested) }
+            }
         }
     }
 

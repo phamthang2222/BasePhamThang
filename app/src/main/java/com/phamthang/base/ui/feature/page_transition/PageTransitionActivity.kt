@@ -1,6 +1,7 @@
 package com.phamthang.base.ui.feature.page_transition
 
 import android.view.View
+import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
@@ -12,24 +13,23 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityPageTransitionBinding
 import com.phamthang.base.databinding.IncludePageTransitionRowBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.home.PageTransition
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /** Screen for previewing and choosing the launcher Home page swipe transition. */
 @AndroidEntryPoint
-class PageTransitionActivity : BaseActivity<PageTransitionVM, ActivityPageTransitionBinding>() {
+class PageTransitionActivity : BaseActivity<ActivityPageTransitionBinding>() {
+
+    private val viewModel: PageTransitionVM by viewModels()
 
     private lateinit var optionRows: List<TransitionRow>
 
-    override fun createViewModel(): Class<PageTransitionVM> = PageTransitionVM::class.java
-
-    override fun getViewDataBinding(): ActivityPageTransitionBinding =
+    override fun getViewBinding(): ActivityPageTransitionBinding =
         ActivityPageTransitionBinding.inflate(layoutInflater)
 
     override fun initView() {
@@ -41,8 +41,11 @@ class PageTransitionActivity : BaseActivity<PageTransitionVM, ActivityPageTransi
     override fun bindViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.filterNotNull().collect { transition ->
-                    renderTransition(transition)
+                viewModel.uiState.collect { state ->
+                    when (state) {
+                        PageTransitionUiState.Loading -> Unit
+                        is PageTransitionUiState.Ready -> renderTransition(state.selected)
+                    }
                 }
             }
         }

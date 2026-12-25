@@ -16,7 +16,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.phamthang.base.R
 import com.phamthang.base.databinding.DialogAddFolderBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.common.extension.tap
 import com.phamthang.launcher.domain.model.library.CustomLibraryFolder
 import com.phamthang.launcher.domain.model.library.FolderNameValidation
 import com.phamthang.launcher.domain.model.library.MAX_FOLDER_NAME_LENGTH

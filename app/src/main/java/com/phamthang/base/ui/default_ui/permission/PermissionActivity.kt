@@ -9,38 +9,26 @@ import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager
 import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ads.NativeType
 import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.base.CommonVM
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.openAppPermissionSettings
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityPermissionBinding
 import com.phamthang.base.dialog.DialogPer
-import com.phamthang.base.extention.openAppPermissionSettings
-import com.phamthang.base.extention.setupCtaZoomAnimation
-import com.phamthang.base.extention.tap
+import com.phamthang.base.platform.system.PermissionManager
 import com.phamthang.base.ui.default_ui.wallpaper.SetWallpaperActivity
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.utils.PermissionManager
+import dagger.hilt.android.AndroidEntryPoint
 
-class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
+@AndroidEntryPoint
+class PermissionActivity : BaseActivity<ActivityPermissionBinding>() {
 
     private lateinit var locationLauncher: ActivityResultLauncher<Array<String>>
     private lateinit var calendarLauncher: ActivityResultLauncher<Array<String>>
 
-    override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
-
-    override fun getViewDataBinding(): ActivityPermissionBinding =
+    override fun getViewBinding(): ActivityPermissionBinding =
         ActivityPermissionBinding.inflate(layoutInflater)
-
 
     override fun initView() {
         EventTrackingHelper.logEvent(this, Constants.TrackingKeys.permission_open)
-
-        AdsHelper.loadNative(
-            this,
-            this,
-            frAds = binding.frAds,
-            remoteKeyMain = Constants.RemoteKeys.native_per,
-            remoteKeySecondary = Constants.RemoteKeys.native_per,
-            type = NativeType.NATIVE_LARGE_ABOVE
-        )
 
         // Đăng ký tại đây vì initView chạy trong onCreate, trước khi Activity STARTED
         locationLauncher = registerPermissionLauncher(LOCATION_PERMISSIONS)
@@ -114,19 +102,15 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
         switch.isEnabled = !granted
     }
 
-    override fun bindViewModel() {
-
-    }
-
-    private fun loadAds(){
+    private fun loadAds() {
         AdsHelper.loadNative(
             activity = this,
             lifecycleOwner = this,
             frAds = binding.frAds,
             remoteKeyMain = Constants.RemoteKeys.native_per,
-            type = NativeType.NATIVE_LARGE_ABOVE
+            type = NativeType.NATIVE_LARGE_ABOVE,
+            enableCtaZoomAnimation = true
         )
-        binding.frAds.setupCtaZoomAnimation()
     }
 
     private companion object {

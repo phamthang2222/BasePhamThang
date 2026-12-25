@@ -15,9 +15,10 @@ import com.phamthang.launcher.domain.logic.IconChoices
 import com.phamthang.launcher.platform.icon.IconPackAppMatcher
 import com.phamthang.launcher.domain.repository.ThemeCatalogRepository
 import com.phamthang.launcher.domain.model.theme.ThemeDownloadException
+import com.phamthang.launcher.common.DefaultDispatcher
 import com.phamthang.launcher.platform.icon.IconProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -70,6 +71,7 @@ class ChooseAppIconVM @Inject constructor(
     private val customAppIconRepository: CustomAppIconRepository,
     private val iconPackAppMatcher: IconPackAppMatcher,
     private val iconProvider: IconProvider,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val appKey: String = savedStateHandle.get<String>(ChooseAppIconActivity.EXTRA_APP_KEY).orEmpty()
@@ -108,7 +110,7 @@ class ChooseAppIconVM @Inject constructor(
 
     private suspend fun loadOptions(app: LauncherApp) {
         val catalog = catalogRepository.getCatalog().getOrNull()
-        val options = withContext(Dispatchers.Default) {
+        val options = withContext(defaultDispatcher) {
             val slot = iconPackAppMatcher.match(app)
             IconChoices.of(catalog?.themes ?: listOf(BundledTheme.item), slot).map(IconOption::Themed)
         }

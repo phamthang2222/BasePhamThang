@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.change_app_icon
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -12,17 +13,19 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityChooseAppIconBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
 import com.phamthang.base.ui.feature.theme.loadThemeImage
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Bước 2 của luồng đổi icon: xem icon hiện tại, chọn icon mới từ mọi theme rồi áp dụng. */
 @AndroidEntryPoint
-class ChooseAppIconActivity : BaseActivity<ChooseAppIconVM, ActivityChooseAppIconBinding>() {
+class ChooseAppIconActivity : BaseActivity<ActivityChooseAppIconBinding>() {
+
+    private val viewModel: ChooseAppIconVM by viewModels()
 
     private val optionAdapter by lazy { IconOptionAdapter { viewModel.select(it) } }
     private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
@@ -30,9 +33,7 @@ class ChooseAppIconActivity : BaseActivity<ChooseAppIconVM, ActivityChooseAppIco
     /** Icon mới đang hiện ở phần xem trước, để không tải lại ảnh khi state đổi vì lý do khác. */
     private var previewed: IconOption? = null
 
-    override fun createViewModel(): Class<ChooseAppIconVM> = ChooseAppIconVM::class.java
-
-    override fun getViewDataBinding(): ActivityChooseAppIconBinding =
+    override fun getViewBinding(): ActivityChooseAppIconBinding =
         ActivityChooseAppIconBinding.inflate(layoutInflater)
 
     override fun initView() {

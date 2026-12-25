@@ -16,17 +16,23 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+sealed interface PageTransitionUiState {
+    data object Loading : PageTransitionUiState
+    data class Ready(val selected: PageTransition) : PageTransitionUiState
+}
+
 /** Reads and updates the active Home [PageTransition] stored in [LauncherSettingsRepository]. */
 @HiltViewModel
 class PageTransitionVM @Inject constructor(
     private val settingsRepository: LauncherSettingsRepository
 ) : ViewModel() {
 
-    /** Currently selected transition, or null before the initial read completes. */
-    val uiState: StateFlow<PageTransition?> = settingsRepository.settings
+    /** Currently selected transition, or [PageTransitionUiState.Loading] before the initial read completes. */
+    val uiState: StateFlow<PageTransitionUiState> = settingsRepository.settings
         .map { it.transition }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        .map<PageTransition, PageTransitionUiState> { PageTransitionUiState.Ready(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PageTransitionUiState.Loading)
 
     private val _saveFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 

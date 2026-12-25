@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.theme.detail
 
 import android.content.Intent
 import android.view.ViewGroup
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -11,9 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityWallpaperDetailBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.base.ui.feature.theme.ThemeNavArgs
 import com.phamthang.base.ui.feature.theme.dialog.ThemeApplyingDialog
 import com.phamthang.base.ui.feature.theme.loadThemeImage
@@ -22,14 +23,14 @@ import kotlinx.coroutines.launch
 
 /** Full-bleed wallpaper preview that applies directly to both Home and Lock screens. */
 @AndroidEntryPoint
-class WallpaperDetailActivity : BaseActivity<WallpaperDetailVM, ActivityWallpaperDetailBinding>() {
+class WallpaperDetailActivity : BaseActivity<ActivityWallpaperDetailBinding>() {
+
+    private val viewModel: WallpaperDetailVM by viewModels()
 
     private var loadedUrl: String? = null
     private val applyingDialog by lazy { ThemeApplyingDialog(this) { viewModel.cancelApply() } }
 
-    override fun createViewModel(): Class<WallpaperDetailVM> = WallpaperDetailVM::class.java
-
-    override fun getViewDataBinding(): ActivityWallpaperDetailBinding =
+    override fun getViewBinding(): ActivityWallpaperDetailBinding =
         ActivityWallpaperDetailBinding.inflate(layoutInflater)
 
     override fun initView() {

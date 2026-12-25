@@ -9,30 +9,27 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.base.CommonVM
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.ActivityGeneralBinding
 import com.phamthang.base.databinding.IncludeSettingRowBinding
-import com.phamthang.base.extention.tap
+import com.phamthang.base.platform.locale.LocaleHelper
+import com.phamthang.base.platform.system.DefaultLauncherRequester
+import com.phamthang.base.platform.system.policy
+import com.phamthang.base.platform.system.shareApp
 import com.phamthang.base.rate.showRate
+import com.phamthang.base.ui.default_ui.language.LanguageCatalog
 import com.phamthang.base.ui.default_ui.language.LanguageSettingActivity
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.utils.DataProject
-import com.phamthang.base.utils.DefaultLauncherRequester
-import com.phamthang.base.utils.SystemUtil
-import com.phamthang.base.utils.policy
-import com.phamthang.base.utils.shareApp
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Màn General: đặt launcher mặc định, đổi ngôn ngữ, đánh giá, chia sẻ và chính sách bảo mật. */
 @AndroidEntryPoint
-class GeneralActivity : BaseActivity<CommonVM, ActivityGeneralBinding>() {
+class GeneralActivity : BaseActivity<ActivityGeneralBinding>() {
 
     private val defaultLauncherRequester = DefaultLauncherRequester(this)
 
-    override fun createViewModel(): Class<CommonVM> = CommonVM::class.java
-
-    override fun getViewDataBinding(): ActivityGeneralBinding = ActivityGeneralBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivityGeneralBinding = ActivityGeneralBinding.inflate(layoutInflater)
 
     override fun initView() {
         applySystemBarInsets()
@@ -57,8 +54,6 @@ class GeneralActivity : BaseActivity<CommonVM, ActivityGeneralBinding>() {
         renderRateRow()
     }
 
-    override fun bindViewModel() = Unit
-
     private fun applySystemBarInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -79,20 +74,20 @@ class GeneralActivity : BaseActivity<CommonVM, ActivityGeneralBinding>() {
     }
 
     /** Mở hộp thoại đánh giá; đánh giá xong thì không mời lại nữa. */
-    private fun rateApp() = showRate(sharePrefApp = sharePrefApp, onSuccess = ::renderRateRow, onDismiss = {})
+    private fun rateApp() = showRate(appPreferences = appPreferences, onSuccess = ::renderRateRow, onDismiss = {})
 
     /** Đã đánh giá rồi thì ẩn dòng Rate. */
     private fun renderRateRow() {
-        val canRate = !sharePrefApp.isRated
+        val canRate = !appPreferences.isRated
         binding.rowRate.root.isVisible = canRate
         binding.dividerRate.isVisible = canRate
     }
 
     /** Tên ngôn ngữ đã chọn trong app, ví dụ "English (US)"; chưa chọn thì là ngôn ngữ của máy. */
     private fun currentLanguageName(): String {
-        SystemUtil.getPreLanguageName(this).takeIf { it.isNotBlank() }?.let { return it }
-        val iso = SystemUtil.getPreLanguage(this)
-        return DataProject.listLanguage().firstOrNull { it.isoLanguage == iso }?.languageName
+        LocaleHelper.getPreLanguageName(this).takeIf { it.isNotBlank() }?.let { return it }
+        val iso = LocaleHelper.getPreLanguage(this)
+        return LanguageCatalog.listLanguage().firstOrNull { it.isoLanguage == iso }?.languageName
             ?: resources.configuration.locales[0].displayLanguage
     }
 }

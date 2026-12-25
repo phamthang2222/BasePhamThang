@@ -1,6 +1,5 @@
 package com.phamthang.base.base
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -8,37 +7,26 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.viewbinding.ViewBinding
-import com.phamthang.base.utils.SystemUtil
+import com.phamthang.base.platform.locale.LocaleHelper
 
-
-abstract class BaseFragment<VM : ViewModel, T : ViewBinding> : Fragment() {
+abstract class BaseFragment<VB : ViewBinding> : Fragment() {
     var TAG = "BaseFragment"
 
-    lateinit var viewModel: VM
-    
-    private var _binding: T? = null
-    protected val binding get() = _binding!!
+    private var _binding: VB? = null
+    protected val binding: VB
+        get() = _binding ?: error("Binding is only valid between onCreateView and onDestroyView")
 
-    lateinit var activity: Activity
-    lateinit var baseActivity :  BaseActivity<*,*>
-    
-    val isBindingInitializer get() = _binding != null
-    private var isPostedUpdateRecentEvent = false
+    val isBindingInitialized get() = _binding != null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        SystemUtil.setLocale(requireContext())
-        activity = requireActivity()
-        baseActivity = requireActivity() as BaseActivity<*,*>
+        LocaleHelper.setLocale(requireContext())
         super.onCreate(savedInstanceState)
     }
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
         TAG = javaClass.simpleName
-        viewModel = ViewModelProvider(this)[createViewModel()]
     }
 
     override fun onCreateView(
@@ -46,7 +34,7 @@ abstract class BaseFragment<VM : ViewModel, T : ViewBinding> : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        _binding = getViewDataBinging(inflater, container)
+        _binding = getViewDataBinding(inflater, container)
         return binding.root
     }
 
@@ -61,24 +49,13 @@ abstract class BaseFragment<VM : ViewModel, T : ViewBinding> : Fragment() {
         _binding = null
     }
 
-    abstract fun createViewModel(): Class<VM>
-    abstract fun getViewDataBinging(inflater: LayoutInflater, container: ViewGroup?): T
+    abstract fun getViewDataBinding(inflater: LayoutInflater, container: ViewGroup?): VB
     abstract fun initView()
-    abstract fun bindViewModel()
-
-    override fun onResume() {
-        super.onResume()
-
-    }
+    open fun bindViewModel() = Unit
 
     fun showActivity(act: Class<*>, bundle: Bundle?) {
-        val intent = Intent(activity, act)
+        val intent = Intent(requireContext(), act)
         intent.putExtras(bundle ?: Bundle())
         startActivity(intent)
     }
-
-    inline fun <reified VM : ViewModel> Fragment.activityViewModel(): VM {
-        return ViewModelProvider(requireActivity())[VM::class.java]
-    }
-
 }

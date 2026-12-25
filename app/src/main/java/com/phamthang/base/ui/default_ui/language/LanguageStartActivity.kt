@@ -1,59 +1,66 @@
 package com.phamthang.base.ui.default_ui.language
 
-import android.os.Handler
-import android.os.Looper
 import android.view.View
+import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
+import com.phamthang.base.R
+import com.phamthang.base.ads.AdsHelper
+import com.phamthang.base.ads.NativeType
+import com.phamthang.base.ads.OnboardingAdCache
+import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.Constants.AdsKey.inter_splash
+import com.phamthang.base.common.Constants.AdsKey.native_intro
+import com.phamthang.base.common.extension.getLocalizedString
+import com.phamthang.base.common.extension.setEnableState
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.databinding.ActivityLanguageBinding
+import com.phamthang.base.domain.repository.LanguagePreferencesRepository
+import com.phamthang.base.platform.locale.LocaleHelper
+import com.phamthang.base.ui.default_ui.DefaultUiEntryPoint
+import com.phamthang.base.ui.default_ui.language.adapter.LanguageAdapter
+import com.phamthang.base.ui.default_ui.language.model.LanguageModel
+import com.phamthang.base.ui.default_ui.language.model.LanguageSubModel
+import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper
 import com.vifarmer.ads.lib.admob.Admob
 import com.vifarmer.ads.lib.admob.AdmobApi
 import com.vifarmer.ads.lib.callback.InterCallback
 import com.vifarmer.ads.lib.callback.NativeCallback
-import com.phamthang.base.extention.setEnableState
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
-import com.phamthang.base.base.BaseActivity
-import com.phamthang.base.extention.tap
-import com.phamthang.base.utils.Constants
-import com.phamthang.base.utils.DataProject
-import com.phamthang.base.utils.SystemUtil
-import com.phamthang.base.R
-import com.phamthang.base.ads.AdsHelper
-import com.phamthang.base.ads.NativeType
-import com.phamthang.base.databinding.ActivityLanguageBinding
-import com.phamthang.base.extention.getLocalizedString
-import com.phamthang.base.ui.default_ui.language.adapter.LanguageAdapter
-import com.phamthang.base.ui.default_ui.language.model.LanguageModel
-import com.phamthang.base.ui.default_ui.language.model.LanguageSubModel
-import com.phamthang.base.ui.default_ui.splash.SplashActivity
-import com.phamthang.base.ui.default_ui.splash.SplashActivity.Companion.isShowNativeLanguageClickPreloadAtSplash
-import com.phamthang.base.ui.default_ui.splash.SplashActivity.Companion.nativeLanguageClickPreload
-import com.phamthang.base.ui.default_ui.splash.SplashActivity.Companion.nativeLanguageMainPreload
-import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
-import com.phamthang.base.utils.Constants.AdsKey.inter_splash
-import com.phamthang.base.utils.Constants.AdsKey.native_intro
-import androidx.core.content.edit
 import com.vifarmer.ads.lib.organic.TechManager
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
+@AndroidEntryPoint
+class LanguageStartActivity : BaseActivity<ActivityLanguageBinding>() {
 
-class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBinding>() {
+    private val entryPoint: DefaultUiEntryPoint by lazy {
+        EntryPointAccessors.fromApplication(applicationContext, DefaultUiEntryPoint::class.java)
+    }
+
+    private val onboardingAdCache: OnboardingAdCache by lazy {
+        entryPoint.onboardingAdCache()
+    }
+
+    private val languagePreferences: LanguagePreferencesRepository by lazy {
+        entryPoint.languagePreferences()
+    }
+
     private var adapter: LanguageAdapter? = null
     private var model: Any? = null
     private var isChooseLanguage = false
-    private var isPause = false
+    private var resumeAdJob: Job? = null
     private val TAG = "LanguageStartActivity"
     private var countOpenSplash = 1L
     private var isNativeMainIntroPreloaded = false
 
-    companion object {
-        var isLogEventLanguageUserView = false
-        var nativeIntroPreload: NativeAd? = null
-        var isShowNativeIntroPreloadAtSplash = false
-    }
-
-    override fun createViewModel(): Class<LanguageViewModel> = LanguageViewModel::class.java
-
-    override fun getViewDataBinding(): ActivityLanguageBinding = ActivityLanguageBinding.inflate(layoutInflater)
+    override fun getViewBinding(): ActivityLanguageBinding = ActivityLanguageBinding.inflate(layoutInflater)
 
     override fun initView() {
         countOpenSplash = RemoteConfigHelper.getInstance().get_config_long(this, "countOpenSplash")
@@ -66,17 +73,11 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
         }
 
         binding.ivDone.setEnableState(false, R.drawable.ic_tick_off, R.drawable.ic_tick_on)
-        binding.rclLanguage.adapter = adapter
         binding.ivBack.tap {
             onBackPressCustom()
         }
         setUpListLang()
         preloadANativeClickLanguage()
-
-    }
-
-    override fun bindViewModel() {
-
     }
 
     override fun onBackPressCustom() {
@@ -85,43 +86,45 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
 
     override fun onResume() {
         super.onResume()
-        isPause = false
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (!isPause) {
-                showNativeLanguagePreloadAtSplash()
-            }
-            if (SplashActivity.Companion.isShowSplashAds) {
-                if (SplashActivity.Companion.isCloseSplashAds) {
-                    if (countOpenSplash <= 10 && !isLogEventLanguageUserView && !isPause) {
-                        EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view" + "_${countOpenSplash}")
-                        EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view")
-                        isLogEventLanguageUserView = true
-                    }
-                }
+        resumeAdJob?.cancel()
+        resumeAdJob = lifecycleScope.launch {
+            delay(1_000.milliseconds)
+            showNativeLanguagePreloadAtSplash()
+            val shouldLogUserView = if (onboardingAdCache.isShowSplashAds) {
+                onboardingAdCache.isCloseSplashAds
             } else {
-                if (countOpenSplash <= 10 && !isLogEventLanguageUserView && !isPause) {
-                    EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view" + "_${countOpenSplash}")
-                    EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view")
-                    isLogEventLanguageUserView = true
-                }
+                true
             }
-        }, 1000)
+            if (shouldLogUserView && countOpenSplash <= 10 && !onboardingAdCache.isLogEventLanguageUserView) {
+                EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view_$countOpenSplash")
+                EventTrackingHelper.logEvent(this@LanguageStartActivity, "language_user_view")
+                onboardingAdCache.isLogEventLanguageUserView = true
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        isPause = true
+        resumeAdJob?.cancel()
+        resumeAdJob = null
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) {
+            onboardingAdCache.clearLanguageAds()
+        }
+        super.onDestroy()
     }
 
     private fun setUpListLang() {
-
         val nativeManager = AdsHelper.loadNative(
             activity = this,
             lifecycleOwner = this,
             frAds = binding.frAds,
             remoteKeyMain = Constants.RemoteKeys.native_language,
             remoteKeySecondary = Constants.RemoteKeys.native_language_2,
-            type = NativeType.NATIVE_LARGE_ABOVE
+            type = NativeType.NATIVE_LARGE_ABOVE,
+            enableCtaZoomAnimation = true
         )
 
         adapter = LanguageAdapter(
@@ -136,7 +139,7 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
                 isChooseLanguage = true
                 binding.ivDone.setEnableState(true, R.drawable.ic_tick_off, R.drawable.ic_tick_on)
                 model = it
-                translate((model as LanguageSubModel).isoLanguage)
+                translate(it.isoLanguage)
                 preloadANativeMainIntro()
             },
             onClickDropDown = {
@@ -147,7 +150,7 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
             onClickSingleLanguage = {
                 binding.ivDone.setEnableState(true, R.drawable.ic_tick_off, R.drawable.ic_tick_on)
                 model = it
-                translate((model as LanguageModel).isoLanguage)
+                translate(it.isoLanguage)
                 nativeManager.cancelAutoReloadNative()
                 showNativeLanguageClickPreloadAtSplash()
                 preloadANativeMainIntro()
@@ -157,18 +160,18 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
     }
 
     private fun setLanguageDefault(): List<LanguageModel> {
-        val lists: MutableList<LanguageModel> = DataProject.listLanguage()
-        return lists
+        return LanguageCatalog.listLanguage()
     }
 
     private fun showNativeLanguageClickPreloadAtSplash() {
-        if (nativeLanguageClickPreload != null &&
-            !isShowNativeLanguageClickPreloadAtSplash &&
+        val clickAd = onboardingAdCache.nativeLanguageClickPreload
+        if (clickAd != null &&
+            !onboardingAdCache.isShowNativeLanguageClickPreloadAtSplash &&
             Admob.getInstance().checkCondition(this, Constants.RemoteKeys.native_click)
         ) {
             val adView: NativeAdView = layoutInflater.inflate(R.layout.native_large_ads_with_button_above, binding.frAds, false) as NativeAdView
             binding.frAds.addView(adView)
-            Admob.getInstance().populateNativeAdView(nativeLanguageClickPreload, adView)
+            Admob.getInstance().populateNativeAdView(clickAd, adView)
         }
     }
 
@@ -179,18 +182,19 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
             object : NativeCallback() {
                 override fun onNativeAdLoaded(nativeAd: NativeAd?) {
                     super.onNativeAdLoaded(nativeAd)
-                    nativeLanguageClickPreload = nativeAd
+                    onboardingAdCache.setNativeLanguageClickPreload(nativeAd)
                 }
 
                 override fun onAdImpression() {
                     super.onAdImpression()
-                    isShowNativeLanguageClickPreloadAtSplash = true
+                    onboardingAdCache.isShowNativeLanguageClickPreloadAtSplash = true
                 }
             }, Constants.RemoteKeys.native_click
         )
     }
 
     fun ivDone(v: View) {
+        if (model == null) return
         showInterAndNextAct()
     }
 
@@ -222,26 +226,27 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
         }
     }
 
-
     private fun startNextAct() {
+        val selected = model ?: return
         EventTrackingHelper.logEvent(this, Constants.TrackingKeys.language_fo_save_click)
         if (countOpenSplash < 11) EventTrackingHelper.logEvent(this, "language_fo_save_click_$countOpenSplash")
-        getSharedPreferences("MY_PRE", MODE_PRIVATE).edit { putBoolean("openLanguage", true) }
-        if (model is LanguageSubModel) {
-            SystemUtil.setLanguage(this, (model as LanguageSubModel).isoLanguage, (model as LanguageSubModel).languageName)
-        } else {
-            SystemUtil.setLanguage(this, (model as LanguageModel).isoLanguage, (model as LanguageModel).languageName)
+        languagePreferences.markLanguageOpened()
+        when (selected) {
+            is LanguageSubModel -> languagePreferences.saveLanguage(selected.isoLanguage, selected.languageName)
+            is LanguageModel -> languagePreferences.saveLanguage(selected.isoLanguage, selected.languageName)
+            else -> return
         }
-        SystemUtil.setLocale(this)
+        LocaleHelper.setLocale(this)
         showActivity(TutorialActivity::class.java, null)
         finish()
     }
 
     private fun showNativeLanguagePreloadAtSplash() {
-        if (nativeLanguageMainPreload != null && !SplashActivity.Companion.isShowNativeLanguagePreloadAtSplash) {
+        val mainAd = onboardingAdCache.nativeLanguageMainPreload
+        if (mainAd != null && !onboardingAdCache.isShowNativeLanguagePreloadAtSplash) {
             val adView: NativeAdView = layoutInflater.inflate(R.layout.native_large_ads_with_button_above, binding.frAds, false) as NativeAdView
             binding.frAds.addView(adView)
-            Admob.getInstance().populateNativeAdView(SplashActivity.Companion.nativeLanguageMainPreload, adView)
+            Admob.getInstance().populateNativeAdView(mainAd, adView)
         }
     }
 
@@ -255,12 +260,12 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
                 object : NativeCallback() {
                     override fun onNativeAdLoaded(nativeAd: NativeAd?) {
                         super.onNativeAdLoaded(nativeAd)
-                        nativeIntroPreload = nativeAd
+                        onboardingAdCache.setNativeIntroPreload(nativeAd)
                     }
 
                     override fun onAdImpression() {
                         super.onAdImpression()
-                        isShowNativeIntroPreloadAtSplash = true
+                        onboardingAdCache.isShowNativeIntroPreloadAtSplash = true
                     }
                 }, native_intro
             )

@@ -11,9 +11,9 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.viewbinding.ViewBinding
 import com.phamthang.base.R
-import com.phamthang.base.extention.isRPlus
-import com.phamthang.base.extention.logError
-import com.phamthang.base.utils.SystemUtil
+import com.phamthang.base.common.extension.isRPlus
+import com.phamthang.base.common.extension.logError
+import com.phamthang.base.platform.locale.LocaleHelper
 
 
 abstract class BaseDialogFragment<VB : ViewBinding> : DialogFragment() {
@@ -45,7 +45,7 @@ abstract class BaseDialogFragment<VB : ViewBinding> : DialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        context?.let { SystemUtil.setLocale(it) }
+        context?.let { LocaleHelper.setLocale(it) }
 
         _binding = getViewBinding(inflater, container)
         return binding.root

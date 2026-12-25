@@ -2,6 +2,7 @@ package com.phamthang.base.ui.feature.change_app_name
 
 import android.app.Dialog
 import android.widget.ImageView
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -10,16 +11,18 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseActivity
+import com.phamthang.base.common.extension.collectLifecycleFlow
+import com.phamthang.base.common.extension.tap
+import com.phamthang.base.common.extension.toast
 import com.phamthang.base.databinding.ActivityChangeAppNameBinding
-import com.phamthang.base.extention.collectLifecycleFlow
-import com.phamthang.base.extention.tap
-import com.phamthang.base.extention.toast
 import com.phamthang.launcher.domain.model.app.LauncherApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class ChangeAppNameActivity : BaseActivity<ChangeAppNameVM, ActivityChangeAppNameBinding>() {
+class ChangeAppNameActivity : BaseActivity<ActivityChangeAppNameBinding>() {
+
+    private val viewModel: ChangeAppNameVM by viewModels()
 
     private var activeDialog: Dialog? = null
 
@@ -28,9 +31,7 @@ class ChangeAppNameActivity : BaseActivity<ChangeAppNameVM, ActivityChangeAppNam
         onAppClick = ::showEditDialog,
     )
 
-    override fun createViewModel(): Class<ChangeAppNameVM> = ChangeAppNameVM::class.java
-
-    override fun getViewDataBinding(): ActivityChangeAppNameBinding =
+    override fun getViewBinding(): ActivityChangeAppNameBinding =
         ActivityChangeAppNameBinding.inflate(layoutInflater)
 
     override fun initView() {

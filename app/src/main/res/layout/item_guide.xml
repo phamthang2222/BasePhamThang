@@ -9,7 +9,7 @@
     android:orientation="vertical"
     android:paddingBottom="16dp">
 
-    <com.phamthang.base.custome_view.BottomCropImageView
+    <com.phamthang.base.custom_view.BottomCropImageView
         android:id="@+id/img_guide"
         android:layout_width="match_parent"
         android:layout_height="0dp"

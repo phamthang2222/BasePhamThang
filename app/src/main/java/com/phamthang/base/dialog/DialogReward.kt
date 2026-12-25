@@ -9,9 +9,9 @@ import androidx.fragment.app.setFragmentResult
 import com.vifarmer.ads.lib.admob.Admob
 import com.phamthang.base.R
 import com.phamthang.base.base.BaseDialogFragment
+import com.phamthang.base.common.Constants
+import com.phamthang.base.common.extension.tap
 import com.phamthang.base.databinding.DialogRewardBinding
-import com.phamthang.base.extention.tap
-import com.phamthang.base.utils.Constants
 
 class DialogReward : BaseDialogFragment<DialogRewardBinding>() {
     override fun getViewBinding(
