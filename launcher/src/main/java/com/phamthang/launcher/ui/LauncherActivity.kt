@@ -32,6 +32,7 @@ import com.phamthang.launcher.domain.model.home.HomeWidget
 import com.phamthang.launcher.domain.model.app.LauncherApp
 import com.phamthang.launcher.domain.model.home.LauncherSettings
 import com.phamthang.launcher.presentation.navigation.LauncherNavigator
+import com.phamthang.launcher.presentation.navigation.LauncherTaskState
 import com.phamthang.launcher.presentation.home.adapter.HomeCellBinder
 import com.phamthang.launcher.presentation.home.adapter.HomePagerAdapter
 import com.phamthang.launcher.presentation.home.controller.AppDeleteController
@@ -103,6 +104,9 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
     @Inject
     lateinit var appLanguage: AppLanguage
 
+    @Inject
+    lateinit var launcherTaskState: LauncherTaskState
+
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels()
 
@@ -154,6 +158,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        launcherTaskState.onLauncherCreated(System.identityHashCode(this), taskId)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -205,6 +210,7 @@ class LauncherActivity : AppCompatActivity(), LauncherHost, GlassBackdropHost {
         searchPill.release()
         pager.release()
         defaultPrompt.cancel()
+        launcherTaskState.onLauncherDestroyed(System.identityHashCode(this))
         super.onDestroy()
     }
 

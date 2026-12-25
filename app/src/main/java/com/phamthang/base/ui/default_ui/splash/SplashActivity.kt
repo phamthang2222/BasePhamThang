@@ -2,6 +2,7 @@ package com.phamthang.base.ui.default_ui.splash
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
@@ -24,6 +25,7 @@ import com.phamthang.base.databinding.ActivitySplashBinding
 import com.phamthang.base.ui.default_ui.DefaultUiEntryPoint
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.welcome_back.WelcomeBackActivity
+import com.phamthang.launcher.presentation.navigation.LauncherTaskState
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper
 import com.vifarmer.ads.lib.callback.BannerCallback
 import dagger.hilt.android.AndroidEntryPoint
@@ -41,6 +43,11 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     private val onboardingAdCache: OnboardingAdCache by lazy {
         EntryPointAccessors.fromApplication(applicationContext, DefaultUiEntryPoint::class.java)
             .onboardingAdCache()
+    }
+
+    private val launcherTaskState: LauncherTaskState by lazy {
+        EntryPointAccessors.fromApplication(applicationContext, DefaultUiEntryPoint::class.java)
+            .launcherTaskState()
     }
 
     private val TAG = "SplashActivity"
@@ -109,11 +116,16 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     override fun getViewBinding(): ActivitySplashBinding = ActivitySplashBinding.inflate(layoutInflater)
 
     override fun initView() {
-        if (!isTaskRoot
-            && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
-            && intent.action != null && intent.action.equals(Intent.ACTION_MAIN)
-        ) {
+        val isLauncherIconLaunch =
+            intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        if (isLauncherIconLaunch && !isTaskRoot) {
             finish()
+            return
+        }
+        if (isLauncherIconLaunch && launcherTaskState.isLauncherAlive) {
+            appRouter.resumeLauncherTask(this, launcherTaskState.activeTaskId)
+            finish()
+            suppressCloseTransition()
             return
         }
         enableEdgeToEdge()
@@ -237,11 +249,21 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
 
     override fun onResume() {
         super.onResume()
+        if (isFinishing) return
         AsyncSplash.getInstance().checkShowSplashWhenFail()
         if (wasJobRunning || progressJob?.isActive != true) {
             startProgress(timeStart) {
                 startNextAct()
             }
+        }
+    }
+
+    private fun suppressCloseTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
         }
     }
 
