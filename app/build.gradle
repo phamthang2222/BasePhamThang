@@ -160,6 +160,7 @@ dependencies {
     implementation(libs.cameraview)
     implementation(libs.filament.android)
     implementation(libs.filament.gltfio)
+    implementation(libs.mediapipe.vision)
 
     //hilt
     implementation libs.hilt.android

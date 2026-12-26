@@ -1,5 +1,7 @@
 package com.phamthang.base.di
 
+import com.phamthang.base.data.hand.HandDetector
+import com.phamthang.base.data.hand.MediaPipeHandDetector
 import com.phamthang.base.data.video.VideoStore
 import com.phamthang.base.data.video.VideoStoreImpl
 import com.phamthang.base.repository.WallpaperRepository
@@ -23,5 +25,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindVideoStore(videoStoreImpl: VideoStoreImpl): VideoStore
+
+    // Not a singleton: every camera screen loads and closes its own model.
+    @Binds
+    abstract fun bindHandDetector(mediaPipeHandDetector: MediaPipeHandDetector): HandDetector
 
 }

@@ -15,6 +15,9 @@ interface CameraController {
     /** Opens and closes the camera with [owner]. Call it once the camera permission is granted. */
     fun start(owner: LifecycleOwner, withAudio: Boolean)
 
+    /** Receives camera frames on a background thread. Frames are dropped while [listener] runs. */
+    fun setFrameListener(listener: (CameraFrame) -> Unit)
+
     fun switchLens()
 
     /** Records the preview together with the effect drawn on top of it. */

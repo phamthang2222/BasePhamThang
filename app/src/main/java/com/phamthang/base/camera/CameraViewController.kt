@@ -1,5 +1,6 @@
 package com.phamthang.base.camera
 
+import android.graphics.ImageFormat
 import androidx.lifecycle.LifecycleOwner
 import com.otaliastudios.cameraview.CameraException
 import com.otaliastudios.cameraview.CameraListener
@@ -7,6 +8,7 @@ import com.otaliastudios.cameraview.CameraOptions
 import com.otaliastudios.cameraview.CameraView
 import com.otaliastudios.cameraview.VideoResult
 import com.otaliastudios.cameraview.controls.Audio
+import com.otaliastudios.cameraview.controls.Facing
 import com.otaliastudios.cameraview.filter.Filter
 import com.otaliastudios.cameraview.size.AspectRatio
 import com.otaliastudios.cameraview.size.SizeSelectors
@@ -62,6 +64,23 @@ class CameraViewController(
         // CameraView refuses to open when audio is on and the microphone permission is missing.
         cameraView.audio = if (withAudio) Audio.ON else Audio.OFF
         cameraView.setLifecycleOwner(owner)
+    }
+
+    override fun setFrameListener(listener: (CameraFrame) -> Unit) {
+        cameraView.clearFrameProcessors()
+        cameraView.addFrameProcessor { frame ->
+            if (frame.format == ImageFormat.NV21) {
+                listener(
+                    CameraFrame(
+                        data = frame.getData(),
+                        width = frame.size.width,
+                        height = frame.size.height,
+                        rotation = frame.rotationToView,
+                        isMirrored = cameraView.facing == Facing.FRONT
+                    )
+                )
+            }
+        }
     }
 
     override fun switchLens() {

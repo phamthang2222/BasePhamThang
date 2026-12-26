@@ -12,6 +12,8 @@ import com.google.android.filament.SwapChain
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.Gltfio
+import com.phamthang.base.domain.hand.PalmPose
+import kotlin.math.tan
 
 /** Renders the 3D effect with Filament, as light on a black background. Main thread only. */
 class FilamentStage(assets: AssetManager) : EffectProducer {
@@ -27,7 +29,12 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
+    private var space = ViewSpace(1f, 1f)
     private val startNanos = System.nanoTime()
+    private var lastFrameNanos = startNanos
+
+    /** The open palm that carries the effect, or null to hide the effect. */
+    var palm: PalmPose? = null
 
     init {
         Filament.init()
@@ -61,13 +68,17 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         releaseSwapChain()
         swapChain = engine.createSwapChain(surface)
         view.viewport = Viewport(0, 0, width, height)
+        val visibleHeight = 2 * CAMERA_DISTANCE * tan(Math.toRadians(FIELD_OF_VIEW / 2))
+        space = ViewSpace((visibleHeight * width / height).toFloat(), visibleHeight.toFloat())
         camera.setProjection(FIELD_OF_VIEW, width.toDouble() / height, NEAR, FAR, Camera.Fov.VERTICAL)
     }
 
     override fun onFrameRequested() {
         val target = swapChain ?: return
         val now = System.nanoTime()
-        magicCircle.update((now - startNanos) / NANOS_PER_SECOND)
+        val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
+        lastFrameNanos = now
+        magicCircle.update((now - startNanos) / NANOS_PER_SECOND, step, palm, space)
         if (renderer.beginFrame(target, now)) {
             renderer.render(view)
             renderer.endFrame()
@@ -104,6 +115,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         const val NEAR = 0.1
         const val FAR = 50.0
         const val BLOOM_STRENGTH = 0.5f
+        const val MAX_STEP_SECONDS = 0.1f
         const val NANOS_PER_SECOND = 1_000_000_000f
     }
 }

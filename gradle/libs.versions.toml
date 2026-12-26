@@ -63,6 +63,7 @@ activityKtx = "1.10.1"
 kotlinParcelize = "2.1.10"
 cameraview = "2.7.2"
 filament = "1.75.1"
+mediapipe = "0.10.29"
 
 [libraries]
 # AndroidX & Google Material
@@ -155,6 +156,7 @@ hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltA
 hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroid" }
 
 #camera & 3D effects
+mediapipe-vision = { module = "com.google.mediapipe:tasks-vision", version.ref = "mediapipe" }
 cameraview = { module = "com.otaliastudios:cameraview", version.ref = "cameraview" }
 filament-android = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
 filament-gltfio = { module = "com.google.android.filament:gltfio-android", version.ref = "filament" }

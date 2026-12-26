@@ -23,7 +23,6 @@ class EffectOverlayFilter private constructor(
     private var outputHeight = DEFAULT_HEIGHT
 
     private var effectSampler = -1
-    private var effectTransform = -1
     private var effectOpacity = -1
 
     override fun onCopy(): BaseFilter = EffectOverlayFilter(layer, isPreview = false)
@@ -41,7 +40,6 @@ class EffectOverlayFilter private constructor(
     override fun onCreate(programHandle: Int) {
         super.onCreate(programHandle)
         effectSampler = GLES20.glGetUniformLocation(programHandle, "uEffect")
-        effectTransform = GLES20.glGetUniformLocation(programHandle, "uEffectMatrix")
         effectOpacity = GLES20.glGetUniformLocation(programHandle, "uEffectOpacity")
         if (isPreview) {
             val scale = minOf(1f, MAX_EFFECT_WIDTH / outputWidth.toFloat())
@@ -49,10 +47,14 @@ class EffectOverlayFilter private constructor(
         }
     }
 
+    override fun draw(timestampUs: Long, transformMatrix: FloatArray) {
+        if (isPreview) layer.latch()
+        super.draw(timestampUs, transformMatrix)
+    }
+
     override fun onPreDraw(timestampUs: Long, transformMatrix: FloatArray) {
         super.onPreDraw(timestampUs, transformMatrix)
-        if (isPreview) layer.latch()
-        layer.bind(GLES20.GL_TEXTURE1, effectTransform)
+        layer.bind(GLES20.GL_TEXTURE1)
         GLES20.glUniform1i(effectSampler, 1)
         GLES20.glUniform1f(effectOpacity, if (layer.isReady) 1f else 0f)
         // The camera texture lives in unit 0 and CameraView expects it to stay active.
@@ -72,7 +74,6 @@ class EffectOverlayFilter private constructor(
         const val VERTEX_SHADER = """
             uniform mat4 uMVPMatrix;
             uniform mat4 uTexMatrix;
-            uniform mat4 uEffectMatrix;
             attribute vec4 aPosition;
             attribute vec4 aTextureCoord;
             varying vec2 vTextureCoord;
@@ -80,7 +81,7 @@ class EffectOverlayFilter private constructor(
             void main() {
                 gl_Position = uMVPMatrix * aPosition;
                 vTextureCoord = (uTexMatrix * aTextureCoord).xy;
-                vEffectCoord = (uEffectMatrix * vec4(aTextureCoord.xy, 0.0, 1.0)).xy;
+                vEffectCoord = aTextureCoord.xy;
             }
         """
 
@@ -91,7 +92,7 @@ class EffectOverlayFilter private constructor(
             varying vec2 vTextureCoord;
             varying vec2 vEffectCoord;
             uniform samplerExternalOES sTexture;
-            uniform samplerExternalOES uEffect;
+            uniform sampler2D uEffect;
             uniform float uEffectOpacity;
             void main() {
                 vec3 camera = texture2D(sTexture, vTextureCoord).rgb;

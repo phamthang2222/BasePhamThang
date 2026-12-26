@@ -43,6 +43,12 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
             cameraView = binding.cameraView,
             effectFilter = EffectOverlayFilter(EffectLayer(stage))
         )
+        camera.setFrameListener { frame ->
+            val view = binding.cameraView
+            if (view.width > 0 && view.height > 0) {
+                viewModel.onCameraFrame(frame, view.width / view.height.toFloat())
+            }
+        }
         binding.btnRecord.tap { onRecordClick() }
         binding.btnSwitchCamera.tap { camera.switchLens() }
 
@@ -56,6 +62,10 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
 
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
+        collectLifecycleFlow(viewModel.palm) { palm ->
+            stage.palm = palm
+            binding.tvHint.visibleOrGone(palm == null)
+        }
         // CREATED, so a recording that ends because the app went to the background is not missed.
         collectLifecycleFlow(camera.events, Lifecycle.State.CREATED, ::onCameraEvent)
     }

@@ -63,6 +63,7 @@
     <string name="start_recording">Start recording</string>
     <string name="stop_recording">Stop recording</string>
     <string name="recording_time" translatable="false">%1$02d:%2$02d</string>
+    <string name="open_palm_hint">Open your palm in front of the camera</string>
     <string name="switch_camera">Switch camera</string>
     <string name="go_back">Back</string>
     <string name="camera_permission_needed">Allow camera access in Settings to use effects</string>
