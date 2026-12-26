@@ -9,14 +9,14 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-class PalmTrackerTest {
+class HandTrackerTest {
 
-    private val tracker = PalmTracker()
+    private val tracker = HandTracker()
     private var time = 1_000L
 
     /** An upright hand facing the camera: 10 cm from the wrist to the middle finger. */
     private fun hand(
-        bend: Float = 0f,
+        bends: List<Float> = OPEN,
         centerX: Float = 0.5f,
         centerY: Float = 0.5f,
         metresToImage: Float = 2f,
@@ -28,7 +28,7 @@ class PalmTrackerTest {
             var joint = Vec3(x, -0.1f, 0f)
             points[base] = joint
             for (bone in 1..3) {
-                val angle = bend * bone
+                val angle = bends[finger] * bone
                 joint += Vec3(0f, -cos(angle) * 0.03f, -sin(angle) * 0.03f)
                 points[base + bone] = joint
             }
@@ -45,12 +45,12 @@ class PalmTrackerTest {
         })
     }
 
-    private fun feed(hand: HandObservation?, viewAspect: Float = IMAGE_ASPECT): PalmPose? {
+    private fun feed(hand: HandObservation?, viewAspect: Float = IMAGE_ASPECT): HandPose? {
         time += 33
         return tracker.update(hand, IMAGE_ASPECT, viewAspect, time)
     }
 
-    private fun settle(hand: HandObservation, viewAspect: Float = IMAGE_ASPECT): PalmPose {
+    private fun settle(hand: HandObservation, viewAspect: Float = IMAGE_ASPECT): HandPose {
         repeat(59) { feed(hand, viewAspect) }
         return requireNotNull(feed(hand, viewAspect))
     }
@@ -68,15 +68,57 @@ class PalmTrackerTest {
     }
 
     @Test
-    fun `shows nothing for a fist`() {
-        repeat(5) { assertNull(feed(hand(bend = 1.2f))) }
+    fun `tells the gestures apart`() {
+        val gestures = mapOf(
+            listOf(0f, BENT, BENT, BENT) to HandGesture.ONE_FINGER,
+            listOf(0f, 0f, BENT, BENT) to HandGesture.TWO_FINGERS,
+            OPEN to HandGesture.OPEN_PALM,
+            FIST to HandGesture.FIST
+        )
+        for ((bends, gesture) in gestures) {
+            assertEquals(gesture, settle(hand(bends)).gesture)
+        }
+    }
+
+    @Test
+    fun `shows nothing for other fingers`() {
+        repeat(20) { assertNull(feed(hand(listOf(BENT, BENT, 0f, 0f)))) }
+    }
+
+    @Test
+    fun `ignores gestures that only flash by`() {
+        settle(hand(FIST))
+        // A hand that opens passes through other gestures on the way.
+        assertEquals(HandGesture.FIST, feed(hand(listOf(0f, BENT, BENT, BENT)))?.gesture)
+        assertEquals(HandGesture.FIST, feed(hand(listOf(0f, 0f, BENT, BENT)))?.gesture)
+        assertEquals(HandGesture.FIST, feed(hand(listOf(0f, 0f, 0f, BENT)))?.gesture)
+        repeat(3) { feed(hand(OPEN)) }
+        assertEquals(HandGesture.OPEN_PALM, feed(hand(OPEN))?.gesture)
+    }
+
+    @Test
+    fun `keeps a gesture while a finger wavers`() {
+        settle(hand(OPEN))
+        repeat(20) { frame ->
+            val little = if (frame % 2 == 0) 0.4f else 0f
+            assertEquals(HandGesture.OPEN_PALM, feed(hand(listOf(0f, 0f, 0f, little)))?.gesture)
+        }
+    }
+
+    @Test
+    fun `finds the fingertips`() {
+        val pose = settle(hand(centerX = 0.5f, centerY = 0.5f))
+        // The tips are 19 cm above the wrist and the centre of the palm is 8 cm above it.
+        assertEquals(0.5f - 0.11f * 2, pose.indexTip.y, 0.001f)
+        assertEquals(0.5f - 0.03f * 2 / IMAGE_ASPECT, pose.indexTip.x, 0.001f)
+        assertEquals(0.5f - 0.01f * 2 / IMAGE_ASPECT, pose.middleTip.x, 0.001f)
     }
 
     @Test
     fun `follows an open palm`() {
         val pose = settle(hand(centerX = 0.3f, centerY = 0.6f))
-        assertEquals(0.3f, pose.centerX, 0.001f)
-        assertEquals(0.6f, pose.centerY, 0.001f)
+        assertEquals(0.3f, pose.center.x, 0.001f)
+        assertEquals(0.6f, pose.center.y, 0.001f)
         assertEquals(1f, pose.up.y, 0.02f)
         assertEquals(1f, pose.normal.z, 0.02f)
         assertEquals(0.2f, pose.size, 0.01f)
@@ -110,22 +152,23 @@ class PalmTrackerTest {
     @Test
     fun `accounts for the sides that the view crops`() {
         val pose = settle(hand(centerX = 0.3f, centerY = 0.6f), viewAspect = 9f / 20f)
-        assertEquals(0.5f - 0.2f / 0.8f, pose.centerX, 0.001f)
-        assertEquals(0.6f, pose.centerY, 0.001f)
+        assertEquals(0.5f - 0.2f / 0.8f, pose.center.x, 0.001f)
+        assertEquals(0.6f, pose.center.y, 0.001f)
         assertEquals(0.2f, pose.size, 0.01f)
     }
 
     @Test
     fun `accounts for the top and bottom that the view crops`() {
         val pose = settle(hand(centerX = 0.3f, centerY = 0.6f), viewAspect = 9f / 12f)
-        assertEquals(0.3f, pose.centerX, 0.001f)
-        assertEquals(0.5f + 0.1f / 0.75f, pose.centerY, 0.001f)
+        assertEquals(0.3f, pose.center.x, 0.001f)
+        assertEquals(0.5f + 0.1f / 0.75f, pose.center.y, 0.001f)
     }
 
     @Test
-    fun `hides as soon as the hand closes`() {
+    fun `turns into a fist as soon as the hand closes`() {
         settle(hand())
-        assertNull(feed(hand(bend = 1.2f)))
+        repeat(3) { feed(hand(FIST)) }
+        assertEquals(HandGesture.FIST, feed(hand(FIST))?.gesture)
     }
 
     @Test
@@ -140,19 +183,22 @@ class PalmTrackerTest {
     fun `calms a shaking palm and keeps up with a moving one`() {
         settle(hand())
         val shaking = (0 until 30).map { frame ->
-            requireNotNull(feed(hand(centerX = 0.5f + if (frame % 2 == 0) 0.004f else -0.004f))).centerX
+            requireNotNull(feed(hand(centerX = 0.5f + if (frame % 2 == 0) 0.004f else -0.004f))).center.x
         }.takeLast(10)
         assertTrue(shaking.max() - shaking.min() < 0.005f)
 
         var worstLag = 0f
         for (frame in 1..15) {
             val x = 0.5f + frame * 0.02f
-            worstLag = maxOf(worstLag, abs(x - requireNotNull(feed(hand(centerX = x))).centerX))
+            worstLag = maxOf(worstLag, abs(x - requireNotNull(feed(hand(centerX = x))).center.x))
         }
         assertTrue("lag $worstLag", worstLag < 0.03f)
     }
 
     private companion object {
+        const val BENT = 1.2f
+        val OPEN = listOf(0f, 0f, 0f, 0f)
+        val FIST = listOf(BENT, BENT, BENT, BENT)
         const val IMAGE_ASPECT = 9f / 16f
     }
 }

@@ -18,6 +18,9 @@ activity = "1.10.1"
 lifecycle = "2.9.2"
 multidex = "2.0.1"
 junit = "4.13.2"
+mockk = "1.14.9"
+turbine = "1.2.1"
+coroutinesTest = "1.10.2"
 junitExt = "1.3.0"
 espressoCore = "3.7.0"
 glide = "5.0.7"
@@ -86,6 +89,9 @@ kotlin-parcelize-runtime = { group = "org.jetbrains.kotlin", name = "kotlin-parc
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitExt" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 

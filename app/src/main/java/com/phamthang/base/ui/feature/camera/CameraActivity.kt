@@ -26,6 +26,7 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
 
     private lateinit var stage: FilamentStage
     private lateinit var camera: CameraController
+    private lateinit var effectBar: EffectBar
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -49,6 +50,7 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
                 viewModel.onCameraFrame(frame, view.width / view.height.toFloat())
             }
         }
+        effectBar = EffectBar(binding.effectBar, viewModel::onEffectSlotClick)
         binding.btnRecord.tap { onRecordClick() }
         binding.btnSwitchCamera.tap { camera.switchLens() }
 
@@ -62,9 +64,10 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
 
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
-        collectLifecycleFlow(viewModel.palm) { palm ->
-            stage.palm = palm
-            binding.tvHint.visibleOrGone(palm == null)
+        collectLifecycleFlow(viewModel.hand) { hand ->
+            stage.hand = hand
+            effectBar.showGesture(hand?.gesture)
+            binding.tvHint.visibleOrGone(hand == null)
         }
         // CREATED, so a recording that ends because the app went to the background is not missed.
         collectLifecycleFlow(camera.events, Lifecycle.State.CREATED, ::onCameraEvent)
@@ -85,17 +88,17 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
     }
 
     private fun onRecordClick() {
-        when (viewModel.uiState.value) {
-            CameraUiState.Idle -> viewModel.newVideoFile()
+        when (viewModel.uiState.value.recording) {
+            RecordingState.Idle -> viewModel.newVideoFile()
                 .onSuccess(camera::startRecording)
                 .onFailure(::showFailure)
 
-            is CameraUiState.Recording -> {
+            is RecordingState.Recording -> {
                 viewModel.onRecordingStopping()
                 camera.stopRecording()
             }
 
-            CameraUiState.Saving -> Unit
+            RecordingState.Saving -> Unit
         }
     }
 
@@ -118,19 +121,21 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
     }
 
     private fun render(state: CameraUiState) {
-        val recording = state as? CameraUiState.Recording
+        stage.choice = state.choice
+        effectBar.showChoice(state.choice)
+        val recording = state.recording as? RecordingState.Recording
         binding.tvRecordingTime.visibleOrGone(recording != null)
         recording?.let {
             binding.tvRecordingTime.text =
                 getString(R.string.recording_time, it.seconds / 60, it.seconds % 60)
         }
-        binding.btnRecord.isEnabled = state != CameraUiState.Saving
+        binding.btnRecord.isEnabled = state.recording != RecordingState.Saving
         binding.btnRecord.setImageResource(
             if (recording != null) R.drawable.ic_record_stop else R.drawable.ic_record_start
         )
         binding.btnRecord.contentDescription =
             getString(if (recording != null) R.string.stop_recording else R.string.start_recording)
-        binding.btnSwitchCamera.visibleOrGone(state == CameraUiState.Idle)
+        binding.btnSwitchCamera.visibleOrGone(state.recording == RecordingState.Idle)
     }
 
     private fun showFailure(cause: Throwable) {

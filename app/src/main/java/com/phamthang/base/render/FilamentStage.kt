@@ -12,10 +12,19 @@ import com.google.android.filament.SwapChain
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.Gltfio
-import com.phamthang.base.domain.hand.PalmPose
+import com.phamthang.base.domain.effect.Effect
+import com.phamthang.base.domain.effect.EffectChoice
+import com.phamthang.base.domain.hand.HandPose
+import com.phamthang.base.render.effect.EffectDirector
+import com.phamthang.base.render.effect.EnergyOrb
+import com.phamthang.base.render.effect.LightBatch
+import com.phamthang.base.render.effect.Lightning
+import com.phamthang.base.render.effect.MagicCircle
+import com.phamthang.base.render.effect.StarBrush
+import com.phamthang.base.render.effect.ViewSpace
 import kotlin.math.tan
 
-/** Renders the 3D effect with Filament, as light on a black background. Main thread only. */
+/** Renders the effects with Filament, as light on a black background. Main thread only. */
 class FilamentStage(assets: AssetManager) : EffectProducer {
 
     private val engine: Engine
@@ -25,7 +34,9 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val camera: Camera
     private val cameraEntity: Int
     private val loader: ModelLoader
-    private val magicCircle: MagicCircle
+    private val lights = LightBatch()
+    private val lightMesh: LightMesh
+    private val director: EffectDirector
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -33,8 +44,9 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val startNanos = System.nanoTime()
     private var lastFrameNanos = startNanos
 
-    /** The open palm that carries the effect, or null to hide the effect. */
-    var palm: PalmPose? = null
+    /** The hand that carries the effect, or null to hide the effect. */
+    var hand: HandPose? = null
+    var choice: EffectChoice = EffectChoice.DEFAULT
 
     init {
         Filament.init()
@@ -60,7 +72,15 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
             threshold = false
         }
         loader = ModelLoader(engine, assets)
-        magicCircle = MagicCircle(engine, scene, loader)
+        lightMesh = LightMesh(engine, scene, assets, lights.capacity)
+        director = EffectDirector(
+            mapOf(
+                Effect.STAR_BRUSH to StarBrush(),
+                Effect.LIGHTNING to Lightning(),
+                Effect.MAGIC_CIRCLE to MagicCircle(engine, scene, loader),
+                Effect.ENERGY_ORB to EnergyOrb()
+            )
+        )
     }
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {
@@ -78,8 +98,10 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val now = System.nanoTime()
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
-        magicCircle.update((now - startNanos) / NANOS_PER_SECOND, step, palm, space)
+        lights.clear()
+        director.update((now - startNanos) / NANOS_PER_SECOND, step, hand, choice, space, lights)
         if (renderer.beginFrame(target, now)) {
+            lightMesh.show(lights)
             renderer.render(view)
             renderer.endFrame()
         }
@@ -91,7 +113,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         if (isDestroyed) return
         isDestroyed = true
         releaseSwapChain()
-        magicCircle.destroy()
+        director.destroy()
+        lightMesh.destroy()
         loader.destroy()
         engine.destroyView(view)
         engine.destroyScene(scene)

@@ -5,24 +5,24 @@ import android.util.Log
 import com.phamthang.base.camera.CameraFrame
 import com.phamthang.base.camera.FrameConverter
 import com.phamthang.base.data.hand.HandDetector
-import com.phamthang.base.domain.hand.PalmPose
-import com.phamthang.base.domain.hand.PalmTracker
+import com.phamthang.base.domain.hand.HandPose
+import com.phamthang.base.domain.hand.HandTracker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-/** Follows an open palm through the camera frames. */
-class PalmTrackingSession @Inject constructor(
+/** Follows a hand through the camera frames. */
+class HandTrackingSession @Inject constructor(
     private val detector: HandDetector,
-    private val tracker: PalmTracker
+    private val tracker: HandTracker
 ) {
     private val converter = FrameConverter(MAX_IMAGE_SIDE)
     private var isClosed = false
     private var hasFailed = false
 
-    private val _palm = MutableStateFlow<PalmPose?>(null)
-    val palm: StateFlow<PalmPose?> = _palm.asStateFlow()
+    private val _hand = MutableStateFlow<HandPose?>(null)
+    val hand: StateFlow<HandPose?> = _hand.asStateFlow()
 
     /** Blocks until the frame is processed. The camera drops the frames that arrive meanwhile. */
     @Synchronized
@@ -30,12 +30,12 @@ class PalmTrackingSession @Inject constructor(
         if (isClosed || hasFailed) return
         val time = SystemClock.uptimeMillis()
         val image = converter.convert(frame)
-        val hand = detector.detect(image, time).getOrElse {
+        val observation = detector.detect(image, time).getOrElse {
             Log.e(TAG, "Hand detection failed", it)
             hasFailed = true
             null
         }
-        _palm.value = tracker.update(hand, image.width / image.height.toFloat(), viewAspect, time)
+        _hand.value = tracker.update(observation, image.width / image.height.toFloat(), viewAspect, time)
     }
 
     @Synchronized
@@ -45,7 +45,7 @@ class PalmTrackingSession @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "PalmTrackingSession"
+        const val TAG = "HandTrackingSession"
         const val MAX_IMAGE_SIDE = 512
     }
 }

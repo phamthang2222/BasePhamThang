@@ -1,56 +1,52 @@
-package com.phamthang.base.render
+package com.phamthang.base.render.effect
 
 import com.google.android.filament.Engine
 import com.google.android.filament.Scene
 import com.google.android.filament.gltfio.FilamentAsset
-import com.phamthang.base.domain.hand.PalmPose
+import com.phamthang.base.render.ModelLoader
 
 /** A spinning magic circle that floats on an open palm. The spin itself is animated in Blender. */
 class MagicCircle(
     private val engine: Engine,
     private val scene: Scene,
     private val loader: ModelLoader
-) {
+) : HandEffect {
+
     private val model: FilamentAsset = loader.load(MODEL_PATH)
     private val transform = FloatArray(16)
 
     /** 0 while hidden, 1 when fully grown. */
     private var growth = 0f
     private var isInScene = false
-    private var lastPalm: PalmPose? = null
 
-    /**
-     * @param seconds time since the effect started
-     * @param step time since the previous call, in seconds
-     * @param palm the open palm, or null to let the circle shrink away where it was last seen
-     */
-    fun update(seconds: Float, step: Float, palm: PalmPose?, space: ViewSpace) {
-        if (palm != null) lastPalm = palm
-        val change = step / if (palm != null) GROW_SECONDS else -SHRINK_SECONDS
-        growth = (growth + change).coerceIn(0f, 1f)
-        val target = lastPalm
-        setInScene(growth > 0f && target != null)
-        if (!isInScene || target == null) return
+    /** Where the circle was last seen. It shrinks away there. */
+    private var lastHand: HandInSpace? = null
+
+    override fun update(frame: EffectFrame, lights: LightBatch) {
+        lastHand = frame.hand ?: lastHand
+        val seconds = if (frame.hand != null) GROW_SECONDS else SHRINK_SECONDS
+        growth = approach(growth, if (frame.hand != null) 1f else 0f, frame.step / seconds)
+        val hand = lastHand
+        setInScene(growth > 0f && hand != null)
+        if (!isInScene || hand == null) return
 
         val animator = model.instance.animator
         for (index in 0 until animator.animationCount) {
-            animator.applyAnimation(index, seconds % animator.getAnimationDuration(index))
+            animator.applyAnimation(index, frame.time % animator.getAnimationDuration(index))
         }
-        val eased = growth * growth * (3 - 2 * growth)
-        place(target, space, target.size * RADIUS_PER_PALM * eased)
+        place(hand, radius = hand.size * RADIUS_PER_PALM * ease(growth))
     }
 
-    private fun place(palm: PalmPose, space: ViewSpace, relativeRadius: Float) {
-        val radius = relativeRadius * space.height
-        val right = palm.up cross palm.normal
-        listOf(right, palm.up, palm.normal).forEachIndexed { column, axis ->
+    private fun place(hand: HandInSpace, radius: Float) {
+        val right = hand.up cross hand.normal
+        listOf(right, hand.up, hand.normal).forEachIndexed { column, axis ->
             transform[column * 4] = axis.x * radius
             transform[column * 4 + 1] = axis.y * radius
             transform[column * 4 + 2] = axis.z * radius
             transform[column * 4 + 3] = 0f
         }
-        transform[12] = (palm.centerX - 0.5f) * space.width
-        transform[13] = (0.5f - palm.centerY) * space.height
+        transform[12] = hand.center.x
+        transform[13] = hand.center.y
         transform[14] = 0f
         transform[15] = 1f
         val manager = engine.transformManager
@@ -63,7 +59,7 @@ class MagicCircle(
         if (visible) scene.addEntities(model.entities) else scene.removeEntities(model.entities)
     }
 
-    fun destroy() {
+    override fun destroy() {
         setInScene(false)
         loader.unload(model)
     }
@@ -75,6 +71,3 @@ class MagicCircle(
         const val SHRINK_SECONDS = 0.2f
     }
 }
-
-/** Size of the visible area at the distance where effects are placed. */
-data class ViewSpace(val width: Float, val height: Float)

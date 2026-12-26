@@ -13,7 +13,9 @@ data class HandObservation(
 object HandPoint {
     const val WRIST = 0
     const val INDEX_BASE = 5
+    const val INDEX_TIP = 8
     const val MIDDLE_BASE = 9
+    const val MIDDLE_TIP = 12
     const val RING_BASE = 13
     const val LITTLE_BASE = 17
     const val COUNT = 21

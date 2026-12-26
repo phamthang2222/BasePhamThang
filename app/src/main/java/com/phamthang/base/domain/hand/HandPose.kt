@@ -1,10 +1,15 @@
 package com.phamthang.base.domain.hand
 
-/** Where an open palm is on the screen and which way it faces. */
-data class PalmPose(
-    /** Centre of the palm in the view, from 0 at the left or top to 1 at the right or bottom. */
-    val centerX: Float,
-    val centerY: Float,
+/** A point in the view, from 0 at the left or top to 1 at the right or bottom. */
+data class ViewPoint(val x: Float, val y: Float)
+
+/** What a hand is doing, where it is on the screen and which way it faces. */
+data class HandPose(
+    val gesture: HandGesture,
+    /** Centre of the palm. */
+    val center: ViewPoint,
+    val indexTip: ViewPoint,
+    val middleTip: ViewPoint,
     /** Length of the palm, from the wrist to the middle finger, relative to the view height. */
     val size: Float,
     /** Unit vector from the wrist to the fingers. x is right, y is up, z is towards the viewer. */

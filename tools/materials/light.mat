@@ -1,0 +1,27 @@
+// Patches of light that add to what is behind them. Compile with matc from Filament 1.75.1, the
+// version in gradle/libs.versions.toml:
+//   matc -p mobile -a opengl -a vulkan -o app/src/main/assets/materials/light.filamat tools/materials/light.mat
+material {
+    name : light,
+    requires : [ uv0, color ],
+    shadingModel : unlit,
+    blending : add,
+    depthWrite : false,
+    depthCulling : false,
+    culling : none,
+    // By default Filament turns uv0 upside down, which would push -1 to 2 instead of 1.
+    flipUV : false
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        // -1 to 1 across the patch. Lines have 0 along their length, so they only fade sideways.
+        vec2 place = getUV0();
+        float inside = max(0.0, 1.0 - dot(place, place));
+        float glow = inside * inside;
+        float core = glow * glow * glow;
+        vec4 color = getColor();
+        material.baseColor = vec4(color.rgb * glow + vec3(color.a * core), glow);
+    }
+}
