@@ -15,13 +15,14 @@ import com.google.android.filament.gltfio.Gltfio
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
-import com.phamthang.base.render.effect.BALL_COPIES
-import com.phamthang.base.render.effect.CIRCLE_COPIES
+import com.phamthang.base.domain.hand.HandsTracker
+import com.phamthang.base.render.effect.CIRCLE_MODELS
+import com.phamthang.base.render.effect.ENERGY_MODELS
 import com.phamthang.base.render.effect.EffectDirector
 import com.phamthang.base.render.effect.EffectForm
+import com.phamthang.base.render.effect.LIGHTNING_MODELS
 import com.phamthang.base.render.effect.LightBatch
-import com.phamthang.base.render.effect.ORB_COPIES
-import com.phamthang.base.render.effect.STAR_COPIES
+import com.phamthang.base.render.effect.STAR_MODELS
 import com.phamthang.base.render.effect.ViewSpace
 import com.phamthang.base.render.effect.energyForms
 import com.phamthang.base.render.effect.lightningForms
@@ -41,8 +42,10 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val loader: ModelLoader
     private val lights = LightBatch()
     private val lightMesh: LightMesh
-    private val models = mutableListOf<ModelCopies>()
-    private val director: EffectDirector
+    private val models: Map<Effect, ModelCopies>
+
+    /** One for each hand, so that every hand has its own gesture and its own charge. */
+    private val directors: List<EffectDirector>
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -50,8 +53,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val startNanos = System.nanoTime()
     private var lastFrameNanos = startNanos
 
-    /** The hand that carries the effect, or null to hide the effect. */
-    var hand: HandPose? = null
+    /** The hands that carry the effect. Each one keeps its place in the list, which is null without it. */
+    var hands: List<HandPose?> = emptyList()
     var effect: Effect = Effect.entries.first()
 
     init {
@@ -79,19 +82,30 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         }
         loader = ModelLoader(engine, assets)
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
-        director = EffectDirector(Effect.entries.associateWith(::createForms))
+        models = Effect.entries.associateWith(::loadModels)
+        directors = List(HandsTracker.MAX_HANDS) { EffectDirector(Effect.entries.associateWith(::createForms)) }
     }
 
-    private fun createForms(effect: Effect): Map<HandGesture, EffectForm> = when (effect) {
-        Effect.LIGHTNING -> lightningForms(newBall = loadModel("lightning", BALL_COPIES)::take)
-        Effect.ENERGY -> energyForms(newOrb = loadModel("energy", ORB_COPIES)::take)
-        Effect.STARS -> starForms(newModel = loadModel("stars", STAR_COPIES)::take)
-        Effect.MAGIC_CIRCLE -> magicCircleForms(newModel = loadModel("magic_circle", CIRCLE_COPIES)::take)
+    private fun createForms(effect: Effect): Map<HandGesture, EffectForm> {
+        val newModel = models.getValue(effect)::take
+        return when (effect) {
+            Effect.LIGHTNING -> lightningForms(newModel = newModel)
+            Effect.ENERGY -> energyForms(newModel = newModel)
+            Effect.STARS -> starForms(newModel = newModel)
+            Effect.MAGIC_CIRCLE -> magicCircleForms(newModel)
+        }
     }
 
     /** Every effect has its own Blender file, exported under the same name. */
-    private fun loadModel(name: String, copies: Int) =
-        ModelCopies(engine, scene, loader, "models/$name.glb", copies).also(models::add)
+    private fun loadModels(effect: Effect): ModelCopies {
+        val (name, modelsPerHand) = when (effect) {
+            Effect.LIGHTNING -> "lightning" to LIGHTNING_MODELS
+            Effect.ENERGY -> "energy" to ENERGY_MODELS
+            Effect.STARS -> "stars" to STAR_MODELS
+            Effect.MAGIC_CIRCLE -> "magic_circle" to CIRCLE_MODELS
+        }
+        return ModelCopies(engine, scene, loader, "models/$name.glb", modelsPerHand * HandsTracker.MAX_HANDS)
+    }
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {
         if (isDestroyed) return
@@ -109,7 +123,10 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
         lights.clear()
-        director.update((now - startNanos) / NANOS_PER_SECOND, step, hand, effect, space, lights)
+        val time = (now - startNanos) / NANOS_PER_SECOND
+        directors.forEachIndexed { index, director ->
+            director.update(time, step, hands.getOrNull(index), effect, space, lights)
+        }
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
             renderer.render(view)
@@ -123,7 +140,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         if (isDestroyed) return
         isDestroyed = true
         releaseSwapChain()
-        models.forEach(ModelCopies::destroy)
+        models.values.forEach(ModelCopies::destroy)
         lightMesh.destroy()
         loader.destroy()
         engine.destroyView(view)

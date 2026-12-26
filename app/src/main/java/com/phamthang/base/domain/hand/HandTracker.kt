@@ -1,13 +1,11 @@
 package com.phamthang.base.domain.hand
 
-import javax.inject.Inject
-
 /**
  * Turns raw hand detections into a steady [HandPose], or null while there is no known gesture.
  *
  * Not thread-safe: call it from one thread.
  */
-class HandTracker @Inject constructor() {
+class HandTracker {
 
     private val classifier = GestureClassifier()
     private val center = PointFilter(POSITION_CUTOFF, POSITION_BETA)
@@ -17,7 +15,7 @@ class HandTracker @Inject constructor() {
     private val direction = List(6) { OneEuroFilter(DIRECTION_CUTOFF, DIRECTION_BETA) }
 
     private var pose: HandPose? = null
-    private var lastSeenMillis = 0L
+    private var lastSeenMillis: Long? = null
     private var lastUpdateMillis = 0L
 
     /**
@@ -28,7 +26,7 @@ class HandTracker @Inject constructor() {
     fun update(hand: HandObservation?, imageAspect: Float, viewAspect: Float, timeMillis: Long): HandPose? {
         if (hand == null) {
             // Detection drops out for a frame or two now and then. Do not flicker with it.
-            if (timeMillis - lastSeenMillis > HOLD_MILLIS) reset()
+            if (!isFollowing(timeMillis)) reset()
             return pose
         }
         lastSeenMillis = timeMillis
@@ -45,7 +43,12 @@ class HandTracker @Inject constructor() {
         return smooth(raw, seconds).also { pose = it }
     }
 
+    /** True until the hand has been gone for longer than a short dropout. */
+    fun isFollowing(timeMillis: Long): Boolean =
+        lastSeenMillis?.let { timeMillis - it <= HOLD_MILLIS } ?: false
+
     fun reset() {
+        lastSeenMillis = null
         classifier.reset()
         clearPose()
     }

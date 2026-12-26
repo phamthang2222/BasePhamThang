@@ -1,5 +1,6 @@
 package com.phamthang.base.render
 
+import com.phamthang.base.domain.hand.HandGesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +25,17 @@ class GlbMaterialsTest {
         for (file in files) {
             val emission = GlbMaterials.readEmission(file.readBytes())
             assertTrue(file.name, emission.isNotEmpty() && emission.values.all { it > 0f })
+        }
+    }
+
+    @Test
+    fun `every model has a shape for every gesture`() {
+        for (file in folder.listFiles { file -> file.extension == "glb" }.orEmpty()) {
+            // The names of the objects are in the JSON at the start of the file.
+            val text = file.readText(Charsets.ISO_8859_1)
+            for (gesture in HandGesture.entries) {
+                assertTrue("${file.name} $gesture", "\"name\":\"${gesture.name.lowercase()}" in text)
+            }
         }
     }
 }

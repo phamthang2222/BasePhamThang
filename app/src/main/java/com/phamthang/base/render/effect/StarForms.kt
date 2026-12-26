@@ -10,31 +10,31 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Stars: fingers draw with them, the palm carries a galaxy, and a fist calls down a shower. The
- * galaxy and the bright star come from Blender.
+ * Stars: one finger draws with a star, two fingers with a star and a moon, the palm carries a galaxy,
+ * and a planet in the fist calls down a shower. These shapes come from Blender.
  *
- * @param newModel is called [STAR_COPIES] times with the part to show
+ * @param newModel is called [STAR_MODELS] times
  */
 fun starForms(
     random: Random = Random.Default,
-    newModel: (part: String) -> EffectModel
+    newModel: NewModel
 ): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to StarBrush(newModel(STAR), random, SUNSET) { hand, _ -> hand.indexTip },
+    HandGesture.ONE_FINGER to StarBrush(newModel(Part.ONE_FINGER), random, SUNSET) { hand, _ -> hand.indexTip },
     HandGesture.TWO_FINGERS to CombinedForm(
-        StarBrush(newModel(STAR), random, SUNSET, width = 0.8f) { hand, time ->
+        StarBrush(newModel(TWIN_STAR), random, SUNSET, width = 0.8f, shapeSize = 0.42f, strokeSeconds = 0.9f) { hand, time ->
             hand.besideFingers(time * TWIST_SPEED)
         },
-        StarBrush(newModel(STAR), random, OCEAN, width = 0.8f) { hand, time ->
+        StarBrush(newModel(TWIN_MOON), random, OCEAN, width = 0.8f, shapeSize = 0.42f, strokeSeconds = 0.9f) { hand, time ->
             hand.besideFingers(time * TWIST_SPEED + PI.toFloat())
         }
     ),
-    HandGesture.OPEN_PALM to Galaxy(newModel(GALAXY), random),
-    HandGesture.FIST to StarShower(newModel(STAR), random)
+    HandGesture.OPEN_PALM to Galaxy(newModel(Part.OPEN_PALM), random),
+    HandGesture.FIST to StarShower(newModel(Part.FIST), random)
 )
 
-const val STAR_COPIES = 5
-private const val STAR = "star"
-private const val GALAXY = "galaxy"
+const val STAR_MODELS = 5
+private const val TWIN_STAR = "${Part.TWO_FINGERS}_star"
+private const val TWIN_MOON = "${Part.TWO_FINGERS}_moon"
 
 /** The colours that a trail of stars goes through as it fades. */
 private class Palette(val fresh: LightColor, val middle: LightColor, val old: LightColor)
@@ -46,11 +46,11 @@ private val SKY = LightColor(0.25f, 0.7f, 1f)
 private val SUNSET = Palette(GOLD, PINK, VIOLET)
 private val OCEAN = Palette(LightColor(0.5f, 1f, 0.8f), SKY, LightColor(0.1f, 0.2f, 1f))
 
-private const val TWIST_SPEED = 8f
+private const val TWIST_SPEED = 5f
 
 /** A point that circles between the two fingertips. Two of them wind around each other. */
 private fun HandInSpace.besideFingers(angle: Float): Vec3 =
-    (indexTip + middleTip) * 0.5f + Vec3(cos(angle), sin(angle), 0f) * (size * 0.2f)
+    (indexTip + middleTip) * 0.5f + Vec3(cos(angle), sin(angle), 0f) * (size * 0.45f)
 
 /** Draws a line of starlight that sheds dust and slowly fades. */
 private class StarBrush(
@@ -58,6 +58,10 @@ private class StarBrush(
     private val random: Random,
     private val palette: Palette,
     private val width: Float = 1f,
+    /** Radius of the shape at the tip of the brush, in palm lengths. */
+    private val shapeSize: Float = 0.6f,
+    /** How long the line takes to fade. */
+    private val strokeSeconds: Float = 1.8f,
     private val place: (hand: HandInSpace, time: Float) -> Vec3
 ) : EffectForm {
 
@@ -67,7 +71,7 @@ private class StarBrush(
     private val strokes = ArrayDeque<ArrayDeque<Mark>>()
     private var isDrawing = false
     private val dust = Particles(MAX_DUST)
-    private val dustEmitter = Emitter(DUST_PER_SECOND)
+    private val dustEmitter = Emitter(DUST_PER_SECOND * width * width)
     private var starGlow = 0f
     private var star = Vec3(0f, 0f, 0f)
     private var starSize = 0f
@@ -91,7 +95,7 @@ private class StarBrush(
     private fun ageStrokes(step: Float) {
         strokes.forEach { stroke ->
             stroke.forEach { it.age += step }
-            while (stroke.isNotEmpty() && stroke.first().age > STROKE_SECONDS) stroke.removeFirst()
+            while (stroke.isNotEmpty() && stroke.first().age > strokeSeconds) stroke.removeFirst()
         }
         strokes.removeAll { it.isEmpty() }
     }
@@ -131,7 +135,7 @@ private class StarBrush(
     }
 
     private fun Mark.toLinePoint(width: Float, brightness: Float, heat: Float): LinePoint {
-        val used = (age / STROKE_SECONDS).coerceIn(0f, 1f)
+        val used = (age / strokeSeconds).coerceIn(0f, 1f)
         val color = if (used < 0.4f) {
             palette.fresh.mix(palette.middle, used / 0.4f)
         } else {
@@ -173,13 +177,12 @@ private class StarBrush(
     private fun drawStar(time: Float, lights: LightBatch) {
         if (starGlow <= 0f) return model.hide()
         val pulse = starGlow * (1f + 0.15f * sin(time * 9f))
-        lights.spot(star.x, star.y, starSize * 0.42f, palette.middle, 0.5f * pulse)
-        lights.spot(star.x, star.y, starSize * 0.16f, palette.fresh, 2f * pulse, heat = 1.5f)
-        model.showFlat(star, starSize * 0.6f * starGlow, brightness = 1f, time * 1.5f)
+        lights.spot(star.x, star.y, starSize * shapeSize * 0.7f, palette.middle, 0.5f * pulse)
+        lights.spot(star.x, star.y, starSize * shapeSize * 0.27f, palette.fresh, 2f * pulse, heat = 1.5f)
+        model.showFlat(star, starSize * shapeSize * starGlow, brightness = 1f, time * 1.5f)
     }
 
     private companion object {
-        const val STROKE_SECONDS = 1.8f
         const val MARK_DISTANCE = 0.05f
         const val CURVE_STEPS = 3
         const val GLOW_WIDTH = 0.2f
@@ -245,7 +248,7 @@ private class Galaxy(private val model: EffectModel, random: Random) : EffectFor
     }
 }
 
-/** Stars gather into one bright star in the fist. Opening the hand calls down a meteor shower. */
+/** A planet grows around the fist out of starlight. Opening the hand calls down a meteor shower. */
 private class StarShower(private val model: EffectModel, private val random: Random) : EffectForm {
 
     private class Meteor(val x: Float, val y: Float, val start: Float, val length: Float, val color: LightColor)
@@ -257,6 +260,9 @@ private class StarShower(private val model: EffectModel, private val random: Ran
     private val wave = ShockWave(outer = GOLD, inner = PINK)
     private var meteors = emptyList<Meteor>()
     private var meteorSize = 0f
+
+    /** Grows faster as the charge fills up, so that the planet speeds up smoothly. */
+    private var phase = 0f
 
     override val isFinishing: Boolean get() = charge.isReleasing
 
@@ -273,8 +279,9 @@ private class StarShower(private val model: EffectModel, private val random: Ran
             val full = ease(charge.level)
             inflow.draw(hand.center, hand.size, presence.glow, lights)
             lights.glow(hand.center, hand.size * (0.6f + 0.8f * full), PINK, GOLD, presence.glow)
-            val radius = hand.size * (0.4f + 1.2f * full) * presence.glow
-            model.showFlat(hand.center, radius, brightness = 0.7f + 0.6f * full, frame.time * 2f)
+            val radius = hand.size * (0.7f + 0.8f * full) * presence.glow
+            phase += frame.step * (1f + 3f * full)
+            model.showOn(hand, hand.center, radius, brightness = 0.7f + 0.5f * full, phase)
         } else {
             model.hide()
         }

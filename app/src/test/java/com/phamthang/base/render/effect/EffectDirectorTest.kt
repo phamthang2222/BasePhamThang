@@ -13,7 +13,7 @@ import kotlin.random.Random
 
 class EffectDirectorTest {
 
-    private class FakeModel : EffectModel {
+    private class FakeModel(val part: String) : EffectModel {
         var isShown = false
         override fun show(
             center: Vec3, right: Vec3, up: Vec3, normal: Vec3, radius: Float, brightness: Float, phase: Float
@@ -35,14 +35,14 @@ class EffectDirectorTest {
 
     private val director = EffectDirector(
         mapOf(
-            Effect.LIGHTNING to lightningForms(Random(1)) { newModel(Effect.LIGHTNING) },
-            Effect.ENERGY to energyForms(Random(2)) { newModel(Effect.ENERGY) },
-            Effect.STARS to starForms(Random(3)) { newModel(Effect.STARS) },
-            Effect.MAGIC_CIRCLE to magicCircleForms { newModel(Effect.MAGIC_CIRCLE) }
+            Effect.LIGHTNING to lightningForms(Random(1)) { newModel(Effect.LIGHTNING, it) },
+            Effect.ENERGY to energyForms(Random(2)) { newModel(Effect.ENERGY, it) },
+            Effect.STARS to starForms(Random(3)) { newModel(Effect.STARS, it) },
+            Effect.MAGIC_CIRCLE to magicCircleForms { newModel(Effect.MAGIC_CIRCLE, it) }
         )
     )
 
-    private fun newModel(effect: Effect) = FakeModel().also(models.getValue(effect)::add)
+    private fun newModel(effect: Effect, part: String) = FakeModel(part).also(models.getValue(effect)::add)
 
     private fun pose(gesture: HandGesture, x: Float) = HandPose(
         gesture, ViewPoint(x, 0.5f), ViewPoint(x, 0.4f), ViewPoint(x + 0.1f, 0.4f), 0.15f,
@@ -89,31 +89,55 @@ class EffectDirectorTest {
 
     @Test
     fun `opening a charged fist holds the palm back for the release`() {
-        val palmCircle = 3
+        val palmCircle = circles.single { it.part == Part.OPEN_PALM }
         run(45, Effect.MAGIC_CIRCLE, HandGesture.FIST)
         run(10, Effect.MAGIC_CIRCLE, HandGesture.OPEN_PALM)
         assertTrue(lights.shapeCount > 0)
-        assertFalse(circles[palmCircle].isShown)
+        assertFalse(palmCircle.isShown)
         run(20, Effect.MAGIC_CIRCLE, HandGesture.OPEN_PALM)
-        assertTrue(circles[palmCircle].isShown)
+        assertTrue(palmCircle.isShown)
     }
 
     @Test
     fun `a fist that was barely closed opens without a release`() {
         run(5, Effect.MAGIC_CIRCLE, HandGesture.FIST)
         run(2, Effect.MAGIC_CIRCLE, HandGesture.OPEN_PALM)
-        assertTrue(circles[3].isShown)
+        assertTrue(circles.single { it.part == Part.OPEN_PALM }.isShown)
     }
 
     @Test
     fun `every effect asks for as many models as it says`() {
         val expected = mapOf(
-            Effect.LIGHTNING to BALL_COPIES,
-            Effect.ENERGY to ORB_COPIES,
-            Effect.STARS to STAR_COPIES,
-            Effect.MAGIC_CIRCLE to CIRCLE_COPIES
+            Effect.LIGHTNING to LIGHTNING_MODELS,
+            Effect.ENERGY to ENERGY_MODELS,
+            Effect.STARS to STAR_MODELS,
+            Effect.MAGIC_CIRCLE to CIRCLE_MODELS
         )
         assertEquals(expected, models.mapValues { it.value.size })
+    }
+
+    @Test
+    fun `every gesture shows shapes of its own`() {
+        for (effect in Effect.entries) {
+            for (gesture in HandGesture.entries) {
+                run(20, effect, gesture)
+                val parts = models.getValue(effect).filter { it.isShown }.map { it.part }
+                assertTrue("$effect $gesture $parts", parts.isNotEmpty())
+                assertTrue("$effect $gesture $parts", parts.all { it.startsWith(gesture.name.lowercase()) })
+                run(90, effect, gesture = null)
+            }
+        }
+    }
+
+    @Test
+    fun `there is room for two hands that release lightning at once`() {
+        run(45, Effect.LIGHTNING, HandGesture.FIST)
+        var most = 0
+        repeat(20) {
+            run(1, Effect.LIGHTNING, HandGesture.OPEN_PALM)
+            most = maxOf(most, lights.shapeCount)
+        }
+        assertTrue("$most", most * 2 < lights.capacity)
     }
 
     @Test

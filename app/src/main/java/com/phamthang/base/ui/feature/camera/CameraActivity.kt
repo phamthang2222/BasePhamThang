@@ -65,9 +65,9 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
 
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
-        collectLifecycleFlow(viewModel.hand) { hand ->
-            stage.hand = hand
-            showGesture(hand?.gesture)
+        collectLifecycleFlow(viewModel.hands) { hands ->
+            stage.hands = hands
+            showGestures(hands.mapNotNull { it?.gesture })
         }
         // CREATED, so a recording that ends because the app went to the background is not missed.
         collectLifecycleFlow(camera.events, Lifecycle.State.CREATED, ::onCameraEvent)
@@ -138,12 +138,12 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
         binding.btnSwitchCamera.visibleOrGone(state.recording == RecordingState.Idle)
     }
 
-    /** Lights up the gesture that the camera sees. */
-    private fun showGesture(gesture: HandGesture?) = with(binding.gestureHint) {
-        tvOneFinger.isSelected = gesture == HandGesture.ONE_FINGER
-        tvTwoFingers.isSelected = gesture == HandGesture.TWO_FINGERS
-        tvOpenPalm.isSelected = gesture == HandGesture.OPEN_PALM
-        tvFist.isSelected = gesture == HandGesture.FIST
+    /** Lights up the gestures that the camera sees, one for each hand. */
+    private fun showGestures(gestures: List<HandGesture>) = with(binding.gestureHint) {
+        tvOneFinger.isSelected = HandGesture.ONE_FINGER in gestures
+        tvTwoFingers.isSelected = HandGesture.TWO_FINGERS in gestures
+        tvOpenPalm.isSelected = HandGesture.OPEN_PALM in gestures
+        tvFist.isSelected = HandGesture.FIST in gestures
     }
 
     private fun showFailure(cause: Throwable) {

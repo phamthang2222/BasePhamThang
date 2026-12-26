@@ -120,7 +120,8 @@ class LightBatch(val capacity: Int = MAX_SHAPES) {
     }
 
     companion object {
-        const val MAX_SHAPES = 3_000
+        /** Enough for two hands that release lightning at once. */
+        const val MAX_SHAPES = 5_500
         const val FLOATS_PER_VERTEX = 9
         const val VERTICES_PER_SHAPE = 4
         const val FLOATS_PER_SHAPE = FLOATS_PER_VERTEX * VERTICES_PER_SHAPE

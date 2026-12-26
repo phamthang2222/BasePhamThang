@@ -28,8 +28,8 @@ class CameraVM @Inject constructor(
     private val _uiState = MutableStateFlow(CameraUiState())
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
-    /** The hand in the newest camera frame. Separate from [uiState], as it changes every frame. */
-    val hand: StateFlow<HandPose?> = handTracking.hand
+    /** The hands in the newest camera frame. Separate from [uiState], as they change every frame. */
+    val hands: StateFlow<List<HandPose?>> = handTracking.hands
 
     private var timer: Job? = null
 

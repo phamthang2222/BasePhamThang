@@ -9,8 +9,9 @@ What the app expects of a file:
 - Shapes face Blender's front view (-Y) and fit in a radius of 1 unit around the origin.
 - The app draws light on black, so a material shows its emission only.
 - Animations loop over the frame range of the scene.
-- stars.blend holds two parts, which the app finds by the start of the object names: "galaxy" and
-  "star". The other files are shown whole.
+- A file holds one shape for each gesture, which the app finds by the start of the object names:
+  "one_finger", "two_fingers", "open_palm" and "fist". They all sit around the origin, so hide the
+  others while you work on one. In stars.blend, "two_fingers_star" and "two_fingers_moon" move apart.
 """
 from pathlib import Path
 

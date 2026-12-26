@@ -2,62 +2,52 @@ package com.phamthang.base.render.effect
 
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
-import kotlin.math.cos
-import kotlin.math.sin
 
-/** Magic circles in gold. [newModel] is called once for every circle that can be on screen. */
-fun magicCircleForms(newModel: () -> EffectModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to CircleStack(
-        listOf(Layer(newModel(), radius = 0.55f, speed = 2f))
-    ) { it.indexTip },
-    HandGesture.TWO_FINGERS to CircleStack(
-        listOf(Layer(newModel(), radius = 1.05f, speed = 1.5f), Layer(newModel(), radius = 0.55f, speed = -2.5f))
-    ) { (it.indexTip + it.middleTip) * 0.5f },
-    HandGesture.OPEN_PALM to CircleStack(
-        listOf(Layer(newModel(), radius = 1.35f, speed = 1f))
-    ) { it.center },
-    HandGesture.FIST to CircleCharge(newModel(), newModel(), newModel())
+/**
+ * Magic in gold: a seal, a clock, a great circle and a star inside a gyroscope, all from Blender.
+ *
+ * @param newModel is called [CIRCLE_MODELS] times
+ */
+fun magicCircleForms(newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
+    HandGesture.ONE_FINGER to MagicCircle(newModel(Part.ONE_FINGER), radius = 0.55f, speed = 2f) { it.indexTip },
+    HandGesture.TWO_FINGERS to MagicCircle(newModel(Part.TWO_FINGERS), radius = 1f, speed = 1.5f) {
+        (it.indexTip + it.middleTip) * 0.5f
+    },
+    HandGesture.OPEN_PALM to MagicCircle(newModel(Part.OPEN_PALM), radius = 1.35f, speed = 1f) { it.center },
+    HandGesture.FIST to Gyroscope(List(ECHOES) { newModel(Part.FIST) })
 )
 
-/** How many circles [magicCircleForms] asks for: one, two, one and three. */
-const val CIRCLE_COPIES = 7
+private const val ECHOES = 3
+const val CIRCLE_MODELS = 3 + ECHOES
 
 private val GOLD = LightColor(1f, 0.5f, 0.1f)
 private val AMBER = LightColor(1f, 0.25f, 0.03f)
 
-/** @param radius in palm lengths */
-private class Layer(val model: EffectModel, val radius: Float, val speed: Float)
-
-/** Circles with the same centre, each spinning at its own speed. */
-private class CircleStack(
-    private val layers: List<Layer>,
+/** A circle that turns over a part of the hand. [radius] is in palm lengths. */
+private class MagicCircle(
+    private val model: EffectModel,
+    private val radius: Float,
+    private val speed: Float,
     private val place: (HandInSpace) -> Vec3
 ) : EffectForm {
 
     private val presence = Presence(fadeInSeconds = 0.35f)
 
     override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame)
-        for (layer in layers) {
-            if (hand == null) {
-                layer.model.hide()
-            } else {
-                val radius = hand.size * layer.radius * ease(presence.glow)
-                layer.model.showOn(hand, place(hand), radius, brightness = 1f, frame.time * layer.speed)
-            }
-        }
+        val hand = presence.update(frame) ?: return model.hide()
+        model.showOn(hand, place(hand), hand.size * radius * ease(presence.glow), brightness = 1f, frame.time * speed)
     }
 }
 
-/** Circles close in on the fist and turn around it. Opening the hand sends them out in layers. */
-private class CircleCharge(private vararg val models: EffectModel) : EffectForm {
+/** A gyroscope that closes in on the fist. Opening the hand sends it out in several echoes. */
+private class Gyroscope(private val models: List<EffectModel>) : EffectForm {
 
     private val presence = Presence(fadeInSeconds = 0.35f)
     private val charge = FistCharge()
     private val wave = ShockWave(outer = GOLD, inner = AMBER)
     private var origin: HandInSpace? = null
 
-    /** Grows faster as the charge fills up, so that the circles speed up smoothly. */
+    /** Grows faster as the charge fills up, so that the rings speed up smoothly. */
     private var phase = 0f
 
     override val isFinishing: Boolean get() = charge.isReleasing
@@ -68,7 +58,7 @@ private class CircleCharge(private vararg val models: EffectModel) : EffectForm 
             origin = hand
             wave.start(hand)
         }
-        phase += frame.step * (1f + 4f * charge.level)
+        phase += frame.step * (1f + 3f * charge.level)
         val burst = origin
         when {
             burst != null -> spread(burst)
@@ -80,19 +70,10 @@ private class CircleCharge(private vararg val models: EffectModel) : EffectForm 
 
     private fun close(hand: HandInSpace, lights: LightBatch) {
         val full = ease(charge.level)
-        val radius = hand.size * (1.5f - 0.5f * full) * ease(presence.glow)
+        val radius = hand.size * (1.4f - 0.4f * full) * ease(presence.glow)
         lights.spot(hand.center.x, hand.center.y, hand.size * (0.5f + 0.7f * full), GOLD, 0.6f * full * presence.glow)
-        models.forEachIndexed { index, model ->
-            // Like the rings of a gyroscope, each one leans over in another direction.
-            val lean = 0.35f + 0.75f * full
-            val turn = phase * 0.8f + index * TWO_PI / models.size
-            val normal = Vec3(sin(lean) * cos(turn), sin(lean) * sin(turn), cos(lean))
-            val up = (Vec3(0f, 1f, 0f) cross normal).normalizedOrNull() ?: hand.up
-            model.show(
-                hand.center, up cross normal, up, normal,
-                radius * (1f - 0.12f * index), brightness = 0.6f + 0.6f * full, phase
-            )
-        }
+        models.first().showOn(hand, hand.center, radius, brightness = 0.7f + 0.6f * full, phase)
+        models.drop(1).forEach(EffectModel::hide)
     }
 
     private fun spread(hand: HandInSpace) {
@@ -104,7 +85,7 @@ private class CircleCharge(private vararg val models: EffectModel) : EffectForm 
         }
         val left = 1f - progress
         models.forEachIndexed { index, model ->
-            val reach = 1f + (1.1f + 1.1f * index) * (1f - left * left)
+            val reach = 1f + (0.8f + 0.9f * index) * (1f - left * left)
             model.showOn(hand, hand.center, hand.size * reach, brightness = 1.3f * left * left, phase + index)
         }
     }

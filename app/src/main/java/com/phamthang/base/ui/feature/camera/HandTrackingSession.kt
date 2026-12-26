@@ -6,23 +6,25 @@ import com.phamthang.base.camera.CameraFrame
 import com.phamthang.base.camera.FrameConverter
 import com.phamthang.base.data.hand.HandDetector
 import com.phamthang.base.domain.hand.HandPose
-import com.phamthang.base.domain.hand.HandTracker
+import com.phamthang.base.domain.hand.HandsTracker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-/** Follows a hand through the camera frames. */
+/** Follows both hands through the camera frames. */
 class HandTrackingSession @Inject constructor(
     private val detector: HandDetector,
-    private val tracker: HandTracker
+    private val tracker: HandsTracker
 ) {
     private val converter = FrameConverter(MAX_IMAGE_SIDE)
     private var isClosed = false
     private var hasFailed = false
 
-    private val _hand = MutableStateFlow<HandPose?>(null)
-    val hand: StateFlow<HandPose?> = _hand.asStateFlow()
+    private val _hands = MutableStateFlow(emptyList<HandPose?>())
+
+    /** Each hand keeps its place in the list, which is null while that hand makes no known gesture. */
+    val hands: StateFlow<List<HandPose?>> = _hands.asStateFlow()
 
     /** Blocks until the frame is processed. The camera drops the frames that arrive meanwhile. */
     @Synchronized
@@ -30,12 +32,12 @@ class HandTrackingSession @Inject constructor(
         if (isClosed || hasFailed) return
         val time = SystemClock.uptimeMillis()
         val image = converter.convert(frame)
-        val observation = detector.detect(image, time).getOrElse {
+        val observations = detector.detect(image, time).getOrElse {
             Log.e(TAG, "Hand detection failed", it)
             hasFailed = true
-            null
+            emptyList()
         }
-        _hand.value = tracker.update(observation, image.width / image.height.toFloat(), viewAspect, time)
+        _hands.value = tracker.update(observations, image.width / image.height.toFloat(), viewAspect, time)
     }
 
     @Synchronized

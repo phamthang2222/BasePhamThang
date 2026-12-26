@@ -9,19 +9,20 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Lightning: the more fingers, the more of it. The ball comes from Blender. The bolts are drawn here,
- * as each one is different and has to end at the fingers.
+ * Lightning: the more fingers, the more of it. A thunderbolt, a tree of lightning, a ball and a wheel
+ * of thunderbolts come from Blender. The bolts that flicker are drawn here, as each one is different
+ * and has to end at the fingers.
  *
- * @param newBall is called [BALL_COPIES] times
+ * @param newModel is called [LIGHTNING_MODELS] times
  */
-fun lightningForms(random: Random = Random.Default, newBall: () -> EffectModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to FingerSparks(random, newBall()),
-    HandGesture.TWO_FINGERS to LightningArcs(random, listOf(newBall(), newBall())),
-    HandGesture.OPEN_PALM to LightningBall(random, newBall()),
-    HandGesture.FIST to ThunderCharge(random, newBall())
+fun lightningForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
+    HandGesture.ONE_FINGER to FingerSparks(random, newModel(Part.ONE_FINGER)),
+    HandGesture.TWO_FINGERS to LightningTree(random, newModel(Part.TWO_FINGERS)),
+    HandGesture.OPEN_PALM to LightningBall(random, newModel(Part.OPEN_PALM)),
+    HandGesture.FIST to ThunderCharge(random, newModel(Part.FIST))
 )
 
-const val BALL_COPIES = 5
+const val LIGHTNING_MODELS = 4
 
 private val BLUE = LightColor(0.12f, 0.3f, 1f)
 private val ICE = LightColor(0.35f, 0.7f, 1f)
@@ -96,8 +97,8 @@ private fun LightBatch.tip(tip: Vec3, size: Float, brightness: Float) {
     spot(tip.x, tip.y, size * 0.09f, ICE, 1.6f * brightness, heat = 1.2f)
 }
 
-/** Small bolts that lick out of one fingertip. */
-private class FingerSparks(private val random: Random, private val ball: EffectModel) : EffectForm {
+/** A small thunderbolt that turns above one fingertip, with sparks that lick up to it. */
+private class FingerSparks(private val random: Random, private val thunderbolt: EffectModel) : EffectForm {
 
     private class Wisp(val bolt: Bolt, val angle: Float, val length: Float)
 
@@ -106,7 +107,7 @@ private class FingerSparks(private val random: Random, private val ball: EffectM
     private var wisps = emptyList<Wisp>()
 
     override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame) ?: return ball.hide()
+        val hand = presence.update(frame) ?: return thunderbolt.hide()
         if (strikes.isDue(frame.step)) {
             wisps = List(WISPS) {
                 Wisp(Bolt(random, halvings = 4), (random.nextFloat() - 0.5f) * PI.toFloat() * 1.3f, 0.25f + 0.4f * random.nextFloat())
@@ -118,7 +119,9 @@ private class FingerSparks(private val random: Random, private val ball: EffectM
             wisp.bolt.draw(lights, hand.indexTip, end, hand.size, presence.glow * 0.8f, width = 0.8f)
         }
         lights.tip(hand.indexTip, hand.size, presence.glow)
-        ball.showOn(hand, hand.indexTip, hand.size * 0.15f * presence.glow, brightness = 1f, frame.time * 3f)
+        val center = hand.indexTip + hand.up * (hand.size * 0.5f)
+        lights.spot(center.x, center.y, hand.size * 0.5f, BLUE, 0.35f * presence.glow)
+        thunderbolt.showOn(hand, center, hand.size * 0.36f * ease(presence.glow), brightness = 1f, frame.time * 1.5f)
     }
 
     private companion object {
@@ -126,8 +129,8 @@ private class FingerSparks(private val random: Random, private val ball: EffectM
     }
 }
 
-/** Arcs that jump between two fingertips. The wider the gap, the wilder they get. */
-private class LightningArcs(private val random: Random, private val balls: List<EffectModel>) : EffectForm {
+/** A tree of lightning that grows out of two fingers, with arcs that jump between their tips. */
+private class LightningTree(private val random: Random, private val tree: EffectModel) : EffectForm {
 
     private class Arc(val bolt: Bolt, val height: Float)
     private class Wisp(val bolt: Bolt, val angle: Float, val length: Float)
@@ -136,13 +139,14 @@ private class LightningArcs(private val random: Random, private val balls: List<
     private val strikes = Strikes()
     private var arcs = emptyList<Arc>()
     private var wisps = emptyList<Wisp>()
+    private var flicker = 1f
     private val sparks = Particles(MAX_SPARKS)
     private val sparkEmitter = Emitter(SPARKS_PER_SECOND)
 
     override fun update(frame: EffectFrame, lights: LightBatch) {
         sparks.update(frame.step, drag = 2.5f, fall = 2f)
         sparks.draw(lights, brightness = 2f)
-        val hand = presence.update(frame) ?: return balls.forEach(EffectModel::hide)
+        val hand = presence.update(frame) ?: return tree.hide()
         if (strikes.isDue(frame.step)) strike()
         if (frame.hand != null) throwSparks(hand, frame.step)
 
@@ -158,13 +162,16 @@ private class LightningArcs(private val random: Random, private val balls: List<
             val end = start + direction(upwards + wisp.angle, hand.size * wisp.length)
             wisp.bolt.draw(lights, start, end, hand.size, presence.glow * 0.6f)
         }
-        tips.forEachIndexed { index, tip ->
-            lights.tip(tip, hand.size, presence.glow)
-            balls[index].showOn(hand, tip, hand.size * 0.18f * presence.glow, brightness = 1f, frame.time * 3f + index)
-        }
+        tips.forEach { lights.tip(it, hand.size, presence.glow) }
+        val radius = hand.size * TREE_RADIUS * ease(presence.glow)
+        // The foot of the tree stands between the fingertips.
+        val center = (tips[0] + tips[1]) * 0.5f + hand.up * radius
+        lights.spot(center.x, center.y, radius * 1.2f, BLUE, 0.35f * flicker * presence.glow)
+        tree.showOn(hand, center, radius, flicker * presence.glow, frame.time * 2f)
     }
 
     private fun strike() {
+        flicker = 0.75f + 0.4f * random.nextFloat()
         arcs = List(ARCS) { index -> Arc(Bolt(random), 0.08f + 0.3f * index * (0.7f + 0.6f * random.nextFloat())) }
         wisps = List(WISPS) {
             Wisp(Bolt(random, halvings = 4), (random.nextFloat() - 0.5f) * PI.toFloat(), 0.45f + 0.75f * random.nextFloat())
@@ -181,8 +188,9 @@ private class LightningArcs(private val random: Random, private val balls: List<
     }
 
     private companion object {
-        const val ARCS = 4
-        const val WISPS = 5
+        const val TREE_RADIUS = 0.85f
+        const val ARCS = 3
+        const val WISPS = 4
         const val MAX_SPARKS = 90
         const val SPARKS_PER_SECOND = 70f
     }
@@ -234,8 +242,8 @@ private class LightningBall(private val random: Random, private val ball: Effect
     }
 }
 
-/** A fist that gathers current. Opening it sends bolts across the whole screen. */
-private class ThunderCharge(private val random: Random, private val ball: EffectModel) : EffectForm {
+/** A wheel of thunderbolts that spins up around a fist. Opening it sends bolts across the screen. */
+private class ThunderCharge(private val random: Random, private val wheel: EffectModel) : EffectForm {
 
     private class Crawler(val bolt: Bolt, val from: Float, val span: Float, val distance: Float)
     private class Strike(val angle: Float) {
@@ -270,11 +278,11 @@ private class ThunderCharge(private val random: Random, private val ball: Effect
         if (hand != null && !charge.isReleasing) {
             // The faster it turns, the fuller the charge.
             phase += frame.step * (1f + 4f * charge.level)
-            val radius = hand.size * (0.65f + 0.3f * charge.level) * presence.glow
-            ball.showOn(hand, hand.center, radius, brightness = 0.4f + 0.8f * charge.level, phase)
+            val radius = hand.size * (0.95f + 0.35f * charge.level) * presence.glow
+            wheel.showOn(hand, hand.center, radius, brightness = 0.4f + 0.8f * charge.level, phase)
             drawFist(hand, isStriking, lights)
         } else {
-            ball.hide()
+            wheel.hide()
         }
         wave.update(frame.step, lights)
         drawThunder(isStriking, frame.space, lights)

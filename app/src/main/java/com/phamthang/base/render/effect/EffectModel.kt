@@ -16,6 +16,20 @@ interface EffectModel {
     fun hide()
 }
 
+/**
+ * Hands out a new copy of a shape from the Blender file of an effect. The file has a shape of its own
+ * for every gesture, and `part` is how the names of its objects start.
+ */
+typealias NewModel = (part: String) -> EffectModel
+
+/** The parts that every Blender file has. */
+internal object Part {
+    const val ONE_FINGER = "one_finger"
+    const val TWO_FINGERS = "two_fingers"
+    const val OPEN_PALM = "open_palm"
+    const val FIST = "fist"
+}
+
 /** Shows the shape facing the same way as the palm. */
 fun EffectModel.showOn(hand: HandInSpace, center: Vec3, radius: Float, brightness: Float, phase: Float) =
     show(center, hand.right, hand.up, hand.normal, radius, brightness, phase)

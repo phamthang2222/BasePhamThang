@@ -7,19 +7,21 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Energy: orbs of light with rings that circle around them. The rings and the cage inside come from
- * Blender.
+ * Energy: a crystal, a double helix, an atom and a shield, all from Blender. Their glow and the light
+ * that flows around them are drawn here.
  *
- * @param newOrb is called [ORB_COPIES] times
+ * @param newModel is called [ENERGY_MODELS] times
  */
-fun energyForms(random: Random = Random.Default, newOrb: () -> EffectModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to FloatingOrb(newOrb(), radius = 0.38f) { it.indexTip },
-    HandGesture.TWO_FINGERS to EnergyStream(listOf(newOrb(), newOrb())),
-    HandGesture.OPEN_PALM to FloatingOrb(newOrb(), radius = 1f) { it.center },
-    HandGesture.FIST to EnergyCharge(random, newOrb())
+fun energyForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
+    HandGesture.ONE_FINGER to FloatingShape(newModel(Part.ONE_FINGER), radius = 0.42f) {
+        it.indexTip + it.up * (it.size * 0.5f)
+    },
+    HandGesture.TWO_FINGERS to EnergyHelix(newModel(Part.TWO_FINGERS)),
+    HandGesture.OPEN_PALM to FloatingShape(newModel(Part.OPEN_PALM), radius = 1f) { it.center },
+    HandGesture.FIST to EnergyShield(random, newModel(Part.FIST))
 )
 
-const val ORB_COPIES = 5
+const val ENERGY_MODELS = 4
 
 private val CYAN = LightColor(0.1f, 0.75f, 1f)
 private val PURPLE = LightColor(0.55f, 0.15f, 1f)
@@ -30,8 +32,8 @@ private fun LightBatch.orbGlow(center: Vec3, radius: Float, brightness: Float) {
     spot(center.x, center.y, radius * 0.3f, CYAN, 1.1f * brightness, heat = 0.9f)
 }
 
-/** An orb that hovers over a part of the hand. [radius] is in palm lengths. */
-private class FloatingOrb(
+/** A glowing shape that hovers over a part of the hand. [radius] is in palm lengths. */
+private class FloatingShape(
     private val model: EffectModel,
     private val radius: Float,
     private val place: (HandInSpace) -> Vec3
@@ -48,13 +50,13 @@ private class FloatingOrb(
     }
 }
 
-/** Strands of energy that wind around each other from one fingertip to the other. */
-private class EnergyStream(private val orbs: List<EffectModel>) : EffectForm {
+/** A double helix that rises from two fingertips, which feed it with strands of energy. */
+private class EnergyHelix(private val helix: EffectModel) : EffectForm {
 
     private val presence = Presence()
 
     override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame) ?: return orbs.forEach(EffectModel::hide)
+        val hand = presence.update(frame) ?: return helix.hide()
         val from = hand.indexTip
         val path = hand.middleTip - from
         val upwards = Vec3(hand.up.x, hand.up.y, 0f)
@@ -75,20 +77,23 @@ private class EnergyStream(private val orbs: List<EffectModel>) : EffectForm {
             lights.line(points(width = 0.1f, brightness = 0.3f, heat = 0f))
             lights.line(points(width = 0.022f, brightness = 1.6f, heat = 0.5f))
         }
-        listOf(from, hand.middleTip).forEachIndexed { index, tip ->
-            lights.orbGlow(tip, hand.size * 0.2f, presence.glow)
-            orbs[index].showOn(hand, tip, hand.size * 0.24f, presence.glow, frame.time * 3f + index)
-        }
+        lights.orbGlow(from, hand.size * 0.2f, presence.glow)
+        lights.orbGlow(hand.middleTip, hand.size * 0.2f, presence.glow)
+        val radius = hand.size * HELIX_RADIUS * ease(presence.glow)
+        val center = from + path * 0.5f + hand.up * (radius + hand.size * 0.1f)
+        lights.spot(center.x, center.y, radius, PURPLE, 0.35f * presence.glow)
+        helix.showOn(hand, center, radius, presence.glow, frame.time * 1.5f)
     }
 
     private companion object {
+        const val HELIX_RADIUS = 0.8f
         const val STRANDS = 3
         const val POINTS = 28
     }
 }
 
-/** A fist draws in light and packs it into an orb. Opening the hand sets it off. */
-private class EnergyCharge(private val random: Random, private val model: EffectModel) : EffectForm {
+/** A shield closes around a fist that draws in light. Opening the hand sets it off. */
+private class EnergyShield(private val random: Random, private val model: EffectModel) : EffectForm {
 
     private val presence = Presence()
     private val charge = FistCharge()
@@ -96,7 +101,7 @@ private class EnergyCharge(private val random: Random, private val model: Effect
     private val blast = Particles(BLAST_PARTICLES)
     private val wave = ShockWave(outer = CYAN, inner = PURPLE)
 
-    /** Grows faster as the charge fills up, so that the rings speed up smoothly. */
+    /** Grows faster as the charge fills up, so that the shield speeds up smoothly. */
     private var phase = 0f
 
     override val isFinishing: Boolean get() = charge.isReleasing
@@ -113,9 +118,9 @@ private class EnergyCharge(private val random: Random, private val model: Effect
             val full = ease(charge.level)
             val tremble = 1f + 0.06f * full * sin(frame.time * 31f)
             inflow.draw(hand.center, hand.size, presence.glow, lights)
-            phase += frame.step * (2f + 6f * full)
-            val radius = hand.size * (0.5f + 0.6f * full) * tremble * presence.glow
-            lights.orbGlow(hand.center, radius, presence.glow * (0.5f + 0.7f * full))
+            phase += frame.step * (1f + 5f * full)
+            val radius = hand.size * (1.15f - 0.25f * full) * tremble * presence.glow
+            lights.orbGlow(hand.center, hand.size * (0.5f + 0.6f * full), presence.glow * (0.4f + 0.7f * full))
             model.showOn(hand, hand.center, radius, brightness = 0.5f + 0.7f * full, phase)
         } else {
             model.hide()

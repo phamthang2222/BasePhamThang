@@ -20,9 +20,9 @@ class ModelCopies(
     /**
      * Hands out the next copy.
      *
-     * @param part shows only the objects whose name starts with this, or all of them if it is empty
+     * @param part shows only the objects whose name starts with this
      */
-    fun take(part: String = ""): EffectModel = Copy(unused.removeFirst(), part)
+    fun take(part: String): EffectModel = Copy(unused.removeFirst(), part)
 
     fun destroy() {
         model.copies.forEach { scene.removeEntities(it.entities) }
