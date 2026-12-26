@@ -58,4 +58,15 @@
     <string name="label_share">Share</string>
     <string name="label_private_policy">Private policy</string>
     <string name="setting">Setting</string>
+    <!-- Camera effects -->
+    <string name="open_camera_effect">Open effect camera</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="recording_time" translatable="false">%1$02d:%2$02d</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="go_back">Back</string>
+    <string name="camera_permission_needed">Allow camera access in Settings to use effects</string>
+    <string name="recording_without_sound">No microphone access, so the video will have no sound</string>
+    <string name="camera_failed">The camera or the recording failed. Please try again.</string>
+    <string name="video_cannot_play">This video cannot be played</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.phamthang.base.di
 
+import com.phamthang.base.data.video.VideoStore
+import com.phamthang.base.data.video.VideoStoreImpl
 import com.phamthang.base.repository.WallpaperRepository
 import com.phamthang.base.repository.WallpaperRepositoryImpl
 import dagger.Binds
@@ -17,5 +19,9 @@ abstract class RepositoryModule {
     abstract fun bindWallpaperRepository(
         wallpaperRepositoryImpl: WallpaperRepositoryImpl
     ): WallpaperRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindVideoStore(videoStoreImpl: VideoStoreImpl): VideoStore
 
 }

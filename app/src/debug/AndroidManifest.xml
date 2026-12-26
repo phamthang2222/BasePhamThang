@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- Debug builds get a second launcher icon that opens the effect camera directly. -->
+        <activity
+            android:name=".ui.feature.camera.CameraActivity"
+            android:exported="true"
+            android:label="Effect Test"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.phamthang.base.effecttest"
+            tools:ignore="DiscouragedApi,HardcodedText,LockedOrientationActivity"
+            tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

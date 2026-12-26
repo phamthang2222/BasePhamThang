@@ -156,6 +156,11 @@ dependencies {
     //other
     implementation(libs.recyclerview.animators)
 
+    // Camera & 3D effects
+    implementation(libs.cameraview)
+    implementation(libs.filament.android)
+    implementation(libs.filament.gltfio)
+
     //hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
