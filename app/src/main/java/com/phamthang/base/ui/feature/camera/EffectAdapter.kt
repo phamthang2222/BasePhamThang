@@ -50,6 +50,9 @@ private val Effect.title: Int
         Effect.FIRE -> R.string.effect_fire
         Effect.ICE -> R.string.effect_ice
         Effect.MUSIC -> R.string.effect_music
+        Effect.SWORDS -> R.string.effect_swords
+        Effect.WATER -> R.string.effect_water
+        Effect.DRAGON -> R.string.effect_dragon
     }
 
 private val Effect.image: Int
@@ -61,4 +64,7 @@ private val Effect.image: Int
         Effect.FIRE -> R.drawable.img_effect_fire
         Effect.ICE -> R.drawable.img_effect_ice
         Effect.MUSIC -> R.drawable.img_effect_music
+        Effect.SWORDS -> R.drawable.img_effect_swords
+        Effect.WATER -> R.drawable.img_effect_water
+        Effect.DRAGON -> R.drawable.img_effect_dragon
     }

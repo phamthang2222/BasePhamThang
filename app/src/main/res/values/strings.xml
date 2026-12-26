@@ -74,6 +74,9 @@
     <string name="effect_fire">Fire</string>
     <string name="effect_ice">Ice</string>
     <string name="effect_music">Music wave</string>
+    <string name="effect_swords">Swords</string>
+    <string name="effect_water">Water</string>
+    <string name="effect_dragon">Dragon</string>
     <string name="switch_camera">Switch camera</string>
     <string name="go_back">Back</string>
     <string name="camera_permission_needed">Allow camera access in Settings to use effects</string>

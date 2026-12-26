@@ -22,4 +22,7 @@ val Effect.design: EffectDesign
         Effect.FIRE -> EffectDesign("fire", FIRE_MODELS) { fireForms(newModel = it) }
         Effect.ICE -> EffectDesign("ice", ICE_MODELS) { iceForms(newModel = it) }
         Effect.MUSIC -> EffectDesign("music", MUSIC_MODELS) { musicForms(newModel = it) }
+        Effect.SWORDS -> EffectDesign("swords", SWORD_MODELS) { swordForms(newModel = it) }
+        Effect.WATER -> EffectDesign("water", WATER_MODELS) { waterForms(newModel = it) }
+        Effect.DRAGON -> EffectDesign("dragon", DRAGON_MODELS) { dragonForms(newModel = it) }
     }

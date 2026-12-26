@@ -88,10 +88,6 @@ private class Strikes {
     }
 }
 
-private fun direction(angle: Float, length: Float) = Vec3(cos(angle) * length, sin(angle) * length, 0f)
-
-private fun Random.angle() = nextFloat() * TWO_PI
-
 private fun LightBatch.tip(tip: Vec3, size: Float, brightness: Float) {
     spot(tip.x, tip.y, size * 0.3f, BLUE, 0.45f * brightness)
     spot(tip.x, tip.y, size * 0.09f, ICE, 1.6f * brightness, heat = 1.2f)

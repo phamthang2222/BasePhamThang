@@ -8,5 +8,8 @@ enum class Effect {
     MAGIC_CIRCLE,
     FIRE,
     ICE,
-    MUSIC
+    MUSIC,
+    SWORDS,
+    WATER,
+    DRAGON
 }
