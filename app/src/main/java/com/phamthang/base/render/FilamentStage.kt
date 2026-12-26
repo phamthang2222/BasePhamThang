@@ -13,21 +13,12 @@ import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.Gltfio
 import com.phamthang.base.domain.effect.Effect
-import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
-import com.phamthang.base.render.effect.CIRCLE_MODELS
-import com.phamthang.base.render.effect.ENERGY_MODELS
 import com.phamthang.base.render.effect.EffectDirector
-import com.phamthang.base.render.effect.EffectForm
-import com.phamthang.base.render.effect.LIGHTNING_MODELS
 import com.phamthang.base.render.effect.LightBatch
-import com.phamthang.base.render.effect.STAR_MODELS
 import com.phamthang.base.render.effect.ViewSpace
-import com.phamthang.base.render.effect.energyForms
-import com.phamthang.base.render.effect.lightningForms
-import com.phamthang.base.render.effect.magicCircleForms
-import com.phamthang.base.render.effect.starForms
+import com.phamthang.base.render.effect.design
 import kotlin.math.tan
 
 /** Renders the effects with Filament, as light on a black background. Main thread only. */
@@ -42,10 +33,13 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val loader: ModelLoader
     private val lights = LightBatch()
     private val lightMesh: LightMesh
-    private val models: Map<Effect, ModelCopies>
+    /** Loaded when an effect is chosen for the first time, so that the camera opens quickly. */
+    private val models = mutableMapOf<Effect, ModelCopies>()
 
     /** One for each hand, so that every hand has its own gesture and its own charge. */
-    private val directors: List<EffectDirector>
+    private val directors = List(HandsTracker.MAX_HANDS) {
+        EffectDirector { effect -> effect.design.newForms(modelsOf(effect)::take) }
+    }
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -82,29 +76,12 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         }
         loader = ModelLoader(engine, assets)
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
-        models = Effect.entries.associateWith(::loadModels)
-        directors = List(HandsTracker.MAX_HANDS) { EffectDirector(Effect.entries.associateWith(::createForms)) }
     }
 
-    private fun createForms(effect: Effect): Map<HandGesture, EffectForm> {
-        val newModel = models.getValue(effect)::take
-        return when (effect) {
-            Effect.LIGHTNING -> lightningForms(newModel = newModel)
-            Effect.ENERGY -> energyForms(newModel = newModel)
-            Effect.STARS -> starForms(newModel = newModel)
-            Effect.MAGIC_CIRCLE -> magicCircleForms(newModel)
-        }
-    }
-
-    /** Every effect has its own Blender file, exported under the same name. */
-    private fun loadModels(effect: Effect): ModelCopies {
-        val (name, modelsPerHand) = when (effect) {
-            Effect.LIGHTNING -> "lightning" to LIGHTNING_MODELS
-            Effect.ENERGY -> "energy" to ENERGY_MODELS
-            Effect.STARS -> "stars" to STAR_MODELS
-            Effect.MAGIC_CIRCLE -> "magic_circle" to CIRCLE_MODELS
-        }
-        return ModelCopies(engine, scene, loader, "models/$name.glb", modelsPerHand * HandsTracker.MAX_HANDS)
+    private fun modelsOf(effect: Effect): ModelCopies = models.getOrPut(effect) {
+        val design = effect.design
+        val count = design.modelCount * HandsTracker.MAX_HANDS
+        ModelCopies(engine, scene, loader, "models/${design.file}.glb", count)
     }
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {

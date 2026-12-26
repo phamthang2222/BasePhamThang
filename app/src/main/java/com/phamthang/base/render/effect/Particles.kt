@@ -12,6 +12,7 @@ class Particles(private val capacity: Int) {
         var speedY = 0f
         var radius = 0f
         var color = LightColor(0f, 0f, 0f)
+        var endColor = color
         var age = 0f
         var lifetime = 0f
     }
@@ -21,6 +22,7 @@ class Particles(private val capacity: Int) {
 
     val aliveCount: Int get() = particles.count { it.age < it.lifetime }
 
+    /** The light turns from [color] to [endColor] as it burns out. */
     fun add(
         x: Float,
         y: Float,
@@ -28,7 +30,8 @@ class Particles(private val capacity: Int) {
         speedY: Float,
         radius: Float,
         color: LightColor,
-        lifetime: Float
+        lifetime: Float,
+        endColor: LightColor = color
     ) {
         val particle = particles[next]
         next = (next + 1) % capacity
@@ -38,6 +41,7 @@ class Particles(private val capacity: Int) {
         particle.speedY = speedY
         particle.radius = radius
         particle.color = color
+        particle.endColor = endColor
         particle.age = 0f
         particle.lifetime = lifetime
     }
@@ -64,7 +68,7 @@ class Particles(private val capacity: Int) {
             val left = 1f - particle.age / particle.lifetime
             lights.spot(
                 particle.x, particle.y, particle.radius * (0.4f + 0.6f * left),
-                particle.color, brightness * left, heat
+                particle.endColor.mix(particle.color, left), brightness * left, heat
             )
         }
     }

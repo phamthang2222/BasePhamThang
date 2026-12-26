@@ -1,6 +1,8 @@
 package com.phamthang.base.render
 
+import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
+import com.phamthang.base.render.effect.design
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,7 +23,7 @@ class GlbMaterialsTest {
     @Test
     fun `every material in every model glows`() {
         val files = folder.listFiles { file -> file.extension == "glb" }.orEmpty()
-        assertEquals(4, files.size)
+        assertEquals(Effect.entries.map { "${it.design.file}.glb" }.sorted(), files.map(File::getName).sorted())
         for (file in files) {
             val emission = GlbMaterials.readEmission(file.readBytes())
             assertTrue(file.name, emission.isNotEmpty() && emission.values.all { it > 0f })

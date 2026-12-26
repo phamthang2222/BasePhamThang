@@ -47,6 +47,9 @@ private val Effect.title: Int
         Effect.ENERGY -> R.string.effect_energy
         Effect.STARS -> R.string.effect_stars
         Effect.MAGIC_CIRCLE -> R.string.effect_magic_circle
+        Effect.FIRE -> R.string.effect_fire
+        Effect.ICE -> R.string.effect_ice
+        Effect.MUSIC -> R.string.effect_music
     }
 
 private val Effect.image: Int
@@ -55,4 +58,7 @@ private val Effect.image: Int
         Effect.ENERGY -> R.drawable.img_effect_energy
         Effect.STARS -> R.drawable.img_effect_stars
         Effect.MAGIC_CIRCLE -> R.drawable.img_effect_magic_circle
+        Effect.FIRE -> R.drawable.img_effect_fire
+        Effect.ICE -> R.drawable.img_effect_ice
+        Effect.MUSIC -> R.drawable.img_effect_music
     }

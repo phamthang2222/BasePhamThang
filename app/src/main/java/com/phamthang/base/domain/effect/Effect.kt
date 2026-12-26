@@ -5,5 +5,8 @@ enum class Effect {
     LIGHTNING,
     ENERGY,
     STARS,
-    MAGIC_CIRCLE
+    MAGIC_CIRCLE,
+    FIRE,
+    ICE,
+    MUSIC
 }

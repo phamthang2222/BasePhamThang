@@ -9,7 +9,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class EffectDirectorTest {
 
@@ -33,14 +32,7 @@ class EffectDirectorTest {
     private val space = ViewSpace(2f, 4f)
     private var frame = 0
 
-    private val director = EffectDirector(
-        mapOf(
-            Effect.LIGHTNING to lightningForms(Random(1)) { newModel(Effect.LIGHTNING, it) },
-            Effect.ENERGY to energyForms(Random(2)) { newModel(Effect.ENERGY, it) },
-            Effect.STARS to starForms(Random(3)) { newModel(Effect.STARS, it) },
-            Effect.MAGIC_CIRCLE to magicCircleForms { newModel(Effect.MAGIC_CIRCLE, it) }
-        )
-    )
+    private val director = EffectDirector { effect -> effect.design.newForms { newModel(effect, it) } }
 
     private fun newModel(effect: Effect, part: String) = FakeModel(part).also(models.getValue(effect)::add)
 
@@ -89,8 +81,8 @@ class EffectDirectorTest {
 
     @Test
     fun `opening a charged fist holds the palm back for the release`() {
-        val palmCircle = circles.single { it.part == Part.OPEN_PALM }
         run(45, Effect.MAGIC_CIRCLE, HandGesture.FIST)
+        val palmCircle = circles.single { it.part == Part.OPEN_PALM }
         run(10, Effect.MAGIC_CIRCLE, HandGesture.OPEN_PALM)
         assertTrue(lights.shapeCount > 0)
         assertFalse(palmCircle.isShown)
@@ -107,13 +99,8 @@ class EffectDirectorTest {
 
     @Test
     fun `every effect asks for as many models as it says`() {
-        val expected = mapOf(
-            Effect.LIGHTNING to LIGHTNING_MODELS,
-            Effect.ENERGY to ENERGY_MODELS,
-            Effect.STARS to STAR_MODELS,
-            Effect.MAGIC_CIRCLE to CIRCLE_MODELS
-        )
-        assertEquals(expected, models.mapValues { it.value.size })
+        for (effect in Effect.entries) run(1, effect, gesture = null)
+        assertEquals(Effect.entries.associateWith { it.design.modelCount }, models.mapValues { it.value.size })
     }
 
     @Test
@@ -130,14 +117,17 @@ class EffectDirectorTest {
     }
 
     @Test
-    fun `there is room for two hands that release lightning at once`() {
-        run(45, Effect.LIGHTNING, HandGesture.FIST)
-        var most = 0
-        repeat(20) {
-            run(1, Effect.LIGHTNING, HandGesture.OPEN_PALM)
-            most = maxOf(most, lights.shapeCount)
+    fun `there is room for two hands that go off at once`() {
+        for (effect in Effect.entries) {
+            run(45, effect, HandGesture.FIST)
+            var most = 0
+            repeat(40) {
+                run(1, effect, HandGesture.OPEN_PALM)
+                most = maxOf(most, lights.shapeCount)
+            }
+            assertTrue("$effect $most", most * 2 < lights.capacity)
+            run(90, effect, gesture = null)
         }
-        assertTrue("$most", most * 2 < lights.capacity)
     }
 
     @Test
