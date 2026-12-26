@@ -11,6 +11,7 @@ import com.phamthang.base.camera.CameraController
 import com.phamthang.base.camera.CameraEvent
 import com.phamthang.base.camera.CameraViewController
 import com.phamthang.base.databinding.ActivityCameraBinding
+import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.extention.collectLifecycleFlow
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.visibleOrGone
@@ -26,7 +27,7 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
 
     private lateinit var stage: FilamentStage
     private lateinit var camera: CameraController
-    private lateinit var effectBar: EffectBar
+    private val effectAdapter = EffectAdapter { viewModel.onEffectClick(it) }
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -50,7 +51,7 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
                 viewModel.onCameraFrame(frame, view.width / view.height.toFloat())
             }
         }
-        effectBar = EffectBar(binding.effectBar, viewModel::onEffectSlotClick)
+        binding.rvEffects.adapter = effectAdapter
         binding.btnRecord.tap { onRecordClick() }
         binding.btnSwitchCamera.tap { camera.switchLens() }
 
@@ -66,8 +67,7 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
         collectLifecycleFlow(viewModel.hand) { hand ->
             stage.hand = hand
-            effectBar.showGesture(hand?.gesture)
-            binding.tvHint.visibleOrGone(hand == null)
+            showGesture(hand?.gesture)
         }
         // CREATED, so a recording that ends because the app went to the background is not missed.
         collectLifecycleFlow(camera.events, Lifecycle.State.CREATED, ::onCameraEvent)
@@ -121,8 +121,8 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
     }
 
     private fun render(state: CameraUiState) {
-        stage.choice = state.choice
-        effectBar.showChoice(state.choice)
+        stage.effect = state.chosenEffect
+        effectAdapter.submitList(state.effects.map { EffectItem(it, isChosen = it == state.chosenEffect) })
         val recording = state.recording as? RecordingState.Recording
         binding.tvRecordingTime.visibleOrGone(recording != null)
         recording?.let {
@@ -136,6 +136,14 @@ class CameraActivity : BaseActivity<CameraVM, ActivityCameraBinding>() {
         binding.btnRecord.contentDescription =
             getString(if (recording != null) R.string.stop_recording else R.string.start_recording)
         binding.btnSwitchCamera.visibleOrGone(state.recording == RecordingState.Idle)
+    }
+
+    /** Lights up the gesture that the camera sees. */
+    private fun showGesture(gesture: HandGesture?) = with(binding.gestureHint) {
+        tvOneFinger.isSelected = gesture == HandGesture.ONE_FINGER
+        tvTwoFingers.isSelected = gesture == HandGesture.TWO_FINGERS
+        tvOpenPalm.isSelected = gesture == HandGesture.OPEN_PALM
+        tvFist.isSelected = gesture == HandGesture.FIST
     }
 
     private fun showFailure(cause: Throwable) {

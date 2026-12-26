@@ -63,22 +63,14 @@
     <string name="start_recording">Start recording</string>
     <string name="stop_recording">Stop recording</string>
     <string name="recording_time" translatable="false">%1$02d:%2$02d</string>
-    <string name="gesture_hint">Show the camera one of these hand signs</string>
-    <string name="symbol_one_finger" translatable="false">☝️</string>
-    <string name="symbol_two_fingers" translatable="false">✌️</string>
-    <string name="symbol_open_palm" translatable="false">🖐️</string>
-    <string name="symbol_fist" translatable="false">✊</string>
-    <string name="gesture_one_finger">One finger</string>
-    <string name="gesture_two_fingers">Two fingers</string>
-    <string name="gesture_open_palm">Open palm</string>
-    <string name="gesture_fist">Fist</string>
-    <string name="effect_star_brush">Star brush</string>
+    <string name="gesture_one_finger">☝️ Small</string>
+    <string name="gesture_two_fingers">✌️ Big</string>
+    <string name="gesture_open_palm">🖐️ Palm</string>
+    <string name="gesture_fist">✊ Charge</string>
     <string name="effect_lightning">Lightning</string>
+    <string name="effect_energy">Energy</string>
+    <string name="effect_stars">Stars</string>
     <string name="effect_magic_circle">Magic circle</string>
-    <string name="effect_energy_orb">Energy orb</string>
-    <string name="effect_off">Off</string>
-    <!-- Read out by a screen reader: the hand sign, then its effect -->
-    <string name="effect_slot">%1$s: %2$s</string>
     <string name="switch_camera">Switch camera</string>
     <string name="go_back">Back</string>
     <string name="camera_permission_needed">Allow camera access in Settings to use effects</string>

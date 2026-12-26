@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_gesture_hint"
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp">
+
+    <TextView
+        android:id="@+id/tvOneFinger"
+        style="@style/GestureHint"
+        android:text="@string/gesture_one_finger" />
+
+    <TextView
+        android:id="@+id/tvTwoFingers"
+        style="@style/GestureHint"
+        android:text="@string/gesture_two_fingers" />
+
+    <TextView
+        android:id="@+id/tvOpenPalm"
+        style="@style/GestureHint"
+        android:text="@string/gesture_open_palm" />
+
+    <TextView
+        android:id="@+id/tvFist"
+        style="@style/GestureHint"
+        android:text="@string/gesture_fist" />
+</LinearLayout>

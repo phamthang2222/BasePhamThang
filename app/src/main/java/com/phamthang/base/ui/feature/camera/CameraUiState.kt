@@ -1,10 +1,11 @@
 package com.phamthang.base.ui.feature.camera
 
-import com.phamthang.base.domain.effect.EffectChoice
+import com.phamthang.base.domain.effect.Effect
 
 data class CameraUiState(
     val recording: RecordingState = RecordingState.Idle,
-    val choice: EffectChoice = EffectChoice.DEFAULT
+    val effects: List<Effect> = Effect.entries,
+    val chosenEffect: Effect = effects.first()
 )
 
 sealed interface RecordingState {

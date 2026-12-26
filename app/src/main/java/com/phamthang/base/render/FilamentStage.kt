@@ -13,15 +13,20 @@ import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.Gltfio
 import com.phamthang.base.domain.effect.Effect
-import com.phamthang.base.domain.effect.EffectChoice
+import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
+import com.phamthang.base.render.effect.BALL_COPIES
+import com.phamthang.base.render.effect.CIRCLE_COPIES
 import com.phamthang.base.render.effect.EffectDirector
-import com.phamthang.base.render.effect.EnergyOrb
+import com.phamthang.base.render.effect.EffectForm
 import com.phamthang.base.render.effect.LightBatch
-import com.phamthang.base.render.effect.Lightning
-import com.phamthang.base.render.effect.MagicCircle
-import com.phamthang.base.render.effect.StarBrush
+import com.phamthang.base.render.effect.ORB_COPIES
+import com.phamthang.base.render.effect.STAR_COPIES
 import com.phamthang.base.render.effect.ViewSpace
+import com.phamthang.base.render.effect.energyForms
+import com.phamthang.base.render.effect.lightningForms
+import com.phamthang.base.render.effect.magicCircleForms
+import com.phamthang.base.render.effect.starForms
 import kotlin.math.tan
 
 /** Renders the effects with Filament, as light on a black background. Main thread only. */
@@ -36,6 +41,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val loader: ModelLoader
     private val lights = LightBatch()
     private val lightMesh: LightMesh
+    private val models = mutableListOf<ModelCopies>()
     private val director: EffectDirector
 
     private var swapChain: SwapChain? = null
@@ -46,7 +52,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
 
     /** The hand that carries the effect, or null to hide the effect. */
     var hand: HandPose? = null
-    var choice: EffectChoice = EffectChoice.DEFAULT
+    var effect: Effect = Effect.entries.first()
 
     init {
         Filament.init()
@@ -73,15 +79,19 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         }
         loader = ModelLoader(engine, assets)
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
-        director = EffectDirector(
-            mapOf(
-                Effect.STAR_BRUSH to StarBrush(),
-                Effect.LIGHTNING to Lightning(),
-                Effect.MAGIC_CIRCLE to MagicCircle(engine, scene, loader),
-                Effect.ENERGY_ORB to EnergyOrb()
-            )
-        )
+        director = EffectDirector(Effect.entries.associateWith(::createForms))
     }
+
+    private fun createForms(effect: Effect): Map<HandGesture, EffectForm> = when (effect) {
+        Effect.LIGHTNING -> lightningForms(newBall = loadModel("lightning", BALL_COPIES)::take)
+        Effect.ENERGY -> energyForms(newOrb = loadModel("energy", ORB_COPIES)::take)
+        Effect.STARS -> starForms(newModel = loadModel("stars", STAR_COPIES)::take)
+        Effect.MAGIC_CIRCLE -> magicCircleForms(newModel = loadModel("magic_circle", CIRCLE_COPIES)::take)
+    }
+
+    /** Every effect has its own Blender file, exported under the same name. */
+    private fun loadModel(name: String, copies: Int) =
+        ModelCopies(engine, scene, loader, "models/$name.glb", copies).also(models::add)
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {
         if (isDestroyed) return
@@ -99,7 +109,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
         lights.clear()
-        director.update((now - startNanos) / NANOS_PER_SECOND, step, hand, choice, space, lights)
+        director.update((now - startNanos) / NANOS_PER_SECOND, step, hand, effect, space, lights)
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
             renderer.render(view)
@@ -113,7 +123,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         if (isDestroyed) return
         isDestroyed = true
         releaseSwapChain()
-        director.destroy()
+        models.forEach(ModelCopies::destroy)
         lightMesh.destroy()
         loader.destroy()
         engine.destroyView(view)

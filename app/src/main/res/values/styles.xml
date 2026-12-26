@@ -154,4 +154,15 @@
         <item name="android:foreground">@drawable/rippleeffect</item>
         <item name="fontFamily">@font/lato_bold</item>
     </style>
+
+    <style name="GestureHint">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textColor">@color/gesture_hint_text</item>
+        <item name="android:textSize">13sp</item>
+    </style>
 </resources>

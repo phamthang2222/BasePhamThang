@@ -2,9 +2,8 @@ package com.phamthang.base.ui.feature.camera
 
 import app.cash.turbine.test
 import com.phamthang.base.data.video.VideoStore
-import com.phamthang.base.domain.effect.EffectChoice
-import com.phamthang.base.domain.effect.EffectChoiceRepository
-import com.phamthang.base.domain.hand.HandGesture
+import com.phamthang.base.domain.effect.Effect
+import com.phamthang.base.domain.effect.EffectRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -16,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -24,14 +22,14 @@ import org.junit.Test
 class CameraVMTest {
 
     private val videoStore = mockk<VideoStore>()
-    private val repository = mockk<EffectChoiceRepository>()
+    private val repository = mockk<EffectRepository>()
     private val handTracking = mockk<HandTrackingSession>(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-        coEvery { repository.load() } returns Result.success(EffectChoice.DEFAULT)
-        coEvery { repository.save(any()) } returns Result.success(Unit)
+        coEvery { repository.loadChosen() } returns Result.success(null)
+        coEvery { repository.saveChosen(any()) } returns Result.success(Unit)
     }
 
     @After
@@ -40,26 +38,23 @@ class CameraVMTest {
     private fun viewModel() = CameraVM(videoStore, repository, handTracking)
 
     @Test
-    fun `restores the saved choice`() = runTest {
-        val saved = EffectChoice.DEFAULT.next(HandGesture.FIST)
-        coEvery { repository.load() } returns Result.success(saved)
+    fun `restores the effect that was chosen last`() = runTest {
+        coEvery { repository.loadChosen() } returns Result.success(Effect.STARS)
         viewModel().uiState.test {
-            assertEquals(EffectChoice.DEFAULT, awaitItem().choice)
-            assertEquals(saved, awaitItem().choice)
+            assertEquals(Effect.entries.first(), awaitItem().chosenEffect)
+            assertEquals(Effect.STARS, awaitItem().chosenEffect)
         }
     }
 
     @Test
-    fun `changes and saves the effect of a gesture`() = runTest {
+    fun `chooses and saves an effect`() = runTest {
         val viewModel = viewModel()
         viewModel.uiState.test {
             awaitItem()
-            viewModel.onEffectSlotClick(HandGesture.FIST)
-            val choice = awaitItem().choice
-            assertNull(choice[HandGesture.FIST])
+            viewModel.onEffectClick(Effect.ENERGY)
+            assertEquals(Effect.ENERGY, awaitItem().chosenEffect)
             testScheduler.advanceUntilIdle()
-            coVerify { repository.save(choice) }
-            cancelAndIgnoreRemainingEvents()
+            coVerify { repository.saveChosen(Effect.ENERGY) }
         }
     }
 
