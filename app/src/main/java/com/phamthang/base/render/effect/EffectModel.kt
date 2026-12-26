@@ -13,6 +13,13 @@ interface EffectModel {
      */
     fun show(center: Vec3, right: Vec3, up: Vec3, normal: Vec3, radius: Float, brightness: Float, phase: Float)
 
+    /**
+     * Bends a shape with a spine and shows it until [hide] is called.
+     *
+     * @param spine tells where a bone goes that lies this far behind the head, in units of the scene
+     */
+    fun showAlong(size: Float, brightness: Float, spine: (behindHead: Float) -> Joint)
+
     fun hide()
 }
 

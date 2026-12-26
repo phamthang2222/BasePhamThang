@@ -2,8 +2,16 @@ package com.phamthang.base.render.effect
 
 import kotlin.random.Random
 
-/** Basis for forms that fill up in a fist and go off when the hand opens. */
-abstract class ChargedForm(random: Random, colors: Pair<LightColor, LightColor>) : EffectForm {
+/**
+ * Basis for forms that fill up in a fist and go off when the hand opens.
+ *
+ * @param keepsStage whether other forms wait until all of the release is over, and not just its start
+ */
+abstract class ChargedForm(
+    random: Random,
+    colors: Pair<LightColor, LightColor>,
+    private val keepsStage: Boolean = false
+) : EffectForm {
 
     private val presence = Presence()
     private val charge = FistCharge()
@@ -15,7 +23,7 @@ abstract class ChargedForm(random: Random, colors: Pair<LightColor, LightColor>)
     protected var phase = 0f
         private set
 
-    final override val isFinishing: Boolean get() = charge.isReleasing
+    final override val isFinishing: Boolean get() = charge.isReleasing || (keepsStage && origin != null)
 
     final override fun update(frame: EffectFrame, lights: LightBatch) {
         val hand = presence.update(frame)

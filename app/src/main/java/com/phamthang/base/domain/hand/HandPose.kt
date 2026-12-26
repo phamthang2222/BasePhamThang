@@ -10,6 +10,8 @@ data class HandPose(
     val center: ViewPoint,
     val indexTip: ViewPoint,
     val middleTip: ViewPoint,
+    /** Knuckle of the index finger. */
+    val indexBase: ViewPoint,
     /** Length of the palm, from the wrist to the middle finger, relative to the view height. */
     val size: Float,
     /** Unit vector from the wrist to the fingers. x is right, y is up, z is towards the viewer. */

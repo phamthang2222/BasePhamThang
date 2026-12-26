@@ -12,6 +12,8 @@ What the app expects of a file:
 - A file holds one shape for each gesture, which the app finds by the start of the object names:
   "one_finger", "two_fingers", "open_palm" and "fist". They all sit around the origin, so hide the
   others while you work on one. In stars.blend, "two_fingers_star" and "two_fingers_moon" move apart.
+- A shape that the app bends lies stretched out along Z. Its bones have no parent and
+  are named after it, such as "fist_dragon_bone_00" at the tail.
 """
 from pathlib import Path
 
@@ -30,6 +32,8 @@ def export(source):
         export_animation_mode="SCENE",
         export_force_sampling=True,
         export_frame_step=10,
+        # The app bends the dragons itself, so their bones need no keys.
+        export_optimize_animation_keep_anim_armature=False,
         export_yup=True,
         # The app lights nothing, so these would only make the files bigger.
         export_texcoords=False,

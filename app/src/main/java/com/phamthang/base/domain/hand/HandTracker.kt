@@ -11,6 +11,7 @@ class HandTracker {
     private val center = PointFilter(POSITION_CUTOFF, POSITION_BETA)
     private val indexTip = PointFilter(POSITION_CUTOFF, POSITION_BETA)
     private val middleTip = PointFilter(POSITION_CUTOFF, POSITION_BETA)
+    private val indexBase = PointFilter(POSITION_CUTOFF, POSITION_BETA)
     private val size = OneEuroFilter(SIZE_CUTOFF, SIZE_BETA)
     private val direction = List(6) { OneEuroFilter(DIRECTION_CUTOFF, DIRECTION_BETA) }
 
@@ -58,6 +59,7 @@ class HandTracker {
         center.reset()
         indexTip.reset()
         middleTip.reset()
+        indexBase.reset()
         size.reset()
         direction.forEach(OneEuroFilter::reset)
     }
@@ -89,6 +91,7 @@ class HandTracker {
             center = toView(center),
             indexTip = toView(hand.points[HandPoint.INDEX_TIP]),
             middleTip = toView(hand.points[HandPoint.MIDDLE_TIP]),
+            indexBase = toView(hand.points[HandPoint.INDEX_BASE]),
             // The length in 3D, so tilting the hand does not make the palm look shorter.
             size = palm.length / visibleHeight,
             up = up,
@@ -112,6 +115,7 @@ class HandTracker {
             center = center.filter(raw.center, seconds),
             indexTip = indexTip.filter(raw.indexTip, seconds),
             middleTip = middleTip.filter(raw.middleTip, seconds),
+            indexBase = indexBase.filter(raw.indexBase, seconds),
             size = size.filter(raw.size, seconds),
             up = up,
             // Smoothing the axes one by one skews them a little.

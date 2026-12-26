@@ -137,7 +137,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     }
 
     private companion object {
-        const val CAMERA_DISTANCE = 5.0
+        const val CAMERA_DISTANCE = ViewSpace.VIEWER_DISTANCE.toDouble()
         const val FIELD_OF_VIEW = 45.0
         const val NEAR = 0.1
         const val FAR = 50.0

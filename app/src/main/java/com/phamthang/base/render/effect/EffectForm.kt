@@ -42,6 +42,7 @@ class HandInSpace(pose: HandPose, space: ViewSpace) {
     val center = space.locate(pose.center)
     val indexTip = space.locate(pose.indexTip)
     val middleTip = space.locate(pose.middleTip)
+    val indexBase = space.locate(pose.indexBase)
 
     /** Length of the palm. Effects scale with it, so they grow as the hand comes closer. */
     val size = pose.size * space.height
@@ -57,7 +58,18 @@ class HandInSpace(pose: HandPose, space: ViewSpace) {
 data class ViewSpace(val width: Float, val height: Float) {
 
     fun locate(point: ViewPoint) = Vec3((point.x - 0.5f) * width, (0.5f - point.y) * height, 0f)
+
+    companion object {
+        /** How far the viewer is from the distance where effects are placed. */
+        const val VIEWER_DISTANCE = 5f
+    }
 }
+
+/** How much bigger things look at this place than at the distance where effects are placed. */
+internal val Vec3.nearness: Float get() = ViewSpace.VIEWER_DISTANCE / (ViewSpace.VIEWER_DISTANCE - z)
+
+/** Where the viewer sees this point. Lights are flat, so they need it to follow a shape with depth. */
+internal fun Vec3.onScreen() = Vec3(x * nearness, y * nearness, 0f)
 
 /** Fades a form in and out with its hand, and remembers where the hand was last seen. */
 class Presence(private val fadeInSeconds: Float = 0.2f, private val fadeOutSeconds: Float = 0.2f) {

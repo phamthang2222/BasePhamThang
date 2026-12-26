@@ -21,6 +21,17 @@ class EffectDirectorTest {
             assertTrue(listOf(center.x, center.y, right.x, up.y, normal.z, radius, brightness).all(Float::isFinite))
         }
 
+        override fun showAlong(size: Float, brightness: Float, spine: (behindHead: Float) -> Joint) {
+            isShown = true
+            for (bone in 0..20) {
+                val joint = spine(bone * 0.08f * size)
+                assertTrue(listOf(joint.position.x, joint.position.z, joint.scale).all(Float::isFinite))
+                assertEquals(1f, joint.forward.length, 0.01f)
+                assertEquals(1f, joint.back.length, 0.01f)
+                assertEquals(0f, joint.forward dot joint.back, 0.01f)
+            }
+        }
+
         override fun hide() {
             isShown = false
         }
@@ -37,7 +48,7 @@ class EffectDirectorTest {
     private fun newModel(effect: Effect, part: String) = FakeModel(part).also(models.getValue(effect)::add)
 
     private fun pose(gesture: HandGesture, x: Float) = HandPose(
-        gesture, ViewPoint(x, 0.5f), ViewPoint(x, 0.4f), ViewPoint(x + 0.1f, 0.4f), 0.15f,
+        gesture, ViewPoint(x, 0.5f), ViewPoint(x, 0.4f), ViewPoint(x + 0.1f, 0.4f), ViewPoint(x, 0.47f), 0.15f,
         up = Vec3(0f, 1f, 0f), normal = Vec3(0f, 0f, 1f)
     )
 
