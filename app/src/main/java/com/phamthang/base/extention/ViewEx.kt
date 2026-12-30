@@ -5,27 +5,22 @@ import android.animation.PropertyValuesHolder
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsetsController
-import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
 import com.phamthang.base.R
+import com.vifarmer.ads.lib.Utils.RemoteConfigHelper
 
 fun View.onGlobalLayout(callback: () -> Unit) {
     viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
@@ -111,51 +106,56 @@ fun View.clickVibrate(action: (view: View?) -> Unit) {
     }
 }
 
+/**
+ * Click with a "press" bounce: scales down while the finger is down, springs back on release.
+ * - The click itself goes through the normal OnClickListener (debounced by [TapListener]), so it
+ *   only fires when the finger is released inside the view, works with TalkBack/performClick,
+ *   and respects isEnabled.
+ * - The action runs immediately on release; it does not wait for the animation to end.
+ */
 @SuppressLint("ClickableViewAccessibility")
 fun View.clickWithBounce(
-    durationAnimation: Long = 50L,
+    durationAnimation: Long = 150L,
     isVibrate: Boolean = false,
-    scale: Float = 0.95f,
+    scale: Float = 0.92f,
     onClickAction: () -> Unit
 ) {
-    this.setOnTouchListener { v, event ->
-        when (event.action) {
+    setOnTouchListener { v, event ->
+        if (!v.isEnabled) return@setOnTouchListener false
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if(isVibrate) v.context.vibrate()
+                v.animate().cancel()
                 v.animate()
                     .scaleX(scale)
                     .scaleY(scale)
-                    .setDuration(100L)
+                    .setDuration(BOUNCE_PRESS_DURATION)
+                    .setInterpolator(DecelerateInterpolator())
                     .start()
-                true
             }
-            MotionEvent.ACTION_UP -> {
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                v.animate().cancel()
                 v.animate()
                     .scaleX(1f)
                     .scaleY(1f)
                     .setDuration(durationAnimation)
-                    .setInterpolator(OvershootInterpolator())
-                    .withEndAction {
-                        onClickAction.invoke()
-                    }
+                    .setInterpolator(OvershootInterpolator(BOUNCE_OVERSHOOT_TENSION))
                     .start()
-                true
             }
-            MotionEvent.ACTION_CANCEL -> {
-                v.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(durationAnimation)
-                    .setInterpolator(OvershootInterpolator())
-                    .start()
-                true
-            }
-            else -> false
         }
+        // Never consume: let View.onTouchEvent decide if this is a real click.
+        false
     }
+    setOnClickListener(object : TapListener() {
+        override fun onTap(v: View?) {
+            if (isVibrate) v?.context?.vibrate()
+            onClickAction.invoke()
+        }
+    })
 }
 
-
+private const val BOUNCE_PRESS_DURATION = 90L
+private const val BOUNCE_OVERSHOOT_TENSION = 3f
 
 var lastClickTime = 0L
 fun View.onSingleClick(action: () -> Unit) {
@@ -223,7 +223,7 @@ fun View.startCtaZoomAnimation(scaleFactor: Float = 1.05f, durationMs: Long = 80
     }
 }
 fun View.setupCtaZoomAnimation() {
-    val showAni = com.vifarmer.ads.lib.Utils.RemoteConfigHelper.getInstance()
+    val showAni = RemoteConfigHelper.getInstance()
         .get_config(this.context, "ani_cta_native")
     if (!showAni) return
 

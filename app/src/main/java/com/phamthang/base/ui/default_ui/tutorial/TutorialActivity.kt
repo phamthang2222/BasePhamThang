@@ -30,7 +30,6 @@ import com.phamthang.base.ads.AdsHelper
 import com.phamthang.base.ads.NativeType
 import com.phamthang.base.base.CommonVM
 import com.phamthang.base.databinding.ActivityTutorialBinding
-import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.rate.showRate
 import com.phamthang.base.ui.default_ui.language.LanguageStartActivity
 import com.phamthang.base.ui.default_ui.permission.PermissionActivity
@@ -350,7 +349,6 @@ class TutorialActivity : BaseActivity<CommonVM, ActivityTutorialBinding>() {
 
 
     private fun loadNativeIntro() {
-        binding.frAds.setupCtaZoomAnimation()
         AdsHelper.loadNative(
             activity = this,
             lifecycleOwner = this,

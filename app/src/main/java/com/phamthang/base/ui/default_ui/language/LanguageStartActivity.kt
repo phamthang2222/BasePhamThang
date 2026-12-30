@@ -33,7 +33,6 @@ import com.phamthang.base.ui.default_ui.tutorial.TutorialActivity
 import com.phamthang.base.utils.Constants.AdsKey.inter_splash
 import com.phamthang.base.utils.Constants.AdsKey.native_intro
 import androidx.core.content.edit
-import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.vifarmer.ads.lib.organic.TechManager
 
 
@@ -124,7 +123,6 @@ class LanguageStartActivity : BaseActivity<LanguageViewModel, ActivityLanguageBi
             remoteKeySecondary = Constants.RemoteKeys.native_language_2,
             type = NativeType.NATIVE_LARGE_ABOVE
         )
-        binding.frAds.setupCtaZoomAnimation()
 
         adapter = LanguageAdapter(
             setLanguageDefault(),

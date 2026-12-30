@@ -15,7 +15,6 @@ import com.phamthang.base.dialog.DialogPer
 import com.phamthang.base.extention.gone
 import com.phamthang.base.extention.isTiRaMiSu
 import com.phamthang.base.extention.openAppPermissionSettings
-import com.phamthang.base.extention.setupCtaZoomAnimation
 import com.phamthang.base.extention.tap
 import com.phamthang.base.extention.visible
 import com.phamthang.base.ui.feature.home.HomeActivity
@@ -147,7 +146,6 @@ class PermissionActivity : BaseActivity<CommonVM, ActivityPermissionBinding>() {
             remoteKeyMain = Constants.RemoteKeys.native_per,
             type = NativeType.NATIVE_LARGE_ABOVE
         )
-        binding.frAds.setupCtaZoomAnimation()
     }
 
 }
