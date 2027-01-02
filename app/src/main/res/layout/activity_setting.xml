@@ -25,7 +25,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_arrow_left" />
 
-        <com.phamthang.base.custome_view.MovableText
+        <com.phamthang.base.core.ui.component.MovableText
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

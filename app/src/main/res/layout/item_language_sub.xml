@@ -20,7 +20,7 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:srcCompat="@tools:sample/avatars" />
 
-    <com.phamthang.base.custome_view.EllipsizeTextView
+    <com.phamthang.base.core.ui.component.EllipsizeTextView
         android:id="@+id/tv_language"
         android:layout_width="0dp"
         android:layout_height="0dp"

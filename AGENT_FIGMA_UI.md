@@ -74,14 +74,14 @@ Khi người dùng cung cấp link Figma (ví dụ: `https://www.figma.com/desig
    - Không dùng vị trí tuyệt đối cứng nhắc; đảm bảo giao diện thích ứng tốt trên nhiều tỷ lệ màn hình.
 2. **Đơn vị Kích thước**:
    - Sử dụng `dp`/`sp` chuẩn hoặc `@dimen/_<n>sdp` / `@dimen/_<n>ssp` (thư viện `sdp-android` & `ssp-android` đã tích hợp sẵn) đồng bộ với các màn hình trong project.
-3. **Tận dụng Custom View có sẵn trong `com.phamthang.base.custome_view`**:
+3. **Tận dụng Custom View có sẵn trong `com.phamthang.base.core.ui.component`**:
    - **`GradientStrokeTextView`**: Dùng khi Figma có chữ viền (`strokeColor`, `strokeWidth`) hoặc chữ hiệu ứng đặc biệt.
    - **`EllipsizeTextView`**: Dùng cho tiêu đề cần tự động cắt `...` gọn gàng.
    - **`MovableText`**: Dùng cho chữ chạy ngang (marquee).
    - **`BottomViewNav`**: Dùng cho các tab điều hướng dưới đáy màn hình.
    - **`LockNestedScrollView`**: Dùng khi cần cuộn nội dung có điều khiển khóa cuộn.
 4. **Quy ước ID bắt buộc để đồng bộ với `BaseActivity` và `AGENT_ADS.md`**:
-   - **Nút Back**: Đặt `android:id="@+id/icBack"` (hoặc `iv_back`) để `BaseActivity` tự động nhận diện và xử lý sự kiện quay lại.
+   - **Nút Back**: Đặt `android:id="@+id/icBack"` để `BaseActivity` tự động nhận diện và xử lý sự kiện quay lại.
    - **Khung chứa Quảng cáo Native / Banner**: Đặt `android:id="@+id/frAds"` hoặc `android:id="@+id/bannerContainerView"` ở vị trí đáy/đỉnh theo đúng thiết kế và kịch bản trong `AGENT_ADS.md`.
    - **Khung chứa Collapse Banner**: Đặt `android:id="@+id/collapsible_banner_container_view"`.
 

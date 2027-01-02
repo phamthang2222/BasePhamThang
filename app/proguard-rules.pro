@@ -36,7 +36,7 @@
 -keep class retrofit2.** { *; }
 -keep interface retrofit2.** { *; }
 -dontwarn retrofit2.**-keep
--keep class com.phamthang.base.model.** { *; }
+-keep class com.phamthang.base.data.**.*Dto { *; }
 
 -keep class * implements dagger.hilt.EntryPoint
 

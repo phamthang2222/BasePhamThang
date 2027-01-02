@@ -22,29 +22,29 @@ Khi người dùng yêu cầu gắn quảng cáo và cung cấp link Google Shee
      - `Remote Key`: Tên khóa điều khiển từ xa -> Map vào `Constants.RemoteKeys`.
 
 2. **Đồng bộ `Constants.AdsKey` & `Constants.RemoteKeys` (`Constants.kt`)**:
-   - Đối chiếu toàn bộ `New Ad Unit Name` và `Remote Key` trong Sheet với file `app/src/main/java/com/phamthang/base/utils/Constants.kt`.
+   - Đối chiếu toàn bộ `New Ad Unit Name` và `Remote Key` trong Sheet với file `app/src/main/java/com/phamthang/base/core/util/Constants.kt`.
    - Tự động bổ sung tất cả các key còn thiếu vào `object AdsKey` và `object RemoteKeys`.
    - Quét nội dung cột `Placement` và `Flow` để trích xuất các key cấu hình phụ (như `inter_ad_episode_interval`, `natibe_ad_episode_interval`, `even_or_odd_inter_next_episode`, `reload_interval_native_dropdown`, `show_ads`...) và thêm vào `Constants.RemoteKeys`.
    - Cập nhật danh sách `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` cho các `RemoteKeys` quảng cáo mới được thêm.
 
 3. **Triển khai Logic Quảng cáo qua `AdsHelper`**:
-   - Tuyệt đối không gắn trùng lặp các quảng cáo đã có sẵn trong `ui.default_ui`.
-   - Tại các màn hình chức năng (`ui.feature`), mọi lời gọi quảng cáo **BẮT BUỘC** thông qua `AdsHelper` (và mở rộng `AdsHelper` nếu có biến thể mới từ kịch bản).
+   - Tuyệt đối không gắn trùng lặp các quảng cáo đã có sẵn trong `presentation.default_ui`.
+   - Tại các màn hình chức năng (`presentation`), mọi lời gọi quảng cáo **BẮT BUỘC** thông qua `AdsHelper` (và mở rộng `AdsHelper` nếu có biến thể mới từ kịch bản).
 
 ---
 
-## 2. Các Quảng cáo Đã Gắn Sẵn tại `ui.default_ui` (Không gắn lại trừ khi có yêu cầu sửa)
+## 2. Các Quảng cáo Đã Gắn Sẵn tại `presentation.default_ui` (Không gắn lại trừ khi có yêu cầu sửa)
 
-Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi đầu trong package `com.phamthang.base.ui.default_ui`:
+Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi đầu trong package `com.phamthang.base.presentation.default_ui`:
 
 | Màn hình | Class | AdsKey / RemoteKey đã tích hợp | Logic đã xử lý |
 | :--- | :--- | :--- | :--- |
 | **Splash** | `SplashActivity` | `open_splash`, `inter_splash`, `banner_setting`, `native_language`, `native_click` | Khởi tạo `AsyncSplash`, quản lý danh sách `addListTurnOffRemoteKeys()`, cấu hình `WelcomeBackActivity`, load `banner_setting` cho Tech và preload `native_language`. |
-| **Language First Open** | `LanguageStartActivity` | `native_language`, `native_language_2`, `native_click`, `inter_splash`, `native_intro` | Hiển thị native đôi (`NATIVE_LARGE_ABOVE`) kèm `setupCtaZoomAnimation()`, đổi sang `native_click` khi chọn ngôn ngữ/dropdown, preload `native_intro`, và hiển thị `inter_splash` khi bấm Done. |
+| **Language First Open** | `LanguageStartActivity` | `native_language`, `native_language_2`, `native_click`, `inter_splash`, `native_intro` | Hiển thị native đôi (`NATIVE_LARGE_ABOVE`) với `isCtaAnimated = true`, đổi sang `native_click` khi chọn ngôn ngữ/dropdown, preload `native_intro`, và hiển thị `inter_splash` khi bấm Done. |
 | **Language Setting** | `LanguageSettingActivity` | `banner_setting` | Load banner ở đáy màn hình qua `AdsHelper.loadBannerAds(...)`. |
 | **Intro / Onboarding** | `TutorialActivity`, `IntroAdapter` | `native_intro`, `native_intro_2`, `native_intro_full`, `native_intro_full_2`, `native_intro_full1`, `native_intro_full1_2`, `inter_intro` | Hiển thị `native_intro` (`NATIVE_SMALL_ABOVE`), chèn trang quảng cáo full màn giữa slide 1-2 (`native_intro_full`) và slide 3-4 (`native_intro_full1`), preload `inter_intro` ở slide 2 và hiển thị sau bước Rate (lần mở 2, 5, 9) khi vào màn tiếp theo. |
-| **Permission** | `PermissionActivity` | `native_per` | Hiển thị `native_per` (`NATIVE_LARGE_ABOVE`) kèm `setupCtaZoomAnimation()`. Tự động disable AppOpen khi mở hộp thoại cấp quyền hệ thống và enable lại ở `onResume()`. |
-| **Welcome Back / Resume** | `WelcomeBackActivity`, `BaseActivity` | `resume_wb`, `native_wb` | Tự động bật AppOpen Resume trong `BaseActivity.onResume()` nếu `resume_wb` bật; preload và hiển thị resume ad tại `WelcomeBackActivity`. |
+| **Permission** | `PermissionActivity` | `native_per` | Hiển thị `native_per` (`NATIVE_LARGE_ABOVE`) với `isCtaAnimated = true`. Tự động disable AppOpen khi mở hộp thoại cấp quyền hệ thống và enable lại ở `onResume()`. |
+| **Welcome Back / Resume** | `WelcomeBackActivity`, `BaseActivity` | `resume_wb`, `native_wb` | Tự động bật AppOpen Resume trong `BaseBindingActivity.onResume()` nếu `resume_wb` bật và màn không ghi đè `enableAppOpenResume = false`; preload và hiển thị resume ad tại `WelcomeBackActivity`. |
 | **Setting** | `SettingActivity` | AppOpen Resume | Tự động bật lại AppOpen Resume sau 500ms trong `onResume()`. Không gắn `inter_all` tại màn Setting. |
 
 ---
@@ -94,7 +94,7 @@ Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `N
       adsKeyMain = Constants.AdsKey.<ads_key>,
       type = NativeType.<TYPE>
   )
-  binding.frAds.setupCtaZoomAnimation()
+  // Cần animation cho nút CTA thì truyền thêm isCtaAnimated = true
   ```
 
 - **Quy tắc riêng cho `NativeType.NATIVE_DROPDOWN`** (ví dụ: `native_home_dropdown`, `native_play_dropdown`, `native_search_dropdown`, `native_continue_watching_dropdown`):
@@ -161,7 +161,7 @@ Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `N
 ## 4. Checklist Kiểm tra cho AI Agent khi Thực hiện Task Gắn Quảng Cáo
 
 1. [ ] Đã tải và đọc toàn bộ các dòng trong Google Sheet được cung cấp chưa?
-2. [ ] Đã lọc bỏ các dòng thuộc `ui.default_ui` (dấu `` ` ``) và các dòng bị đánh dấu hủy (dấu `x`) chưa?
+2. [ ] Đã lọc bỏ các dòng thuộc `presentation.default_ui` (dấu `` ` ``) và các dòng bị đánh dấu hủy (dấu `x`) chưa?
 3. [ ] Đã thêm đầy đủ `AdsKey` và `RemoteKeys` (kể cả các key interval/boolean phụ trong cột `Placement` & `Flow`) vào `Constants.kt` chưa?
 4. [ ] Đã thêm các `RemoteKeys` quảng cáo mới vào `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` chưa?
 5. [ ] Các phương thức mới (như Native Dropdown có custom interval hay xử lý ẩn nút dropdown) đã được đóng gói gọn gàng trong `AdsHelper.kt` chưa?
