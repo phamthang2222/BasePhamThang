@@ -1,168 +1,244 @@
-# Android Development Agents - Ads Integration Rules & Skill Set (`AGENT_ADS.md`)
+# AGENT_ADS.md: gắn quảng cáo
 
-Tài liệu này định nghĩa bộ quy tắc, kỹ năng (Skill Set) và quy trình tự động hóa cho AI Agent khi thực hiện gắn quảng cáo trên dự án **BasePhamThang** dựa theo kịch bản trên **Google Sheet**.
+Code Kotlin tuân theo `AGENTS.md`.
 
----
+## Nguyên tắc
 
-## 1. Quy trình Tự động hóa khi Nhận Link Google Sheet
+- Mọi lời gọi quảng cáo ở màn chức năng đi qua `com.phamthang.base.core.ads.AdsHelper`. Cần biến thể mới thì mở rộng `AdsHelper`, không gọi SDK trực tiếp từ màn hình.
+- Không gắn lại quảng cáo đã có trong `presentation/default_ui` (Splash, Language, Intro, Permission, Welcome Back, Setting). Xem Phụ lục A khi kịch bản nhắc tới các màn này.
+- Chuyển màn hoặc mở khóa phải nằm trong callback của quảng cáo, không gọi song song.
+- Chép tên key đúng từng ký tự như trong Sheet, kể cả khi Sheet viết sai chính tả (ví dụ `natibe_ad_episode_interval`). Nếu nghi sai, báo người dùng; không tự sửa.
+- Mở `AdsHelper.kt` của app để xác nhận chữ ký hàm trước khi gọi. Thư viện quảng cáo là `com.vifarmer.ads.lib`; không dùng lại `com.amazic.library`.
+- Luôn gọi `AdsHelper` bằng tham số có tên: thứ tự `adsKey` và `remoteKey` khác nhau giữa các hàm.
 
-Khi người dùng yêu cầu gắn quảng cáo và cung cấp link Google Sheet (ví dụ: `https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit...`):
+## Quy trình
 
-1. **Đọc & Trích xuất Kịch bản từ Google Sheet**:
-   - Tải dữ liệu từ Google Sheet qua URL export: `https://docs.google.com/spreadsheets/d/<SHEET_ID>/export?format=xlsx` (hoặc `format=csv`).
-   - Phân tích đầy đủ các cột trong bảng:
-     - `No.`: Số thứ tự vị trí quảng cáo.
-     - `Màn`: Tên màn hình hoặc cụm chức năng.
-     - `New Ad Unit Name`: Tên định danh đơn vị quảng cáo -> Map vào `Constants.AdsKey`.
-     - `Ad Type`: Loại quảng cáo (`Open`, `Appopen`, `Inter` / `INTERSTITIAL`, `Native` / `native`, `Reward`, `Banner`, `Collapse`).
-     - `Placement`: Mô tả vị trí đặt, kích thước, vị trí nút CTA, kịch bản hiển thị và các **Remote Config Key phụ** (interval, chẵn/lẻ...).
-     - `Flow`: Luồng hoạt động chi tiết hoặc cấu hình thời gian reload riêng (ví dụ: `reload_interval_native_dropdown`).
-     - `Remote Config`: Trạng thái mặc định (`Bật` / `Tắt`).
-     - `Data type`: Kiểu dữ liệu Remote Config (`Boolean`, `Long`, `String`).
-     - `Remote Key`: Tên khóa điều khiển từ xa -> Map vào `Constants.RemoteKeys`.
+### 1. Đọc kịch bản
 
-2. **Đồng bộ `Constants.AdsKey` & `Constants.RemoteKeys` (`Constants.kt`)**:
-   - Đối chiếu toàn bộ `New Ad Unit Name` và `Remote Key` trong Sheet với file `app/src/main/java/com/phamthang/base/core/util/Constants.kt`.
-   - Tự động bổ sung tất cả các key còn thiếu vào `object AdsKey` và `object RemoteKeys`.
-   - Quét nội dung cột `Placement` và `Flow` để trích xuất các key cấu hình phụ (như `inter_ad_episode_interval`, `natibe_ad_episode_interval`, `even_or_odd_inter_next_episode`, `reload_interval_native_dropdown`, `show_ads`...) và thêm vào `Constants.RemoteKeys`.
-   - Cập nhật danh sách `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` cho các `RemoteKeys` quảng cáo mới được thêm.
+Tải `https://docs.google.com/spreadsheets/d/<SHEET_ID>/export?format=xlsx`. Dùng xlsx để có đủ các tab; `format=csv` chỉ trả về một tab. Nếu Sheet không mở công khai, dùng kết nối Google Drive nếu có, không thì nhờ người dùng xuất file. Không đoán nội dung.
 
-3. **Triển khai Logic Quảng cáo qua `AdsHelper`**:
-   - Tuyệt đối không gắn trùng lặp các quảng cáo đã có sẵn trong `presentation.default_ui`.
-   - Tại các màn hình chức năng (`presentation`), mọi lời gọi quảng cáo **BẮT BUỘC** thông qua `AdsHelper` (và mở rộng `AdsHelper` nếu có biến thể mới từ kịch bản).
+| Cột | Dùng để |
+| :--- | :--- |
+| `No.`, `Màn` | Xác định vị trí và màn hình |
+| `New Ad Unit Name` | Tạo `Constants.AdsKey` |
+| `Ad Type` | Chọn loại: Open/Appopen, Inter, Native, Reward, Banner, Collapse |
+| `Placement` | Vị trí, kích thước, vị trí CTA, và các key phụ (interval, chẵn/lẻ...) |
+| `Flow` | Luồng hiển thị, thời gian reload riêng |
+| `Remote Config`, `Data type` | Giá trị mặc định (Bật/Tắt) và kiểu (Boolean, Long, String) |
+| `Remote Key` | Tạo `Constants.RemoteKeys` |
 
----
+Bỏ qua dòng đánh dấu hủy (`x`) và dòng thuộc `default_ui` (dấu `` ` ``).
 
-## 2. Các Quảng cáo Đã Gắn Sẵn tại `presentation.default_ui` (Không gắn lại trừ khi có yêu cầu sửa)
+### 2. Đối chiếu và lập danh sách
 
-Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi đầu trong package `com.phamthang.base.presentation.default_ui`:
+Với mỗi dòng còn lại, tìm màn hình tương ứng trong code và ghi: quảng cáo, file, trạng thái (đã có / thiếu / khác kịch bản). Hỏi người dùng khi không tìm thấy màn hoặc mô tả có hai cách hiểu; các dòng rõ ràng thì làm luôn.
 
-| Màn hình | Class | AdsKey / RemoteKey đã tích hợp | Logic đã xử lý |
-| :--- | :--- | :--- | :--- |
-| **Splash** | `SplashActivity` | `open_splash`, `inter_splash`, `banner_setting`, `native_language`, `native_click` | Khởi tạo `AsyncSplash`, quản lý danh sách `addListTurnOffRemoteKeys()`, cấu hình `WelcomeBackActivity`, load `banner_setting` cho Tech và preload `native_language`. |
-| **Language First Open** | `LanguageStartActivity` | `native_language`, `native_language_2`, `native_click`, `inter_splash`, `native_intro` | Hiển thị native đôi (`NATIVE_LARGE_ABOVE`) với `isCtaAnimated = true`, đổi sang `native_click` khi chọn ngôn ngữ/dropdown, preload `native_intro`, và hiển thị `inter_splash` khi bấm Done. |
-| **Language Setting** | `LanguageSettingActivity` | `banner_setting` | Load banner ở đáy màn hình qua `AdsHelper.loadBannerAds(...)`. |
-| **Intro / Onboarding** | `TutorialActivity`, `IntroAdapter` | `native_intro`, `native_intro_2`, `native_intro_full`, `native_intro_full_2`, `native_intro_full1`, `native_intro_full1_2`, `inter_intro` | Hiển thị `native_intro` (`NATIVE_SMALL_ABOVE`), chèn trang quảng cáo full màn giữa slide 1-2 (`native_intro_full`) và slide 3-4 (`native_intro_full1`), preload `inter_intro` ở slide 2 và hiển thị sau bước Rate (lần mở 2, 5, 9) khi vào màn tiếp theo. |
-| **Permission** | `PermissionActivity` | `native_per` | Hiển thị `native_per` (`NATIVE_LARGE_ABOVE`) với `isCtaAnimated = true`. Tự động disable AppOpen khi mở hộp thoại cấp quyền hệ thống và enable lại ở `onResume()`. |
-| **Welcome Back / Resume** | `WelcomeBackActivity`, `BaseActivity` | `resume_wb`, `native_wb` | Tự động bật AppOpen Resume trong `BaseBindingActivity.onResume()` nếu `resume_wb` bật và màn không ghi đè `enableAppOpenResume = false`; preload và hiển thị resume ad tại `WelcomeBackActivity`. |
-| **Setting** | `SettingActivity` | AppOpen Resume | Tự động bật lại AppOpen Resume sau 500ms trong `onResume()`. Không gắn `inter_all` tại màn Setting. |
+### 3. Đồng bộ key
 
----
+1. Thêm key còn thiếu vào `object AdsKey` và `object RemoteKeys` trong `app/src/main/java/com/phamthang/base/core/util/Constants.kt`.
+2. Thêm cả key phụ nằm trong `Placement` và `Flow`, ví dụ `inter_ad_episode_interval`, `even_or_odd_inter_next_episode`, `reload_interval_native_dropdown`, `show_ads`.
+3. Thêm RemoteKey bật/tắt quảng cáo mới vào `addListTurnOffRemoteKeys()` trong `SplashActivity.kt`. Không thêm key dạng số như interval.
 
-## 3. Quy tắc Ánh xạ & Triển khai Quảng cáo qua `AdsHelper`
+### 4. Gắn vào màn hình
 
-### 3.1. Banner & Collapse Banner Ads
-- **Banner thường**:
-  ```kotlin
-  AdsHelper.loadBannerAds(
-      activity = this,
-      lifecycleOwner = this,
-      frAds = binding.frBanner,
-      adsKey = Constants.AdsKey.<ads_key>
-  )
-  ```
-- **Collapse Banner**:
-  ```kotlin
-  AdsHelper.loadCollapseBanner(
-      activity = this,
-      lifecycleOwner = this,
-      adsKey = Constants.AdsKey.<ads_key>,
-      remoteKey = Constants.RemoteKeys.<remote_key>,
-      frAds = binding.collapsibleBannerContainerView
-  )
-  ```
+Xem Phụ lục B để lấy mẫu code của loại quảng cáo cần gắn.
 
-### 3.2. Native Ads (`AdsHelper.loadNative`)
-Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `NativeType` chính xác:
-
-| Mô tả trong Google Sheet (`Placement`) | `NativeType` tương ứng | Layout sử dụng |
+| Loại | Hàm | Lưu ý chính |
 | :--- | :--- | :--- |
-| *"Ads native to..., button ads đặt phía trên"* | `NativeType.NATIVE_LARGE_ABOVE` | `native_large_ads_with_button_above.xml` |
-| *"Ads native to..., button ads đặt phía dưới"* | `NativeType.NATIVE_LARGE_BELOW` | `native_large_ads_with_button_bellow.xml` |
-| *"Native nhỏ..., button ads đặt phía trên"* | `NativeType.NATIVE_SMALL_ABOVE` | `native_small_ads_with_button_above.xml` |
-| *"Native nhỏ..., button ads đặt phía dưới"* | `NativeType.NATIVE_SMALL_BELOW` | `native_small_ads_with_button_bellow.xml` |
-| *"Native dropdown to cuối màn..."* | `NativeType.NATIVE_DROPDOWN` | `native_large_ads_with_button_bellow_dropdown.xml` |
-| *"Native siêu nhỏ / meta"* | `null` | `native_small_ads_meta.xml` |
+| Banner | `loadBannerAds` | |
+| Collapse | `loadCollapseBanner` | Truyền cả `remoteKey` |
+| Native | `loadNative`, `loadNativeAll` | Chọn `NativeType` theo `Placement` |
+| Interstitial | `loadAndShowInter` | Không gắn ở nút Back, trừ khi kịch bản ghi rõ; không gắn `inter_all` ở Setting |
+| Reward | `loadReward`, `showReward`, `showDoubleReward` | Load trước trong `initView()`. Callback chỉ chạy khi người dùng đã nhận thưởng |
+| App open | `dismissAppOpen`, `enableAppOpen` | Tắt trước khi mở Intent hệ thống, bật lại ở `onResume()` |
 
-- **Cách gọi chuẩn**:
-  ```kotlin
-  val nativeManager = AdsHelper.loadNative(
-      activity = requireActivity(),
-      lifecycleOwner = viewLifecycleOwner,
-      frAds = binding.frAds,
-      remoteKeyMain = Constants.RemoteKeys.<remote_key>,
-      adsKeyMain = Constants.AdsKey.<ads_key>,
-      type = NativeType.<TYPE>
-  )
-  // Cần animation cho nút CTA thì truyền thêm isCtaAnimated = true
-  ```
+### 5. Kiểm tra
 
-- **Quy tắc riêng cho `NativeType.NATIVE_DROPDOWN`** (ví dụ: `native_home_dropdown`, `native_play_dropdown`, `native_search_dropdown`, `native_continue_watching_dropdown`):
-  1. Container `frAds` đặt ở cuối màn hình, đè lên trên phần nội dung (`FrameLayout` hoặc `ConstraintLayout` nằm trên `BottomNav`).
-  2. Nếu Sheet quy định key thời gian reload riêng (ví dụ: `reload_interval_native_dropdown`, mặc định `60s`), truyền hoặc thiết lập `nativeManager.setIntervalReloadNative(intervalSeconds * 1000)` (nếu giá trị RemoteConfig `<= 0` thì fallback về mặc định `60_000L`).
-  3. Khi người dùng click vào nút `icDropDown` (`R.id.icDropDown` bên trong layout `native_large_ads_with_button_bellow_dropdown.xml`), ẩn container quảng cáo (`binding.frAds.gone()`).
-  4. Nếu kịch bản yêu cầu *"reload khi bấm các tab tại thanh nav"*, khi chuyển tab cần hiển thị lại `binding.frAds.visible()` và gọi reload/load lại Native Dropdown tương ứng của tab đó.
+- [ ] Mỗi dòng của kịch bản đã được gắn, hoặc có lý do bỏ qua
+- [ ] Mọi `AdsKey`, `RemoteKeys` dùng trong code đều có trong `Constants.kt` và khớp Sheet từng ký tự
+- [ ] Key bật/tắt mới đã có trong `addListTurnOffRemoteKeys()`
+- [ ] Interval đọc từ Remote Config có giá trị dự phòng, không chia cho 0
+- [ ] `AsyncSplash.setDebug(...)` trong `SplashActivity` vẫn là `BuildConfig.DEBUG`
+- [ ] Khi remote key tắt hoặc quảng cáo lỗi, người dùng vẫn chuyển được màn và không còn khung trống
+- [ ] Không gắn trùng với `default_ui`
+- [ ] `./gradlew testDebugUnitTest assembleDebug` chạy qua; nếu không chạy được thì nói rõ
 
-- **Quy tắc cho Native xen kẽ danh sách / ViewPager (`native_episode`, `native_home`)**:
-  - Kiểm tra điều kiện `Admob.getInstance().checkCondition(context, Constants.RemoteKeys.<remote_key>)`.
-  - Với kịch bản *"cách (n) tập phim đặt 1 native full"*:
-    - Đọc `n` từ `RemoteConfigHelper.getInstance().get_config_long(context, Constants.RemoteKeys.<interval_key>)`.
-    - Luôn có giá trị fallback mặc định theo Sheet (ví dụ: `val interval = configValue.takeIf { it > 0 } ?: 3L`) để tránh lỗi chia cho 0 khi RemoteConfig chưa trả về.
+## Báo cáo
 
-### 3.3. Interstitial Ads (`AdsHelper.loadAndShowInter`)
-- **Nguyên tắc vàng**:
-  - Mọi hành động chuyển màn hình hoặc thực thi tác vụ sau quảng cáo **PHẢI** đặt trong callback `onNextAction` của `AdsHelper.loadAndShowInter`.
-  - **KHÔNG** gắn Interstitial khi người dùng bấm nút **Back** quay lại màn trước (trừ khi kịch bản ghi rõ).
-  - **KHÔNG** gắn `inter_all` tại màn `SettingActivity` / `SettingsFragment`.
-
-- **Trường hợp 1: Click chuyển màn trực tiếp** (`inter_home`, `inter_infor`, `inter_all`):
-  ```kotlin
-  AdsHelper.loadAndShowInter(
-      activity = requireActivity(),
-      remoteKey = Constants.RemoteKeys.<remote_key>,
-      adsKey = Constants.AdsKey.<ads_key>
-  ) {
-      // Thực hiện chuyển màn hoặc mở nội dung tại đây
-  }
-  ```
-
-### 3.4. Reward Ads (`loadReward`, `showReward`, `showDoubleReward`, `DialogReward`)
-- **Bước 1 - Preload**: Luôn gọi `AdsHelper.loadReward(activity, Constants.AdsKey.<ads_key>, Constants.RemoteKeys.<remote_key>)` trong `initView()` của Activity/Fragment có chứa tính năng khóa hoặc nhận thưởng để quảng cáo sẵn sàng hiển thị.
-- **Bước 2 - Hiển thị & Trao thưởng**:
-  - **Mở khóa trực tiếp / Nhận thưởng đơn** (`reward_episode`, `reward_all`):
-    ```kotlin
-    AdsHelper.showReward(
-        activity = requireActivity(),
-        adsKey = Constants.AdsKey.<ads_key>,
-        remoteKey = Constants.RemoteKeys.<remote_key>,
-        isReloadAfterShow = true
-    ) {
-        // Mở khóa tập phim / nhận Daily Reward / khôi phục Check-in
-    }
-    ```
-  - **Thông qua `DialogReward` (Xem 1 quảng cáo mở 1 item vs Xem 2 quảng cáo mở toàn bộ)**:
-    - Hiển thị dialog: `DialogReward.newInstance(type = 1).safeShow(childFragmentManager)`
-    - Lắng nghe kết quả qua `setFragmentResultListener(DialogReward.REQUEST_KEY, viewLifecycleOwner)`:
-      - `DialogReward.ACTION_WATCH` -> Gọi `AdsHelper.showReward(...)` với key đơn (`rewarded_items`).
-      - `DialogReward.ACTION_WATCH_ALL` -> Gọi `AdsHelper.showDoubleReward(...)` với key mở toàn bộ (`rewarded_all`).
-
-### 3.5. App Open / Resume Ads (`enableAppOpen` & `dismissAppOpen`)
-- Trước khi gọi bất kỳ Intent hệ thống nào làm ứng dụng tạm thời vào background (như Share app, mở trình duyệt xem Privacy Policy, chọn ảnh/file, xin quyền hệ thống), phải tắt tạm thời AppOpen Resume:
-  ```kotlin
-  AdsHelper.dismissAppOpen(requireActivity())
-  ```
-- Trong `onResume()` của Activity/Fragment đó, bật lại:
-  ```kotlin
-  AdsHelper.enableAppOpen(requireActivity(), viewLifecycleOwner)
-  ```
+Trả về bảng: No., màn, ad key, file đã sửa, trạng thái. Sau bảng, liệt kê dòng bỏ qua kèm lý do và điểm cần người dùng xác nhận.
 
 ---
 
-## 4. Checklist Kiểm tra cho AI Agent khi Thực hiện Task Gắn Quảng Cáo
+## Phụ lục A: quảng cáo đã gắn sẵn trong `presentation/default_ui`
 
-1. [ ] Đã tải và đọc toàn bộ các dòng trong Google Sheet được cung cấp chưa?
-2. [ ] Đã lọc bỏ các dòng thuộc `presentation.default_ui` (dấu `` ` ``) và các dòng bị đánh dấu hủy (dấu `x`) chưa?
-3. [ ] Đã thêm đầy đủ `AdsKey` và `RemoteKeys` (kể cả các key interval/boolean phụ trong cột `Placement` & `Flow`) vào `Constants.kt` chưa?
-4. [ ] Đã thêm các `RemoteKeys` quảng cáo mới vào `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` chưa?
-5. [ ] Các phương thức mới (như Native Dropdown có custom interval hay xử lý ẩn nút dropdown) đã được đóng gói gọn gàng trong `AdsHelper.kt` chưa?
-6. [ ] Mọi luồng chuyển màn / mở khóa sau Inter hoặc Reward đã nằm trong callback `onNextAction` chưa?
+Không gắn lại; chỉ sửa khi người dùng yêu cầu.
+
+| Màn | Class | Key | Base đã làm |
+| :--- | :--- | :--- | :--- |
+| Splash | `SplashActivity` | `open_splash`, `inter_splash`, `banner_setting`, `native_language` | Khởi tạo `AsyncSplash`, khai báo `addListTurnOffRemoteKeys()`, đặt `WelcomeBackActivity`. Khi xong thì load `banner_setting` ngay tại Splash, sau đó load trước `native_language` |
+| Chọn ngôn ngữ lần đầu | `LanguageStartActivity` | `native_language`, `native_language_2`, `native_click`, `native_intro`, `inter_splash` | Hiện native đôi `NATIVE_LARGE_ABOVE`. Load trước `native_click` trong `initView()`; khi chọn ngôn ngữ thì hiện `native_click` và load trước `native_intro` một lần. Bấm Done thì hiện `inter_splash` |
+| Đổi ngôn ngữ | `LanguageSettingActivity` | `banner_setting` | Banner ở đáy, khung `bannerContainerView` |
+| Intro | `TutorialActivity`, `IntroAdapter` | `native_intro`, `native_intro_2`, `native_intro_full`, `native_intro_full_2`, `native_intro_full1`, `native_intro_full1_2`, `inter_intro` | `NATIVE_SMALL_ABOVE` ở đáy. Chèn trang native toàn màn giữa nội dung 1 và 2, giữa 3 và 4. Load trước `inter_intro` một lần ở nội dung 2, hiện khi rời Intro, sau hộp thoại đánh giá (lần mở 2, 5, 9) |
+| Quyền | `PermissionActivity` | `native_per` | `NATIVE_LARGE_ABOVE`. Tắt quảng cáo resume khi xin quyền, bật lại ở `onResume()` |
+| Welcome Back | `WelcomeBackActivity` | `resume_wb` | Load trước rồi hiện quảng cáo resume khi bấm Start. `native_wb` có key nhưng code hiển thị đang bị tắt bằng comment |
+| Setting | `SettingActivity` | | Bật lại quảng cáo resume sau 500ms ở `onResume()`. Không gắn `inter_all` |
+
+Ngoài `default_ui`, `HomeActivity` đã gắn sẵn `collapse_banner` ở `collapsible_banner_container_view`.
+
+---
+
+## Phụ lục B: mẫu code qua `AdsHelper`
+
+Tên `binding` dưới đây là ví dụ; dùng đúng ID có trong layout của màn.
+
+### Banner
+
+```kotlin
+AdsHelper.loadBannerAds(
+    activity = this,
+    lifecycleOwner = this,
+    frAds = binding.frBanner,
+    adsKey = Constants.AdsKey.<ads_key>
+)
+```
+
+### Collapse
+
+```kotlin
+AdsHelper.loadCollapseBanner(
+    activity = this,
+    lifecycleOwner = this,
+    adsKey = Constants.AdsKey.<ads_key>,
+    remoteKey = Constants.RemoteKeys.<remote_key>,
+    frAds = binding.collapsibleBannerContainerView
+)
+```
+
+### Native
+
+| `Placement` trong Sheet | `NativeType` | Layout |
+| :--- | :--- | :--- |
+| Native to, button phía trên | `NATIVE_LARGE_ABOVE` | `native_large_ads_with_button_above.xml` |
+| Native to, button phía dưới | `NATIVE_LARGE_BELOW` | `native_large_ads_with_button_bellow.xml` |
+| Native nhỏ, button phía trên | `NATIVE_SMALL_ABOVE` | `native_small_ads_with_button_above.xml` |
+| Native nhỏ, button phía dưới | `NATIVE_SMALL_BELOW` | `native_small_ads_with_button_bellow.xml` |
+| Native dropdown to cuối màn | `NATIVE_DROPDOWN` | `native_large_ads_with_button_bellow_dropdown.xml` |
+| Native siêu nhỏ / meta | `null` | `native_small_ads_meta.xml` |
+
+Tên file layout viết `bellow` là đúng như trong base; không đổi.
+
+```kotlin
+val nativeManager = AdsHelper.loadNative(
+    activity = requireActivity(),
+    lifecycleOwner = viewLifecycleOwner,
+    frAds = binding.frAds,
+    remoteKeyMain = Constants.RemoteKeys.<remote_key>,
+    adsKeyMain = Constants.AdsKey.<ads_key>,
+    type = NativeType.<TYPE>
+)
+```
+
+- Trong Activity, dùng `this` cho cả `activity` và `lifecycleOwner`.
+- Native đôi: truyền thêm `remoteKeySecondary` và `adsKeySecondary`. Bỏ trống `adsKeyMain` thì hàm dùng `remoteKeyMain` làm ad key.
+- `loadNative` tự đổi kiểu ABOVE thành BELOW khi `TechManager` nhận là tech; không tự xử lý lại.
+- `loadNative` tự đặt thời gian reload theo `interval_reload_native` và reload khi quay lại màn.
+- Cần animation phóng to thu nhỏ cho nút CTA: truyền `isCtaAnimated = true`. Các màn Language, Intro, Permission đã truyền sẵn. Animation chỉ chạy khi remote key `ani_cta_native` bật.
+- `loadNativeAll` dùng key `native_all` với kiểu `NATIVE_LARGE_ABOVE`.
+
+### Native dropdown
+
+Ví dụ: `native_home_dropdown`, `native_play_dropdown`, `native_search_dropdown`, `native_continue_watching_dropdown`.
+
+1. Đặt `frAds` ở cuối màn, đè lên nội dung, nằm trên `BottomNav`.
+2. Nếu Sheet có key reload riêng (ví dụ `reload_interval_native_dropdown`, tính bằng giây):
+
+   ```kotlin
+   val seconds = RemoteConfigHelper.getInstance()
+       .get_config_long(context, Constants.RemoteKeys.<interval_key>)
+   nativeManager.setIntervalReloadNative(if (seconds > 0) seconds * 1000 else 60_000L)
+   ```
+
+3. Không tự gắn sự kiện cho `R.id.icDropDown`: `AdsHelper` đã ẩn khung khi bấm và hiện lại khi quảng cáo mới tải xong.
+4. Với kiểu này, `AdsHelper` ghi đè tham số `callBack` truyền vào. Cần callback riêng thì sửa trong `AdsHelper`.
+5. Nếu kịch bản yêu cầu reload khi đổi tab: gọi `binding.frAds.visible()` rồi load lại native của tab đó.
+
+Nếu nhiều màn cần interval riêng, thêm tham số vào `AdsHelper.loadNative` thay vì lặp lại ở từng màn.
+
+### Native xen kẽ danh sách hoặc ViewPager
+
+Ví dụ: `native_episode`, `native_home`.
+
+- Chỉ chèn khi `Admob.getInstance().checkCondition(context, Constants.RemoteKeys.<remote_key>)` đúng.
+- Với kịch bản "cách n mục đặt 1 native", lấy `n` từ Remote Config và luôn có giá trị dự phòng theo Sheet:
+
+  ```kotlin
+  val interval = RemoteConfigHelper.getInstance()
+      .get_config_long(context, Constants.RemoteKeys.<interval_key>)
+      .takeIf { it > 0 } ?: 3L
+  ```
+
+- Vị trí trong adapter lệch so với vị trí dữ liệu sau khi chèn quảng cáo. Quy đổi vị trí ở mọi chỗ xử lý click, cuộn tới mục và lưu tiến độ.
+
+### Interstitial
+
+Ví dụ: `inter_home`, `inter_infor`, `inter_all`.
+
+```kotlin
+AdsHelper.loadAndShowInter(
+    activity = requireActivity(),
+    remoteKey = Constants.RemoteKeys.<remote_key>,
+    adsKey = Constants.AdsKey.<ads_key>
+) {
+    // onNextAction: chuyển màn hoặc mở nội dung tại đây
+}
+```
+
+Với `inter_all`, `AdsHelper` tự đặt khoảng cách giữa hai lần hiện theo `interval_inter_all`.
+
+Với kịch bản theo interval hoặc chẵn/lẻ: khi chưa tới lượt hiển thị, chạy thẳng hành động tiếp theo.
+
+### Reward
+
+Load trước trong `initView()`:
+
+```kotlin
+AdsHelper.loadReward(activity, Constants.AdsKey.<ads_key>, Constants.RemoteKeys.<remote_key>)
+```
+
+Nhận thưởng đơn (`reward_episode`, `reward_all`):
+
+```kotlin
+AdsHelper.showReward(
+    activity = requireActivity(),
+    adsKey = Constants.AdsKey.<ads_key>,
+    remoteKey = Constants.RemoteKeys.<remote_key>,
+    isReloadAfterShow = true
+) {
+    // Mở khóa hoặc trao thưởng tại đây
+}
+```
+
+`onNextAction` chỉ chạy khi người dùng đã xem đủ và nhận thưởng. Quảng cáo không tải được thì callback không chạy: hỏi người dùng muốn xử lý thế nào (báo lỗi hay vẫn mở khóa), không tự chọn.
+
+Chọn giữa mở 1 mục và mở tất cả, dùng `com.phamthang.base.core.ui.dialog.DialogReward`:
+
+1. Hiển thị: `DialogReward.newInstance(type = 1).safeShow(childFragmentManager)`.
+2. Đăng ký `childFragmentManager.setFragmentResultListener(DialogReward.REQUEST_KEY, viewLifecycleOwner) { _, bundle -> ... }` và đọc `bundle.getString(DialogReward.KEY_ACTION_TYPE)`. Nút xem tất cả chỉ hiện khi `rewarded_all` bật.
+3. `DialogReward.ACTION_WATCH` → `AdsHelper.showReward(...)` với key đơn (`rewarded_items`).
+4. `DialogReward.ACTION_WATCH_ALL` → `AdsHelper.showDoubleReward(...)` với key mở toàn bộ (`rewarded_all`).
+
+### App open
+
+`BaseBindingActivity.onResume()` đã tự bật quảng cáo resume khi `resume_wb` bật. Màn không được hiện quảng cáo này thì ghi đè `enableAppOpenResume = false`. Hai hàm dưới đây dùng khi cần tắt tạm.
+
+Trước khi mở Intent hệ thống (chia sẻ, trình duyệt, chọn ảnh hoặc file, xin quyền):
+
+```kotlin
+AdsHelper.dismissAppOpen(requireActivity())
+```
+
+Trong `onResume()` của màn đó:
+
+```kotlin
+AdsHelper.enableAppOpen(requireActivity(), viewLifecycleOwner)
+```

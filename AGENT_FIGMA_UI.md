@@ -1,98 +1,125 @@
-# Android Development Agents - Figma to XML UI Rules & Skill Set (`AGENT_FIGMA_UI.md`)
+# AGENT_FIGMA_UI.md: Figma sang Android XML
 
-Tài liệu này định nghĩa bộ quy tắc và quy trình chuẩn để AI Agent chuyển đổi thiết kế từ **Figma** sang giao diện **Android XML (ViewBinding)** cho dự án **BasePhamThang**, đảm bảo độ chính xác 100% về icon, hình ảnh, mã màu, font chữ và bố cục.
+## Nguyên tắc
 
----
+- Lấy số liệu và tài nguyên từ Figma. Không đoán hình icon, không tự viết `pathData`, không để URL tạm của Figma trong code.
+- Dùng lại màu, drawable, font, string, style và custom view có sẵn trước khi tạo mới.
+- Không hardcode chữ hiển thị; thêm vào `values/strings.xml`. Base có sẵn nhiều bản dịch `values-*`: liệt kê chuỗi mới chưa dịch trong báo cáo.
+- Chỉ dựng phần được yêu cầu. Code Kotlin đi kèm tuân theo `AGENTS.md`.
 
-## 1. Quy trình 5 Bước Tự động hóa Figma -> Android XML
+## Quy trình
 
-Khi người dùng cung cấp link Figma (ví dụ: `https://www.figma.com/design/<fileKey>/<fileName>?node-id=<nodeId>`):
+### 1. Đọc thiết kế
 
-### Bước 1: Đọc Dữ liệu Gốc từ Figma MCP (`figma_figma`)
-1. **Bắt buộc** đọc skill `figma-design-to-code` trước khi gọi tool Figma.
-2. Trích xuất `fileKey` và `nodeId` (chuyển dấu `-` trong URL `node-id=12-34` thành `12:34`).
-3. Gọi MCP tool `get_design_context` với:
-   - `fileKey`: khóa file Figma.
-   - `nodeId`: ID của Frame/Component cần dựng.
-   - `skillNames`: `"figma-design-to-code"`.
-   - `clientLanguages`: `"kotlin,xml"`.
-   - `clientFrameworks`: `"android"`.
-4. Nếu màn hình phức tạp và kết quả trả về dạng rút gọn (*sparse*), gọi `get_design_context` theo batch cho các cụm node con để lấy đầy đủ thông số chi tiết từng thành phần.
-5. Nếu chưa có ảnh chụp trực quan của node, gọi thêm `get_screenshot` để làm chuẩn đối chiếu thị giác (Visual Target).
+1. Load skill `figma:figma-design-to-code` và làm theo trước khi gọi tool Figma.
+2. Lấy `fileKey` và `nodeId` từ link; đổi `node-id=12-34` thành `12:34`. Link không có `node-id` thì hỏi người dùng frame cần dựng.
+3. Gọi `get_design_context` với `fileKey`, `nodeId`, `skillNames: "figma-design-to-code"`, `clientLanguages: "kotlin,xml"`, `clientFrameworks: "android"`.
+4. Kết quả bị rút gọn thì gọi lại theo từng cụm node con.
+5. Chưa có ảnh của node thì gọi `get_screenshot` để đối chiếu.
 
----
+Nếu không truy cập được Figma, dừng lại và báo người dùng; không dựng theo phỏng đoán.
 
-### Bước 2: Xuất & Chuẩn hóa Icon và Hình ảnh (`Assets Pipeline`)
-**TUYỆT ĐỐI KHÔNG** tự đoán hình dáng icon, không tự gõ bừa `pathData` và không giữ URL tạm của Figma trong code.
+### 2. Xem project
 
-1. **Lấy danh sách tài nguyên gốc**:
-   - Sử dụng các URL asset trả về từ `get_design_context` hoặc gọi trực tiếp tool `download_assets` (`fileKey`, `nodeId`) để lấy:
-     - `svgAssets`: Danh sách các layer vector (icon, logo, hình minh họa вектор).
-     - `rawImages` / `export`: Ảnh bitmap gốc (`.png`, `.webp`, `.jpg`).
-2. **Xử lý Icon Vector (`svgAssets` -> `res/drawable/ic_*.xml`)**:
-   - Tải nội dung file `.svg` từ URL trả về.
-   - Chuyển đổi chính xác cấu trúc SVG (`<path>`, `<g>`, `<defs>`, `<linearGradient>`, `<clipPath>`) sang định dạng **Android Vector Drawable XML**:
-     - Giữ nguyên kích thước gốc (`android:width`, `android:height`, `android:viewportWidth`, `android:viewportHeight`).
-     - Giữ nguyên `android:pathData`, `android:fillColor`, `android:fillAlpha`, `android:strokeColor`, `android:strokeWidth`, `android:strokeLineCap`, `android:strokeLineJoin`, `android:fillType`.
-     - Với icon có tô màu Gradient trong SVG, sử dụng `<aapt:attr name="android:fillColor"><gradient ... /></aapt:attr>`.
-   - Lưu vào `app/src/main/res/drawable/ic_<ten_mo_ta>.xml` (tên viết thường, ngăn cách bằng dấu `_`).
-3. **Xử lý Hình ảnh Bitmap (`rawImages` / `export` -> `res/drawable/img_*` hoặc `bg_*`)**:
-   - Tải trực tiếp file ảnh về `app/src/main/res/drawable/`.
-   - Đặt tên theo quy ước: `img_<ten_anh>.webp` (hoặc `.png`) cho ảnh minh họa/banner, `bg_<ten_nen>.webp` (hoặc `.png`) cho ảnh nền phức tạp.
+Mở một màn gần giống trong app để theo cách đặt tên, đơn vị kích thước và cấu trúc. Tìm trong `colors.xml`, `strings.xml`, `drawable/`, `font/` những gì đã có.
 
----
+### 3. Xuất tài nguyên
 
-### Bước 3: Đồng bộ Màu sắc, Shape Drawable, Font chữ & Strings
+Lấy icon, ảnh từ URL của `get_design_context` hoặc từ `download_assets`. Chi tiết chuyển SVG, màu, shape và font: xem Phụ lục.
 
-1. **Mã màu & Độ trong suốt (`app/src/main/res/values/colors.xml`)**:
-   - Lấy đúng mã HEX từ Figma. Nếu có độ mờ (`opacity < 100%`), quy đổi sang hệ 8 ký tự `#AARRGGBB` (ví dụ:- `100%` -> `FF`, `80%` -> `CC`, `60%` -> `99`, `50%` -> `80`, `40%` -> `66`, `20%` -> `33`, `10%` -> `1A`).
-   - Kiểm tra trong `colors.xml` trước khi thêm mới để tránh trùng lặp:
-     - Nếu chưa có, thêm vào `colors.xml` theo chuẩn `<color name="color_<HEX>">#<HEX></color>` hoặc tên ngữ nghĩa của dự án (như `bg_activity`, `blue_in_app`, `neutral_500`).
-2. **Background Bo góc, Viền & Gradient (`app/src/main/res/drawable/bg_*.xml`)**:
-   - Không dùng ảnh PNG cho các khung hình chữ nhật bo góc, nút bấm hoặc viền đơn giản.
-   - Tạo file `<shape>` hoặc `<ripple>` trong `res/drawable/bg_<ten_view>.xml`:
-     - `cornerRadius` từ Figma -> `<corners android:radius="...dp" />`.
-     - `stroke` từ Figma -> `<stroke android:width="...dp" android:color="@color/..." />`.
-     - `gradient` từ Figma -> `<gradient android:angle="..." android:startColor="..." android:endColor="..." android:type="linear" />`.
-3. **Font chữ (`app/src/main/res/font/`)**:
-   - Ánh xạ chính xác `fontFamily` + `fontWeight` từ Figma sang các file font đã có sẵn trong dự án:
-     | Font trên Figma | Weight 400 (Regular) | Weight 500 (Medium) | Weight 600 (SemiBold) | Weight 700 (Bold) | Weight 900 (Black) |
-     | :--- | :--- | :--- | :--- | :--- | :--- |
-     | **Poppins** | `@font/poppins_regular` | `@font/poppins_medium` | `@font/poppins_semi_bold` | `@font/poppins_bold` | - |
-     | **Inter** | `@font/inter_24pt_regular` | `@font/inter_24pt_medium` | `@font/inter_24pt_semibold` | `@font/inter_24pt_bold` | - |
-     | **Lato** | `@font/lato_regular` | `@font/lato_medium` | `@font/lato_semibold` | `@font/lato_bold` | `@font/lato_black` |
-   - Luôn thêm `android:includeFontPadding="false"` vào `TextView` khi cần căn chỉnh khoảng cách dòng sát với thiết kế Figma.
-4. **Chuỗi Văn bản (`app/src/main/res/values/strings.xml`)**:
-   - Tách toàn bộ nội dung chữ tĩnh trên Figma vào `res/values/strings.xml` và gọi qua `@string/<ten_key>` (tuân thủ quy tắc không hardcode string trong `AGENTS.md`).
+| Loại | Lưu thành |
+| :--- | :--- |
+| Icon vector | `drawable/ic_<ten>.xml` |
+| Ảnh minh họa, banner | `drawable/img_<ten>.webp` |
+| Ảnh nền phức tạp | `drawable/bg_<ten>.webp` |
+| Khung bo góc, viền, gradient, nút | `drawable/bg_<ten>.xml` (shape hoặc ripple, không dùng ảnh) |
 
----
+Tên file viết thường, ngăn cách bằng `_`.
 
-### Bước 4: Dựng Layout XML theo Chuẩn `BasePhamThang`
+### 4. Dựng layout
 
-1. **Cấu trúc Layout**:
-   - Chuyển đổi `Auto Layout` của Figma sang `ConstraintLayout`, `LinearLayout` (với `orientation` và `layout_weight`), `FrameLayout`, hoặc `RecyclerView` (kèm file `item_*.xml` riêng nếu là danh sách).
-   - Không dùng vị trí tuyệt đối cứng nhắc; đảm bảo giao diện thích ứng tốt trên nhiều tỷ lệ màn hình.
-2. **Đơn vị Kích thước**:
-   - Sử dụng `dp`/`sp` chuẩn hoặc `@dimen/_<n>sdp` / `@dimen/_<n>ssp` (thư viện `sdp-android` & `ssp-android` đã tích hợp sẵn) đồng bộ với các màn hình trong project.
-3. **Tận dụng Custom View có sẵn trong `com.phamthang.base.core.ui.component`**:
-   - **`GradientStrokeTextView`**: Dùng khi Figma có chữ viền (`strokeColor`, `strokeWidth`) hoặc chữ hiệu ứng đặc biệt.
-   - **`EllipsizeTextView`**: Dùng cho tiêu đề cần tự động cắt `...` gọn gàng.
-   - **`MovableText`**: Dùng cho chữ chạy ngang (marquee).
-   - **`BottomViewNav`**: Dùng cho các tab điều hướng dưới đáy màn hình.
-   - **`LockNestedScrollView`**: Dùng khi cần cuộn nội dung có điều khiển khóa cuộn.
-4. **Quy ước ID bắt buộc để đồng bộ với `BaseActivity` và `AGENT_ADS.md`**:
-   - **Nút Back**: Đặt `android:id="@+id/icBack"` để `BaseActivity` tự động nhận diện và xử lý sự kiện quay lại.
-   - **Khung chứa Quảng cáo Native / Banner**: Đặt `android:id="@+id/frAds"` hoặc `android:id="@+id/bannerContainerView"` ở vị trí đáy/đỉnh theo đúng thiết kế và kịch bản trong `AGENT_ADS.md`.
-   - **Khung chứa Collapse Banner**: Đặt `android:id="@+id/collapsible_banner_container_view"`.
+- Đổi Auto Layout thành `ConstraintLayout`, `LinearLayout`, `FrameLayout`, hoặc `RecyclerView` kèm `item_*.xml` cho danh sách. Không đặt vị trí tuyệt đối; layout phải co giãn theo màn hình.
+- Base dùng cả `dp`/`sp` lẫn `@dimen/_<n>sdp`, `@dimen/_<n>ssp`. Sửa màn có sẵn thì theo đơn vị của màn đó; màn mới thì chọn một kiểu cho cả layout.
+- Lớp Activity base chạy toàn màn hình, tràn viền: chừa khoảng trống phía trên cho tai thỏ nếu thiết kế có thanh tiêu đề sát mép.
+- Chữ có thể dài hơn thiết kế khi dịch: tránh chiều rộng cố định, đặt `maxLines` và `ellipsize` ở chỗ cần.
+- Thêm `android:includeFontPadding="false"` cho `TextView` khi cần khớp khoảng cách dòng.
+- Đặt `contentDescription` cho icon bấm được; ảnh trang trí dùng `@null`.
+
+Custom view có sẵn trong `com.phamthang.base.core.ui.component`:
+
+| View | Dùng khi |
+| :--- | :--- |
+| `GradientStrokeTextView` | Chữ có viền hoặc gradient |
+| `EllipsizeTextView` | Tiêu đề cần cắt `...` |
+| `MovableText` | Chữ chạy ngang |
+| `BottomViewNav` | Thanh tab dưới đáy |
+| `LockNestedScrollView` | Vùng cuộn cần khóa cuộn |
+
+ID mà base và quảng cáo dựa vào:
+
+| Thành phần | ID |
+| :--- | :--- |
+| Nút Back | `icBack` |
+| Khung native | `frAds` (`FrameLayout`) |
+| Khung banner | `banner_container_view` (`FrameLayout`) |
+| Khung collapse banner | `collapsible_banner_container_view` (`FrameLayout`) |
+
+Activity phải có `icBack`: lớp base chỉ xử lý ID này. Thiếu nó thì cả nút Back của hệ thống cũng không hoạt động, trừ khi Activity ghi đè `shouldAllowBackWithoutId()`. ID `iv_back` không được base xử lý.
+
+Chỉ thêm khung quảng cáo khi thiết kế hoặc kịch bản có. Gắn quảng cáo vào khung theo `AGENT_ADS.md`.
+
+### 5. Kiểm tra
+
+- [ ] Mọi icon, ảnh đã nằm trong `res/drawable/`, không còn URL Figma
+- [ ] Màu, độ trong suốt, bo góc, viền khớp số liệu Figma
+- [ ] Font, cỡ chữ, căn lề, khoảng cách khớp
+- [ ] Không có chữ hardcode; không tạo trùng màu, string, drawable đã có
+- [ ] `./gradlew assembleDebug` chạy qua; nếu không chạy được thì nói rõ
+- [ ] Đã so lại với ảnh chụp Figma. Nếu không xem được giao diện chạy thật, ghi là chưa kiểm tra bằng mắt
+
+## Báo cáo
+
+Liệt kê file đã tạo hoặc sửa, và những điểm khác thiết kế kèm lý do (ví dụ thiếu font, hiệu ứng XML không hỗ trợ).
 
 ---
 
-### Bước 5: Checklist Kiểm tra Chất lượng Giao diện (Verification)
+## Phụ lục: chuyển tài nguyên Figma sang Android
 
-Trước khi hoàn tất task dựng UI từ Figma, AI Agent phải tự kiểm tra:
-- [ ] Đã gọi `get_design_context` với skill `figma-design-to-code` chưa?
-- [ ] Tất cả các icon và hình ảnh trên màn hình đã được tải từ Figma về `res/drawable/` chưa? (Không thiếu file nào, không tự vẽ bừa pathData).
-- [ ] Mã màu nền, màu chữ, màu nút bấm, viền và độ trong suốt (alpha) trong `colors.xml` / `bg_*.xml` đã khớp 100% với thông số trên Figma chưa?
-- [ ] Font chữ (`@font/...`), cỡ chữ, kiểu căn lề (`gravity`) và khoảng cách (`padding` / `margin`) đã đúng với node Figma chưa?
-- [ ] Các chuỗi văn bản đã được đưa vào `res/values/strings.xml` chưa?
-- [ ] File XML đã sẵn sàng cho `ViewBinding` trong `BaseActivity` / `BaseFragment` / `BaseDialogFragment` mà không gặp lỗi biên dịch nào chưa?
+### SVG sang Vector Drawable
+
+1. Tải nội dung SVG gốc.
+2. Giữ nguyên kích thước và khung: `android:width`, `android:height`, `android:viewportWidth`, `android:viewportHeight`.
+3. Chuyển đủ `<path>`, `<g>`, `<defs>`, `<linearGradient>`, `<clipPath>`. Giữ `pathData`, `fillColor`, `fillAlpha`, `strokeColor`, `strokeWidth`, `strokeLineCap`, `strokeLineJoin`, `fillType`.
+4. Gradient đặt trong `<aapt:attr name="android:fillColor"><gradient ... /></aapt:attr>` và khai báo `xmlns:aapt="http://schemas.android.com/aapt"` ở thẻ `<vector>`.
+5. `<rect>`, `<circle>`, `<ellipse>`, `<line>` không có trong Vector Drawable: đổi thành `<path>` tương đương.
+6. Vector Drawable không hỗ trợ bóng đổ, blur, mask và ảnh nhúng. Icon có các hiệu ứng này thì xuất ảnh WebP hoặc PNG.
+
+### Màu
+
+- Màu có độ mờ dùng `#AARRGGBB`, với AA = làm tròn(độ mờ × 255), viết hệ 16:
+
+  | 100% | 80% | 60% | 50% | 40% | 20% | 10% |
+  | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+  | FF | CC | 99 | 80 | 66 | 33 | 1A |
+
+- Tìm mã màu trong `colors.xml` trước. Chưa có thì thêm theo tên ngữ nghĩa của dự án (`bg_activity`, `blue_in_app`, `neutral_500`) hoặc `color_<HEX>`.
+
+### Shape
+
+| Figma | XML |
+| :--- | :--- |
+| `cornerRadius` | `<corners android:radius="...dp" />` |
+| `stroke` | `<stroke android:width="...dp" android:color="@color/..." />` |
+| `gradient` | `<gradient android:type="linear" android:angle="..." android:startColor="..." android:endColor="..." />` |
+
+`android:angle` chỉ nhận bội số của 45, tính ngược chiều kim đồng hồ: 0 là trái sang phải, 90 là dưới lên trên, 270 là trên xuống dưới. Nút bấm dùng `<ripple>` bọc shape.
+
+### Font
+
+| Figma | 400 | 500 | 600 | 700 | 900 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Poppins | `poppins_regular` | `poppins_medium` | `poppins_semi_bold` | `poppins_bold` | |
+| Inter | `inter_24pt_regular` | `inter_24pt_medium` | `inter_24pt_semibold` | `inter_24pt_bold` | |
+| Lato | `lato_regular` | `lato_medium` | `lato_semibold` | `lato_bold` | `lato_black` |
+
+Gọi bằng `@font/<tên>`. Kiểm tra file có trong `res/font/` của app. Thiếu font thì báo người dùng; không tự thay bằng font khác.
